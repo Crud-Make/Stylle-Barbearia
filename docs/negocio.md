@@ -1,0 +1,118 @@
+# Stylle Barbearia — Descoberta do negócio
+
+Fonte: `PLANILHA(1).xlsx` (planilha de controle usada hoje, estado de ago–set/2026).
+Itens marcados com **(?)** são hipóteses a confirmar com o dono.
+Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
+
+## 1. Equipe
+
+| Pessoa | Papel | Comissão sobre serviço | Meta de atendimentos |
+|---|---|---|---|
+| Luan | **Dono** e barbeiro | não recebe comissão; fica com o resultado | 55/semana |
+| Eduardo | Barbeiro nível 3 | escalonada: 50% abaixo de 30 atend., 60% acima de 30 | 30 |
+| Neto | Barbeiro nível 1 | fixa 40% | 10–12 (a planilha tem os dois números) |
+| Ariele, Alessandra | **Atendentes** (recepção; também coletam avaliações) | — | meta de avaliações |
+| Kevi, Jardel | Aparecem só no ranking de atendimentos — ex-barbeiros ou colaboradores **(?)** | — | — |
+
+- Existe um sistema de **níveis de barbeiro** (1 e 3 aparecem; o nível 2 presumivelmente existe).
+- Bônus de **R$ 50** ao bater um pacote de metas **(?)**:
+  - Eduardo: 30 atendimentos + 3 produtos + 1 combo
+  - Neto: 12 atendimentos + 1 produto + 1 extra
+- Meta da barbearia: **300 atendimentos/mês**.
+
+## 2. Catálogo e preços
+
+**Serviços comuns:** cabelo R$ 30 · barba R$ 30 · pezinho R$ 15 · sobrancelha R$ 10 · hidratação de barba R$ 30
+
+**Serviços extras:** matização, pigmentação, alisante, hidratação, reconstrução, camuflagem (R$ 30 cada) · epilação de nariz / ouvido (R$ 20) · luzes R$ 120 · luzes platinadas R$ 140 · descoloração R$ 130 · nevou R$ 180
+
+**Produtos (com vendedor e comissão):** pomada grande R$ 25 / pequena R$ 15 · balm de barba R$ 40 · óleo de barba R$ 40 · minoxidil R$ 80 · pente garfo R$ 20 · bucha R$ 20 · dermaroller R$ 20 · gola pacote R$ 40 / unidade R$ 10 · leave-in R$ 40 · escova redonda R$ 40 · kit R$ 110
+
+**Expositor (geladeira, sem vendedor):** Heineken R$ 10 · água com/sem gás R$ 3 · refrigerante R$ 5
+
+**Combos:** citados como meta, mas sem preço na tabela **(?)**
+
+**Planos de assinatura:**
+- **Master:** R$ 200, 4 cortes, válido por 2 meses
+- **Premium:** R$ 110, 2 cortes, válido por 1 mês
+- Cada corte usado é registrado com data; o plano tem vendedor (todos os atuais foram vendidos pelo Luan).
+
+## 3. Fluxos atuais (como a planilha é usada)
+
+1. **Agenda semanal:** o cliente pede o horário **pelo WhatsApp** e o horário vai para uma grade por barbeiro, de segunda a sábado, com slots de 1h (alguns de 30 min). Luan e Eduardo atendem das 09h às 19h; Neto das 08h às 17h. O almoço é marcado com "X". Na célula vai o nome do cliente, às vezes com observações ("kids").
+2. **Registro do atendimento:** na aba do barbeiro, por dia, anota-se **nome do cliente, forma de pagamento (pix/dinheiro/cartão) e valor**. Uma fórmula soma o dia e a semana, e outra conta os atendimentos da semana contra a meta.
+3. **Gastos, caixinha e produtos por barbeiro:** blocos na aba de cada barbeiro (ex.: água R$ 3, cocada R$ 5, "corte max" R$ 125).
+4. **Consolidado de atendimentos:** contagem por semana e por barbeiro, com o percentual de participação de cada um no total do mês.
+5. **Vendas:** o expositor é lançado por semana e a semana é marcada como "fechada"; os produtos são lançados por semana com o vendedor.
+6. **Total de vendas do mês:** produto, vendedor, valor e comissão, lançados manualmente.
+7. **Fiado ("débitos"):** lista de clientes com o valor devido (hoje são 9 clientes, R$ 485 no total).
+8. **Clientes perdidos:** barbeiro, cliente e valor (ex.: Eduardo/Rikelme R$ 30). Faltas ou desistências **(?)**.
+9. **Avaliações:** contagem por funcionária, com data (provavelmente avaliações no Google **(?)**).
+10. **Pagamento:** Pix pelo CNPJ da barbearia.
+
+## 4. Dores e riscos que a planilha revela
+
+- **Dados digitados duas vezes:** o cliente é escrito na agenda e depois de novo na aba do barbeiro. Nada liga um ao outro.
+- **Preço digitado à mão:** o valor é digitado a cada atendimento, sem vínculo com o serviço. Não dá para saber *o que* foi feito (corte? barba? combo?), só quanto custou.
+- **Comissão de produto inconsistente:** pomada de R$ 25 paga R$ 5 (20%), pomada de R$ 30 paga R$ 10 (33%), leave-in de R$ 40 paga R$ 10 (25%). O minoxidil foi vendido a R$ 60 com tabela de R$ 80. Não existe regra única.
+- **Comissão de serviço feita na mão:** a regra escalonada do Eduardo depende de contar atendimentos no mês, o que é fácil de errar.
+- **Planos sem controle de validade:** um cliente do Master tem cortes em 02/05, 23/05 e 11/07. A ordem das datas está trocada e o prazo de 2 meses foi ultrapassado sem que ninguém percebesse.
+- **Fiado numa lista solta:** não há data da dívida, histórico nem baixa quando o cliente paga.
+- **Horários em formatos diferentes** ("09;00", "09:00:00", "13;30,"), o que impede qualquer cálculo.
+- **Uma planilha por período:** os meses estão listados, mas só o atual é preenchido. Não há histórico para comparar mês a mês.
+- **Nomes inconsistentes:** "Edu" e "Eduardo", "livin", "leavin" e "leave in", "ppomada".
+
+## 5. Entidades do domínio (primeiro rascunho)
+
+`Barbeiro` (nível, regra de comissão, metas, horário de trabalho) · `Cliente` (nome, telefone, kids?) ·
+`Serviço` (comum/extra, preço, duração) · `Produto` (preço, estoque?, comissão, expositor ou não) ·
+`Agendamento` (cliente, barbeiro, horário, serviços, status: marcado/atendido/faltou) ·
+`Atendimento` (serviços feitos, valor, forma de pagamento, caixinha) · `Venda` (produto, vendedor, valor) ·
+`Plano` + `Assinatura` (cliente, validade, cortes usados) · `Fiado` (cliente, valor, data, quitado em) ·
+`Despesa` · `Avaliação` · `Meta`/`Bônus`
+
+## 6. Decisões (10/09/2026)
+
+- **Objetivo:** substituir a planilha. É um sistema interno de **uma barbearia só**, sem pretensão de virar SaaS por enquanto.
+- **O cliente não usa o sistema.** O agendamento continua pelo WhatsApp, e a atendente lança o horário na agenda.
+- **Usuários e permissões:**
+  - **Dono (Luan):** acesso total, incluindo financeiro, comissões, preços, regras e relatórios.
+  - **Atendentes (Ariele, Alessandra):** agenda, fechamento de atendimento, vendas, fiado e planos. Não veem o financeiro consolidado **(a confirmar)**.
+  - **Barbeiros:** veem a própria agenda e a própria produção/comissão **(a confirmar)**.
+- **Não existe regra oficial de comissão.** Por isso, **nenhuma regra fica fixa no código**: tudo é configurável pelo dono, com valores iniciais tirados da planilha:
+  - comissão de serviço por barbeiro, fixa (Neto, 40%) ou escalonada por faixa de atendimentos no mês (Eduardo, 50% até 30 e 60% acima);
+  - comissão de produto como percentual padrão por produto, com possibilidade de ajustar na venda (a planilha mostra valores variando caso a caso);
+  - preço da tabela como sugestão, com possibilidade de desconto no fechamento (caso do minoxidil vendido a R$ 60);
+  - metas e bônus como regras configuráveis, que podem ficar desligadas no início.
+- **Tudo que a planilha faz, o sistema tem que fazer.** O que a planilha não deixa claro vira configuração, em vez de suposição.
+
+## 7. Proposta de MVP
+
+Substituir a planilha no dia a dia, usado pelo dono, pelas atendentes e pelos barbeiros:
+
+1. **Agenda por barbeiro:** horários de trabalho e almoço configuráveis, e agendamento com cliente + serviço(s).
+2. **Fechar atendimento a partir da agenda:** o valor sai da tabela de serviços, a forma de pagamento é escolhida e a caixinha é opcional. Com isso some a digitação duplicada.
+3. **Venda de produto e expositor** no mesmo caixa.
+4. **Comissão e metas calculadas automaticamente**, seguindo a regra de cada barbeiro/nível, com o bônus.
+5. **Planos:** saldo de cortes e validade, com aviso de vencimento.
+6. **Fiado:** registro com data e baixa do pagamento.
+7. **Relatórios:** faturamento do dia, da semana e do mês; ranking de barbeiros; histórico mês a mês.
+
+8. **Avaliações:** contagem por atendente, com data (substitui a aba AVALIACOES).
+9. **Despesas e caixinha:** lançamento por barbeiro, como nos blocos de gastos e caixinha da planilha.
+
+Fora do MVP: agendamento online pelo cliente, lembretes automáticos por WhatsApp e controle de estoque.
+
+## 8. Perguntas em aberto
+
+Nenhuma bloqueia o início, porque cada uma vira configuração com um valor inicial razoável. Ficam para validar com o Luan quando houver uma primeira versão para ele usar.
+
+| # | Pergunta | Como o sistema trata até lá |
+|---|---|---|
+| 1 | Quem são Kevi e Jardel? | Barbeiros podem ser desativados sem perder o histórico |
+| 2 | Como funciona o bônus de R$ 50? O que é "combo" e o que é "extra"? | Bônus configurável e desligado por padrão; combo = pacote de serviços com preço próprio |
+| 3 | "Clientes perdidos" quer dizer falta? | O agendamento tem status "faltou", e o relatório de faltas substitui a lista |
+| 4 | Os planos cobrem só corte? O que acontece com cortes não usados quando o plano vence? | O plano define quais serviços cobre e quantos usos; cortes não usados expiram com a validade |
+| 5 | A meta de avaliações ("1;00") é R$ 1 por avaliação? | Só contagem por atendente; o valor fica configurável |
+| 6 | Os gastos na aba do barbeiro são descontados da comissão dele? | Despesa tem a opção de ser "descontar da comissão", desligada por padrão |
+| 7 | O que as atendentes e os barbeiros podem ver? | Permissões por papel, conforme a seção 6 |

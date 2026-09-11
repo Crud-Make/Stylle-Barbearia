@@ -1,0 +1,4 @@
+id,plano_id,cliente_id,vendedor_id,inicio,fim,valor_pago,forma_pagamento,observacao
+d425906d-6d85-5db6-8af4-4febfb9ca03b,ab35f4ed-fa6a-580e-8e6b-7a02c5b49c77,b8a67a0b-49f1-505c-80bc-dfca0bc901f7,6e9589f8-3d64-5f13-9d6c-a86e6221b475,2026-08-08,2026-10-07,200,,início = data do 1º corte; data da compra não registrada
+81e3f0a7-71c6-5743-b93e-7c8550d5a2a6,ab35f4ed-fa6a-580e-8e6b-7a02c5b49c77,334b7fe5-bb8a-57c9-8f4a-d08577d60787,6e9589f8-3d64-5f13-9d6c-a86e6221b475,2026-08-07,2026-10-06,200,,início = data do 1º corte; data da compra não registrada
+ae9fd50c-eabe-5ec6-9c80-a0d705d070ee,ab35f4ed-fa6a-580e-8e6b-7a02c5b49c77,cc06409a-01d3-5677-92b8-331001b59d96,6e9589f8-3d64-5f13-9d6c-a86e6221b475,2026-05-02,2026-07-01,200,,início = data do 1º corte; data da compra não registrada

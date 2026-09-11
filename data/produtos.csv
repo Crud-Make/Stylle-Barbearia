@@ -1,0 +1,18 @@
+id,nome,tipo,preco,comissao_percentual,ativo
+fe06f7ab-a839-5273-9f6a-a02727523d97,Pomada grande,revenda,25,20,True
+abcbe611-e5f3-51fe-ba01-6ad732349952,Heineken,expositor,10,,True
+1170dfb6-1567-5dfa-960c-ae7b35fb358b,Pomada pequena,revenda,15,,True
+7e3c5224-eb5b-52f4-877d-e440644d114c,Água com gás,expositor,3,,True
+cbebed10-6035-59c9-9efc-bf6546771461,Balm para barba,revenda,40,,True
+a8dda730-d1af-526e-8877-6b998eeb3a84,Água sem gás,expositor,3,,True
+bede1c96-1e99-5205-8116-d265a5d41e5a,Óleo para barba,revenda,40,,True
+81e5d2ce-7ce1-51dc-878c-28b01352b425,Refrigerante,expositor,5,,True
+eeceafa7-3e1f-5f9b-9c3d-161f7cb9c304,Minoxidil,revenda,80,33.33,True
+e6785ac5-7c9a-5cca-a0f0-5e7e8c87c6fd,Pente garfo,revenda,20,,True
+882f8c3d-a8f7-561c-8938-b3bea39968ad,Bucha nudred,revenda,20,,True
+eafe0203-a09b-509a-93a8-bf55d3d92b8c,Derma roller,revenda,20,,True
+ed53b3b7-e2ce-530f-8642-54d373b5ac00,Gola (pacote),revenda,40,,True
+e23667c6-285a-544b-a3a9-7a02ff106724,Gola (unidade),revenda,10,,True
+cbf78dbe-4f65-5a53-a8cc-238a672d251e,Leave-in,revenda,40,25,True
+ee33ddf8-a3ab-592d-91ac-c8d97da8061c,Escova redonda azul,revenda,40,,True
+a308d95f-2701-55fb-a846-e04780e2427d,Kit,revenda,110,,True

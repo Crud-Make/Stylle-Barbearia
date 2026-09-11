@@ -1,0 +1,18 @@
+id,nome,categoria,preco,duracao_min,ativo
+bcb548a9-47a8-5fe6-99ad-c1c392a210a0,Cabelo,comum,30,60,True
+c52e7a50-d81a-5714-8a5a-d627be141c96,Matização,extra,30,30,True
+2b775ff2-be59-5194-abbf-81b0c9eb01ed,Barba,comum,30,30,True
+5dbc2b3f-9a5e-5622-ae01-542ddf0a4e9d,Pigmentação,extra,30,30,True
+b4ab71c4-2aae-505a-960b-efec44a83560,Pezinho,comum,15,15,True
+9d6a4747-0e79-5f1a-80ad-c6aa2176aa3b,Alisante,extra,30,30,True
+cba9984a-d814-5c5e-91ca-d4726594c94b,Sobrancelha,comum,10,15,True
+10d05a4c-8ef7-5553-9180-232b848e9145,Hidratação,extra,30,30,True
+77cf3c0a-8cd3-5e65-a365-38bdf3fd9735,Hidratação de barba,comum,30,30,True
+b9af160a-e4a2-5502-a22b-cf4fbb4bdd1e,Reconstrução,extra,30,30,True
+08f77627-96d2-5b7a-985a-014d0a628f98,Camuflagem,extra,30,30,True
+33667395-768b-52e2-9282-8c19c8eb6d94,Epilação de nariz,extra,20,15,True
+4caedcc2-b560-576a-accb-6b42852a4fd8,Epilação de ouvido,extra,20,15,True
+a4d37cb5-1b5f-5142-a63e-1e8bd7cc8862,Luzes,extra,120,120,True
+099ee8dd-fd55-592a-a658-073021ae8096,Luzes platinadas,extra,140,120,True
+41ed5ec9-b56c-5d5f-b477-b1f0bf43fa70,Descoloração,extra,130,120,True
+554f0319-4910-5476-a691-4c31aacc5e4f,Nevou,extra,180,120,True

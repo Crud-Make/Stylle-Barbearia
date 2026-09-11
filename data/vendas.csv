@@ -1,0 +1,21 @@
+id,produto_id,vendedor_id,cliente_id,data,quantidade,valor_total,comissao_valor,forma_pagamento,observacao
+6083d1d0-8c09-52ea-af8d-100ed60d493f,81e5d2ce-7ce1-51dc-878c-28b01352b425,,,2026-08-24,2,10,0,,semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha
+652a7bdd-f216-5365-95ca-6261010c01f8,a8dda730-d1af-526e-8877-6b998eeb3a84,,,2026-08-24,1,3,0,,semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha
+07dca7f5-1da6-5ef9-9e3b-52923cfb5475,81e5d2ce-7ce1-51dc-878c-28b01352b425,,,2026-08-24,1,5,0,,semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha
+d7cca874-299f-5c98-87d4-0441852d5abe,a8dda730-d1af-526e-8877-6b998eeb3a84,,,2026-08-24,1,3,0,,semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha
+06aad9be-db12-5d28-bb43-066b2d5be38f,a8dda730-d1af-526e-8877-6b998eeb3a84,,,2026-08-24,1,3,0,,semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha
+2a8b33c0-a153-5b7f-8fb8-be02ea99dfc4,a8dda730-d1af-526e-8877-6b998eeb3a84,,,2026-08-24,1,3,0,,semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha
+b6af9e30-93a2-5a13-bd58-21177b680f6a,81e5d2ce-7ce1-51dc-878c-28b01352b425,,,2026-08-31,1,5,0,,semana 2 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha
+60848b05-2822-51f2-9039-4a8458410624,a8dda730-d1af-526e-8877-6b998eeb3a84,,,2026-08-31,1,3,0,,semana 2 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha
+bbf17ef5-0a73-5dfb-816d-9f4e4adc7470,81e5d2ce-7ce1-51dc-878c-28b01352b425,,,2026-08-31,1,5,0,,semana 2 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha
+b473552b-914e-5729-a2ed-c83796497e82,a8dda730-d1af-526e-8877-6b998eeb3a84,,,2026-08-31,1,3,0,,semana 2 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha
+8001a95e-a319-53c6-ac86-415fc6a69305,a8dda730-d1af-526e-8877-6b998eeb3a84,,,2026-08-31,1,3,0,,semana 2 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha
+e787d517-6d1e-57d2-8a74-15d2288434c3,a8dda730-d1af-526e-8877-6b998eeb3a84,,,2026-09-07,1,3,0,,semana 3 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha
+29c592ff-4f6a-5ff9-88d5-a9b545b763d9,a308d95f-2701-55fb-a846-e04780e2427d,6e9589f8-3d64-5f13-9d6c-a86e6221b475,,2026-08-24,1,110,0,,semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha
+9aac7fb6-03fc-585f-8903-a5f111f277a5,fe06f7ab-a839-5273-9f6a-a02727523d97,6e9589f8-3d64-5f13-9d6c-a86e6221b475,,2026-08-24,1,25,0,,semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha
+2c6a2324-bad7-5283-bf6f-6d34cbad40b7,fe06f7ab-a839-5273-9f6a-a02727523d97,6e9589f8-3d64-5f13-9d6c-a86e6221b475,,2026-08-24,1,25,0,,semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha
+e3121a1c-427b-59c2-bf46-959a8d0e8e3c,a308d95f-2701-55fb-a846-e04780e2427d,6e9589f8-3d64-5f13-9d6c-a86e6221b475,,2026-08-24,1,110,0,,semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha
+6d43b2ce-bd85-5834-a4c9-f1789da5ef9c,fe06f7ab-a839-5273-9f6a-a02727523d97,6e9589f8-3d64-5f13-9d6c-a86e6221b475,,2026-08-24,1,25,0,,semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha
+5e09baa0-f3aa-53f5-81f3-80e3499d48b1,cbf78dbe-4f65-5a53-a8cc-238a672d251e,6e9589f8-3d64-5f13-9d6c-a86e6221b475,,2026-08-31,1,35,0,,semana 2 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha
+fdcee3ff-f45f-5a44-89e1-83b3cf107321,ee33ddf8-a3ab-592d-91ac-c8d97da8061c,6e9589f8-3d64-5f13-9d6c-a86e6221b475,,2026-08-31,1,35,0,,semana 2 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha
+3cb23602-3bdf-5c16-b90d-58f13784f2e6,fe06f7ab-a839-5273-9f6a-a02727523d97,4eff4f73-ba2c-59ab-bc34-a41b1966e780,,2026-09-07,1,25,0,,semana 3 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha

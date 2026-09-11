@@ -1,0 +1,5 @@
+id,profissional_id,data,valor,descricao,descontar_da_comissao
+e97410be-3367-525a-ac69-9e41d8dc9053,6e9589f8-3d64-5f13-9d6c-a86e6221b475,2026-09-07,3,agua (importado da planilha; data aproximada),False
+8c923404-1123-5de3-a97c-ec046067137a,6e9589f8-3d64-5f13-9d6c-a86e6221b475,2026-09-07,5,cocada (importado da planilha; data aproximada),False
+21d6ad77-07c6-5ffc-a4db-a6859a32a630,4eff4f73-ba2c-59ab-bc34-a41b1966e780,2026-09-07,125,corte max (importado da planilha; data aproximada),False
+228cb97f-15dd-50df-b2db-792c3976fdf5,37c9afa8-39f2-584b-b2f2-e068ab268da4,2026-09-07,10,sem descrição (importado da planilha; data aproximada),False

@@ -1,0 +1,6 @@
+id,nome,papel,faz_atendimento,nivel,ativo
+6e9589f8-3d64-5f13-9d6c-a86e6221b475,Luan,dono,True,,True
+4eff4f73-ba2c-59ab-bc34-a41b1966e780,Eduardo,barbeiro,True,3,True
+37c9afa8-39f2-584b-b2f2-e068ab268da4,Neto,barbeiro,True,1,True
+a1c1000a-ac08-5843-afba-8e914b78646b,Ariele,atendente,False,,True
+6ea0197c-2e6f-5fa8-ab94-ba482a0dac99,Alessandra,atendente,False,,True
