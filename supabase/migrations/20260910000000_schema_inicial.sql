@@ -1,4 +1,4 @@
--- Stylle Barbearia — schema inicial.
+-- Stally's Barbearia — schema inicial.
 -- Substitui a planilha de controle; o porquê de cada tabela está em docs/negocio.md e docs/eda.md.
 -- Regras de negócio (comissão, metas, bônus) são dados configuráveis, não código.
 

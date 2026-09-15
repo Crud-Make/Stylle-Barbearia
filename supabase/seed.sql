@@ -1,7 +1,7 @@
 -- Gerado por scripts/extrair_planilha.py a partir de PLANILHA(1).xlsx. Não editar à mão.
 
 insert into public.configuracoes (chave, valor) values
-  ('nome_barbearia', '"Stylle Barbearia"'::jsonb),
+  ('nome_barbearia', '"Stally''s Barbearia"'::jsonb),
   ('chave_pix', '"38.112.729.0001-22"'::jsonb),
   ('fuso_horario', '"America/Sao_Paulo"'::jsonb);
 

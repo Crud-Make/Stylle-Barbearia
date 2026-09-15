@@ -1,4 +1,4 @@
-# Stylle Barbearia — Análise exploratória da planilha
+# Stally's Barbearia — Análise exploratória da planilha
 
 Fonte: `PLANILHA(1).xlsx`, estado de 10/09/2026. Extração: `scripts/extrair_planilha.py` → `data/*.csv` e `supabase/seed.sql`.
 Todos os totais extraídos foram conferidos contra as fórmulas da própria planilha e batem.

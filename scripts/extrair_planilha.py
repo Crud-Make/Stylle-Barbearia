@@ -220,7 +220,7 @@ class Extracao:
         ])
         pix = texto(self.wb["VALORES"]["I21"])
         self.tabela("configuracoes", [
-            {"chave": "nome_barbearia", "valor": '"Stylle Barbearia"'},
+            {"chave": "nome_barbearia", "valor": '"Stally\'s Barbearia"'},
             {"chave": "chave_pix", "valor": f'"{pix}"'},
             {"chave": "fuso_horario", "valor": '"America/Sao_Paulo"'},
         ])

@@ -1,4 +1,4 @@
-# Stylle Barbearia — Descoberta do negócio
+# Stally's Barbearia — Descoberta do negócio
 
 Fonte: `PLANILHA(1).xlsx` (planilha de controle usada hoje, estado de ago–set/2026).
 Itens marcados com **(?)** são hipóteses a confirmar com o dono.
