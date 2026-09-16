@@ -215,6 +215,13 @@ export default defineConfig({
                     'max-lines-per-function': 'off',
                 },
             },
+            {
+                // Gerado por `composer types:generate` (um tipo por Data): cresce com o domínio e não se edita à mão.
+                files: ['src/types/generated.ts'],
+                rules: {
+                    'max-lines': 'off',
+                },
+            },
         ],
     },
     fmt: {
