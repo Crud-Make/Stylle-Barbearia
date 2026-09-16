@@ -1,51 +1,110 @@
-# Stally's Barbearia
+# CLAUDE.md - Diretrizes Arquiteturais e Guia de Engenharia para Claude Code
 
-Sistema interno que substitui a planilha da barbearia. O nome oficial do negócio é **Stally's Barbearia** (conforme a logo); a pasta e o repositório usam `Stylle` por herança.
+Este arquivo estabelece os padrões arquiteturais rigorosos, regras de código, fluxo de desenvolvimento agêntico e quality gates para a aplicação no ecossistema **Laravel 13 + Inertia v3 + React 19 + TypeScript** containerizado via **Docker**.
 
-## Layout do repositório
+---
 
-| Caminho | O que é |
-|---|---|
-| `backend/` | Laravel 13 (PHP): rotas, controllers, Actions, Models, migrations, testes Pest. **Todo comando PHP/Composer/Artisan roda aqui dentro.** |
-| `frontend/` | React 19 + Inertia 3 + Tailwind 4 (TypeScript) em `src/`. **Todo comando Node/npm roda aqui dentro.** O Vite publica o build em `backend/public/build`. |
-| `data/` | CSVs extraídos da planilha original — insumo da descoberta, não fixture de teste. |
-| `docs/` | `negocio.md` (regras de negócio e decisões), `eda.md` (análise exploratória) e `arquitetura.md` (mapa gerado do schema, não editar à mão). |
-| `scripts/` | Utilitários Python (`extrair_planilha.py`, `mapa_dependencias.py`), rodados com `uv run`. |
-| `.claude/hooks/`, `.github/workflows/` | Hooks do Claude Code a cada edição e CI (`composer ci`). Não há pre-commit. |
+## 1\. Visão Geral da Arquitetura &amp; Stack Tecnológica
 
-## Onde estão as regras
+* **Arquitetura Base**: Monolito Modular Elegante (Laravel 13 + Inertia v3 + React 19 + TypeScript).
+* **Infraestrutura &amp; Containerização**: Toda a aplicação e suas dependências são orquestradas via **Docker / Docker Compose** (`docker-compose`), isolando a aplicação web PHP, banco de dados PostgreSQL, Redis (para cache, locks e filas) e ambiente de testes de carga (Locust).
+* **Camada de Persistência**: PostgreSQL em container. O Laravel conecta-se diretamente ao banco via Eloquent (`DB_CONNECTION=pgsql`).
+* **Segurança e Autorização**: Centralizada rigorosamente na aplicação Laravel via **Laravel Policies**, **Gates** e **Form Requests**. A IA e componentes externos **nunca** devem ser tratados como fronteiras de segurança.
+* **Interface &amp; Realtime**: React 19 com TypeScript via Inertia v3\. Atualizações em tempo real do progresso de tarefas/agentes são transmitidas via WebSockets / Server-Sent Events (SSE) integrados ao ecossistema Laravel/Redis. PWA configurado no frontend React.
+* **Pagamentos &amp; Assinaturas**: Gerenciados via **Laravel Cashier (Stripe)** no backend PHP.
 
-As regras do projeto vivem no formato do Laravel Boost, que sobrevive às regenerações:
+---
 
-- **Guidelines** em `backend/.ai/guidelines/`: `arquitetura.md` (camadas do Deptrac, onde fica cada coisa, autorização só no Laravel), `banco.md` (Postgres em Docker, migrations como fonte, trava de escrita, Postgres de teste e dev), `qualidade.md` (metas, gates, teste primeiro) e `validacao.md` (Form Request, Data → TS, Zod).
-- **Skills** em `backend/.ai/skills/`: `construindo-feature` (fluxo ponta a ponta de uma feature) e `corrigindo-quality-gate` (como corrigir cada falha do gate sem afrouxar meta).
+## 2\. Capacitação Agêntica &amp; Laravel Boost (Agent-Ready Stack)
 
-O Boost compõe tudo isso em `backend/CLAUDE.md` e copia as skills para `backend/.claude/skills/` (a raiz tem `.claude/skills` como symlink para lá). **Nunca edite `backend/CLAUDE.md` nem `backend/.claude/skills/` à mão**: mude o arquivo em `backend/.ai/` e regenere com
+O ecossistema é projetado para ser **Agent-Ready**, maximizando a precisão do desenvolvimento assistido por IA (Claude Code e sub-agentes).
 
-```bash
-cd backend && php artisan boost:update --no-interaction
+### Configuração do Laravel Boost
+
+* **Pacote Obrigatório**: `laravel/boost` instalado como dependência de desenvolvimento (`composer require laravel/boost --dev` e `php artisan boost:install`).
+* **Base de Conhecimento Vetorizada**: Fornece mais de 17.000 documentações atualizadas e vetorizadas do ecossistema Laravel, permitindo que os agentes gerem código idiomaticamente correto e alinhado com a versão exata utilizada.
+* **Ferramental para Agentes**: Os agentes utilizam ferramentas do Boost para inspecionar schemas de banco, executar consultas de validação via Tinker, verificar pacotes ativos e analisar logs de execução.
+* **Diretrizes Customizadas de IA**: Regras de projeto e convenções específicas devem ser mantidas na pasta `.ai/guidelines/*` (arquivos `.md` ou `.blade.php`), estendendo automaticamente as orientações fornecidas ao Claude Code durante a execução.
+
+---
+
+## 3\. Padrões Arquiteturais Rigorosos &amp; CQRS
+
+Ao projetar qualquer módulo, feature ou workflow agêntico, aplique os **5 Níveis de Zoom** (Contexto Geral -&gt; Arquitetura -&gt; Componentes -&gt; Comportamento/Sequência -&gt; Contratos/Interfaces) combinados com o padrão rigoroso de **CQRS (Command Query Responsibility Segregation)**.
+
+```
+[ Frontend / Agente ]
+       │
+       ├─► [ QUERIES ] ────► Query Handlers / Read Services ──► Eloquent Read Models / DTOs (Com Cache &amp; Eager Loading)
+       │
+       └─► [ COMMANDS ] ───► Form Requests ──► Command Handlers / Laravel Jobs ──► Filas (Redis) ──► Mutação de Estado + Eventos
+
 ```
 
-(`boost.json` lista `agents: ["claude_code"]`, sem o que o `boost:update` recusa rodar.) Confira com `php artisan boost:list-skills`.
+### Regras do CQRS Rigoroso
 
-## Ambiente
+#### 1\. Camada de Comando (Commands / Escrita &amp; Mutações)
 
-- Node vem do **fnm**; `frontend/.node-version` fixa a 24. Nunca instalar Node pelo pacman.
-- Scripts do front rodam em `frontend/` via `vp` (vite-plus): `npm run dev`, `npm run build`, `npm run check`, `npm run types:check`, `npm run test`. O `composer gate` do backend chama esses scripts com `npm --prefix ../frontend`.
-- Ponte entre os dois: `composer types:generate` grava `frontend/src/types/generated.ts` (Data classes e enums do PHP) e o Wayfinder gera `frontend/src/actions` e `frontend/src/routes` a partir das rotas do backend.
-- Postgres em Docker (`backend/compose.yaml`): dev em `stally-pg-dev` (54330, usado pelo `backend/.env`, `composer db:dev:up`) e teste em `stally-pg-test` (54329, forçado pelo `phpunit.xml`, `composer db:test:up`).
-- Gate: `composer gate` (dia a dia, ~1-2 min); `composer ci` acrescenta cobertura (o que o GitHub Actions roda). Mutation (`composer test:mutate`) é manual. Não há hook Stop.
+* **Objetivo**: Qualquer operação que altere o estado do sistema (criação, edição, exclusão, disparo de pipelines de agentes) é tratada estritamente como um **Command**.
+* **Validação Rígida de Entrada**: Todo comando passa por um **Laravel Form Request** ou **Spatie Data DTO** com regras de validação determinísticas antes de qualquer execução.
+* **Execução Assíncrona via Filas**: Chamadas pesadas e fluxos de agentes **nunca** executam na requisição HTTP síncrona. O Controller responde imediatamente HTTP 202 Accepted com o ID da operação e dispara um **Laravel Job** na fila do Redis.
+* **Garantia de Idempotência**: Todo Command mutável exige uma chave de idempotência (ex: UUID de transação/job) para impedir execuções duplicadas ou cobranças indevidas.
+* **Tratamento de Falhas e Mensagens Mortas (DLQ)**: Configuração de **Dead Letter Queue (DLQ)** no Redis/Laravel Queues para isolar Commands ou outputs de agentes corrompidos sem travar a fila principal de processamento.
 
-## Banco
+#### 2\. Camada de Consulta (Queries / Leitura)
 
-Não há Supabase: produção será Postgres 17 em container na VPS (infra ainda não feita). O `backend/.env` aponta para o Postgres local de dev. Comandos que escrevem no banco (`migrate*`, `db:seed`, `db:wipe`, `schema:dump`, `db`, `tinker`) são recusados fora dos Postgres locais (54329/54330); a liberação `DB_LIBERAR_ESCRITA_REMOTA=true` é só para o deploy.
+* **Objetivo**: Operações de leitura e exibição de dados no frontend React/Inertia ou para contextos lidos por agentes.
+* **Proibição de Efeitos Colaterais**: Queries devem ser puras e **nunca** alterar o estado do banco de dados ou disparar eventos mutáveis.
+* **Otimização Rígida de Banco**:  
+  * **Eager Loading Obrigatório**: Proibido problema de N+1 (`Model::with(...)` deve ser usado explicitamente).
+  * **Uso de Índices**: Toda consulta de leitura deve ser suportada por índices no PostgreSQL.
+  * **Modelos/DTOs de Leitura**: Retorno estruturado em DTOs ou API Resources com tipagem TypeScript sincronizada.
+* **Proteção contra Cache Stampede**: Uso de locks de concorrência (`Cache::lock`) ao reidratar chaves de cache críticas de leitura.
 
-## Laravel Boost: deploy não é Laravel Cloud
+---
 
-O projeto não usa Laravel Cloud: `boost.json` tem `cloud: false`, o que evita a skill `deploying-to-cloud`. Mas o Boost injeta a seção `=== deployments rules ===` **incondicionalmente** a cada `boost:install`/`boost:update`; por isso `backend/config/boost.php` a exclui (`guidelines.exclude`, e `skills.exclude` para a skill, por garantia). Se a seção ou a skill reaparecerem após uma regeneração, remova-as de novo de `backend/CLAUDE.md`/`backend/.claude/skills` e confira aquela exclusão.
+## 4\. Quality Gates &amp; Métricas de Qualidade Obrigatórias
 
-## Laravel Boost com o front em outra pasta
+Nenhum código gerado por IA ou Pull Request pode ser mesclado sem passar rigorosamente pelos 5 Quality Gates:
 
-O Boost (via Roster) só procura pacotes JS e skills de terceiros dentro de `backend/`. Por isso `backend/package.json`, `backend/package-lock.json` e `backend/node_modules` são **symlinks** para `../frontend/`. Servem só para o `boost:update` detectar React, Inertia e Tailwind e copiar as skills deles; nunca rode `npm` dentro de `backend/`. Se as skills `inertia-react-development` ou `tailwindcss-development` sumirem numa regeneração, confira esses symlinks (e rode `npm install` em `frontend/`).
+1. **Estrutura de Dependência &amp; Mapeamento SaaS**:
 
-@backend/CLAUDE.md
+  * Mantenha a documentação atualizada em `docs/architecture.md` contendo o diagrama Mermaid de acoplamento dos módulos e a tabela de dependências.
+  * **Regra de Aceite**: Rejeite e mande refatorar qualquer código que introduza dependências circulares ou acoplamento indevido entre módulos.
+  * O sub-agente `doc-cycle-onboard` deve auditar o `git diff` e atualizar a pasta `docs/`.
+2. **Complexidade Ciclomática**:
+
+  * O código deve manter baixa complexidade ciclomática. Métodos e funções complexas demais devem ser refatorados em sub-rotinas limpas e coesas.
+3. **Cobertura de Testes (TDD)**:
+
+  * **Cobertura Mínima**: Exigida cobertura de testes automatizados de no mínimo **85%**.
+  * Não aceite Pull Requests sem a devida suíte de testes unitários e de integração.
+4. **Análise Estática &amp; Validação Arquitetural (Deptrac / Pest Arch)**:
+
+  * Valide as regras de dependência entre camadas:  
+    * Controllers chamam apenas Query Handlers, Command Handlers ou Form Requests.
+    * Commands executam mutações via Jobs de Fila; Queries acessam leitura otimizada.
+  * Executar análise via `vendor/bin/deptrac analyse`.
+5. **Testes de Carga (Locust via Docker)**:
+
+  * Valide os limites de requisições por segundo (RPS) e tempo de resposta utilizando o container Docker configurado com Locust (`dockerfile.locust` / `docker-compose` com `scripts/locustfile.py`).
+
+---
+
+## 5\. Estratégia de Testes (Evaluations &amp; TDD Agêntico)
+
+* **Testes Determinísticos**:  
+  * Valide a ordem de execução das ferramentas e sub-agentes no workflow.
+  * Valide schemas de dados rigorosos (Zod no TypeScript / Form Requests e Spatie Data no Laravel).
+* **Testes Probabilísticos (Evaluations de IA)**:  
+  * Suítes de testes automatizados (PHPUnit/Pest) para validar a precisão da resposta, adequação do tom de voz e ausência de alucinações quando um prompt ou regra de agente é alterado no repositório.
+
+---
+
+## 6\. Ferramental do Claude Code &amp; Comandos Úteis
+
+* **Workflows Dinâmicos (Ultra Code)**:  
+  * Para tarefas extensas de refatoração, auditoria ou criação de features completas (Migration + Model + Command/Query + Controller + Job + React), utilize a instrução `ultracode` ou configure `/effort ultracode`.
+  * Isso faz o Claude Code orquestrar sub-agentes em background com revisões adversariais sem estourar o contexto da sessão.
+* **Pesquisa Aprofundada**:  
+  * Utilize `/deep-research
