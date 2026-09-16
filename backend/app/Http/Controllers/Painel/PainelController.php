@@ -23,7 +23,7 @@ class PainelController extends Controller
         Gate::authorize('ver-painel');
 
         $user = $request->user() ?? abort(401);
-        $filtro = FiltroDoPainelData::doUsuario($user, $request->query('data'));
+        $filtro = FiltroDoPainelData::doUsuario($user, $request->string('data')->value() ?: null);
         $resumo = $resumoDoDia->handle($filtro);
 
         return Inertia::render('painel/index', [

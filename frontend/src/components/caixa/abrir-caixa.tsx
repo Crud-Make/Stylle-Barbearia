@@ -1,0 +1,46 @@
+import { Form } from '@inertiajs/react';
+import CaixaController from '@/actions/App/Http/Controllers/Caixa/CaixaController';
+import CampoDeDinheiro from '@/components/caixa/campo-de-dinheiro';
+import { Button } from '@/components/ui/button';
+
+/** Caixa de hoje ainda fechado: quem opera informa o fundo de troco e abre. */
+export default function AbrirCaixa({ podeOperar }: { podeOperar: boolean }) {
+    return (
+        <div className="bg-card flex max-w-xl flex-col gap-4 rounded-xl border p-6 shadow-sm">
+            <div className="flex flex-col gap-1">
+                <h3 className="font-semibold">
+                    O caixa de hoje ainda não foi aberto
+                </h3>
+                <p className="text-muted-foreground text-sm">
+                    {podeOperar
+                        ? 'Conte o dinheiro da gaveta e informe o fundo de troco para começar o dia.'
+                        : 'A atendente ou o dono abre o caixa no começo do dia.'}
+                </p>
+            </div>
+
+            {podeOperar && (
+                <Form
+                    {...CaixaController.store.form()}
+                    noValidate
+                    className="flex flex-col gap-4"
+                >
+                    {({ processing, errors }) => (
+                        <>
+                            <CampoDeDinheiro
+                                id="valor_abertura"
+                                rotulo="Fundo de troco"
+                                dica="Dinheiro que já está na gaveta. Pode ser zero."
+                                erro={errors.valor_abertura}
+                            />
+                            <div>
+                                <Button disabled={processing}>
+                                    Abrir caixa
+                                </Button>
+                            </div>
+                        </>
+                    )}
+                </Form>
+            )}
+        </div>
+    );
+}

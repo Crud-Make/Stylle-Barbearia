@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Data\Painel;
 
 use App\Models\User;
+use App\Support\Hoje;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\Hidden;
@@ -29,7 +30,7 @@ final class FiltroDoPainelData extends Data
         $profissional = $user->profissional;
 
         return new self(
-            data: self::diaValido($data) ?? CarbonImmutable::today('America/Sao_Paulo'),
+            data: self::diaValido($data) ?? Hoje::data(),
             profissionalId: $user->papel()?->value === 'barbeiro' ? $profissional?->id : null,
         );
     }

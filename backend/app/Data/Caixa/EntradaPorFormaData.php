@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Data\Caixa;
+
+use Spatie\LaravelData\Data;
+
+/**
+ * Quanto entrou no dia por forma de pagamento (pix, dinheiro, cartão), em centavos.
+ */
+final class EntradaPorFormaData extends Data
+{
+    public function __construct(
+        public string $forma,
+        public int $servicosCentavos,
+        public int $caixinhaCentavos,
+        public int $vendasCentavos,
+        public int $totalCentavos,
+    ) {}
+}

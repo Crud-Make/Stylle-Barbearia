@@ -21,4 +21,19 @@ final class Dinheiro
 
         return $negativo ? -$centavos : $centavos;
     }
+
+    /**
+     * Valor digitado na tela ("1.234,56", "150", "150,5", "R$ 30,00") como decimal do banco
+     * ("1234.56"). Devolve o texto como veio quando não reconhece, para a validação recusar.
+     */
+    public static function doTexto(string $texto): string
+    {
+        $limpo = trim(str_replace(['R$', ' '], '', $texto));
+
+        if (preg_match('/^\d{1,3}(\.\d{3})*(,\d{1,2})?$|^\d+(,\d{1,2})?$/', $limpo) === 1) {
+            return str_replace(['.', ','], ['', '.'], $limpo);
+        }
+
+        return $limpo;
+    }
 }

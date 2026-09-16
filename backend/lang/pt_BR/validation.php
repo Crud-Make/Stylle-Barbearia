@@ -60,6 +60,8 @@ return [
         'duracao_min' => 'duração',
         'telefone' => 'telefone',
         'observacao' => 'observação',
+        'valor_abertura' => 'valor de abertura',
+        'valor_contado' => 'dinheiro contado',
         'papel' => 'papel',
         'nivel' => 'nível',
         'periodo' => 'período',

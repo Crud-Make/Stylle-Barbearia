@@ -8,6 +8,16 @@ export type AtendimentoDoDiaData = {
 export type AuthData = {
     user: UserData | null;
 };
+export type CaixaDoDiaData = {
+    data: string;
+    caixa: SituacaoDoCaixaData | null;
+    atendimentos: number;
+    atendimentosDePlano: number;
+    entradas: EntradaPorFormaData[];
+    totalCentavos: number;
+    dinheiroEsperadoCentavos: number;
+    diferencaCentavos: number | null;
+};
 export type CartaoDoBarbeiroData = {
     id: string;
     nome: string;
@@ -47,6 +57,13 @@ export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<
     TKey,
     TValue
 >;
+export type EntradaPorFormaData = {
+    forma: string;
+    servicosCentavos: number;
+    caixinhaCentavos: number;
+    vendasCentavos: number;
+    totalCentavos: number;
+};
 export type FaixaComissaoData = {
     a_partir_de: number;
     percentual: string;
@@ -132,6 +149,17 @@ export type SharedPropsData = {
     name: string;
     auth: AuthData;
     sidebarOpen: boolean;
+};
+export type SituacaoDoCaixaData = {
+    id: string;
+    fechado: boolean;
+    abertoPor: string;
+    abertoAs: string;
+    valorAberturaCentavos: number;
+    fechadoPor: string | null;
+    fechadoAs: string | null;
+    valorContadoCentavos: number | null;
+    observacaoFechamento: string | null;
 };
 export type StatusAgendamento =
     | 'agendado'
