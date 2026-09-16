@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Cadastros\ClienteController;
+use App\Http\Controllers\Cadastros\JornadaController;
 use App\Http\Controllers\Cadastros\ProfissionalController;
 use App\Http\Controllers\Cadastros\ServicoController;
 use App\Models\Cliente;
@@ -33,4 +34,5 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('equipe', [ProfissionalController::class, 'store'])->name('profissionais.store');
     Route::get('equipe/{profissional}/editar', [ProfissionalController::class, 'edit'])->name('profissionais.edit')->can('update', 'profissional');
     Route::put('equipe/{profissional}', [ProfissionalController::class, 'update'])->name('profissionais.update');
+    Route::put('equipe/{profissional}/jornada', [JornadaController::class, 'update'])->name('profissionais.jornada');
 });

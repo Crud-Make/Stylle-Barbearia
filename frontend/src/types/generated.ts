@@ -76,6 +76,14 @@ export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<
     TKey,
     TValue
 >;
+export type DiaDeJornadaData = {
+    diaSemana: number;
+    trabalha: boolean;
+    inicio: string | null;
+    fim: string | null;
+    almocoInicio: string | null;
+    almocoFim: string | null;
+};
 export type EntradaPorFormaData = {
     forma: string;
     servicosCentavos: number;

@@ -9,6 +9,7 @@ use App\Data\ProfissionalData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Cadastros\SalvarProfissionalRequest;
 use App\Models\Profissional;
+use App\Queries\Cadastros\JornadaDoProfissionalQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -31,7 +32,7 @@ class ProfissionalController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('cadastros/profissionais/form', ['profissional' => null]);
+        return Inertia::render('cadastros/profissionais/form', ['profissional' => null, 'jornada' => null]);
     }
 
     public function store(SalvarProfissionalRequest $request, SalvarProfissional $salvarProfissional): RedirectResponse
@@ -43,9 +44,12 @@ class ProfissionalController extends Controller
         return to_route('profissionais.index');
     }
 
-    public function edit(Profissional $profissional): Response
+    public function edit(Profissional $profissional, JornadaDoProfissionalQuery $jornada): Response
     {
-        return Inertia::render('cadastros/profissionais/form', ['profissional' => ProfissionalData::fromModel($profissional)]);
+        return Inertia::render('cadastros/profissionais/form', [
+            'profissional' => ProfissionalData::fromModel($profissional),
+            'jornada' => $jornada->handle($profissional),
+        ]);
     }
 
     public function update(SalvarProfissionalRequest $request, Profissional $profissional, SalvarProfissional $salvarProfissional): RedirectResponse
