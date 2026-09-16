@@ -121,4 +121,9 @@ jobs:
       - name: Disparar deploy no Laravel Cloud
         env:
           DEPLOY_HOOK: ${{ secrets.LARAVEL_CLOUD_DEPLOY_HOOK }}
-        run: curl --fail-with-body --silent --show-error -X POST "${DEPLOY_HOOK}?commit_hash=${GITHUB_SHA}"
+        run: |
+          if [ -z "${DEPLOY_HOOK}" ]; then
+            echo "::warning::Secret LARAVEL_CLOUD_DEPLOY_HOOK não configurado; deploy não disparado."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error -X POST "${DEPLOY_HOOK}?commit_hash=${GITHUB_SHA}"

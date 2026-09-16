@@ -27,6 +27,8 @@ beforeEach(function () {
 
 it('marca um horário pela tela e mostra na agenda do dia', function () {
     $atendente = usuarioDaEquipe(Papel::Atendente);
+    // A atendente não corta: sem isso o nome aleatório dela pode vir antes de Eduardo na grade.
+    $atendente->profissional?->update(['faz_atendimento' => false]);
     $cliente = Cliente::factory()->create(['nome' => 'Rikelme']);
 
     $this->actingAs($atendente)->post(route('agenda.marcar'), [

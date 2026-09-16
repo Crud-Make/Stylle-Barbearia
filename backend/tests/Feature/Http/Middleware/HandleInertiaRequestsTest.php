@@ -12,7 +12,8 @@ use App\Models\User;
 it('shares only the public fields of the authenticated user', function () {
     $user = User::factory()->withTwoFactor()->create();
 
-    $response = $this->actingAs($user)->get(route('dashboard'));
+    // Tela aberta a qualquer usuário logado: o painel exige vínculo com um profissional (PainelPolicy).
+    $response = $this->actingAs($user)->get(route('profile.edit'));
 
     expect($response->inertiaProps('auth.user'))->toBe([
         'id' => $user->id,
