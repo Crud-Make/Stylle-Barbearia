@@ -1,21 +1,25 @@
 import { Head } from '@inertiajs/react';
 import CaixaController from '@/actions/App/Http/Controllers/Caixa/CaixaController';
 import AbrirCaixa from '@/components/caixa/abrir-caixa';
+import AtendimentosDeHoje from '@/components/caixa/atendimentos-de-hoje';
 import ConferenciaDoDinheiro from '@/components/caixa/conferencia-do-dinheiro';
 import EntradasDoDia from '@/components/caixa/entradas-do-dia';
 import FecharCaixa from '@/components/caixa/fechar-caixa';
+import RegistrarAtendimento from '@/components/caixa/registrar-atendimento';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { formatarDataPorExtenso } from '@/lib/formato';
-import type { CaixaDoDiaData } from '@/types';
+import type { CaixaDoDiaData, OpcoesDeAtendimentoData } from '@/types';
 
 /** Caixa de hoje: abertura com fundo de troco, entradas do dia e fechamento com conferência. */
 export default function Caixa({
     caixa,
     podeOperar,
+    opcoesDeAtendimento,
 }: {
     caixa: CaixaDoDiaData;
     podeOperar: boolean;
+    opcoesDeAtendimento: OpcoesDeAtendimentoData | null;
 }) {
     const situacao = caixa.caixa;
 
@@ -52,6 +56,15 @@ export default function Caixa({
                     <AbrirCaixa podeOperar={podeOperar} />
                 ) : (
                     <>
+                        {!situacao.fechado && opcoesDeAtendimento !== null && (
+                            <RegistrarAtendimento
+                                caixaId={situacao.id}
+                                opcoes={opcoesDeAtendimento}
+                            />
+                        )}
+                        <AtendimentosDeHoje
+                            atendimentos={caixa.atendimentosDeHoje}
+                        />
                         <EntradasDoDia caixa={caixa} />
                         <div className="grid gap-4 lg:grid-cols-2">
                             <ConferenciaDoDinheiro

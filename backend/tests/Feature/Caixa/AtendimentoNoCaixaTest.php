@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Enums\Papel;
+use App\Http\Controllers\Caixa\AtendimentoController;
+use App\Http\Requests\Caixa\RegistrarAtendimentoRequest;
+use App\Models\Atendimento;
+use App\Models\Caixa;
+use App\Models\Cliente;
+use App\Models\Profissional;
+use App\Models\Servico;
+use App\Policies\CaixaPolicy;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
+
+covers(AtendimentoController::class, RegistrarAtendimentoRequest::class, CaixaPolicy::class);
+
+beforeEach(fn () => $this->travelTo(CarbonImmutable::parse('2026-09-16 15:00:00', 'America/Sao_Paulo')));
+
+/**
+ * @return array<string, mixed>
+ */
+function lancamento(array $campos = []): array
+{
+    return [
+        'chave_idempotencia' => (string) Str::uuid(),
+        'profissional_id' => Profissional::factory()->create(['nome' => 'Eduardo', 'papel' => Papel::Barbeiro])->id,
+        'servicos' => [servicoDoLancamento('Corte militar', '30.00'), servicoDoLancamento('Barba', '15.00')],
+        'valor' => '30,00',
+        'forma_pagamento' => 'pix',
+        'caixinha' => '',
+        'cliente_id' => '',
+        ...$campos,
+    ];
+}
+
+function servicoDoLancamento(string $nome, string $preco): string
+{
+    return (Servico::query()->where('nome', $nome)->first() ?? Servico::factory()->create(['nome' => $nome, 'preco' => $preco]))->id;
+}
+
+it('registra o atendimento no caixa aberto e mostra na lista de hoje', function () {
+    $atendente = usuarioDaEquipe(Papel::Atendente);
+    $caixa = Caixa::factory()->create(['data' => '2026-09-16']);
+    $cliente = Cliente::factory()->create(['nome' => 'Ana']);
+
+    $this->actingAs($atendente)->post(route('caixa.atendimentos.store', $caixa), lancamento())->assertRedirect(route('caixa.index'));
+    $this->travel(5)->minutes();
+    $this->actingAs($atendente)->post(route('caixa.atendimentos.store', $caixa), lancamento(['cliente_id' => $cliente->id, 'valor' => '1.234,56', 'caixinha' => '5']))->assertSessionHasNoErrors();
+
+    expect(Atendimento::query()->sum('valor'))->toEqual('1264.56');
+
+    $this->actingAs($atendente)->get(route('caixa.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('opcoesDeAtendimento.barbeiros')
+            ->has('caixa.atendimentosDeHoje', 2)
+            ->where('caixa.atendimentosDeHoje.1.servicos', 'Barba + Corte militar')
+            ->where('caixa.atendimentosDeHoje.1.cliente', 'Sem cadastro')
+            ->where('caixa.atendimentosDeHoje.1.valorCentavos', 3000)
+            ->where('caixa.atendimentosDeHoje.1.formaPagamento', 'pix')
+            ->where('caixa.atendimentosDeHoje.1.barbeiro', 'Eduardo'));
+});
+
+it('só deixa dono e atendente lançarem no caixa de hoje ainda aberto', function () {
+    $hoje = Caixa::factory()->create(['data' => '2026-09-16']);
+
+    $this->actingAs(usuarioDaEquipe(Papel::Barbeiro))->post(route('caixa.atendimentos.store', $hoje), lancamento())->assertForbidden();
+    $this->actingAs(usuarioDaEquipe(Papel::Barbeiro))->get(route('caixa.index'))->assertInertia(fn (Assert $page) => $page->where('opcoesDeAtendimento', null));
+    $this->actingAs(usuarioDaEquipe(Papel::Dono))->post(route('caixa.atendimentos.store', Caixa::factory()->create(['data' => '2026-09-15'])), lancamento())->assertForbidden();
+    $this->actingAs(usuarioDaEquipe(Papel::Dono))->post(route('caixa.atendimentos.store', Caixa::factory()->fechado()->create(['data' => '2026-09-14'])), lancamento())->assertForbidden();
+
+    expect(Atendimento::query()->count())->toBe(0);
+});
+
+it('recusa lançamento sem serviço, com valor inválido ou barbeiro inativo', function () {
+    $caixa = Caixa::factory()->create(['data' => '2026-09-16']);
+
+    $this->actingAs(usuarioDaEquipe(Papel::Dono))
+        ->post(route('caixa.atendimentos.store', $caixa), lancamento([
+            'servicos' => [],
+            'valor' => 'trinta',
+            'forma_pagamento' => 'cheque',
+            'profissional_id' => Profissional::factory()->create(['ativo' => false])->id,
+        ]))
+        ->assertSessionHasErrors(['servicos', 'valor', 'forma_pagamento', 'profissional_id']);
+});

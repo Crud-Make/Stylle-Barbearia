@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Queries\Caixa;
 
+use App\Data\Caixa\AtendimentoDoCaixaData;
 use App\Data\Caixa\CaixaDoDiaData;
 use App\Data\Caixa\EntradaPorFormaData;
 use App\Data\Caixa\SituacaoDoCaixaData;
@@ -21,7 +22,8 @@ use stdClass;
 
 /**
  * Caixa do dia: situação da abertura/fechamento, entradas por forma de pagamento e a conferência
- * do dinheiro (fundo de troco + tudo que entrou em dinheiro). Três consultas, sem gravar nada.
+ * do dinheiro (fundo de troco + tudo que entrou em dinheiro) e a lista dos atendimentos lançados.
+ * Quatro consultas, sem gravar nada.
  *
  * Índices usados: caixas.data (unique), atendimentos_data_idx, vendas_data_idx.
  */
@@ -47,6 +49,7 @@ final class CaixaDoDiaQuery
             totalCentavos: array_sum(array_map(fn (EntradaPorFormaData $entrada): int => $entrada->totalCentavos, $entradas)),
             dinheiroEsperadoCentavos: $esperado,
             diferencaCentavos: $caixa?->valor_contado === null ? null : Dinheiro::centavos($caixa->valor_contado) - $esperado,
+            atendimentosDeHoje: $this->atendimentosDeHoje($data),
         );
     }
 
@@ -102,5 +105,36 @@ final class CaixaDoDiaQuery
             valorContadoCentavos: $caixa->valor_contado === null ? null : Dinheiro::centavos($caixa->valor_contado),
             observacaoFechamento: $caixa->observacao_fechamento,
         );
+    }
+
+    /**
+     * Atendimentos do dia, do mais recente ao mais antigo, com os serviços juntos numa coluna
+     * ("Barba + Corte militar") por string_agg: uma consulta, sem N+1.
+     *
+     * @return array<int, AtendimentoDoCaixaData>
+     */
+    private function atendimentosDeHoje(string $data): array
+    {
+        return Atendimento::query()
+            ->toBase()
+            ->select(['atendimentos.id', 'atendimentos.hora', 'atendimentos.valor', 'atendimentos.caixinha', 'atendimentos.forma_pagamento'])
+            ->selectRaw('profissionais.nome as barbeiro, clientes.nome as cliente')
+            ->selectRaw("(select string_agg(servicos.nome, ' + ' order by servicos.categoria, servicos.nome) from atendimento_servicos join servicos on servicos.id = atendimento_servicos.servico_id where atendimento_servicos.atendimento_id = atendimentos.id) as servicos")
+            ->join('profissionais', 'profissionais.id', '=', 'atendimentos.profissional_id')
+            ->leftJoin('clientes', 'clientes.id', '=', 'atendimentos.cliente_id')
+            ->where('atendimentos.data', $data)
+            ->orderByRaw('atendimentos.hora desc nulls last, atendimentos.criado_em desc')
+            ->get()
+            ->map(fn (stdClass $linha): AtendimentoDoCaixaData => new AtendimentoDoCaixaData(
+                id: Coluna::texto($linha->id),
+                hora: $linha->hora === null ? null : substr(Coluna::texto($linha->hora), 0, 5),
+                barbeiro: Coluna::texto($linha->barbeiro),
+                servicos: Coluna::textoOuNulo($linha->servicos) ?? '—',
+                cliente: Coluna::textoOuNulo($linha->cliente) ?? 'Sem cadastro',
+                formaPagamento: Coluna::textoOuNulo($linha->forma_pagamento),
+                valorCentavos: Dinheiro::centavos(Coluna::texto($linha->valor)),
+                caixinhaCentavos: Dinheiro::centavos(Coluna::texto($linha->caixinha)),
+            ))
+            ->all();
     }
 }

@@ -7,9 +7,11 @@ namespace App\Policies;
 use App\Enums\Papel;
 use App\Models\Caixa;
 use App\Models\User;
+use App\Support\Hoje;
 
 /**
- * Caixa: a equipe ativa vê; dono e atendente abrem e fecham. Caixa fechado não fecha de novo.
+ * Caixa: a equipe ativa vê; dono e atendente abrem, fecham e lançam atendimentos. Caixa fechado não
+ * fecha de novo, e só o caixa de hoje ainda aberto recebe lançamento.
  */
 final class CaixaPolicy
 {
@@ -26,5 +28,10 @@ final class CaixaPolicy
     public function fechar(User $user, Caixa $caixa): bool
     {
         return $this->abrir($user) && ! $caixa->estaFechado();
+    }
+
+    public function lancar(User $user, Caixa $caixa): bool
+    {
+        return $this->abrir($user) && ! $caixa->estaFechado() && $caixa->data->toDateString() === Hoje::data()->toDateString();
     }
 }

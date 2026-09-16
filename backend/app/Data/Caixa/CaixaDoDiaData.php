@@ -7,12 +7,14 @@ namespace App\Data\Caixa;
 use Spatie\LaravelData\Data;
 
 /**
- * Tela do caixa: situação (null antes da abertura), entradas do dia e a conferência do dinheiro.
+ * Tela do caixa: situação (null antes da abertura), entradas do dia, conferência do dinheiro e a
+ * lista dos atendimentos lançados hoje.
  */
 final class CaixaDoDiaData extends Data
 {
     /**
      * @param  array<int, EntradaPorFormaData>  $entradas
+     * @param  array<int, AtendimentoDoCaixaData>  $atendimentosDeHoje
      */
     public function __construct(
         public string $data,
@@ -23,5 +25,6 @@ final class CaixaDoDiaData extends Data
         public int $totalCentavos,
         public int $dinheiroEsperadoCentavos,
         public ?int $diferencaCentavos,
+        public array $atendimentosDeHoje,
     ) {}
 }

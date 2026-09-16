@@ -11,6 +11,7 @@ use App\Http\Requests\Caixa\AbrirCaixaRequest;
 use App\Http\Requests\Caixa\FecharCaixaRequest;
 use App\Models\Caixa;
 use App\Queries\Caixa\CaixaDoDiaQuery;
+use App\Queries\Caixa\OpcoesDeAtendimentoQuery;
 use App\Support\Hoje;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,11 +23,15 @@ use Inertia\Response;
  */
 class CaixaController extends Controller
 {
-    public function index(Request $request, CaixaDoDiaQuery $caixaDoDia): Response
+    public function index(Request $request, CaixaDoDiaQuery $caixaDoDia, OpcoesDeAtendimentoQuery $opcoesDeAtendimento): Response
     {
+        $caixa = $caixaDoDia->handle(Hoje::data());
+        $podeOperar = $request->user()?->can('abrir', Caixa::class) === true;
+
         return Inertia::render('caixa/index', [
-            'caixa' => $caixaDoDia->handle(Hoje::data()),
-            'podeOperar' => $request->user()?->can('abrir', Caixa::class) === true,
+            'caixa' => $caixa,
+            'podeOperar' => $podeOperar,
+            'opcoesDeAtendimento' => $podeOperar && $caixa->caixa !== null && ! $caixa->caixa->fechado ? $opcoesDeAtendimento->handle() : null,
         ]);
     }
 

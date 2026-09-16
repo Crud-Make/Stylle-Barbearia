@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Data\Caixa;
+
+use App\Enums\FormaPagamento;
+
+/**
+ * Entrada de RegistrarAtendimento, já validada: valores em decimal ("30.00") e os serviços na
+ * ordem em que foram escolhidos.
+ */
+final readonly class RegistrarAtendimentoData
+{
+    /**
+     * @param  list<string>  $servicoIds
+     */
+    public function __construct(
+        public string $chaveIdempotencia,
+        public string $profissionalId,
+        public array $servicoIds,
+        public string $valor,
+        public FormaPagamento $formaPagamento,
+        public string $caixinha,
+        public ?string $clienteId,
+        public ?string $observacao,
+    ) {}
+}
