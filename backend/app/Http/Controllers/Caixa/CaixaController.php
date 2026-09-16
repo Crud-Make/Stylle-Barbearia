@@ -6,10 +6,12 @@ namespace App\Http\Controllers\Caixa;
 
 use App\Actions\Caixa\AbrirCaixa;
 use App\Actions\Caixa\FecharCaixa;
+use App\Data\Caixa\ProfissionalDoValeData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Caixa\AbrirCaixaRequest;
 use App\Http\Requests\Caixa\FecharCaixaRequest;
 use App\Models\Caixa;
+use App\Models\Profissional;
 use App\Queries\Caixa\CaixaDoDiaQuery;
 use App\Support\Hoje;
 use Illuminate\Http\RedirectResponse;
@@ -18,15 +20,18 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Caixa de hoje: mostra, abre e fecha. A permissão vem da CaixaPolicy.
+ * Caixa de hoje: mostra, abre e fecha (as saídas ficam no SaidaController). A permissão vem da CaixaPolicy.
  */
 class CaixaController extends Controller
 {
     public function index(Request $request, CaixaDoDiaQuery $caixaDoDia): Response
     {
+        $podeOperar = $request->user()?->can('abrir', Caixa::class) === true;
+
         return Inertia::render('caixa/index', [
             'caixa' => $caixaDoDia->handle(Hoje::data()),
-            'podeOperar' => $request->user()?->can('abrir', Caixa::class) === true,
+            'podeOperar' => $podeOperar,
+            'profissionais' => $podeOperar ? ProfissionalDoValeData::collect(Profissional::paraVale()->get()) : [],
         ]);
     }
 

@@ -6,10 +6,12 @@ namespace App\Queries\Caixa;
 
 use App\Data\Caixa\CaixaDoDiaData;
 use App\Data\Caixa\EntradaPorFormaData;
+use App\Data\Caixa\SaidaDoCaixaData;
 use App\Data\Caixa\SituacaoDoCaixaData;
 use App\Enums\FormaPagamento;
 use App\Models\Atendimento;
 use App\Models\Caixa;
+use App\Models\Despesa;
 use App\Models\Venda;
 use App\Support\Coluna;
 use App\Support\Dinheiro;
@@ -20,31 +22,43 @@ use Illuminate\Support\Collection;
 use stdClass;
 
 /**
- * Caixa do dia: situação da abertura/fechamento, entradas por forma de pagamento e a conferência
- * do dinheiro (fundo de troco + tudo que entrou em dinheiro). Três consultas, sem gravar nada.
+ * Caixa do dia: situação da abertura/fechamento, entradas por forma de pagamento, saídas e a
+ * conferência do dinheiro (fundo de troco + entradas em dinheiro − saídas em dinheiro). No
+ * máximo quatro consultas, sem gravar nada.
  *
- * Índices usados: caixas.data (unique), atendimentos_data_idx, vendas_data_idx.
+ * Índices usados: caixas.data (unique), atendimentos_data_idx, vendas_data_idx, despesas_caixa_id_idx.
  */
 final class CaixaDoDiaQuery
 {
     public function handle(CarbonImmutable $dia): CaixaDoDiaData
     {
         $data = $dia->toDateString();
-        $caixa = Caixa::query()->doDia($dia)->with(['abertoPor:id,name', 'fechadoPor:id,name'])->first();
+        $caixa = Caixa::query()->doDia($dia)
+            ->withAggregate('abertoPor as aberto_por_nome', 'name')
+            ->withAggregate('fechadoPor as fechado_por_nome', 'name')
+            ->first();
         $atendimentos = $this->somasPorForma(Atendimento::query()->toBase()->where('data', $data)->selectRaw('coalesce(sum(valor), 0) as valor, coalesce(sum(caixinha), 0) as caixinha'));
         $vendas = $this->somasPorForma(Venda::query()->toBase()->where('data', $data)->selectRaw('coalesce(sum(valor_total), 0) as valor, 0 as caixinha'));
+        $saidas = $caixa === null ? [] : $this->saidas($caixa);
 
         $entradas = array_map(fn (FormaPagamento $forma): EntradaPorFormaData => $this->entrada($forma, $atendimentos, $vendas), FormaPagamento::cases());
         $dinheiro = $entradas[array_search(FormaPagamento::Dinheiro, FormaPagamento::cases(), true)]->totalCentavos;
-        $esperado = ($caixa === null ? 0 : Dinheiro::centavos($caixa->valor_abertura)) + $dinheiro;
+        $total = array_sum(array_map(fn (EntradaPorFormaData $entrada): int => $entrada->totalCentavos, $entradas));
+        $totalSaidas = $this->somaDasSaidas($saidas);
+        $saidasEmDinheiro = $this->somaDasSaidas(array_filter($saidas, fn (SaidaDoCaixaData $saida): bool => $saida->forma === FormaPagamento::Dinheiro));
+        $esperado = ($caixa === null ? 0 : Dinheiro::centavos($caixa->valor_abertura)) + $dinheiro - $saidasEmDinheiro;
 
         return new CaixaDoDiaData(
             data: $data,
             caixa: $caixa === null ? null : $this->situacao($caixa),
-            atendimentos: $atendimentos->reduce(fn (int $total, array $soma): int => $total + $soma['quantidade'], 0),
+            atendimentos: $atendimentos->reduce(fn (int $soma, array $forma): int => $soma + $forma['quantidade'], 0),
             atendimentosDePlano: $atendimentos->get('')['quantidade'] ?? 0,
             entradas: $entradas,
-            totalCentavos: array_sum(array_map(fn (EntradaPorFormaData $entrada): int => $entrada->totalCentavos, $entradas)),
+            totalCentavos: $total,
+            saidas: $saidas,
+            totalSaidasCentavos: $totalSaidas,
+            saidasEmDinheiroCentavos: $saidasEmDinheiro,
+            saldoDoDiaCentavos: $total - $totalSaidas,
             dinheiroEsperadoCentavos: $esperado,
             diferencaCentavos: $caixa?->valor_contado === null ? null : Dinheiro::centavos($caixa->valor_contado) - $esperado,
         );
@@ -89,15 +103,47 @@ final class CaixaDoDiaQuery
         );
     }
 
+    /**
+     * Saídas registradas no caixa, na ordem em que foram lançadas, com o nome de quem recebeu o vale.
+     *
+     * @return array<int, SaidaDoCaixaData>
+     */
+    private function saidas(Caixa $caixa): array
+    {
+        return Despesa::query()
+            ->where('caixa_id', $caixa->id)
+            ->withAggregate('profissional as profissional_nome', 'nome')
+            ->orderBy('criado_em')
+            ->get()
+            ->map(fn (Despesa $saida): SaidaDoCaixaData => new SaidaDoCaixaData(
+                id: $saida->id,
+                hora: $saida->criado_em?->setTimezone(Hoje::FUSO)->format('H:i') ?? '',
+                descricao: $saida->descricao ?? '',
+                categoria: $saida->categoria,
+                forma: $saida->forma_pagamento,
+                valorCentavos: Dinheiro::centavos($saida->valor),
+                profissional: Coluna::textoOuNulo($saida->getAttribute('profissional_nome')),
+            ))
+            ->all();
+    }
+
+    /**
+     * @param  array<int, SaidaDoCaixaData>  $saidas
+     */
+    private function somaDasSaidas(array $saidas): int
+    {
+        return array_sum(array_map(fn (SaidaDoCaixaData $saida): int => $saida->valorCentavos, $saidas));
+    }
+
     private function situacao(Caixa $caixa): SituacaoDoCaixaData
     {
         return new SituacaoDoCaixaData(
             id: $caixa->id,
             fechado: $caixa->estaFechado(),
-            abertoPor: $caixa->abertoPor->name ?? '',
+            abertoPor: Coluna::texto($caixa->getAttribute('aberto_por_nome')),
             abertoAs: $caixa->aberto_em->setTimezone(Hoje::FUSO)->format('H:i'),
             valorAberturaCentavos: Dinheiro::centavos($caixa->valor_abertura),
-            fechadoPor: $caixa->fechadoPor?->name,
+            fechadoPor: Coluna::textoOuNulo($caixa->getAttribute('fechado_por_nome')),
             fechadoAs: $caixa->fechado_em?->setTimezone(Hoje::FUSO)->format('H:i'),
             valorContadoCentavos: $caixa->valor_contado === null ? null : Dinheiro::centavos($caixa->valor_contado),
             observacaoFechamento: $caixa->observacao_fechamento,

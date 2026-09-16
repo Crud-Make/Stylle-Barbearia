@@ -1,4 +1,10 @@
-import type { CategoriaServico, FormaPagamento, Papel, Periodo } from '@/types';
+import type {
+    CategoriaDespesa,
+    CategoriaServico,
+    FormaPagamento,
+    Papel,
+    Periodo,
+} from '@/types';
 
 const reais = new Intl.NumberFormat('pt-BR', {
     style: 'currency',
@@ -65,4 +71,11 @@ export const nomesDeFormaPagamento: Record<FormaPagamento, string> = {
     pix: 'Pix',
     dinheiro: 'Dinheiro',
     cartao: 'Cartão',
+};
+
+export const nomesDeCategoriaDespesa: Record<CategoriaDespesa, string> = {
+    contas: 'Contas',
+    produtos: 'Produtos',
+    vale: 'Vale',
+    outros: 'Outros',
 };
