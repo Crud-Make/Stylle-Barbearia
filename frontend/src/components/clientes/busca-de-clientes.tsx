@@ -22,7 +22,7 @@ export default function BuscaDeClientes({ busca }: { busca: string }) {
                     defaultValue={busca}
                     placeholder="Buscar por nome ou telefone"
                     aria-label="Buscar por nome ou telefone"
-                    className="h-11 pr-11 pl-10 text-base md:text-sm"
+                    className="h-11 pr-11 pl-10 text-base md:text-sm [&::-webkit-search-cancel-button]:hidden"
                 />
                 {busca !== '' && (
                     <Link

@@ -55,6 +55,24 @@ it('shows how many visits each client had and how long since the last one', func
             ->where('clientes.data.1.diasSemVisita', null));
 });
 
+it('counts a visit made today as zero days away, even late at night in São Paulo', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-09-16 23:30', 'America/Sao_Paulo'));
+    $cliente = Cliente::factory()->create();
+    Atendimento::factory()->for($cliente)->create(['data' => '2026-09-16']);
+
+    $this->actingAs(usuarioDaEquipe(Papel::Atendente))
+        ->get(route('clientes.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('clientes.data.0.ultimaVisita', '2026-09-16')
+            ->where('clientes.data.0.diasSemVisita', 0));
+});
+
+it('lets the owner manage clients', function () {
+    $this->actingAs(usuarioDaEquipe(Papel::Dono))
+        ->get(route('clientes.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('podeGerenciar', true));
+});
+
 it('treats like wildcards in the search as plain text', function () {
     Cliente::factory()->create(['nome' => 'Ana']);
 
