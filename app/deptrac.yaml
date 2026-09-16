@@ -1,0 +1,139 @@
+# Camadas da aplicação e quem pode depender de quem. Roda com `composer arch:layers`.
+#
+# - Toda classe de app/ precisa cair numa camada: `deptrac debug:unassigned` (no mesmo script)
+#   falha se aparecer namespace novo sem decisão aqui.
+# - Sem baseline e sem skip_violations: violação se corrige no código.
+# - Dependência de camada para ela mesma é sempre permitida (uma Action pode chamar outra).
+# - Classes de vendor só contam quando caem numa camada daqui (Http). O resto do framework
+#   (Eloquent, Validation, Support...) é livre para todas.
+# - Funções globais de HTTP (request(), redirect(), abort()...) o Deptrac não enxerga em vendor;
+#   quem as barra é tests/Arch/CamadasTest.php.
+deptrac:
+    paths:
+        - ./app
+
+    cache_file: ./storage/framework/cache/deptrac.cache
+
+    layers:
+        # --- Entrada HTTP ----------------------------------------------------------------------
+        - name: Controller
+          collectors:
+              - type: classNameRegex
+                value: '#^App\\Http\\Controllers\\#'
+        - name: Request
+          collectors:
+              - type: classNameRegex
+                value: '#^App\\Http\\Requests\\#'
+        - name: Middleware
+          collectors:
+              - type: classNameRegex
+                value: '#^App\\Http\\Middleware\\#'
+
+        # --- Domínio ---------------------------------------------------------------------------
+        # Casos de uso (agenda, atendimentos, caixa, comissões, planos, fiado): um por classe,
+        # em App\Actions\<Contexto>\<Verbo><Coisa>. Concentram a regra de negócio.
+        - name: Action
+          collectors:
+              - type: classNameRegex
+                value: '#^App\\Actions\\(?!Fortify\\)#'
+        # Contratos do Fortify (starter kit): implementam interfaces dele, não são casos de uso.
+        - name: FortifyAction
+          collectors:
+              - type: classNameRegex
+                value: '#^App\\Actions\\Fortify\\#'
+        # DTOs do spatie/laravel-data: entrada das Actions e props tipadas para o front.
+        - name: Data
+          collectors:
+              - type: classNameRegex
+                value: '#^App\\Data\\#'
+        - name: Model
+          collectors:
+              - type: classNameRegex
+                value: '#^App\\Models\\#'
+        - name: Policy
+          collectors:
+              - type: classNameRegex
+                value: '#^App\\Policies\\#'
+        - name: Enum
+          collectors:
+              - type: classNameRegex
+                value: '#^App\\Enums\\#'
+        # Exceções de regra de negócio (ex.: horário ocupado, plano esgotado).
+        - name: Exception
+          collectors:
+              - type: classNameRegex
+                value: '#^App\\Exceptions\\#'
+        # Regras de validação reutilizáveis (Illuminate\Contracts\Validation\ValidationRule).
+        - name: Rule
+          collectors:
+              - type: classNameRegex
+                value: '#^App\\Rules\\#'
+
+        # --- Suporte e infraestrutura ----------------------------------------------------------
+        - name: Concern
+          collectors:
+              - type: classNameRegex
+                value: '#^App\\Concerns\\#'
+        # Utilitários sem dependência da aplicação (formatação de dinheiro, datas...).
+        - name: Support
+          collectors:
+              - type: classNameRegex
+                value: '#^App\\Support\\#'
+        - name: Console
+          collectors:
+              - type: classNameRegex
+                value: '#^App\\Console\\#'
+        - name: Provider
+          collectors:
+              - type: classNameRegex
+                value: '#^App\\Providers\\#'
+
+        # --- Vendor: o que é HTTP ------------------------------------------------------------------
+        - name: Http
+          collectors:
+              - type: classNameRegex
+                value: '#^(Illuminate\\(Http|Routing|Session|Cookie|Foundation\\Http)|Symfony\\Component\\Http(Foundation|Kernel)|Inertia|Laravel\\Wayfinder)\\#'
+              - type: classNameRegex
+                value: '#^Illuminate\\Support\\Facades\\(Request|Response|Redirect|Route|Session|Cookie|URL)$#'
+              - type: classNameRegex
+                value: '#^Illuminate\\Contracts\\(Routing|Session|Cookie)\\#'
+
+    ruleset:
+        # Controller fino: valida (Request), autoriza, delega (Action) e responde.
+        # Model entra só para route model binding e leitura.
+        Controller: [Request, Action, Data, Model, Enum, Support, Http]
+        Request: [Concern, Rule, Data, Model, Enum, Support, Http]
+        Middleware: [Data, Model, Enum, Support, Http]
+
+        # Domínio não conhece HTTP nem a camada de entrada.
+        Action: [Data, Model, Enum, Exception, Support]
+        FortifyAction: [Concern, Model, Support]
+        Data: [Model, Enum, Support]
+        Model: [Data, Enum, Support]
+        Policy: [Model, Enum, Support]
+        Enum: []
+        Exception: [Enum, Support]
+        Rule: [Model, Enum, Support]
+
+        Concern: [Rule, Model, Enum, Support]
+        Support: []
+        Console: [Action, Data, Model, Enum, Support]
+        # Providers ligam tudo: registram Actions do Fortify, views Inertia, rate limiters.
+        Provider:
+            [
+                Controller,
+                Request,
+                Middleware,
+                Action,
+                FortifyAction,
+                Data,
+                Model,
+                Policy,
+                Enum,
+                Exception,
+                Rule,
+                Concern,
+                Support,
+                Console,
+                Http,
+            ]

@@ -11,21 +11,60 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
         </testsuite>
+        <testsuite name="Arch">
+            <directory>tests/Arch</directory>
+        </testsuite>
     </testsuites>
+    <!-- "Domínio": o que as metas de cobertura (composer test:coverage, 90%) e de mutação
+         (composer test:mutate, 80%) medem. Pasta que ainda não existe entra vazia; arquivo novo em
+         qualquer uma delas entra sozinho. Http e Concerns entram: Form Requests, controllers e regras
+         de validação de feature têm meta como o resto.
+         Fora: Providers e Console (ligação do framework) e só os arquivos do starter kit listados
+         abaixo, cobertos pelos testes de Auth/Settings mas sem meta. A lista é fechada:
+         tests/Arch/ValvulasDeEscapeTest.php falha se ela ganhar item ou se o <include> perder pasta,
+         e confere que a opção ignore do composer test:mutate repete a lista. -->
     <source>
         <include>
-            <directory>app</directory>
+            <directory>app/Actions</directory>
+            <directory>app/Concerns</directory>
+            <directory>app/Data</directory>
+            <directory>app/Enums</directory>
+            <directory>app/Exceptions</directory>
+            <directory>app/Http</directory>
+            <directory>app/Models</directory>
+            <directory>app/Policies</directory>
+            <directory>app/Rules</directory>
+            <directory>app/Support</directory>
         </include>
+        <exclude>
+            <directory>app/Actions/Fortify</directory>
+            <file>app/Concerns/PasswordValidationRules.php</file>
+            <file>app/Concerns/ProfileValidationRules.php</file>
+            <file>app/Http/Controllers/Controller.php</file>
+            <file>app/Http/Controllers/Settings/ProfileController.php</file>
+            <file>app/Http/Controllers/Settings/SecurityController.php</file>
+            <file>app/Http/Middleware/HandleAppearance.php</file>
+            <file>app/Http/Middleware/HandleInertiaRequests.php</file>
+            <file>app/Http/Requests/Settings/PasswordUpdateRequest.php</file>
+            <file>app/Http/Requests/Settings/ProfileDeleteRequest.php</file>
+            <file>app/Http/Requests/Settings/ProfileUpdateRequest.php</file>
+            <file>app/Http/Requests/Settings/TwoFactorAuthenticationRequest.php</file>
+            <file>app/Models/User.php</file>
+        </exclude>
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <!-- Caminho de cache de config que nunca é gerado: com bootstrap/cache/config.php presente o
+             Laravel ignoraria as variáveis abaixo (inclusive o DB_URL forçado). -->
+        <env name="APP_CONFIG_CACHE" value="bootstrap/cache/config.phpunit-nunca-gerar.php" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
-        <env name="DB_CONNECTION" value="sqlite"/>
-        <env name="DB_DATABASE" value=":memory:"/>
-        <env name="DB_URL" value=""/>
+        <!-- Postgres local de teste (compose.yaml). "force" impede que um DB_URL do shell ou do .env
+             leve os testes ao banco de produção. -->
+        <env name="DB_CONNECTION" value="pgsql" force="true"/>
+        <env name="DB_URL" value="postgresql://postgres:postgres@127.0.0.1:54329/stally_test?sslmode=disable" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

@@ -1,99 +1,129 @@
 <?php
 
-namespace Tests\Feature\Settings;
+declare(strict_types=1);
 
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
 
-class ProfileUpdateTest extends TestCase
-{
-    use RefreshDatabase;
+test('profile page is displayed', function () {
+    $user = User::factory()->create();
 
-    public function test_profile_page_is_displayed()
-    {
-        $user = User::factory()->create();
+    $response = $this
+        ->actingAs($user)
+        ->get(route('profile.edit'));
 
-        $response = $this
-            ->actingAs($user)
-            ->get(route('profile.edit'));
+    $response->assertOk();
+});
 
-        $response->assertOk();
-    }
+test('profile information can be updated', function () {
+    $user = User::factory()->create();
 
-    public function test_profile_information_can_be_updated()
-    {
-        $user = User::factory()->create();
+    $response = $this
+        ->actingAs($user)
+        ->patch(route('profile.update'), [
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+        ]);
 
-        $response = $this
-            ->actingAs($user)
-            ->patch(route('profile.update'), [
-                'name' => 'Test User',
-                'email' => 'test@example.com',
-            ]);
+    $response
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('profile.edit'));
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect(route('profile.edit'));
+    $user->refresh();
 
-        $user->refresh();
+    expect($user->name)->toBe('Test User');
+    expect($user->email)->toBe('test@example.com');
+    expect($user->email_verified_at)->toBeNull();
+});
 
-        $this->assertSame('Test User', $user->name);
-        $this->assertSame('test@example.com', $user->email);
-        $this->assertNull($user->email_verified_at);
-    }
+test('email verification status is unchanged when the email address is unchanged', function () {
+    $user = User::factory()->create();
 
-    public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged()
-    {
-        $user = User::factory()->create();
+    $response = $this
+        ->actingAs($user)
+        ->patch(route('profile.update'), [
+            'name' => 'Test User',
+            'email' => $user->email,
+        ]);
 
-        $response = $this
-            ->actingAs($user)
-            ->patch(route('profile.update'), [
-                'name' => 'Test User',
-                'email' => $user->email,
-            ]);
+    $response
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('profile.edit'));
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect(route('profile.edit'));
+    expect($user->refresh()->email_verified_at)->not->toBeNull();
+});
 
-        $this->assertNotNull($user->refresh()->email_verified_at);
-    }
+// As mensagens são o contrato espelhado pelo schema Zod do front
+// (resources/js/schemas/settings/profile.ts): mudou aqui, muda lá.
+test('profile information is rejected with the messages mirrored by the front-end schema', function (array $input, array $errors) {
+    $user = User::factory()->create();
 
-    public function test_user_can_delete_their_account()
-    {
-        $user = User::factory()->create();
+    $response = $this
+        ->actingAs($user)
+        ->from(route('profile.edit'))
+        ->patch(route('profile.update'), $input);
 
-        $response = $this
-            ->actingAs($user)
-            ->delete(route('profile.destroy'), [
-                'password' => 'password',
-            ]);
+    $response
+        ->assertSessionHasErrors($errors)
+        ->assertRedirect(route('profile.edit'));
+})->with([
+    'blank fields' => [
+        ['name' => '   ', 'email' => ''],
+        ['name' => 'The name field is required.', 'email' => 'The email field is required.'],
+    ],
+    'too long' => [
+        ['name' => str_repeat('a', 256), 'email' => str_repeat('a', 250).'@b.com'],
+        [
+            'name' => 'The name field must not be greater than 255 characters.',
+            'email' => 'The email field must not be greater than 255 characters.',
+        ],
+    ],
+    'malformed email' => [
+        ['name' => 'Stally', 'email' => 'stallys.com.br'],
+        ['email' => 'The email field must be a valid email address.'],
+    ],
+]);
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect(route('home'));
+test('profile email already used by another account is rejected by the server only', function () {
+    $other = User::factory()->create();
+    $user = User::factory()->create();
 
-        $this->assertGuest();
-        $this->assertNull($user->fresh());
-    }
+    $this
+        ->actingAs($user)
+        ->from(route('profile.edit'))
+        ->patch(route('profile.update'), ['name' => 'Stally', 'email' => $other->email])
+        ->assertSessionHasErrors(['email' => 'The email has already been taken.']);
+});
 
-    public function test_correct_password_must_be_provided_to_delete_account()
-    {
-        $user = User::factory()->create();
+test('user can delete their account', function () {
+    $user = User::factory()->create();
 
-        $response = $this
-            ->actingAs($user)
-            ->from(route('profile.edit'))
-            ->delete(route('profile.destroy'), [
-                'password' => 'wrong-password',
-            ]);
+    $response = $this
+        ->actingAs($user)
+        ->delete(route('profile.destroy'), [
+            'password' => 'password',
+        ]);
 
-        $response
-            ->assertSessionHasErrors('password')
-            ->assertRedirect(route('profile.edit'));
+    $response
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('home'));
 
-        $this->assertNotNull($user->fresh());
-    }
-}
+    $this->assertGuest();
+    expect($user->fresh())->toBeNull();
+});
+
+test('correct password must be provided to delete account', function () {
+    $user = User::factory()->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->from(route('profile.edit'))
+        ->delete(route('profile.destroy'), [
+            'password' => 'wrong-password',
+        ]);
+
+    $response
+        ->assertSessionHasErrors('password')
+        ->assertRedirect(route('profile.edit'));
+
+    expect($user->fresh())->not->toBeNull();
+});

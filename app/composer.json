@@ -15,9 +15,11 @@
         "laravel/fortify": "^1.37.2",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
-        "laravel/wayfinder": "^0.1.14"
+        "laravel/wayfinder": "^0.1.14",
+        "spatie/laravel-data": "^4.23"
     },
     "require-dev": {
+        "deptrac/deptrac": "^4.7",
         "fakerphp/faker": "^1.24",
         "larastan/larastan": "^3.9",
         "laravel/boost": "^2.8",
@@ -27,7 +29,10 @@
         "laravel/sail": "^1.53",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.9.3",
-        "phpunit/phpunit": "^12.5.23"
+        "pestphp/pest": "^4.7",
+        "pestphp/pest-plugin-laravel": "^4.1",
+        "spatie/laravel-typescript-transformer": "^3.3",
+        "tomasvotruba/cognitive-complexity": "^1.2"
     },
     "autoload": {
         "psr-4": {
@@ -43,10 +48,14 @@
     },
     "scripts": {
         "setup": [
+            "git config core.hooksPath .githooks",
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan key:generate",
-            "@php artisan migrate --force",
+            "@db:test:up",
+            "@putenv DB_CONNECTION=pgsql",
+            "@putenv DB_URL=postgresql://postgres:postgres@127.0.0.1:54329/stally_test?sslmode=disable",
+            "@php artisan migrate --force --no-interaction",
             "npm install",
             "npm run build"
         ],
@@ -54,26 +63,87 @@
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"
         ],
+        "db:test:up": [
+            "bash -c 'if (exec 3<>/dev/tcp/127.0.0.1/54329) 2>/dev/null; then echo \"Postgres de teste já responde em 127.0.0.1:54329.\"; else docker compose up -d --wait stally-pg-test; fi'"
+        ],
+        "db:test:down": [
+            "docker compose stop stally-pg-test",
+            "docker compose rm -f stally-pg-test"
+        ],
+        "db:dev:up": [
+            "bash -c 'if (exec 3<>/dev/tcp/127.0.0.1/54330) 2>/dev/null; then echo \"Postgres de dev já responde em 127.0.0.1:54330.\"; else docker compose up -d --wait stally-pg-dev; fi'"
+        ],
+        "db:schema": [
+            "@php artisan config:clear --ansi",
+            "@db:test:up",
+            "@putenv DB_CONNECTION=pgsql",
+            "@putenv DB_URL=postgresql://postgres:postgres@127.0.0.1:54329/stally_test?sslmode=disable",
+            "@php artisan migrate:fresh --force --no-interaction",
+            "bash -o pipefail -c \"docker run --rm --network host -e PGPASSWORD=postgres postgres:17 pg_dump -h 127.0.0.1 -p 54329 -U postgres -d stally_test --schema-only --no-owner --no-privileges --restrict-key=estrutura | grep -vE '^-- Dumped (from|by) ' > database/schema/estrutura.sql\""
+        ],
+        "db:schema:check": [
+            "bash -c 'versionado=$(mktemp) && cp database/schema/estrutura.sql \"$versionado\" && status=0; composer db:schema --quiet || { status=1; echo \"falha ao gerar o snapshot do schema.\" >&2; }; diff -u \"$versionado\" database/schema/estrutura.sql || { status=1; echo \"database/schema/estrutura.sql desatualizado: rode composer db:schema, depois uv run scripts/mapa_dependencias.py na raiz, e versione o resultado.\" >&2; }; cp \"$versionado\" database/schema/estrutura.sql; rm -f \"$versionado\"; exit $status'"
+        ],
+        "docs:mapa:check": [
+            "uv run ../scripts/mapa_dependencias.py --conferir"
+        ],
         "lint": [
             "pint --parallel"
         ],
         "lint:check": [
             "pint --parallel --test"
         ],
-        "ci:check": [
-            "Composer\\Config::disableProcessTimeout",
-            "npm run check",
-            "npm run types:check",
-            "@test"
-        ],
         "types:check": [
             "phpstan analyse --memory-limit=512M"
         ],
+        "types:generate": [
+            "@php artisan typescript:transform --ansi",
+            "node_modules/.bin/vp fmt resources/js/types/generated.ts"
+        ],
+        "types:generate:check": [
+            "bash -c 'versionado=$(mktemp) && cp resources/js/types/generated.ts \"$versionado\" && status=0; composer types:generate --quiet || { status=1; echo \"falha ao gerar os tipos.\" >&2; }; diff -u \"$versionado\" resources/js/types/generated.ts || { status=1; echo \"resources/js/types/generated.ts desatualizado: rode composer types:generate e versione o resultado.\" >&2; }; cp \"$versionado\" resources/js/types/generated.ts; rm -f \"$versionado\"; exit $status'"
+        ],
+        "arch:layers": [
+            "deptrac analyse --no-progress",
+            "deptrac debug:unassigned"
+        ],
         "test": [
+            "@php artisan config:clear --ansi",
+            "@db:test:up",
+            "pest --parallel"
+        ],
+        "test:coverage": [
+            "Composer\\Config::disableProcessTimeout",
+            "@putenv XDEBUG_MODE=coverage",
+            "@php artisan config:clear --ansi",
+            "@db:test:up",
+            "bash -c 'pest --coverage --min=90 --parallel --coverage-clover=storage/framework/testing/cobertura.xml || { echo \"test:coverage FALHOU (exit $?): suíte vermelha ou cobertura do domínio abaixo de 90%. Vale o exit code, não o \\\"result\\\" do JSON do Pest.\" >&2; exit 1; }'",
+            "@php tests/cobertura-por-arquivo.php storage/framework/testing/cobertura.xml 90 app/Actions app/Policies app/Rules"
+        ],
+        "test:mutate": [
+            "Composer\\Config::disableProcessTimeout",
+            "@putenv XDEBUG_MODE=coverage",
+            "@php artisan config:clear --ansi",
+            "@db:test:up",
+            "bash -c 'pest --mutate --everything --covered-only --parallel --min=80 --ignore=app/Actions/Fortify,app/Concerns/PasswordValidationRules.php,app/Concerns/ProfileValidationRules.php,app/Http/Controllers/Controller.php,app/Http/Controllers/Settings/ProfileController.php,app/Http/Controllers/Settings/SecurityController.php,app/Http/Middleware/HandleAppearance.php,app/Http/Middleware/HandleInertiaRequests.php,app/Http/Requests/Settings/PasswordUpdateRequest.php,app/Http/Requests/Settings/ProfileDeleteRequest.php,app/Http/Requests/Settings/ProfileUpdateRequest.php,app/Http/Requests/Settings/TwoFactorAuthenticationRequest.php,app/Models/User.php || { echo \"test:mutate FALHOU (exit $?): nota de mutação abaixo de 80% ou suíte vermelha. Vale o exit code, não o \\\"result\\\" do JSON do Pest.\" >&2; exit 1; }'"
+        ],
+        "gate": [
+            "Composer\\Config::disableProcessTimeout",
             "@php artisan config:clear --ansi",
             "@lint:check",
             "@types:check",
-            "@php artisan test"
+            "@arch:layers",
+            "@types:generate:check",
+            "@test",
+            "@php artisan wayfinder:generate --with-form --ansi",
+            "npm run check",
+            "npm run types:check",
+            "npm run test"
+        ],
+        "ci": [
+            "Composer\\Config::disableProcessTimeout",
+            "@gate",
+            "@test:coverage"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
@@ -86,9 +156,7 @@
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
         ],
         "post-create-project-cmd": [
-            "@php artisan key:generate --ansi",
-            "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
-            "@php artisan migrate --graceful --ansi"
+            "@php artisan key:generate --ansi"
         ],
         "pre-package-uninstall": [
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
@@ -98,8 +166,7 @@
         "laravel": {
             "dont-discover": [],
             "installer": {
-                "post-create-project": [
-                ]
+                "post-create-project": []
             }
         }
     },
@@ -113,5 +180,23 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "scripts-descriptions": {
+        "db:test:up": "Sobe o Postgres local de teste (compose.yaml, porta 54329); não faz nada se a porta já responde (service do CI).",
+        "db:test:down": "Derruba só o Postgres local de teste; os dados vivem em tmpfs e somem.",
+        "db:schema": "Roda migrate:fresh no Postgres local e grava o snapshot em database/schema/estrutura.sql.",
+        "db:schema:check": "Manual (fora do gate): falha se database/schema/estrutura.sql estiver defasado em relação às migrations.",
+        "docs:mapa:check": "Manual (fora do gate): falha se docs/arquitetura.md estiver defasado em relação ao snapshot do schema.",
+        "types:check": "PHPStan nível 9 com complexidade cognitiva (método ≤ 8, classe ≤ 30), sem baseline.",
+        "types:generate": "Gera resources/js/types/generated.ts a partir das Data classes (app/Data) e enums (app/Enums).",
+        "types:generate:check": "Falha se resources/js/types/generated.ts estiver defasado em relação ao PHP; não altera o arquivo.",
+        "arch:layers": "Deptrac: 0 violações entre camadas e nenhuma classe de app/ fora de camada.",
+        "test:coverage": "Pest em paralelo com cobertura (Xdebug) do domínio (phpunit.xml <source>): falha abaixo de 90% no total ou em qualquer arquivo de app/Actions, app/Policies e app/Rules.",
+        "test:mutate": "Manual (fora do gate e do CI): mutation testing do domínio, só linhas executadas; falha com score abaixo de 80%.",
+        "setup": "Instala dependências, ativa os hooks do git (.githooks), prepara o .env e migra o Postgres local de teste (nunca o banco do .env).",
+        "test": "Pest em paralelo contra o Postgres local de teste (phpunit.xml força a conexão).",
+        "gate": "Gate do dia a dia (~1-2 min): Pint, PHPStan, Deptrac, tipos TS gerados, Pest em Postgres, Wayfinder, vp check, tsc e Vitest.",
+        "ci": "O que o GitHub Actions roda: gate + cobertura ≥ 90% (Xdebug). Mutation (test:mutate) é manual.",
+        "db:dev:up": "Sobe o Postgres local de dev (compose.yaml, porta 54330, dados persistentes) usado pelo app/.env."
+    }
 }
