@@ -18,6 +18,14 @@ export default function AbrirCaixa({ podeOperar }: { podeOperar: boolean }) {
                 </p>
             </div>
 
+            <p className="bg-muted text-muted-foreground rounded-md px-3 py-2 text-sm">
+                Depois de abrir aparecem no topo:{' '}
+                <strong className="text-foreground">
+                    Registrar atendimento
+                </strong>{' '}
+                e <strong className="text-foreground">Registrar saída</strong>.
+            </p>
+
             {podeOperar && (
                 <Form
                     {...CaixaController.store.form()}
