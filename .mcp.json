@@ -3,7 +3,7 @@
     "laravel-boost": {
       "command": "php",
       "args": [
-        "app/artisan",
+        "backend/artisan",
         "boost:mcp"
       ]
     }

@@ -1,0 +1,7 @@
+/node_modules
+# Gerados pelo Wayfinder a partir das rotas do backend
+/src/actions
+/src/routes
+/src/wayfinder
+.DS_Store
+npm-debug.log

@@ -12,7 +12,7 @@ updates:
           - "*"
 
   - package-ecosystem: "composer"
-    directory: "/app"
+    directory: "/backend"
     schedule:
       interval: "weekly"
     cooldown:
@@ -23,7 +23,7 @@ updates:
           - "*"
 
   - package-ecosystem: "npm"
-    directory: "/app"
+    directory: "/frontend"
     schedule:
       interval: "weekly"
     cooldown:

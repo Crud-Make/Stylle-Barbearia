@@ -6,7 +6,7 @@ Postgres limpo. Mudou migration: rode `composer db:schema` em `app/` e depois
 `uv run scripts/mapa_dependencias.py` na raiz. `--conferir` falha se este arquivo estiver defasado.
 
 <!-- inicio:mapa-gerado -->
-Gerado por `scripts/mapa_dependencias.py` a partir de `app/database/schema/estrutura.sql`. Não editar à mão.
+Gerado por `scripts/mapa_dependencias.py` a partir de `backend/database/schema/estrutura.sql`. Não editar à mão.
 
 **32 tabelas** · **3 views** · **29 dependências** (média de 0.9 por tabela).
 

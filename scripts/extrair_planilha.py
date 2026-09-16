@@ -6,7 +6,7 @@
 
 Gera:
   data/*.csv                             dados limpos, um arquivo por tabela (e os agregados que não viram tabela)
-  app/database/seeders/planilha.json     carga inicial lida pelo PlanilhaSeeder, no schema das migrations do Laravel
+  backend/database/seeders/planilha.json     carga inicial lida pelo PlanilhaSeeder, no schema das migrations do Laravel
 
 Uso: uv run scripts/extrair_planilha.py
 """
@@ -25,7 +25,7 @@ import openpyxl
 RAIZ = Path(__file__).resolve().parent.parent
 PLANILHA = RAIZ / "PLANILHA(1).xlsx"
 DATA = RAIZ / "data"
-SEED = RAIZ / "app" / "database" / "seeders" / "planilha.json"
+SEED = RAIZ / "backend" / "database" / "seeders" / "planilha.json"
 
 # A planilha não traz datas nos atendimentos, na agenda nem nas vendas semanais.
 # Semana corrente deduzida: o Luan tem segunda a quarta preenchidas, as avaliações

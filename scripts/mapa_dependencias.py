@@ -4,7 +4,7 @@
 # ///
 """Mede o acoplamento entre as partes do sistema e reescreve o mapa em docs/arquitetura.md.
 
-A fonte é o snapshot app/database/schema/estrutura.sql, que `composer db:schema`
+A fonte é o snapshot backend/database/schema/estrutura.sql, que `composer db:schema`
 gera com pg_dump depois de rodar as migrations do Laravel num Postgres limpo: as
 chaves estrangeiras são as arestas do grafo de dependências. Nada aqui é escrito à
 mão, para que o mapa não descole do schema.
@@ -20,7 +20,7 @@ E por camada, contando só as arestas que cruzam a fronteira, que são as que
 dizem o quanto uma parte do sistema depende de outra.
 
 Uso: uv run scripts/mapa_dependencias.py [--conferir]
-(regere o snapshot antes, com `composer db:schema` dentro de app/, se mudou migration)
+(regere o snapshot antes, com `composer db:schema` dentro de backend/, se mudou migration)
 """
 
 import argparse
@@ -30,7 +30,7 @@ from functools import cache
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-SNAPSHOT = RAIZ / "app" / "database" / "schema" / "estrutura.sql"
+SNAPSHOT = RAIZ / "backend" / "database" / "schema" / "estrutura.sql"
 DOC = RAIZ / "docs" / "arquitetura.md"
 
 INICIO = "<!-- inicio:mapa-gerado -->"
@@ -309,7 +309,7 @@ def secao_views(views, externas) -> str:
 def gerar(tabelas, views, externas, conexoes) -> str:
     arestas = sum(len(a) for a in tabelas.values())
     cabecalho = (
-        "Gerado por `scripts/mapa_dependencias.py` a partir de `app/database/schema/estrutura.sql`. "
+        "Gerado por `scripts/mapa_dependencias.py` a partir de `backend/database/schema/estrutura.sql`. "
         "Não editar à mão.\n\n"
         f"**{len(tabelas)} tabelas** · **{len(views)} views** · **{arestas} dependências** "
         f"(média de {arestas / len(tabelas):.1f} por tabela)."

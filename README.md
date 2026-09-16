@@ -8,24 +8,25 @@ A pasta e o repositório usam `Stylle` por herança; o nome oficial do negócio,
 
 | Caminho | O que é |
 |---|---|
-| `app/` | A aplicação: Laravel 13 + Inertia 3/React 19 + Tailwind 4. Todo comando de PHP e Node roda aqui dentro. |
+| `backend/` | Laravel 13 (PHP): rotas, controllers, Actions, Models, migrations e testes. Comandos PHP/Composer rodam aqui. |
+| `frontend/` | React 19 + Inertia 3 + Tailwind 4 (TypeScript) em `src/`. Comandos Node/npm rodam aqui. |
 | `data/` | CSVs extraídos da planilha — insumo da descoberta. |
 | `docs/` | `negocio.md` (descoberta, decisões e MVP), `eda.md` (análise exploratória da planilha) e `arquitetura.md` (mapa de dependências gerado do schema). |
 | `scripts/` | Utilitários Python (`extrair_planilha.py`, `mapa_dependencias.py`), rodados com `uv run`. |
 
-Regras de arquitetura, banco, qualidade e validação: `app/.ai/guidelines/`. Fluxos para agentes (construir feature, corrigir o gate): `app/.ai/skills/`.
+Regras de arquitetura, banco, qualidade e validação: `backend/.ai/guidelines/`. Fluxos para agentes (construir feature, corrigir o gate): `backend/.ai/skills/`.
 
 ## Pré-requisitos
 
 - PHP 8.5 com `pdo_pgsql` e Xdebug (só para cobertura), Composer.
-- Node 24 pelo [fnm](https://github.com/Schniz/fnm) (`app/.node-version`).
+- Node 24 pelo [fnm](https://github.com/Schniz/fnm) (`frontend/.node-version`).
 - Docker, para o Postgres local.
 - [uv](https://docs.astral.sh/uv/), para os scripts Python.
 
 ## Instalar
 
 ```bash
-cd app
+cd backend
 composer setup   # hooks do git, composer/npm install, .env, key:generate e migrate no Postgres local (Docker)
 ```
 
@@ -33,10 +34,10 @@ O `composer setup` migra só o Postgres local de teste. Para o de dev: `composer
 
 ## Postgres local
 
-Dois Postgres 17 em Docker (`app/compose.yaml`):
+Dois Postgres 17 em Docker (`backend/compose.yaml`):
 
 ```bash
-composer db:dev:up      # stally-pg-dev em 127.0.0.1:54330 (banco stally_dev, dados persistentes) — é o do app/.env
+composer db:dev:up      # stally-pg-dev em 127.0.0.1:54330 (banco stally_dev, dados persistentes) — é o do backend/.env
 composer db:test:up     # stally-pg-test em 127.0.0.1:54329 (banco stally_test, tmpfs) — forçado pelo phpunit.xml
 composer db:test:down   # derruba só o de teste
 ```
@@ -45,7 +46,7 @@ Rodar a aplicação:
 
 ```bash
 php artisan migrate:fresh --seed   # schema + carga da planilha (PlanilhaSeeder) no banco de dev
-composer dev                       # servidor, fila, logs e Vite juntos
+composer dev                       # php artisan serve + Vite do frontend/ juntos
 ```
 
 ## Testar
@@ -55,7 +56,7 @@ composer test                            # Pest em paralelo (sobe o Postgres loc
 php artisan test --compact --filter=Nome # um teste só
 composer test:coverage                   # cobertura do domínio, mínimo 90% (e 90% por arquivo em Actions, Policies e Rules)
 composer test:mutate                     # mutation testing do domínio, mínimo 80% (manual)
-npm run test                             # Vitest (schemas Zod)
+cd ../frontend && npm run test           # Vitest (schemas Zod e utilitários)
 ```
 
 O `phpunit.xml` força a conexão do Postgres local: os testes nunca usam o banco do `.env`.
@@ -70,21 +71,21 @@ composer ci     # gate + cobertura ≥ 90% (o que o GitHub Actions roda)
 
 Onde roda:
 
-1. Pre-commit do git (`.githooks/pre-commit`): Pint e `vp check` nos arquivos staged, Deptrac e PHPStan no projeto.
+1. Hooks do Claude Code (`.claude/hooks/`): conferem cada arquivo logo depois de editado.
 2. GitHub Actions (`.github/workflows/gate.yml`): `composer ci` com PHP 8.5, Xdebug e `postgres:17`.
 
 Manuais, fora do gate: `composer test:mutate` (mutation ≥ 80%), `composer db:schema:check` e `composer docs:mapa:check`.
 
 ## Schema
 
-As migrations do Laravel (`app/database/migrations`) são a fonte da verdade. Mudou migration, regere o snapshot e o mapa de dependências e versione os dois:
+As migrations do Laravel (`backend/database/migrations`) são a fonte da verdade. Mudou migration, regere o snapshot e o mapa de dependências e versione os dois:
 
 ```bash
-cd app && composer db:schema                     # migrate:fresh no Postgres local + pg_dump em database/schema/estrutura.sql
+cd backend && composer db:schema                     # migrate:fresh no Postgres local + pg_dump em database/schema/estrutura.sql
 cd .. && uv run scripts/mapa_dependencias.py     # reescreve docs/arquitetura.md (--conferir só verifica)
 ```
 
-O snapshot é o detector de drift: diff nele num PR é mudança de schema. Tipos TypeScript das Data classes e enums: `composer types:generate` (grava `app/resources/js/types/generated.ts`).
+O snapshot é o detector de drift: diff nele num PR é mudança de schema. Tipos TypeScript das Data classes e enums: `composer types:generate` (grava `frontend/src/types/generated.ts`).
 
 ## Produção
 
@@ -102,7 +103,7 @@ DB_LIBERAR_ESCRITA_REMOTA=true php artisan migrate --force
 uv run scripts/extrair_planilha.py
 ```
 
-O script confere os totais extraídos com as fórmulas da planilha e imprime a conferência, reescrevendo `data/*.csv` e `app/database/seeders/planilha.json` (lido pelo `PlanilhaSeeder`).
+O script confere os totais extraídos com as fórmulas da planilha e imprime a conferência, reescrevendo `data/*.csv` e `backend/database/seeders/planilha.json` (lido pelo `PlanilhaSeeder`).
 
 ## MCP
 
