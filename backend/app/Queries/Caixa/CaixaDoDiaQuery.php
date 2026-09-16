@@ -20,6 +20,7 @@ use App\Support\Hoje;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
@@ -48,6 +49,9 @@ final class CaixaDoDiaQuery
         $totalSaidas = $this->somaDasSaidas($saidas);
         $saidasEmDinheiro = $this->somaDasSaidas(array_filter($saidas, fn (SaidaDoCaixaData $saida): bool => $saida->forma === FormaPagamento::Dinheiro));
         $esperado = ($caixa === null ? 0 : Dinheiro::centavos($caixa->valor_abertura)) + $dinheiro - $saidasEmDinheiro;
+        $faturamento = array_sum(array_map(fn (EntradaPorFormaData $entrada): int => $entrada->servicosCentavos + $entrada->vendasCentavos, $entradas));
+        $pagos = $atendimentos->reduce(fn (int $soma, array $forma): int => $soma + $forma['quantidade'], 0) - ($atendimentos->get('')['quantidade'] ?? 0);
+        $comissoes = $this->comissoes($dia);
 
         return new CaixaDoDiaData(
             data: $data,
@@ -63,7 +67,53 @@ final class CaixaDoDiaQuery
             dinheiroEsperadoCentavos: $esperado,
             diferencaCentavos: $caixa?->valor_contado === null ? null : Dinheiro::centavos($caixa->valor_contado) - $esperado,
             atendimentosDeHoje: $this->atendimentosDeHoje($data),
+            faturamentoCentavos: $faturamento,
+            ticketMedioCentavos: $pagos > 0 ? intdiv($faturamento, $pagos) : null,
+            comissoesCentavos: $comissoes,
+            lucroCentavos: $faturamento - $comissoes - $totalSaidas,
         );
+    }
+
+    /**
+     * Comissão do dia em centavos: serviços pela faixa que cada barbeiro alcança no período da
+     * regra dele (semana ou mês, contando até o dia), mais a comissão gravada em cada venda.
+     * Corte de plano (sem forma de pagamento) não gera comissão. Uma consulta.
+     */
+    private function comissoes(CarbonImmutable $dia): int
+    {
+        $linha = DB::selectOne(<<<'SQL'
+            with producao as (
+              select
+                a.profissional_id,
+                count(*) filter (
+                  where a.data >= date_trunc(case when r.periodo = 'mensal' then 'month' else 'week' end, cast(:dia1 as date))::date
+                ) as atendimentos_do_periodo,
+                coalesce(sum(a.valor) filter (where a.data = cast(:dia2 as date) and a.forma_pagamento is not null), 0) as servicos_do_dia
+              from atendimentos a
+              join regras_comissao r on r.profissional_id = a.profissional_id
+              where a.data between cast(:inicio as date) and cast(:dia3 as date)
+              group by a.profissional_id, r.periodo
+            )
+            select
+              coalesce((
+                select sum(round(p.servicos_do_dia * f.percentual / 100, 2))
+                from producao p
+                join lateral (
+                  select fx.percentual from regras_comissao_faixas fx
+                  where fx.profissional_id = p.profissional_id and fx.a_partir_de <= p.atendimentos_do_periodo
+                  order by fx.a_partir_de desc limit 1
+                ) f on true
+              ), 0)
+              + coalesce((select sum(v.comissao_valor) from vendas v where v.data = cast(:dia4 as date)), 0) as comissao
+            SQL, [
+            'dia1' => $dia->toDateString(),
+            'dia2' => $dia->toDateString(),
+            'dia3' => $dia->toDateString(),
+            'dia4' => $dia->toDateString(),
+            'inicio' => min($dia->startOfMonth(), $dia->startOfWeek(CarbonImmutable::MONDAY))->toDateString(),
+        ]);
+
+        return Dinheiro::centavos(Coluna::texto($linha instanceof stdClass ? $linha->comissao : '0'));
     }
 
     /**

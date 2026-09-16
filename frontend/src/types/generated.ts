@@ -39,6 +39,10 @@ export type CaixaDoDiaData = {
     dinheiroEsperadoCentavos: number;
     diferencaCentavos: number | null;
     atendimentosDeHoje: AtendimentoDoCaixaData[];
+    faturamentoCentavos: number;
+    ticketMedioCentavos: number | null;
+    comissoesCentavos: number | null;
+    lucroCentavos: number | null;
 };
 export type CartaoDoBarbeiroData = {
     id: string;

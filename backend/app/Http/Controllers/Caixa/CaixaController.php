@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Caixa;
 use App\Actions\Caixa\AbrirCaixa;
 use App\Actions\Caixa\FecharCaixa;
 use App\Data\Caixa\ProfissionalDoValeData;
+use App\Enums\Papel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Caixa\AbrirCaixaRequest;
 use App\Http\Requests\Caixa\FecharCaixaRequest;
@@ -34,7 +35,7 @@ class CaixaController extends Controller
         $podeLancar = $podeOperar && $caixa->caixa !== null && ! $caixa->caixa->fechado;
 
         return Inertia::render('caixa/index', [
-            'caixa' => $caixa,
+            'caixa' => $request->user()?->papel() === Papel::Dono ? $caixa : $caixa->semLucro(),
             'podeOperar' => $podeOperar,
             'profissionais' => $podeOperar ? ProfissionalDoValeData::collect(Profissional::paraVale()->get()) : [],
             'opcoesDeAtendimento' => $podeLancar ? $opcoesDeAtendimento->handle() : null,

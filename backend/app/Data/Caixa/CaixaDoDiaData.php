@@ -31,5 +31,21 @@ final class CaixaDoDiaData extends Data
         public int $dinheiroEsperadoCentavos,
         public ?int $diferencaCentavos,
         public array $atendimentosDeHoje,
+        public int $faturamentoCentavos = 0,
+        public ?int $ticketMedioCentavos = null,
+        public ?int $comissoesCentavos = null,
+        public ?int $lucroCentavos = null,
     ) {}
+
+    /**
+     * Cópia sem comissões e lucro, para quem não é dono (financeiro consolidado é só dele).
+     */
+    public function semLucro(): self
+    {
+        $copia = clone $this;
+        $copia->comissoesCentavos = null;
+        $copia->lucroCentavos = null;
+
+        return $copia;
+    }
 }

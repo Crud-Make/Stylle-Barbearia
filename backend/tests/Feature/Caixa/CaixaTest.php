@@ -5,10 +5,13 @@ declare(strict_types=1);
 use App\Enums\CategoriaDespesa;
 use App\Enums\FormaPagamento;
 use App\Enums\Papel;
+use App\Enums\Periodo;
 use App\Models\Atendimento;
 use App\Models\Caixa;
 use App\Models\Despesa;
 use App\Models\Profissional;
+use App\Models\RegraComissao;
+use App\Models\RegraComissaoFaixa;
 use App\Models\User;
 use App\Models\Venda;
 use App\Queries\Caixa\CaixaDoDiaQuery;
@@ -88,7 +91,7 @@ it('registra saídas e desconta só as pagas em dinheiro do que deveria ter na g
     DB::flushQueryLog();
     DB::enableQueryLog();
     $dia = app(CaixaDoDiaQuery::class)->handle(CarbonImmutable::parse('2026-09-16'));
-    expect(count(DB::getQueryLog()))->toBeLessThanOrEqual(5) // caixa, entradas, vendas, saídas e atendimentos de hoje
+    expect(count(DB::getQueryLog()))->toBeLessThanOrEqual(6) // caixa, entradas, vendas, saídas, atendimentos de hoje e comissões
         ->and($dia->saidas)->toHaveCount(2)
         ->and($dia->saidas[0]->profissional)->toBe('Neto')
         ->and($dia->saidas[1]->categoria)->toBe(CategoriaDespesa::Contas);
@@ -139,4 +142,41 @@ it('recusa valor zero ou ilegível e ignora profissional fora do vale', function
         ->valor->toBe('1234.56')
         ->profissional_id->toBeNull()
         ->descontar_da_comissao->toBeFalse();
+});
+
+it('mostra faturamento, ticket médio e lucro ao dono, com a comissão pela faixa de cada barbeiro', function () {
+    $eduardo = Profissional::factory()->create(['nome' => 'Eduardo', 'papel' => Papel::Barbeiro]);
+    RegraComissao::factory()->for($eduardo, 'profissional')->create(['periodo' => Periodo::Semanal]);
+    RegraComissaoFaixa::factory()->create(['profissional_id' => $eduardo->id, 'a_partir_de' => 0, 'percentual' => '50.00']);
+    RegraComissaoFaixa::factory()->create(['profissional_id' => $eduardo->id, 'a_partir_de' => 3, 'percentual' => '60.00']);
+    $luan = Profissional::factory()->dono()->create(['nome' => 'Luan']);
+    $dono = User::factory()->create();
+    $luan->update(['user_id' => $dono->id]);
+    $caixa = Caixa::factory()->create(['data' => '2026-09-16', 'aberto_por' => $dono->id]);
+
+    // Segunda e terça: 2 atendimentos do Eduardo, que somados aos 2 de hoje passam da faixa de 3 (60%).
+    Atendimento::factory()->for($eduardo, 'profissional')->create(['data' => '2026-09-14', 'valor' => '30.00', 'forma_pagamento' => FormaPagamento::Pix]);
+    Atendimento::factory()->for($eduardo, 'profissional')->create(['data' => '2026-09-15', 'valor' => '30.00', 'forma_pagamento' => FormaPagamento::Pix]);
+    Atendimento::factory()->for($eduardo, 'profissional')->create(['data' => '2026-09-16', 'valor' => '30.00', 'caixinha' => '10.00', 'forma_pagamento' => FormaPagamento::Pix]);
+    Atendimento::factory()->for($eduardo, 'profissional')->create(['data' => '2026-09-16', 'valor' => '50.00', 'forma_pagamento' => FormaPagamento::Dinheiro]);
+    Atendimento::factory()->for($luan, 'profissional')->create(['data' => '2026-09-16', 'valor' => '40.00', 'forma_pagamento' => FormaPagamento::Cartao]);
+    Atendimento::factory()->for($eduardo, 'profissional')->doPlano()->create(['data' => '2026-09-16']);
+    Venda::factory()->create(['data' => '2026-09-16', 'valor_total' => '25.00', 'comissao_valor' => '5.00', 'forma_pagamento' => FormaPagamento::Pix]);
+    Despesa::factory()->create(['caixa_id' => $caixa->id, 'data' => '2026-09-16', 'valor' => '20.00', 'categoria' => CategoriaDespesa::Contas, 'forma_pagamento' => FormaPagamento::Pix]);
+
+    // Faturamento: 30 + 50 + 40 + 0 (plano) + 25 = 145. Pagos: 3. Ticket: 48,33.
+    // Comissão: Eduardo 80 × 60% = 48 (4 atendimentos na semana, sem contar o plano na faixa? conta: 5 ≥ 3) + venda 5 = 53.
+    // Lucro: 145 − 53 − 20 = 72.
+    $this->actingAs($dono)->get(route('caixa.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('caixa.faturamentoCentavos', 14500)
+            ->where('caixa.ticketMedioCentavos', 4833)
+            ->where('caixa.comissoesCentavos', 5300)
+            ->where('caixa.lucroCentavos', 7200));
+
+    $this->actingAs(usuarioDaEquipe(Papel::Atendente))->get(route('caixa.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('caixa.faturamentoCentavos', 14500)
+            ->where('caixa.comissoesCentavos', null)
+            ->where('caixa.lucroCentavos', null));
 });
