@@ -1,6 +1,8 @@
 # Painel do dia
 
-**Situação:** rascunho para aprovação (spec + desenho). Depende de `alinhamento-regras-rigidas.md`.
+**Situação:** spec e desenho **aprovados pelo usuário em 16/09/2026** (prancha "sistema atual"). Depende de `alinhamento-regras-rigidas.md`. Branch `feature/painel-do-dia`.
+
+**Desenho aprovado:** canvas https://claude.ai/artifact/Urvpwwd7LpRptqXKY5wcGZ; o markup de referência (valores exatos de tokens, espaçamentos e textos) está em `docs/features/painel-do-dia/` (`desktop.html`, `celular.html`, `estado-vazio.html`). A tela reaproveita o shell atual (sidebar, cabeçalho, cartões e tabela dos cadastros); a alternativa "premium da logo" foi descartada.
 
 ## Objetivo
 
