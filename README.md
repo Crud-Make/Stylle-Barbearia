@@ -8,88 +8,93 @@ A pasta e o repositório usam `Stylle` por herança; o nome oficial do negócio,
 
 | Caminho | O que é |
 |---|---|
-| `app/` | A aplicação: Laravel 13 + Inertia/React 19 + Tailwind 4. Todo comando de PHP e Node roda aqui dentro. |
-| `supabase/` | Fonte da verdade do schema: `migrations/` e `seed.sql` (Postgres, RLS por papel). |
+| `app/` | A aplicação: Laravel 13 + Inertia 3/React 19 + Tailwind 4. Todo comando de PHP e Node roda aqui dentro. |
 | `data/` | CSVs extraídos da planilha — insumo da descoberta. |
-| `docs/` | `negocio.md` (descoberta, decisões e MVP) e `eda.md` (análise exploratória da planilha). |
-| `scripts/` | Utilitários Python (`extrair_planilha.py`, `mapa_dependencias.py`). |
+| `docs/` | `negocio.md` (descoberta, decisões e MVP), `eda.md` (análise exploratória da planilha) e `arquitetura.md` (mapa de dependências gerado do schema). |
+| `scripts/` | Utilitários Python (`extrair_planilha.py`, `mapa_dependencias.py`), rodados com `uv run`. |
 
-## Rodar a aplicação
+Regras de arquitetura, banco, qualidade e validação: `app/.ai/guidelines/`. Fluxos para agentes (construir feature, corrigir o gate): `app/.ai/skills/`.
 
-Node vem do [fnm](https://github.com/Schniz/fnm) e `app/.node-version` fixa a versão 24.
+## Pré-requisitos
+
+- PHP 8.5 com `pdo_pgsql` e Xdebug (só para cobertura), Composer.
+- Node 24 pelo [fnm](https://github.com/Schniz/fnm) (`app/.node-version`).
+- Docker, para o Postgres local.
+- [uv](https://docs.astral.sh/uv/), para os scripts Python.
+
+## Instalar
 
 ```bash
 cd app
-composer install
-npm install
-cp .env.example .env && php artisan key:generate
+composer setup   # hooks do git, composer/npm install, .env, key:generate e migrate no Postgres local (Docker)
 ```
 
-Preencha `DB_URL` no `.env` (veja abaixo) antes de seguir — sem ele qualquer comando que toque o
-banco falha com `SQLSTATE[08006]`. Depois:
+O `composer setup` migra só o Postgres local de teste. Para o de dev: `composer db:dev:up && php artisan migrate:fresh --seed`.
+
+## Postgres local
+
+Dois Postgres 17 em Docker (`app/compose.yaml`):
 
 ```bash
-php artisan migrate
-composer dev          # servidor, fila, logs e Vite juntos
+composer db:dev:up      # stally-pg-dev em 127.0.0.1:54330 (banco stally_dev, dados persistentes) — é o do app/.env
+composer db:test:up     # stally-pg-test em 127.0.0.1:54329 (banco stally_test, tmpfs) — forçado pelo phpunit.xml
+composer db:test:down   # derruba só o de teste
 ```
 
-Verificações:
+Rodar a aplicação:
 
 ```bash
-composer test         # Pint, PHPStan e PHPUnit
-npm run check         # lint do front (vite-plus)
-npm run types:check   # tsc --noEmit
+php artisan migrate:fresh --seed   # schema + carga da planilha (PlanilhaSeeder) no banco de dev
+composer dev                       # servidor, fila, logs e Vite juntos
 ```
 
-Os testes não precisam do Postgres: `phpunit.xml` força `sqlite :memory:`.
-
-## Banco no Supabase
-
-O Laravel e o domínio dividem o mesmo Postgres, em schemas separados:
-
-- `laravel` — infra do framework (`users`, `sessions`, `cache`, `jobs`, `passkeys`). Fica fora dos
-  schemas expostos pela Data API de propósito, então não é alcançável por `/rest/v1/`.
-- `public` — o domínio do produto, com RLS por papel.
-
-A conexão usa a URI do **Session pooler** (porta 5432), em Dashboard > Project Settings > Database:
-
-```dotenv
-DB_CONNECTION=pgsql
-DB_URL=postgresql://postgres.<ref>:<senha>@<host>.pooler.supabase.com:5432/postgres
-DB_SEARCH_PATH=laravel,public
-DB_SSLMODE=require
-```
-
-Local (precisa de Docker):
+## Testar
 
 ```bash
-supabase start
-supabase db reset        # aplica as migrations e o seed.sql
+composer test                            # Pest em paralelo (sobe o Postgres local se preciso)
+php artisan test --compact --filter=Nome # um teste só
+composer test:coverage                   # cobertura do domínio, mínimo 90% (e 90% por arquivo em Actions, Policies e Rules)
+composer test:mutate                     # mutation testing do domínio, mínimo 80% (manual)
+npm run test                             # Vitest (schemas Zod)
 ```
 
-Projeto na nuvem:
+O `phpunit.xml` força a conexão do Postgres local: os testes nunca usam o banco do `.env`.
+
+## Quality gate
 
 ```bash
-supabase login
-supabase link --project-ref <ref-do-projeto>
-supabase db push --include-seed
+composer gate   # dia a dia (~1-2 min): Pint, PHPStan nível 9 + complexidade cognitiva, Deptrac,
+                # tipos TS gerados, Pest em Postgres (com testes de arquitetura), Wayfinder, vp check, tsc, Vitest
+composer ci     # gate + cobertura ≥ 90% (o que o GitHub Actions roda)
 ```
 
-### Primeiro acesso
+Onde roda:
 
-O RLS só libera dados para quem está em `profissionais` com `auth_user_id` preenchido. Depois de
-criar o usuário do Luan em Authentication, vincule-o no SQL Editor:
+1. Pre-commit do git (`.githooks/pre-commit`): Pint e `vp check` nos arquivos staged, Deptrac e PHPStan no projeto.
+2. GitHub Actions (`.github/workflows/gate.yml`): `composer ci` com PHP 8.5, Xdebug e `postgres:17`.
 
-```sql
-update profissionais set auth_user_id = '<uuid do usuário>' where nome = 'Luan';
+Manuais, fora do gate: `composer test:mutate` (mutation ≥ 80%), `composer db:schema:check` e `composer docs:mapa:check`.
+
+## Schema
+
+As migrations do Laravel (`app/database/migrations`) são a fonte da verdade. Mudou migration, regere o snapshot e o mapa de dependências e versione os dois:
+
+```bash
+cd app && composer db:schema                     # migrate:fresh no Postgres local + pg_dump em database/schema/estrutura.sql
+cd .. && uv run scripts/mapa_dependencias.py     # reescreve docs/arquitetura.md (--conferir só verifica)
 ```
 
-Faça o mesmo para as atendentes e os barbeiros.
+O snapshot é o detector de drift: diff nele num PR é mudança de schema. Tipos TypeScript das Data classes e enums: `composer types:generate` (grava `app/resources/js/types/generated.ts`).
 
-| Papel | Cadastros e regras | Operação (agenda, caixa, fiado...) |
-|---|---|---|
-| dono | lê e altera | lê, cria, edita e exclui |
-| atendente, barbeiro | lê | lê, cria e edita |
+## Produção
+
+Ainda não há deploy. O plano: VPS (Oracle Cloud, São Paulo) com Docker Compose — app, fila, agendador e Postgres 17 na rede interna, sem porta pública — e backup diário (`pg_dump`) fora da VPS.
+
+**Trava de escrita.** `migrate*`, `db:seed`, `db:wipe`, `schema:dump`, `db` e `tinker` recusam rodar se a conexão não for um Postgres local (54329 ou 54330). O deploy libera no próprio comando, nunca no `.env`:
+
+```bash
+DB_LIBERAR_ESCRITA_REMOTA=true php artisan migrate --force
+```
 
 ## Regerar os dados da planilha
 
@@ -97,11 +102,8 @@ Faça o mesmo para as atendentes e os barbeiros.
 uv run scripts/extrair_planilha.py
 ```
 
-O script confere os totais extraídos com as fórmulas da planilha e imprime a conferência,
-reescrevendo `data/*.csv` e `supabase/seed.sql`.
+O script confere os totais extraídos com as fórmulas da planilha e imprime a conferência, reescrevendo `data/*.csv` e `app/database/seeders/planilha.json` (lido pelo `PlanilhaSeeder`).
 
 ## MCP
 
-Configurado em `.mcp.json`: o servidor do **Supabase** (limitado ao projeto pelo `project_ref` na
-URL) e o **Laravel Boost**. Na primeira sessão do Claude Code, aprove os servidores e autentique
-com `/mcp`.
+Configurado em `.mcp.json`: o **Laravel Boost** (documentação, schema e consultas read-only no banco do `.env`, logs). Na primeira sessão do Claude Code, aprove o servidor com `/mcp`.

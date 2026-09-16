@@ -1,51 +1,45 @@
 # Stally's Barbearia
 
-Monorepo de descoberta + aplicação. O nome oficial do negócio é **Stally's Barbearia** (conforme a logo); a pasta e o repositório usam `Stylle` por herança.
+Sistema interno que substitui a planilha da barbearia. O nome oficial do negócio é **Stally's Barbearia** (conforme a logo); a pasta e o repositório usam `Stylle` por herança.
 
 ## Layout do repositório
 
 | Caminho | O que é |
 |---|---|
-| `app/` | Aplicação Laravel 13 + Inertia/React 19 + Tailwind 4. **Todo comando de PHP/Node roda aqui dentro**, não na raiz. |
-| `supabase/` | Fonte da verdade do schema: `migrations/` e `seed.sql`. Postgres no projeto `syhgsghfamjnwgvzhova`. |
+| `app/` | Aplicação Laravel 13 + Inertia 3/React 19 + Tailwind 4. **Todo comando de PHP/Node roda aqui dentro**, não na raiz. |
 | `data/` | CSVs extraídos da planilha original — insumo da descoberta, não fixture de teste. |
-| `docs/` | `negocio.md` (regras de negócio) e `eda.md` (análise exploratória dos CSVs). |
-| `scripts/` | Utilitários Python avulsos (`extrair_planilha.py`, `mapa_dependencias.py`). |
+| `docs/` | `negocio.md` (regras de negócio e decisões), `eda.md` (análise exploratória) e `arquitetura.md` (mapa gerado do schema, não editar à mão). |
+| `scripts/` | Utilitários Python (`extrair_planilha.py`, `mapa_dependencias.py`), rodados com `uv run`. |
+| `.claude/hooks/`, `.githooks/`, `.github/workflows/` | Deptrac a cada edição (Claude Code), pre-commit e CI. |
 
-## Banco de dados: um Postgres, dois schemas
+## Onde estão as regras
 
-O Laravel conecta no **mesmo Postgres do Supabase** — não há mais SQLite. `app/.env` usa
-`DB_CONNECTION=pgsql` com `DB_URL` apontando para o Session pooler (porta 5432) e
-`DB_SEARCH_PATH=laravel,public`:
+As regras do projeto vivem no formato do Laravel Boost, que sobrevive às regenerações:
 
-- `laravel` — infra do framework (`users`, `sessions`, `cache`, `jobs`, `passkeys`, `migrations`).
-  Criado em `supabase/migrations/20260911000000_schema_laravel.sql`, fora dos schemas expostos
-  pela Data API de propósito.
-- `public` — o domínio do produto, definido nas outras migrations com RLS por papel.
+- **Guidelines** em `app/.ai/guidelines/`: `arquitetura.md` (camadas do Deptrac, onde fica cada coisa, autorização só no Laravel), `banco.md` (Postgres em Docker, migrations como fonte, trava de escrita, Postgres de teste e dev), `qualidade.md` (metas, gates, teste primeiro) e `validacao.md` (Form Request, Data → TS, Zod).
+- **Skills** em `app/.ai/skills/`: `construindo-feature` (fluxo ponta a ponta de uma feature) e `corrigindo-quality-gate` (como corrigir cada falha do gate sem afrouxar meta).
 
-`DB_URL` vazio derruba qualquer comando que toque o banco (`SQLSTATE[08006]`): sem URL ele tenta
-`127.0.0.1:5432` com `sslmode=require`. A URI sai em Dashboard > Project Settings > Database.
+O Boost compõe tudo isso em `app/CLAUDE.md` e copia as skills para `app/.claude/skills/` (a raiz tem `.claude/skills` como symlink para lá). **Nunca edite `app/CLAUDE.md` nem `app/.claude/skills/` à mão**: mude o arquivo em `app/.ai/` e regenere com
 
-Os testes não dependem disso — `phpunit.xml` força `sqlite :memory:`.
+```bash
+cd app && php artisan boost:update --no-interaction
+```
 
-`app/database/database.sqlite` é resíduo da fase anterior e não é lido por ninguém.
+(`boost.json` lista `agents: ["claude_code"]`, sem o que o `boost:update` recusa rodar.) Confira com `php artisan boost:list-skills`.
 
 ## Ambiente
 
 - Node vem do **fnm**; `app/.node-version` fixa a 24. Nunca instalar Node pelo pacman.
-- Scripts do front rodam via `vp` (vite-plus): `npm run dev`, `npm run build`, `npm run check`, `npm run types:check`.
-- Python dos `scripts/` roda com `uv run`.
+- Scripts do front rodam via `vp` (vite-plus): `npm run dev`, `npm run build`, `npm run check`, `npm run types:check`, `npm run test`.
+- Postgres em Docker (`app/compose.yaml`): dev em `stally-pg-dev` (54330, usado pelo `app/.env`, `composer db:dev:up`) e teste em `stally-pg-test` (54329, forçado pelo `phpunit.xml`, `composer db:test:up`).
+- Gate: `composer gate` (dia a dia, ~1-2 min); `composer ci` acrescenta cobertura (o que o GitHub Actions roda). Mutation (`composer test:mutate`) é manual. Não há hook Stop.
 
-## Contexto do Laravel Boost
+## Banco
 
-### Deploy não é Laravel Cloud
+Não há Supabase: produção será Postgres 17 em container na VPS (infra ainda não feita). O `app/.env` aponta para o Postgres local de dev. Comandos que escrevem no banco (`migrate*`, `db:seed`, `db:wipe`, `schema:dump`, `db`, `tinker`) são recusados fora dos Postgres locais (54329/54330); a liberação `DB_LIBERAR_ESCRITA_REMOTA=true` é só para o deploy.
 
-A skill `deploying-to-cloud` e a seção "Deployment" das diretrizes foram removidas de propósito (`boost.json` tem `cloud: false`). Este projeto não usa Laravel Cloud. Atenção: o Boost injeta a seção `=== deployments rules ===` incondicionalmente, então **rodar `php artisan boost:install` de novo a traz de volta** — removê-la outra vez após qualquer regeneração.
+## Laravel Boost: deploy não é Laravel Cloud
 
-### Schema não é migration do Laravel
-
-As regras de `laravel-best-practices/rules/migrations.md` (usar `make:migration`, `constrained()`, etc.) não valem aqui. Alterações de schema vão em `supabase/migrations/` como SQL.
-
-As diretrizes do Boost para a aplicação Laravel vivem em `app/CLAUDE.md`, geradas por `php artisan boost:install` (não existe `boost:update`). Esse comando **sobrescreve o arquivo**, então qualquer ajuste manual feito lá se perde — regras próprias do projeto vão neste arquivo aqui, que o Boost nunca toca. As skills do Boost estão em `.claude/skills/` (symlink para `app/.claude/skills/`).
+O projeto não usa Laravel Cloud: `boost.json` tem `cloud: false`, o que evita a skill `deploying-to-cloud`. Mas o Boost injeta a seção `=== deployments rules ===` **incondicionalmente** a cada `boost:install`/`boost:update`; por isso `app/config/boost.php` a exclui (`guidelines.exclude`, e `skills.exclude` para a skill, por garantia). Se a seção ou a skill reaparecerem após uma regeneração, remova-as de novo de `app/CLAUDE.md`/`app/.claude/skills` e confira aquela exclusão.
 
 @app/CLAUDE.md

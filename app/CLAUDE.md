@@ -1,4 +1,153 @@
 <laravel-boost-guidelines>
+=== .ai/arquitetura rules ===
+
+# Arquitetura do Stally's Barbearia
+
+Monólito Laravel + Inertia/React para uma barbearia (agenda, caixa, comissões, planos, fiado). Nada de microsserviço, CQRS, repositório ou fila para o que cabe numa requisição.
+
+## Onde fica cada coisa
+
+| Precisa de                                        | Vai em                                                                                                   | Gere com                                                            |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Regra de negócio (um caso de uso)                 | `app/Actions/<Contexto>/<Verbo><Coisa>.php`: `final`, único método público `handle()`, testável sem HTTP | `php artisan make:class Actions/<Contexto>/<Nome> --no-interaction` |
+| Entrada de rota que escreve                       | `app/Http/Requests/<Área>/<Nome>Request.php`                                                             | `php artisan make:request`                                          |
+| Quem pode fazer o quê                             | `app/Policies/<Model>Policy.php`                                                                         | `php artisan make:policy <Model>Policy --model=<Model>`             |
+| DTO de entrada da Action e props do front         | `app/Data/<Nome>Data.php` (`spatie/laravel-data`)                                                        | `php artisan make:class Data/<Nome>Data`                            |
+| Tabela                                            | `app/Models/<Nome>.php` + factory + migration                                                            | `php artisan make:model <Nome> -mf`                                 |
+| Valor fechado (papel, status, forma de pagamento) | `app/Enums/` (backed enum, chaves em TitleCase)                                                          | `php artisan make:enum`                                             |
+| Falha de regra de negócio                         | `app/Exceptions/`                                                                                        | `php artisan make:exception`                                        |
+| Regra de validação reutilizável                   | `app/Rules/`                                                                                             | `php artisan make:rule`                                             |
+| Utilitário puro (dinheiro, datas)                 | `app/Support/`                                                                                           | `php artisan make:class Support/<Nome>`                             |
+
+- Controller fino: recebe o Form Request, chama `$this->authorize()`/Policy, delega à Action com um Data e devolve `Inertia::render()` ou redirect. Sem regra de negócio e sem query montada no controller.
+- Action não conhece HTTP: nada de `request()`, `redirect()`, `abort()`, `session()`, `Inertia`. Sinalize falha com exceção de `app/Exceptions/`.
+- Operação de dinheiro ou que não pode duplicar (fechar atendimento, venda, baixa de fiado, uso de plano) roda em `DB::transaction()` dentro da Action, com `unique`/`check` no banco que barre o duplo envio.
+
+## Camadas (Deptrac, `app/deptrac.yaml`)
+
+`composer arch:layers` exige 0 violações, sem baseline e sem `skip_violations`. Toda classe de `app/` precisa cair numa camada (`deptrac debug:unassigned`).
+
+- `Controller` → Request, Action, Data, Model, Enum, Support, Http.
+- `Request` → Concern, Rule, Data, Model, Enum, Support, Http.
+- `Action` → Data, Model, Enum, Exception, Support. **Nunca Http**: é isso que mantém o domínio testável sem requisição.
+- `Model` → Data, Enum, Support. `Policy` → Model, Enum, Support. `Data` → Model, Enum, Support.
+- `Enum` e `Support` → nada da aplicação.
+- `Provider` liga tudo; `FortifyAction` (`App\Actions\Fortify`) é contrato do starter kit, não caso de uso.
+
+Namespace novo (ex.: `App\Jobs`, `App\Events`) exige decidir a camada e as dependências em `deptrac.yaml` **antes** de criar a classe. Nunca afrouxe o ruleset para uma violação passar: mova o código para a camada certa.
+
+O que o Deptrac não enxerga fica nos testes de arquitetura do Pest em `tests/Arch/`: helpers HTTP globais fora do domínio, `env()` só em `config/`, Action `final` com `handle()`, toda Action com teste que chama `covers()` e tem asserção, `strict_types` e comparação estrita, presets `php`/`security`/`laravel`, e as válvulas de escape do gate (`ValvulasDeEscapeTest`).
+
+## Autorização só no Laravel
+
+- O banco não tem RLS, policies nem papéis por usuário: toda regra de acesso (dono, atendente, barbeiro) é Policy/Gate no Laravel, com teste de acesso negado (403) além do permitido.
+- O vínculo login → equipe é `profissionais.user_id` → `users`.
+- Nunca confie em dado do front para decidir permissão; derive do usuário autenticado.
+
+=== .ai/banco rules ===
+
+# Banco de dados
+
+## Onde roda o Postgres
+
+- Produção: Postgres 17 em container na VPS, na rede interna do Docker Compose, sem porta pública. O app conecta com o papel `stally_app`. Backup diário (`pg_dump`) fora da VPS.
+- Não existe Supabase, RLS nem Data API. Autorização é toda no Laravel (Policies e Form Requests).
+- Um schema só: `public`, com domínio e infra do Laravel (`users`, `sessions`, `cache`, `jobs`) juntos. O `search_path` fica em `public` (`config/database.php`); não crie outro schema.
+- Dev: `app/.env` aponta para `stally-pg-dev` (127.0.0.1:54330, dados persistentes). Suba com `composer db:dev:up`; recarregue a planilha com `php artisan migrate:fresh --seed`.
+
+## Trava de escrita
+
+- `AppServiceProvider` + `App\Support\DestinoDoBanco`: `db`, `db:seed`, `db:wipe`, `migrate*`, `schema:dump` e `tinker` só rodam contra um Postgres local (54329 teste ou 54330 dev). Liberação só no próprio comando, para o deploy: `DB_LIBERAR_ESCRITA_REMOTA=true php artisan migrate --force`. Nunca grave essa variável no `.env`.
+- `Tests\TestCase::setUpTraits` só aceita o Postgres de teste (54329), e o `phpunit.xml` força `APP_CONFIG_CACHE` para que uma config em cache não troque a conexão.
+- As ferramentas `database-schema` e `database-query` do Boost leem o banco do `.env` (dev).
+
+## Postgres local de teste
+
+- Container `stally-pg-test` (`app/compose.yaml`, `postgres:17`, porta 54329, banco `stally_test`, dados em tmpfs). Suba com `composer db:test:up`, derrube com `composer db:test:down`.
+- `phpunit.xml` força (`force="true"`) `DB_CONNECTION=pgsql` e o `DB_URL` desse container: testes nunca tocam o `.env`. Não use SQLite, nem em teste: o comportamento do Postgres (constraints, exclusion, tipos) é parte do que se testa.
+- O CI roda o mesmo `postgres:17` como service na porta 54329.
+
+## Migrations do Laravel são a fonte da verdade
+
+- Toda mudança de schema é migration em `app/database/migrations`, criada com `php artisan make:migration` (ou `make:model -mf`). As regras de `laravel-best-practices/rules/migrations.md` valem integralmente.
+- Migration já aplicada em produção é imutável: mudança nova é migration nova. Até o primeiro deploy nenhuma foi aplicada lá.
+- Chave primária `uuid` com `default(new Expression('gen_random_uuid()'))` nas tabelas de domínio; FK com `foreignUuid(...)->constrained('<tabela>')` e ação de delete explícita.
+- Dinheiro é `decimal(10, 2)` (`numeric` no Postgres), nunca `float`/`double`; no Model, cast `decimal:2`.
+- O que o Blueprint não expressa vai em `DB::statement` na mesma migration: `check` (valor ≥ 0, fim > início), exclusion constraint (agenda sem sobreposição), índice parcial, views.
+- Índice em toda FK e nas colunas de filtro de agenda e relatório (data, profissional), declarado na migration que cria a tabela. O índice precisa começar pelas colunas da FK e não pode ser parcial; `tests/Feature/Database/SchemaTest.php` confere.
+- Enum de coluna casa com `app/Enums`: `tests/Feature/Database/ModelosTest.php` confere tabela, colunas de `$fillable`/casts, FK de cada relação, cast × constraint e estados de factory. Model novo entra sozinho.
+- Sem N+1: `with()` nas listagens e nas props montadas para o Inertia.
+
+## Snapshot e mapa de dependências
+
+- `app/database/schema/estrutura.sql` é o snapshot versionado do schema (detector de drift). Mudou migration: `composer db:schema` (migrate:fresh no Postgres local + `pg_dump`) e versione o diff.
+- Em seguida, na raiz: `uv run scripts/mapa_dependencias.py` regenera `docs/arquitetura.md`.
+- Não estão no gate (ficaram lentos para o dia a dia). Depois de mudar migration, rode `composer db:schema:check` e `composer docs:mapa:check`. Nunca edite esses arquivos à mão.
+
+=== .ai/qualidade rules ===
+
+# Qualidade garantida por máquina
+
+O gate do dia a dia é rápido de propósito; cobertura roda no CI e mutation é manual.
+
+## Metas (nunca afrouxar)
+
+| Métrica                        | Meta                                                                | Onde                                                                          |
+| ------------------------------ | ------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| PHPStan (Larastan)             | nível 9                                                             | `phpstan.neon`                                                                |
+| Complexidade cognitiva         | ≤ 8 por método, ≤ 30 por classe                                     | `phpstan.neon` (`cognitive_complexity`)                                       |
+| Camadas                        | 0 violações, nenhuma classe sem camada                              | `deptrac.yaml`                                                                |
+| Cobertura de linhas no domínio | ≥ 90% no total                                                      | `composer test:coverage` (`pest --coverage --min=90 --parallel`)              |
+| Cobertura por arquivo          | ≥ 90% em cada arquivo de `app/Actions`, `app/Policies`, `app/Rules` | `composer test:coverage` (`tests/cobertura-por-arquivo.php`)                  |
+| Mutation score no domínio      | ≥ 80% (manual)                                                      | `composer test:mutate` (`pest --mutate --everything --covered-only --min=80`) |
+
+- **Domínio** é o `<source>` do `phpunit.xml`: `app/Actions`, `app/Concerns`, `app/Data`, `app/Enums`, `app/Exceptions`, `app/Http`, `app/Models`, `app/Policies`, `app/Rules`, `app/Support`. Fora só os arquivos do starter kit listados lá (`app/Actions/Fortify`, `User`, os controllers/requests/middleware de Settings e os dois `*ValidationRules`). Form Request, controller e regra de validação de feature nova entram na meta sozinhos.
+- `--covered-only`: a mutação só muta linhas executadas pelos testes. Sem a flag, atributos (`#[Fillable]`, `#[Table]`) e constantes viram mutantes "uncovered" que nenhum teste consegue matar (a nota cai para ~38% com a suíte atual). O que não é executado fica barrado pela cobertura (≥ 90% no total e por arquivo nas pastas de regra). Consequência prática: lógica em constante de classe não é mutada; prefira o literal dentro do método.
+- Proibido: baseline (PHPStan ou Deptrac), `ignoreErrors`, `skip_violations`, `@phpstan-ignore`, `@codeCoverageIgnore`, `@pest-mutate-ignore`, `@ts-ignore`/`@ts-expect-error`, `eslint-disable`/`oxlint-disable`, `->skip()`/`->todo()` em teste, baixar `--min`, tirar diretório do `<source>` ou excluir arquivo novo dele, parâmetro novo no `phpstan.neon` ou no `deptrac.yaml`, `->ignoring()` novo em teste de arquitetura, `--no-verify`. `tests/Arch/ValvulasDeEscapeTest.php` barra tudo isso, menos o `--no-verify` (o CI cobre). Mudar a lista daquele teste é mudar a regra: só com decisão do usuário.
+- PHPStan analisa `app/`, `bootstrap/app.php`, `config/`, `database/` e `routes/`. `tests/` fica fora: a API dinâmica do Pest (`arch()->expect()`, `$this` nas closures) daria ~140 erros no nível 9 sem uma extensão do Pest para PHPStan, que não está entre as dependências aprovadas.
+- Se a meta parece impossível, o código está errado: quebre o método, extraia uma Action, escreva o teste que falta. Se ainda assim for inviável, pare e pergunte ao usuário.
+
+## Teste primeiro
+
+- Regra de negócio nova começa por um teste Pest que falha (`php artisan make:test --pest <Nome>Test`, `--unit` para lógica sem framework e sem banco).
+- Toda Action tem teste em `tests/{Feature,Unit}/Actions/<Contexto>/<Nome>Test.php` que chama `covers(<Action>::class)` (em código, não em comentário) e tem ao menos um `it()`/`test()` com asserção; sem isso `tests/Arch/ActionsTest.php` falha. O `covers()` não muda o alvo do `test:mutate` (ele usa `--everything`); quem garante que o teste exercita a Action é a cobertura por arquivo.
+- Toda Policy tem teste do caso negado. Todo Form Request tem teste das mensagens de erro que o Zod espelha.
+- Mutante sobrevivente é asserção faltando: reforce o teste, não desligue o mutador.
+
+## Gate
+
+- `composer gate` (dia a dia, ~1-2 min): Pint `--test`, PHPStan, Deptrac, tipos TS gerados em dia, Pest em paralelo no Postgres local (inclui `tests/Arch`), Wayfinder, `vp check`, `tsc`, Vitest.
+- `composer ci`: `gate` + `test:coverage` (Xdebug). É o que o GitHub Actions roda (`.github/workflows/gate.yml`, PHP 8.5, `postgres:17`).
+- Manuais, fora do gate: `composer test:mutate` (mutation ≥ 80%), `composer db:schema:check` e `composer docs:mapa:check` (snapshot e mapa depois de mudar migration).
+- Pre-commit do git (`.githooks/pre-commit`, ativado por `composer setup` ou `git config core.hooksPath .githooks`): Pint e `vp check` nos staged, Deptrac e PHPStan no projeto.
+- Hook PostToolUse do Claude Code (`.claude/hooks/deptrac.sh`, ~1 s): a cada `.php` editado em `app/app`, roda `deptrac analyse` e `deptrac debug:unassigned`. Violação de camada ou classe sem camada volta na hora; corrija antes de continuar. Não existe hook Stop (removido em 16/09/2026 por deixar cada resposta lenta).
+- Antes de dar uma tarefa como pronta, rode `composer gate` em `app/`; mexeu em domínio, rode também `composer test:coverage`. A suíte completa é sua: não peça ao usuário para rodá-la.
+- No `test:coverage` e no `test:mutate`, vale o exit code. O JSON do Pest pode dizer `"result":"passed"` (os testes passaram) com a nota abaixo do mínimo; os scripts imprimem `FALHOU` nesse caso.
+- Para corrigir uma falha do gate, ative a skill `corrigindo-quality-gate`.
+
+=== .ai/validacao rules ===
+
+# Validação de ponta a ponta
+
+## Servidor: Form Request obrigatório
+
+- Toda rota POST, PUT, PATCH ou DELETE da aplicação recebe uma subclasse de `FormRequest` (`php artisan make:request <Área>/<Nome>Request --no-interaction`). `$request->validate()` inline não conta.
+- `tests/Arch/RotasDeEscritaTest.php` percorre as rotas e falha quando um controller `App\` ou closure do projeto não recebe Form Request.
+- Regras em array (não string com `|`), reaproveitando `app/Concerns/*ValidationRules` e `app/Rules`. O Form Request é a fonte da verdade da entrada; unicidade e o que depende do banco ficam só nele.
+- `authorize()` do Form Request delega à Policy quando a regra é de permissão.
+
+## PHP → TypeScript: Data classes e tipos gerados
+
+- Props que vão para o front saem de Data classes (`spatie/laravel-data`) em `app/Data/`, nunca de Model ou array solto. Props compartilhadas vêm de `SharedPropsData`, que tipa o `sharedPageProps` do Inertia em `resources/js/types/global.d.ts`.
+- `composer types:generate` grava `resources/js/types/generated.ts` (Data classes + enums de `app/Enums`). É versionado e **nunca editado à mão**; `composer types:generate:check` (no gate) falha se estiver defasado.
+- Mudou Data ou Enum: rode `composer types:generate` e versione o resultado. Rotas e actions do front vêm do Wayfinder (`@/actions`, `@/routes`), nunca URL escrita à mão.
+
+## Front: Zod espelha o Form Request
+
+- Schema em `resources/js/schemas/<área>/<form>.ts`, espelho do Form Request: mesmos campos, mesmas mensagens do Laravel, **nunca mais restritivo** que o servidor.
+- Ligue ao `<Form>` do Inertia com `useSchemaValidation(schema)` (`@/hooks/use-schema-validation`): cancela o envio e mostra os erros no mesmo `errors` do servidor.
+- Teste do schema ao lado (`<form>.test.ts`, `npm run test`) e teste Pest que fixa as mensagens do servidor, para os dois não divergirem.
+
 === foundation rules ===
 
 # Laravel Boost Guidelines
@@ -174,19 +323,21 @@ Use Wayfinder to generate TypeScript functions for Laravel routes. Import from `
 - If you have modified any PHP files, you must run `vendor/bin/pint --dirty --format agent` before finalizing changes to ensure your code matches the project's expected style.
 - Do not run `vendor/bin/pint --test --format agent`, simply run `vendor/bin/pint --format agent` to fix any formatting issues.
 
-=== phpunit/core rules ===
+=== pest/core rules ===
 
-# PHPUnit
+# Pest
 
-- This project uses PHPUnit. Create tests with `php artisan make:test --phpunit {name}`.
+- This project uses Pest. Create tests with `php artisan make:test --pest {name}`.
 - Do not include the test suite directory in `{name}`. Use `SomeFeatureTest`, not `Feature/SomeFeatureTest`.
 - Read the `testing-best-practices` skill for guidance on coverage, naming, structure, dependency isolation, and review.
+- Do not delete tests or test files without approval. They are part of the application.
 
 ## Running Tests
 
 - Run the narrowest set of tests that covers the change. Pass a file path or `--filter=testName` to `php artisan test --compact`.
 - Rerun a test after each change to it.
-- Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
+- Run `vendor/bin/pest` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
+- After the affected tests pass, run the complete suite yourself with `composer test` (Pest in parallel against the local test Postgres) and, before finishing, `composer gate`. Never hand the full run to the user: quality here is checked by machine.
 
 === inertia-react/core rules ===
 
