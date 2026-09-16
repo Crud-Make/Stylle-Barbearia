@@ -66,3 +66,15 @@ export const nomesDeFormaPagamento: Record<FormaPagamento, string> = {
     dinheiro: 'Dinheiro',
     cartao: 'Cartão',
 };
+
+/** "2026-09-10" → "10/09/2026". */
+export function formatarData(iso: string): string {
+    const [ano, mes, dia] = iso.split('-');
+
+    return `${dia}/${mes}/${ano}`;
+}
+
+/** Conversa de WhatsApp com um telefone em E.164: "+5561999998888" → "https://wa.me/5561999998888". */
+export function linkDoWhatsApp(telefone: string): string {
+    return `https://wa.me/${telefone.replace(/\D/g, '')}`;
+}

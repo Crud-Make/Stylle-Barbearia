@@ -23,6 +23,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $telefone
  * @property string|null $observacao
  * @property CarbonImmutable|null $criado_em
+ * @property-read int|null $atendimentos_count Só com withCount('atendimentos') (escopo paraListagem).
+ * @property-read string|null $atendimentos_max_data Data da última visita, só com withMax (escopo paraListagem).
  */
 #[Table('clientes')]
 #[Fillable(['nome', 'telefone', 'observacao'])]
@@ -63,14 +65,18 @@ class Cliente extends Model
     }
 
     /**
-     * Tela de clientes: resultado da busca em ordem alfabética.
+     * Tela de clientes: resultado da busca em ordem alfabética, com quantos atendimentos cada um
+     * teve e a data do último (índice atendimentos_cliente_idx).
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function paraListagem(Builder $query, string $busca): void
     {
-        $query->buscando($busca)->orderBy('nome');
+        $query->buscando($busca)
+            ->withCount('atendimentos')
+            ->withMax('atendimentos', 'data')
+            ->orderBy('nome');
     }
 
     private static function escaparLike(string $termo): string

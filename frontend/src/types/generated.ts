@@ -32,6 +32,9 @@ export type ClienteData = {
     nome: string;
     telefone: string | null;
     observacao: string | null;
+    ultimaVisita: string | null;
+    diasSemVisita: number | null;
+    atendimentos: number;
 };
 export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<
     TKey,
