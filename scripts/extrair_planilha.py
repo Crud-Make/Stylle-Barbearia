@@ -5,13 +5,14 @@
 """Extrai e normaliza os dados de PLANILHA(1).xlsx.
 
 Gera:
-  data/*.csv         dados limpos, um arquivo por tabela (e os agregados que não viram tabela)
-  supabase/seed.sql  carga inicial para o schema de supabase/migrations
+  data/*.csv                             dados limpos, um arquivo por tabela (e os agregados que não viram tabela)
+  app/database/seeders/planilha.json     carga inicial lida pelo PlanilhaSeeder, no schema das migrations do Laravel
 
 Uso: uv run scripts/extrair_planilha.py
 """
 
 import csv
+import json
 import re
 import unicodedata
 import uuid
@@ -24,7 +25,7 @@ import openpyxl
 RAIZ = Path(__file__).resolve().parent.parent
 PLANILHA = RAIZ / "PLANILHA(1).xlsx"
 DATA = RAIZ / "data"
-SEED = RAIZ / "supabase" / "seed.sql"
+SEED = RAIZ / "app" / "database" / "seeders" / "planilha.json"
 
 # A planilha não traz datas nos atendimentos, na agenda nem nas vendas semanais.
 # Semana corrente deduzida: o Luan tem segunda a quarta preenchidas, as avaliações
@@ -490,22 +491,15 @@ ORDEM_SEED = [
     "bloqueios_agenda", "atendimentos", "vendas", "assinaturas", "assinatura_usos", "fiados", "despesas",
     "avaliacoes",
 ]
-JSONB = {("configuracoes", "valor")}
 
 
-def sql_literal(tabela: str, coluna: str, v) -> str:
-    if v is None:
-        return "null"
-    if isinstance(v, bool):
-        return "true" if v else "false"
-    if isinstance(v, (int, float)):
-        return repr(v)
+def valor_json(v):
+    """Datas e horas viram texto no formato que o Postgres aceita; o resto passa como está."""
     if isinstance(v, time):
-        return f"'{v.strftime('%H:%M')}'"
+        return v.strftime("%H:%M")
     if isinstance(v, date):
-        return f"'{v.isoformat()}'"
-    s = "'" + str(v).replace("'", "''") + "'"
-    return s + "::jsonb" if (tabela, coluna) in JSONB else s
+        return v.isoformat()
+    return v
 
 
 def escrever_csv(caminho: Path, linhas: list[dict]):
@@ -516,15 +510,16 @@ def escrever_csv(caminho: Path, linhas: list[dict]):
 
 
 def escrever_seed(tabelas: dict[str, list[dict]]):
-    partes = ["-- Gerado por scripts/extrair_planilha.py a partir de PLANILHA(1).xlsx. Não editar à mão.\n"]
-    for nome in ORDEM_SEED:
-        linhas = tabelas.get(nome)
-        if not linhas:
-            continue
-        cols = list(linhas[0])
-        valores = ",\n".join("  (" + ", ".join(sql_literal(nome, c, l[c]) for c in cols) + ")" for l in linhas)
-        partes.append(f"insert into public.{nome} ({', '.join(cols)}) values\n{valores};\n")
-    SEED.write_text("\n".join(partes), encoding="utf-8")
+    """Grava as tabelas na ordem das chaves estrangeiras. O PlanilhaSeeder insere nessa ordem."""
+    carga = {
+        "_gerado_por": "scripts/extrair_planilha.py a partir de PLANILHA(1).xlsx. Não editar à mão.",
+        "tabelas": {
+            nome: [{c: valor_json(v) for c, v in linha.items()} for linha in tabelas[nome]]
+            for nome in ORDEM_SEED
+            if tabelas.get(nome)
+        },
+    }
+    SEED.write_text(json.dumps(carga, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def main():

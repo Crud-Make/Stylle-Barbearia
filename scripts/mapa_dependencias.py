@@ -4,9 +4,10 @@
 # ///
 """Mede o acoplamento entre as partes do sistema e reescreve o mapa em docs/arquitetura.md.
 
-A fonte da verdade é o SQL de supabase/migrations: as chaves estrangeiras são as
-arestas do grafo de dependências. Nada aqui é escrito à mão, para que o mapa não
-descole do schema.
+A fonte é o snapshot app/database/schema/estrutura.sql, que `composer db:schema`
+gera com pg_dump depois de rodar as migrations do Laravel num Postgres limpo: as
+chaves estrangeiras são as arestas do grafo de dependências. Nada aqui é escrito à
+mão, para que o mapa não descole do schema.
 
 Métricas, por tabela:
   Ce (saída)      quantas tabelas ela referencia          — o que ela precisa para existir
@@ -19,6 +20,7 @@ E por camada, contando só as arestas que cruzam a fronteira, que são as que
 dizem o quanto uma parte do sistema depende de outra.
 
 Uso: uv run scripts/mapa_dependencias.py [--conferir]
+(regere o snapshot antes, com `composer db:schema` dentro de app/, se mudou migration)
 """
 
 import argparse
@@ -28,7 +30,7 @@ from functools import cache
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-MIGRATIONS = RAIZ / "supabase" / "migrations"
+SNAPSHOT = RAIZ / "app" / "database" / "schema" / "estrutura.sql"
 DOC = RAIZ / "docs" / "arquitetura.md"
 
 INICIO = "<!-- inicio:mapa-gerado -->"
@@ -45,6 +47,9 @@ CAMADAS = [
         "atendimentos", "atendimento_servicos", "vendas", "assinaturas",
         "assinatura_usos", "fiados", "despesas", "avaliacoes"}),
     ("config", "Configuração", {"configuracoes"}),
+    ("infra", "Infraestrutura do Laravel", {
+        "users", "password_reset_tokens", "sessions", "passkeys", "cache", "cache_locks",
+        "jobs", "job_batches", "failed_jobs", "migrations"}),
 ]
 SEM_CAMADA = ("outras", "—")
 
@@ -59,84 +64,57 @@ VINCULO_PADRAO = "protegida — impede apagar o destino"
 
 
 def ler_sql() -> str:
-    return "\n".join(p.read_text() for p in sorted(MIGRATIONS.glob("*.sql")))
+    return SNAPSHOT.read_text()
 
 
-def extrair_corpo(sql: str, inicio: int) -> str:
-    """Devolve o conteúdo entre os parênteses que abrem em `inicio`."""
-    nivel, i = 0, sql.index("(", inicio)
-    comeco = i + 1
-    while i < len(sql):
-        if sql[i] == "(":
-            nivel += 1
-        elif sql[i] == ")":
-            nivel -= 1
-            if nivel == 0:
-                return sql[comeco:i]
-        i += 1
-    raise ValueError("parêntese não fechado")
-
-
-def dividir(corpo: str) -> list[str]:
-    """Quebra o corpo do create table nas vírgulas de primeiro nível."""
-    partes, nivel, atual = [], 0, []
-    for ch in corpo:
-        if ch == "(":
-            nivel += 1
-        elif ch == ")":
-            nivel -= 1
-        if ch == "," and nivel == 0:
-            partes.append("".join(atual))
-            atual = []
-        else:
-            atual.append(ch)
-    partes.append("".join(atual))
-    return partes
+def sem_schema(nome: str) -> str:
+    """public.tabela -> tabela. Outros schemas ficam qualificados: são dependências externas."""
+    return nome.removeprefix("public.")
 
 
 def mapear(sql: str):
-    """Devolve (dependências internas, views, dependências externas, conexões)."""
+    """Devolve (dependências internas, views, dependências externas, conexões).
+
+    Lê o formato do pg_dump: cada tabela num "CREATE TABLE public.x (...);" e cada chave
+    estrangeira num "ALTER TABLE ONLY public.x ADD CONSTRAINT ... FOREIGN KEY (...) REFERENCES ...;".
+    """
     tabelas: dict[str, set[str]] = {}
     externas: dict[str, set[str]] = {}
     conexoes: list[dict] = []
+    obrigatorias: dict[str, set[str]] = {}
 
-    for m in re.finditer(r"\bcreate table (\w+)\s*\(", sql):
-        nome = m.group(1)
-        internas, fora = set(), set()
+    for m in re.finditer(r"^CREATE TABLE ([\w.]+) \((.*?)^\);", sql, re.M | re.S):
+        nome = sem_schema(m.group(1))
+        tabelas[nome] = set()
+        obrigatorias[nome] = {
+            c.group(1) for c in re.finditer(r"^\s+(\w+) .*\bNOT NULL\b", m.group(2), re.M)
+        }
 
-        for trecho in dividir(extrair_corpo(sql, m.end() - 1)):
-            # O comentário de fim de linha cai no começo do fragmento seguinte e
-            # esconderia o nome da coluna (foi assim que vendas.cliente_id sumiu).
-            trecho = re.sub(r"--[^\n]*", "", trecho)
-            ref = re.search(r"\breferences\s+([\w.]+)", trecho)
-            coluna = re.match(r"\s*(\w+)\s", trecho)
-            if not ref or not coluna:
-                continue
-            alvo = ref.group(1)
-            if alvo == nome:
-                continue
-            (fora if "." in alvo else internas).add(alvo)
+    fk = re.compile(
+        r"^ALTER TABLE ONLY ([\w.]+)\s+ADD CONSTRAINT \w+ FOREIGN KEY \(([^)]*)\) "
+        r"REFERENCES ([\w.]+)\([^)]*\)(?: ON DELETE (CASCADE|SET NULL|RESTRICT|NO ACTION))?[^;]*;",
+        re.M,
+    )
+    for m in fk.finditer(sql):
+        nome, colunas, alvo = sem_schema(m.group(1)), m.group(2), sem_schema(m.group(3))
+        if alvo == nome:
+            continue
+        (externas.setdefault(nome, set()) if "." in alvo else tabelas[nome]).add(alvo)
+        apagar = (m.group(4) or "").lower()
+        conexoes.append({
+            "origem": nome,
+            "coluna": colunas,
+            "alvo": alvo,
+            "obrigatoria": all(c.strip() in obrigatorias[nome] for c in colunas.split(",")),
+            "vinculo": VINCULO.get(apagar, VINCULO_PADRAO),
+        })
 
-            apagar = re.search(r"\bon delete (cascade|set null|restrict|no action)", trecho)
-            conexoes.append({
-                "origem": nome,
-                "coluna": coluna.group(1),
-                "alvo": alvo,
-                # Uma chave primária é obrigatória sem precisar dizer "not null".
-                "obrigatoria": bool(re.search(r"\bnot null\b|\bprimary key\b", trecho)),
-                "vinculo": VINCULO.get(apagar.group(1), VINCULO_PADRAO) if apagar
-                           else VINCULO_PADRAO,
-            })
-
-        tabelas[nome] = internas
-        if fora:
-            externas[nome] = fora
-
+    # Views com GROUP BY pela chave primária saem em duas partes no pg_dump: um esqueleto
+    # em "CREATE VIEW" e a definição real em "CREATE OR REPLACE VIEW". Vale a união.
     views: dict[str, set[str]] = {}
-    for m in re.finditer(r"\bcreate view (\w+)[\s\S]*?\bas\b", sql):
-        corpo = sql[m.end():]
-        corpo = corpo[:corpo.index("\n\n")] if "\n\n" in corpo else corpo
-        views[m.group(1)] = {t for t in tabelas if re.search(rf"\b{t}\b", corpo)}
+    for m in re.finditer(r"^CREATE (?:OR REPLACE )?VIEW ([\w.]+) AS\n(.*?);$", sql, re.M | re.S):
+        lidas = {sem_schema(t) for t in re.findall(r"\bpublic\.\w+", m.group(2))}
+        views.setdefault(sem_schema(m.group(1)), set()).update(t for t in lidas if t in tabelas)
 
     return tabelas, views, externas, conexoes
 
@@ -321,7 +299,7 @@ def secao_views(views, externas) -> str:
         p.append(tabela_md(
             ["Tabela", "Depende de", "Situação"],
             [[f"`{t}`", ", ".join(f"`{a}`" for a in sorted(alvos)),
-              "órfã: ninguém loga pelo Supabase Auth"]
+              "fora do schema public"]
              for t, alvos in sorted(externas.items())],
             "eee",
         ))
@@ -331,7 +309,7 @@ def secao_views(views, externas) -> str:
 def gerar(tabelas, views, externas, conexoes) -> str:
     arestas = sum(len(a) for a in tabelas.values())
     cabecalho = (
-        "Gerado por `scripts/mapa_dependencias.py` a partir de `supabase/migrations/*.sql`. "
+        "Gerado por `scripts/mapa_dependencias.py` a partir de `app/database/schema/estrutura.sql`. "
         "Não editar à mão.\n\n"
         f"**{len(tabelas)} tabelas** · **{len(views)} views** · **{arestas} dependências** "
         f"(média de {arestas / len(tabelas):.1f} por tabela)."

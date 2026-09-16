@@ -1,0 +1,1905 @@
+{
+  "_gerado_por": "scripts/extrair_planilha.py a partir de PLANILHA(1).xlsx. Não editar à mão.",
+  "tabelas": {
+    "configuracoes": [
+      {
+        "chave": "nome_barbearia",
+        "valor": "\"Stally's Barbearia\""
+      },
+      {
+        "chave": "chave_pix",
+        "valor": "\"38.112.729.0001-22\""
+      },
+      {
+        "chave": "fuso_horario",
+        "valor": "\"America/Sao_Paulo\""
+      }
+    ],
+    "profissionais": [
+      {
+        "id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "nome": "Luan",
+        "papel": "dono",
+        "faz_atendimento": true,
+        "nivel": null,
+        "ativo": true
+      },
+      {
+        "id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "nome": "Eduardo",
+        "papel": "barbeiro",
+        "faz_atendimento": true,
+        "nivel": 3,
+        "ativo": true
+      },
+      {
+        "id": "37c9afa8-39f2-584b-b2f2-e068ab268da4",
+        "nome": "Neto",
+        "papel": "barbeiro",
+        "faz_atendimento": true,
+        "nivel": 1,
+        "ativo": true
+      },
+      {
+        "id": "a1c1000a-ac08-5843-afba-8e914b78646b",
+        "nome": "Ariele",
+        "papel": "atendente",
+        "faz_atendimento": false,
+        "nivel": null,
+        "ativo": true
+      },
+      {
+        "id": "6ea0197c-2e6f-5fa8-ab94-ba482a0dac99",
+        "nome": "Alessandra",
+        "papel": "atendente",
+        "faz_atendimento": false,
+        "nivel": null,
+        "ativo": true
+      }
+    ],
+    "horarios_trabalho": [
+      {
+        "id": "af505b19-755a-5e81-985a-257885126da4",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "dia_semana": 1,
+        "inicio": "09:00",
+        "fim": "20:00",
+        "almoco_inicio": null,
+        "almoco_fim": null
+      },
+      {
+        "id": "ccf3e1cd-c058-55ee-ae65-e9c027a4eeb4",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "dia_semana": 2,
+        "inicio": "09:00",
+        "fim": "20:00",
+        "almoco_inicio": null,
+        "almoco_fim": null
+      },
+      {
+        "id": "cd9af2fb-6b1e-5f24-afe7-1ddbb57c22dd",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "dia_semana": 3,
+        "inicio": "09:00",
+        "fim": "20:00",
+        "almoco_inicio": null,
+        "almoco_fim": null
+      },
+      {
+        "id": "4566beeb-babe-5a86-951b-0d2e3a0ed755",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "dia_semana": 4,
+        "inicio": "09:00",
+        "fim": "19:00",
+        "almoco_inicio": null,
+        "almoco_fim": null
+      },
+      {
+        "id": "49ccf7d6-8b61-5539-8580-7f22ad1fc467",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "dia_semana": 5,
+        "inicio": "09:00",
+        "fim": "20:00",
+        "almoco_inicio": null,
+        "almoco_fim": null
+      },
+      {
+        "id": "8b06a3bf-d66f-5343-bdf9-339983d1f066",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "dia_semana": 6,
+        "inicio": "09:00",
+        "fim": "19:00",
+        "almoco_inicio": null,
+        "almoco_fim": null
+      },
+      {
+        "id": "6b081118-926d-5323-aa27-76ea187b0f8c",
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "dia_semana": 1,
+        "inicio": "09:00",
+        "fim": "20:00",
+        "almoco_inicio": null,
+        "almoco_fim": null
+      },
+      {
+        "id": "e6c16821-6dae-535e-8d43-4e4980ca8554",
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "dia_semana": 2,
+        "inicio": "09:00",
+        "fim": "20:00",
+        "almoco_inicio": null,
+        "almoco_fim": null
+      },
+      {
+        "id": "a881e822-0846-55cd-a168-817de46ffcd1",
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "dia_semana": 3,
+        "inicio": "09:00",
+        "fim": "20:00",
+        "almoco_inicio": null,
+        "almoco_fim": null
+      },
+      {
+        "id": "412aa280-723c-570e-ac27-ec6bef03b822",
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "dia_semana": 4,
+        "inicio": "09:00",
+        "fim": "20:00",
+        "almoco_inicio": null,
+        "almoco_fim": null
+      },
+      {
+        "id": "3a0571ee-f340-5fa1-95b9-96de23424673",
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "dia_semana": 5,
+        "inicio": "09:00",
+        "fim": "20:00",
+        "almoco_inicio": null,
+        "almoco_fim": null
+      },
+      {
+        "id": "99e238a6-789a-547a-9b91-1e459ff64b3e",
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "dia_semana": 6,
+        "inicio": "09:00",
+        "fim": "20:00",
+        "almoco_inicio": null,
+        "almoco_fim": null
+      },
+      {
+        "id": "7622716f-379f-5cda-ac8e-d307f8cce06a",
+        "profissional_id": "37c9afa8-39f2-584b-b2f2-e068ab268da4",
+        "dia_semana": 1,
+        "inicio": "08:00",
+        "fim": "18:00",
+        "almoco_inicio": "12:00",
+        "almoco_fim": "13:00"
+      },
+      {
+        "id": "dd1518a9-267e-5aab-84cf-614ca85ad19f",
+        "profissional_id": "37c9afa8-39f2-584b-b2f2-e068ab268da4",
+        "dia_semana": 2,
+        "inicio": "08:00",
+        "fim": "18:00",
+        "almoco_inicio": "12:00",
+        "almoco_fim": "13:00"
+      },
+      {
+        "id": "78fd4c4e-5530-5741-a317-31e923152703",
+        "profissional_id": "37c9afa8-39f2-584b-b2f2-e068ab268da4",
+        "dia_semana": 3,
+        "inicio": "08:00",
+        "fim": "18:00",
+        "almoco_inicio": "12:00",
+        "almoco_fim": "13:00"
+      },
+      {
+        "id": "a4795db3-fb34-5692-9d26-5bc51e670273",
+        "profissional_id": "37c9afa8-39f2-584b-b2f2-e068ab268da4",
+        "dia_semana": 4,
+        "inicio": "08:00",
+        "fim": "18:00",
+        "almoco_inicio": "12:00",
+        "almoco_fim": "13:00"
+      },
+      {
+        "id": "bc8f87ed-be07-5ec5-beaa-f2cbe698a9f5",
+        "profissional_id": "37c9afa8-39f2-584b-b2f2-e068ab268da4",
+        "dia_semana": 5,
+        "inicio": "08:00",
+        "fim": "18:00",
+        "almoco_inicio": "12:00",
+        "almoco_fim": "13:00"
+      },
+      {
+        "id": "bcee66fe-4a1b-52b2-b120-36dc040694c2",
+        "profissional_id": "37c9afa8-39f2-584b-b2f2-e068ab268da4",
+        "dia_semana": 6,
+        "inicio": "08:00",
+        "fim": "18:00",
+        "almoco_inicio": "12:00",
+        "almoco_fim": "13:00"
+      }
+    ],
+    "regras_comissao": [
+      {
+        "profissional_id": "37c9afa8-39f2-584b-b2f2-e068ab268da4",
+        "periodo": "semanal"
+      },
+      {
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "periodo": "semanal"
+      }
+    ],
+    "regras_comissao_faixas": [
+      {
+        "profissional_id": "37c9afa8-39f2-584b-b2f2-e068ab268da4",
+        "a_partir_de": 0,
+        "percentual": 40
+      },
+      {
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "a_partir_de": 0,
+        "percentual": 50
+      },
+      {
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "a_partir_de": 30,
+        "percentual": 60
+      }
+    ],
+    "metas": [
+      {
+        "id": "19852c6b-fa3e-5a1a-8c24-a058a6d5ec09",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "periodo": "semanal",
+        "atendimentos": 55
+      },
+      {
+        "id": "33c881f5-d301-5e92-a0fc-472141db793c",
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "periodo": "semanal",
+        "atendimentos": 30
+      },
+      {
+        "id": "f0bd9281-5b05-5399-ab3f-58495d258f60",
+        "profissional_id": "37c9afa8-39f2-584b-b2f2-e068ab268da4",
+        "periodo": "semanal",
+        "atendimentos": 12
+      },
+      {
+        "id": "cdfd84dc-35a6-5ffe-a50a-d1a5b696ed45",
+        "profissional_id": null,
+        "periodo": "mensal",
+        "atendimentos": 300
+      }
+    ],
+    "regras_bonus": [
+      {
+        "id": "d11a4753-24f2-52b5-88a7-277fad915b93",
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "periodo": "semanal",
+        "valor": 50,
+        "min_atendimentos": 30,
+        "min_produtos": 3,
+        "min_combos": 1,
+        "min_extras": 0,
+        "ativo": false
+      },
+      {
+        "id": "178219a8-1f70-5a58-95e9-d6c160f9a2f6",
+        "profissional_id": "37c9afa8-39f2-584b-b2f2-e068ab268da4",
+        "periodo": "semanal",
+        "valor": 50,
+        "min_atendimentos": 12,
+        "min_produtos": 1,
+        "min_combos": 0,
+        "min_extras": 1,
+        "ativo": false
+      }
+    ],
+    "servicos": [
+      {
+        "id": "bcb548a9-47a8-5fe6-99ad-c1c392a210a0",
+        "nome": "Cabelo",
+        "categoria": "comum",
+        "preco": 30,
+        "duracao_min": 60,
+        "ativo": true
+      },
+      {
+        "id": "c52e7a50-d81a-5714-8a5a-d627be141c96",
+        "nome": "Matização",
+        "categoria": "extra",
+        "preco": 30,
+        "duracao_min": 30,
+        "ativo": true
+      },
+      {
+        "id": "2b775ff2-be59-5194-abbf-81b0c9eb01ed",
+        "nome": "Barba",
+        "categoria": "comum",
+        "preco": 30,
+        "duracao_min": 30,
+        "ativo": true
+      },
+      {
+        "id": "5dbc2b3f-9a5e-5622-ae01-542ddf0a4e9d",
+        "nome": "Pigmentação",
+        "categoria": "extra",
+        "preco": 30,
+        "duracao_min": 30,
+        "ativo": true
+      },
+      {
+        "id": "b4ab71c4-2aae-505a-960b-efec44a83560",
+        "nome": "Pezinho",
+        "categoria": "comum",
+        "preco": 15,
+        "duracao_min": 15,
+        "ativo": true
+      },
+      {
+        "id": "9d6a4747-0e79-5f1a-80ad-c6aa2176aa3b",
+        "nome": "Alisante",
+        "categoria": "extra",
+        "preco": 30,
+        "duracao_min": 30,
+        "ativo": true
+      },
+      {
+        "id": "cba9984a-d814-5c5e-91ca-d4726594c94b",
+        "nome": "Sobrancelha",
+        "categoria": "comum",
+        "preco": 10,
+        "duracao_min": 15,
+        "ativo": true
+      },
+      {
+        "id": "10d05a4c-8ef7-5553-9180-232b848e9145",
+        "nome": "Hidratação",
+        "categoria": "extra",
+        "preco": 30,
+        "duracao_min": 30,
+        "ativo": true
+      },
+      {
+        "id": "77cf3c0a-8cd3-5e65-a365-38bdf3fd9735",
+        "nome": "Hidratação de barba",
+        "categoria": "comum",
+        "preco": 30,
+        "duracao_min": 30,
+        "ativo": true
+      },
+      {
+        "id": "b9af160a-e4a2-5502-a22b-cf4fbb4bdd1e",
+        "nome": "Reconstrução",
+        "categoria": "extra",
+        "preco": 30,
+        "duracao_min": 30,
+        "ativo": true
+      },
+      {
+        "id": "08f77627-96d2-5b7a-985a-014d0a628f98",
+        "nome": "Camuflagem",
+        "categoria": "extra",
+        "preco": 30,
+        "duracao_min": 30,
+        "ativo": true
+      },
+      {
+        "id": "33667395-768b-52e2-9282-8c19c8eb6d94",
+        "nome": "Epilação de nariz",
+        "categoria": "extra",
+        "preco": 20,
+        "duracao_min": 15,
+        "ativo": true
+      },
+      {
+        "id": "4caedcc2-b560-576a-accb-6b42852a4fd8",
+        "nome": "Epilação de ouvido",
+        "categoria": "extra",
+        "preco": 20,
+        "duracao_min": 15,
+        "ativo": true
+      },
+      {
+        "id": "a4d37cb5-1b5f-5142-a63e-1e8bd7cc8862",
+        "nome": "Luzes",
+        "categoria": "extra",
+        "preco": 120,
+        "duracao_min": 120,
+        "ativo": true
+      },
+      {
+        "id": "099ee8dd-fd55-592a-a658-073021ae8096",
+        "nome": "Luzes platinadas",
+        "categoria": "extra",
+        "preco": 140,
+        "duracao_min": 120,
+        "ativo": true
+      },
+      {
+        "id": "41ed5ec9-b56c-5d5f-b477-b1f0bf43fa70",
+        "nome": "Descoloração",
+        "categoria": "extra",
+        "preco": 130,
+        "duracao_min": 120,
+        "ativo": true
+      },
+      {
+        "id": "554f0319-4910-5476-a691-4c31aacc5e4f",
+        "nome": "Nevou",
+        "categoria": "extra",
+        "preco": 180,
+        "duracao_min": 120,
+        "ativo": true
+      }
+    ],
+    "produtos": [
+      {
+        "id": "fe06f7ab-a839-5273-9f6a-a02727523d97",
+        "nome": "Pomada grande",
+        "tipo": "revenda",
+        "preco": 25,
+        "comissao_percentual": 20,
+        "ativo": true
+      },
+      {
+        "id": "abcbe611-e5f3-51fe-ba01-6ad732349952",
+        "nome": "Heineken",
+        "tipo": "expositor",
+        "preco": 10,
+        "comissao_percentual": null,
+        "ativo": true
+      },
+      {
+        "id": "1170dfb6-1567-5dfa-960c-ae7b35fb358b",
+        "nome": "Pomada pequena",
+        "tipo": "revenda",
+        "preco": 15,
+        "comissao_percentual": null,
+        "ativo": true
+      },
+      {
+        "id": "7e3c5224-eb5b-52f4-877d-e440644d114c",
+        "nome": "Água com gás",
+        "tipo": "expositor",
+        "preco": 3,
+        "comissao_percentual": null,
+        "ativo": true
+      },
+      {
+        "id": "cbebed10-6035-59c9-9efc-bf6546771461",
+        "nome": "Balm para barba",
+        "tipo": "revenda",
+        "preco": 40,
+        "comissao_percentual": null,
+        "ativo": true
+      },
+      {
+        "id": "a8dda730-d1af-526e-8877-6b998eeb3a84",
+        "nome": "Água sem gás",
+        "tipo": "expositor",
+        "preco": 3,
+        "comissao_percentual": null,
+        "ativo": true
+      },
+      {
+        "id": "bede1c96-1e99-5205-8116-d265a5d41e5a",
+        "nome": "Óleo para barba",
+        "tipo": "revenda",
+        "preco": 40,
+        "comissao_percentual": null,
+        "ativo": true
+      },
+      {
+        "id": "81e5d2ce-7ce1-51dc-878c-28b01352b425",
+        "nome": "Refrigerante",
+        "tipo": "expositor",
+        "preco": 5,
+        "comissao_percentual": null,
+        "ativo": true
+      },
+      {
+        "id": "eeceafa7-3e1f-5f9b-9c3d-161f7cb9c304",
+        "nome": "Minoxidil",
+        "tipo": "revenda",
+        "preco": 80,
+        "comissao_percentual": 33.33,
+        "ativo": true
+      },
+      {
+        "id": "e6785ac5-7c9a-5cca-a0f0-5e7e8c87c6fd",
+        "nome": "Pente garfo",
+        "tipo": "revenda",
+        "preco": 20,
+        "comissao_percentual": null,
+        "ativo": true
+      },
+      {
+        "id": "882f8c3d-a8f7-561c-8938-b3bea39968ad",
+        "nome": "Bucha nudred",
+        "tipo": "revenda",
+        "preco": 20,
+        "comissao_percentual": null,
+        "ativo": true
+      },
+      {
+        "id": "eafe0203-a09b-509a-93a8-bf55d3d92b8c",
+        "nome": "Derma roller",
+        "tipo": "revenda",
+        "preco": 20,
+        "comissao_percentual": null,
+        "ativo": true
+      },
+      {
+        "id": "ed53b3b7-e2ce-530f-8642-54d373b5ac00",
+        "nome": "Gola (pacote)",
+        "tipo": "revenda",
+        "preco": 40,
+        "comissao_percentual": null,
+        "ativo": true
+      },
+      {
+        "id": "e23667c6-285a-544b-a3a9-7a02ff106724",
+        "nome": "Gola (unidade)",
+        "tipo": "revenda",
+        "preco": 10,
+        "comissao_percentual": null,
+        "ativo": true
+      },
+      {
+        "id": "cbf78dbe-4f65-5a53-a8cc-238a672d251e",
+        "nome": "Leave-in",
+        "tipo": "revenda",
+        "preco": 40,
+        "comissao_percentual": 25,
+        "ativo": true
+      },
+      {
+        "id": "ee33ddf8-a3ab-592d-91ac-c8d97da8061c",
+        "nome": "Escova redonda azul",
+        "tipo": "revenda",
+        "preco": 40,
+        "comissao_percentual": null,
+        "ativo": true
+      },
+      {
+        "id": "a308d95f-2701-55fb-a846-e04780e2427d",
+        "nome": "Kit",
+        "tipo": "revenda",
+        "preco": 110,
+        "comissao_percentual": null,
+        "ativo": true
+      }
+    ],
+    "planos": [
+      {
+        "id": "ab35f4ed-fa6a-580e-8e6b-7a02c5b49c77",
+        "nome": "Master",
+        "preco": 200,
+        "quantidade_usos": 4,
+        "validade_dias": 60,
+        "ativo": true
+      },
+      {
+        "id": "78a12c3e-90eb-5d93-9ff5-d17f742a0513",
+        "nome": "Premium",
+        "preco": 110,
+        "quantidade_usos": 2,
+        "validade_dias": 30,
+        "ativo": true
+      }
+    ],
+    "plano_servicos": [
+      {
+        "plano_id": "ab35f4ed-fa6a-580e-8e6b-7a02c5b49c77",
+        "servico_id": "bcb548a9-47a8-5fe6-99ad-c1c392a210a0"
+      },
+      {
+        "plano_id": "78a12c3e-90eb-5d93-9ff5-d17f742a0513",
+        "servico_id": "bcb548a9-47a8-5fe6-99ad-c1c392a210a0"
+      }
+    ],
+    "clientes": [
+      {
+        "id": "5360e892-26d0-52b8-bf85-2e2702ac3fe5",
+        "nome": "Adriel",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "60fa87cc-1740-5867-8a79-155a9576d662",
+        "nome": "Alex",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "7856ab49-3b4a-5e43-9edd-642066a10433",
+        "nome": "Allan",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "90772889-4bc9-53cd-807a-0b1150142c83",
+        "nome": "Ana",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "8dcd63e1-3733-5778-a9a5-b79fe24f204c",
+        "nome": "Andre",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "8530a32e-8c32-50b1-826e-63260315cc50",
+        "nome": "Any",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "18addf1a-695c-56e8-98b5-59731d56e2ff",
+        "nome": "Bernado",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "a014f33e-5582-5086-8c1f-5553722f8183",
+        "nome": "Bondifica",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "04461b58-3ca6-54e7-bef7-27dea9b1aa42",
+        "nome": "Carina",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "dbbeedd2-79c3-55d3-9b9c-8b073e30d165",
+        "nome": "Clarice",
+        "telefone": null,
+        "observacao": "marcado como kids na agenda"
+      },
+      {
+        "id": "4a40cf07-5660-5172-93ed-00619fa0b75e",
+        "nome": "Daniel",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "ac4f9890-d389-551a-856e-c28e40527708",
+        "nome": "Daniel Cafuba",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "ded45bb5-6237-55be-8c5a-7937ab758dde",
+        "nome": "Dany",
+        "telefone": null,
+        "observacao": "marcado como kids na agenda"
+      },
+      {
+        "id": "ed3be889-d3ae-53be-8c82-ea286df65a45",
+        "nome": "Davi",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "35635ac3-ce61-5e85-b429-3e16c3ae97da",
+        "nome": "David",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "cc06409a-01d3-5677-92b8-331001b59d96",
+        "nome": "Denilson",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "a37fd42e-e590-57ed-aa56-968c34f62320",
+        "nome": "Emerson",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "4e240246-1d3a-5f1f-9cbc-138e064b2db5",
+        "nome": "Glenner",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "0bdfefcd-6b5c-5cd4-a68a-962abb683e48",
+        "nome": "Guilherme",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "5939f479-16f2-52e8-a67c-80cd0ce2a773",
+        "nome": "Gustavo",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "6063a442-0e8c-5e99-8e58-c4de47eaa03f",
+        "nome": "Igor",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "e24c8595-404a-5899-b609-36218ea09996",
+        "nome": "Jaque",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "70c40f05-2550-5938-9a3a-c776969c66c0",
+        "nome": "Joao",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "3e96950a-7b61-5b6f-b72f-6453000d6806",
+        "nome": "Jorge",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "59d96038-46e5-5146-9aec-447846695c9a",
+        "nome": "Judete",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "b7e7f5f7-d11d-5e27-b441-5b5ec9aa0ca1",
+        "nome": "Kaique",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "c25d7384-9fa4-587b-979f-af2e9288baf7",
+        "nome": "Lasaro",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "71de87c7-0133-51c0-ad4b-6bc62330364c",
+        "nome": "Lemuel",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "6f1aaf9f-a5ff-5ea1-ae29-92ac6c9ab341",
+        "nome": "Luis",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "334b7fe5-bb8a-57c9-8f4a-d08577d60787",
+        "nome": "Mamao",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "61e889e9-b31c-5a37-92b6-233f73c71d8b",
+        "nome": "Mauricio",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "b0f7955c-e985-5fa1-9894-55575a6829de",
+        "nome": "Miguel",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "bb92a50b-ee7b-5283-a4c9-aa38b751b273",
+        "nome": "Mirelton",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "27ef51c1-97c8-5239-a451-bc3efc82384e",
+        "nome": "Moises",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "42865cbf-3084-5a14-9eee-8a09a89af8b3",
+        "nome": "Negao",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "8f39e1af-829e-5c2b-8a55-40f35007da01",
+        "nome": "Neto",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "abc084cc-fa97-5972-931c-e527634a1fce",
+        "nome": "Pablo",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "b8a67a0b-49f1-505c-80bc-dfca0bc901f7",
+        "nome": "Pedro",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "f23f8017-afc8-5928-9c03-9dd765706841",
+        "nome": "Pedro Quixaba",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "3f9e0b2b-d1ee-58b6-b7d6-375bc04d5c4d",
+        "nome": "Raquel",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "91341575-bcb4-586b-9ead-f75bb51f35fc",
+        "nome": "Ricardo",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "2cbd7a40-a745-5ab1-a59d-df698ff9b34b",
+        "nome": "Rikelme",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "768f92a2-e318-5ad0-b94c-ed9e51aec595",
+        "nome": "Sabrina",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "4a1c9e1d-35b9-59bf-b0cc-28125fd0fdb7",
+        "nome": "Samuel",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "36458fb0-6c80-5632-a51c-5fc374e55efa",
+        "nome": "Samuka",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "1bd32208-6aec-582c-9c9c-85ca9ff5298a",
+        "nome": "Trindade",
+        "telefone": null,
+        "observacao": null
+      },
+      {
+        "id": "cfeab759-d842-53df-a730-fbf16237b83d",
+        "nome": "Vitor",
+        "telefone": null,
+        "observacao": null
+      }
+    ],
+    "agendamentos": [
+      {
+        "id": "cd393cbe-9f82-5c24-b992-4dec719ef779",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "ded45bb5-6237-55be-8c5a-7937ab758dde",
+        "inicio": "2026-09-07 09:00-03:00",
+        "fim": "2026-09-07 09:30-03:00",
+        "status": "agendado",
+        "observacao": "kids"
+      },
+      {
+        "id": "f4809f6d-cadf-5f1d-9346-43d7ac32da4e",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "8f39e1af-829e-5c2b-8a55-40f35007da01",
+        "inicio": "2026-09-07 10:00-03:00",
+        "fim": "2026-09-07 10:30-03:00",
+        "status": "atendido",
+        "observacao": null
+      },
+      {
+        "id": "df3a0cd4-9179-5e64-b029-605ac316bf5a",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "42865cbf-3084-5a14-9eee-8a09a89af8b3",
+        "inicio": "2026-09-07 11:00-03:00",
+        "fim": "2026-09-07 11:30-03:00",
+        "status": "agendado",
+        "observacao": null
+      },
+      {
+        "id": "749e8713-7563-5bf9-999f-1fc49d6ed546",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "5360e892-26d0-52b8-bf85-2e2702ac3fe5",
+        "inicio": "2026-09-07 12:00-03:00",
+        "fim": "2026-09-07 12:30-03:00",
+        "status": "atendido",
+        "observacao": null
+      },
+      {
+        "id": "725a774d-b816-5ddb-bc8e-b6ef2d0a0235",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "f23f8017-afc8-5928-9c03-9dd765706841",
+        "inicio": "2026-09-07 15:00-03:00",
+        "fim": "2026-09-07 15:30-03:00",
+        "status": "agendado",
+        "observacao": null
+      },
+      {
+        "id": "3915b76c-ef60-5dda-8d99-a7c35e6ae351",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "dbbeedd2-79c3-55d3-9b9c-8b073e30d165",
+        "inicio": "2026-09-07 16:00-03:00",
+        "fim": "2026-09-07 16:30-03:00",
+        "status": "agendado",
+        "observacao": "kids"
+      },
+      {
+        "id": "f85af0e5-94fd-55a8-bd08-4b0b1a2324fd",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "04461b58-3ca6-54e7-bef7-27dea9b1aa42",
+        "inicio": "2026-09-08 13:00-03:00",
+        "fim": "2026-09-08 13:30-03:00",
+        "status": "atendido",
+        "observacao": null
+      },
+      {
+        "id": "bb5a0993-e920-55c2-b864-48d103a88f0a",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "5939f479-16f2-52e8-a67c-80cd0ce2a773",
+        "inicio": "2026-09-08 13:30-03:00",
+        "fim": "2026-09-08 14:00-03:00",
+        "status": "atendido",
+        "observacao": null
+      },
+      {
+        "id": "b6e1d967-5eea-5248-8001-823640d2d671",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "768f92a2-e318-5ad0-b94c-ed9e51aec595",
+        "inicio": "2026-09-08 14:00-03:00",
+        "fim": "2026-09-08 14:30-03:00",
+        "status": "atendido",
+        "observacao": null
+      },
+      {
+        "id": "48749ecd-2284-5b3f-9fe0-c11ae2481244",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "bb92a50b-ee7b-5283-a4c9-aa38b751b273",
+        "inicio": "2026-09-08 17:00-03:00",
+        "fim": "2026-09-08 17:30-03:00",
+        "status": "atendido",
+        "observacao": null
+      },
+      {
+        "id": "b3d1334f-1894-562e-b34d-6783f65c6555",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "abc084cc-fa97-5972-931c-e527634a1fce",
+        "inicio": "2026-09-08 18:00-03:00",
+        "fim": "2026-09-08 18:30-03:00",
+        "status": "atendido",
+        "observacao": null
+      },
+      {
+        "id": "76d0421c-ff9d-547b-be31-3cce535fb962",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "3e96950a-7b61-5b6f-b72f-6453000d6806",
+        "inicio": "2026-09-08 19:00-03:00",
+        "fim": "2026-09-08 19:30-03:00",
+        "status": "atendido",
+        "observacao": null
+      },
+      {
+        "id": "d82c6756-4dd7-5248-b579-6629c461988d",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "27ef51c1-97c8-5239-a451-bc3efc82384e",
+        "inicio": "2026-09-09 09:00-03:00",
+        "fim": "2026-09-09 09:30-03:00",
+        "status": "atendido",
+        "observacao": null
+      },
+      {
+        "id": "fe482dac-26de-5181-a087-05466fe66f04",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "b7e7f5f7-d11d-5e27-b441-5b5ec9aa0ca1",
+        "inicio": "2026-09-09 10:00-03:00",
+        "fim": "2026-09-09 10:30-03:00",
+        "status": "atendido",
+        "observacao": null
+      },
+      {
+        "id": "061f330f-3167-5b06-9131-4e6b90bd2bdf",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "70c40f05-2550-5938-9a3a-c776969c66c0",
+        "inicio": "2026-09-09 11:00-03:00",
+        "fim": "2026-09-09 11:30-03:00",
+        "status": "agendado",
+        "observacao": null
+      },
+      {
+        "id": "2666a876-2f5e-507d-a4ec-60be85dd63c7",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "8530a32e-8c32-50b1-826e-63260315cc50",
+        "inicio": "2026-09-09 13:00-03:00",
+        "fim": "2026-09-09 13:30-03:00",
+        "status": "agendado",
+        "observacao": null
+      },
+      {
+        "id": "b7bcbb72-86bd-579f-aadd-6024f129b0aa",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "35635ac3-ce61-5e85-b429-3e16c3ae97da",
+        "inicio": "2026-09-10 17:00-03:00",
+        "fim": "2026-09-10 17:30-03:00",
+        "status": "agendado",
+        "observacao": null
+      },
+      {
+        "id": "3b96a8ad-6d62-5e0a-b8fd-f0c8e9f36960",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": null,
+        "inicio": "2026-09-11 14:00-03:00",
+        "fim": "2026-09-11 14:30-03:00",
+        "status": "agendado",
+        "observacao": "kids"
+      },
+      {
+        "id": "039eb9ec-e53e-5b6b-b480-94af04442171",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "ed3be889-d3ae-53be-8c82-ea286df65a45",
+        "inicio": "2026-09-11 14:30-03:00",
+        "fim": "2026-09-11 15:00-03:00",
+        "status": "agendado",
+        "observacao": null
+      },
+      {
+        "id": "4b5ee5a1-9aa4-50e1-b0b6-ed1764e5d1b7",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "3f9e0b2b-d1ee-58b6-b7d6-375bc04d5c4d",
+        "inicio": "2026-09-12 17:00-03:00",
+        "fim": "2026-09-12 17:30-03:00",
+        "status": "agendado",
+        "observacao": null
+      },
+      {
+        "id": "b19e9b8b-e9bb-5609-91ea-928bc0fc17c1",
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "cliente_id": "ed3be889-d3ae-53be-8c82-ea286df65a45",
+        "inicio": "2026-09-07 15:00-03:00",
+        "fim": "2026-09-07 15:30-03:00",
+        "status": "agendado",
+        "observacao": null
+      },
+      {
+        "id": "ca2c66fd-3374-5511-aa2d-804cd7e1d879",
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "cliente_id": "7856ab49-3b4a-5e43-9edd-642066a10433",
+        "inicio": "2026-09-09 18:00-03:00",
+        "fim": "2026-09-09 18:30-03:00",
+        "status": "atendido",
+        "observacao": null
+      },
+      {
+        "id": "54389320-e1fb-5d49-ab81-c2bc15c2f87a",
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "cliente_id": "334b7fe5-bb8a-57c9-8f4a-d08577d60787",
+        "inicio": "2026-09-11 12:00-03:00",
+        "fim": "2026-09-11 12:30-03:00",
+        "status": "agendado",
+        "observacao": null
+      }
+    ],
+    "bloqueios_agenda": [
+      {
+        "id": "13c0cbff-b29d-5848-b0b4-22a4623b933f",
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "inicio": "2026-09-08 15:00-03:00",
+        "fim": "2026-09-08 18:00-03:00",
+        "motivo": "marcado com x na agenda"
+      },
+      {
+        "id": "751269aa-a1a9-53f2-9f26-118fd6a80580",
+        "profissional_id": "37c9afa8-39f2-584b-b2f2-e068ab268da4",
+        "inicio": "2026-09-07 13:00-03:00",
+        "fim": "2026-09-07 18:00-03:00",
+        "motivo": "marcado com x na agenda"
+      }
+    ],
+    "atendimentos": [
+      {
+        "id": "8860374a-d2dd-591b-8685-b8218bb20fae",
+        "agendamento_id": null,
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "18addf1a-695c-56e8-98b5-59731d56e2ff",
+        "data": "2026-09-07",
+        "hora": null,
+        "valor": 30,
+        "forma_pagamento": "pix",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "414a46c0-dbb3-5a14-95b9-0726bac9cf0e",
+        "agendamento_id": "f4809f6d-cadf-5f1d-9346-43d7ac32da4e",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "8f39e1af-829e-5c2b-8a55-40f35007da01",
+        "data": "2026-09-07",
+        "hora": "10:00",
+        "valor": 30,
+        "forma_pagamento": "pix",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "2d487ce1-8e1f-501c-be35-5cad45e51329",
+        "agendamento_id": null,
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "71de87c7-0133-51c0-ad4b-6bc62330364c",
+        "data": "2026-09-07",
+        "hora": null,
+        "valor": 30,
+        "forma_pagamento": "pix",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "257e89ec-cb55-5a77-b506-120a2fedf3e5",
+        "agendamento_id": null,
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "a37fd42e-e590-57ed-aa56-968c34f62320",
+        "data": "2026-09-07",
+        "hora": null,
+        "valor": 30,
+        "forma_pagamento": "pix",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "a1e79cdf-a414-5c5e-bd5d-75a9089cc8bb",
+        "agendamento_id": "749e8713-7563-5bf9-999f-1fc49d6ed546",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "5360e892-26d0-52b8-bf85-2e2702ac3fe5",
+        "data": "2026-09-07",
+        "hora": "12:00",
+        "valor": 30,
+        "forma_pagamento": "pix",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "ea7b7176-9052-5dc5-8d93-03094c72d92b",
+        "agendamento_id": null,
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": null,
+        "data": "2026-09-07",
+        "hora": null,
+        "valor": 30,
+        "forma_pagamento": "pix",
+        "caixinha": 0,
+        "observacao": "sem nome do cliente na planilha"
+      },
+      {
+        "id": "11c66796-71de-5c22-969b-7be663958196",
+        "agendamento_id": "f85af0e5-94fd-55a8-bd08-4b0b1a2324fd",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "04461b58-3ca6-54e7-bef7-27dea9b1aa42",
+        "data": "2026-09-08",
+        "hora": "13:00",
+        "valor": 30,
+        "forma_pagamento": "dinheiro",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "377b9815-e900-519e-a044-ea5a46f38e4b",
+        "agendamento_id": "bb5a0993-e920-55c2-b864-48d103a88f0a",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "5939f479-16f2-52e8-a67c-80cd0ce2a773",
+        "data": "2026-09-08",
+        "hora": "13:30",
+        "valor": 130,
+        "forma_pagamento": "pix",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "d8a9b161-5f4a-54d9-ae15-090cba7d0613",
+        "agendamento_id": "b6e1d967-5eea-5248-8001-823640d2d671",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "768f92a2-e318-5ad0-b94c-ed9e51aec595",
+        "data": "2026-09-08",
+        "hora": "14:00",
+        "valor": 30,
+        "forma_pagamento": "dinheiro",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "78c0fda4-df1a-5b1a-8661-71edb6fce7d6",
+        "agendamento_id": "48749ecd-2284-5b3f-9fe0-c11ae2481244",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "bb92a50b-ee7b-5283-a4c9-aa38b751b273",
+        "data": "2026-09-08",
+        "hora": "17:00",
+        "valor": 60,
+        "forma_pagamento": "pix",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "20bcbd7e-701f-5c23-bc63-8c4e8a2e2876",
+        "agendamento_id": null,
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "36458fb0-6c80-5632-a51c-5fc374e55efa",
+        "data": "2026-09-08",
+        "hora": null,
+        "valor": 60,
+        "forma_pagamento": "pix",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "eb89e823-f876-5ae9-92e9-81fef84aa3bf",
+        "agendamento_id": "b3d1334f-1894-562e-b34d-6783f65c6555",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "abc084cc-fa97-5972-931c-e527634a1fce",
+        "data": "2026-09-08",
+        "hora": "18:00",
+        "valor": 60,
+        "forma_pagamento": "cartao",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "268fb1c0-4a28-5f92-bb6e-12993333d017",
+        "agendamento_id": "76d0421c-ff9d-547b-be31-3cce535fb962",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "3e96950a-7b61-5b6f-b72f-6453000d6806",
+        "data": "2026-09-08",
+        "hora": "19:00",
+        "valor": 60,
+        "forma_pagamento": "pix",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "4bcd82b3-114f-5632-bc46-eb67437d9566",
+        "agendamento_id": "d82c6756-4dd7-5248-b579-6629c461988d",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "27ef51c1-97c8-5239-a451-bc3efc82384e",
+        "data": "2026-09-09",
+        "hora": "09:00",
+        "valor": 100,
+        "forma_pagamento": "dinheiro",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "8c003acb-1d24-5c41-9b61-bd5f7b6e69c8",
+        "agendamento_id": null,
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "4a1c9e1d-35b9-59bf-b0cc-28125fd0fdb7",
+        "data": "2026-09-09",
+        "hora": null,
+        "valor": 30,
+        "forma_pagamento": "dinheiro",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "5e87bdfe-0401-5638-bc0f-79de4a4cf063",
+        "agendamento_id": "fe482dac-26de-5181-a087-05466fe66f04",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "b7e7f5f7-d11d-5e27-b441-5b5ec9aa0ca1",
+        "data": "2026-09-09",
+        "hora": "10:00",
+        "valor": 30,
+        "forma_pagamento": "pix",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "816771c6-1a71-53b2-9cc3-001a9524f9ad",
+        "agendamento_id": null,
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": "5939f479-16f2-52e8-a67c-80cd0ce2a773",
+        "data": "2026-09-09",
+        "hora": null,
+        "valor": 30,
+        "forma_pagamento": "dinheiro",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "c7d3575c-1086-5413-9b8e-73eb9a8047a2",
+        "agendamento_id": null,
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "cliente_id": "4a40cf07-5660-5172-93ed-00619fa0b75e",
+        "data": "2026-09-09",
+        "hora": null,
+        "valor": 30,
+        "forma_pagamento": "pix",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "e4a6290b-2693-5d93-89a4-f218c946c07f",
+        "agendamento_id": null,
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "cliente_id": null,
+        "data": "2026-09-09",
+        "hora": null,
+        "valor": 30,
+        "forma_pagamento": "pix",
+        "caixinha": 0,
+        "observacao": "cliente anotado como 'senhor'"
+      },
+      {
+        "id": "82a1db23-cb71-58d1-ac7a-902240083863",
+        "agendamento_id": null,
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "cliente_id": "cfeab759-d842-53df-a730-fbf16237b83d",
+        "data": "2026-09-09",
+        "hora": null,
+        "valor": 30,
+        "forma_pagamento": "cartao",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "4017ad1c-5426-5041-ad30-aed82d120628",
+        "agendamento_id": null,
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "cliente_id": "61e889e9-b31c-5a37-92b6-233f73c71d8b",
+        "data": "2026-09-09",
+        "hora": null,
+        "valor": 30,
+        "forma_pagamento": "cartao",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "c63123c5-8078-5d2e-ba55-7db49e865006",
+        "agendamento_id": null,
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "cliente_id": "0bdfefcd-6b5c-5cd4-a68a-962abb683e48",
+        "data": "2026-09-09",
+        "hora": null,
+        "valor": 30,
+        "forma_pagamento": "pix",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "24966e6d-a2f4-5758-a6d0-f526a60c4d44",
+        "agendamento_id": "ca2c66fd-3374-5511-aa2d-804cd7e1d879",
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "cliente_id": "7856ab49-3b4a-5e43-9edd-642066a10433",
+        "data": "2026-09-09",
+        "hora": "18:00",
+        "valor": 30,
+        "forma_pagamento": "dinheiro",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "e8815b5b-f2e4-5ec6-b0f9-6e44608a0814",
+        "agendamento_id": null,
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "cliente_id": "cfeab759-d842-53df-a730-fbf16237b83d",
+        "data": "2026-09-09",
+        "hora": null,
+        "valor": 25,
+        "forma_pagamento": "pix",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "d08f14c2-5428-5ebf-8bf2-ef606f55130e",
+        "agendamento_id": null,
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "cliente_id": "4e240246-1d3a-5f1f-9cbc-138e064b2db5",
+        "data": "2026-09-10",
+        "hora": null,
+        "valor": 20,
+        "forma_pagamento": "dinheiro",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "eca8c9ad-6406-5311-8d02-92c172bf4bfd",
+        "agendamento_id": null,
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "cliente_id": "1bd32208-6aec-582c-9c9c-85ca9ff5298a",
+        "data": "2026-09-10",
+        "hora": null,
+        "valor": 25,
+        "forma_pagamento": "pix",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "e0d31307-20f1-5508-bb32-916405b8a917",
+        "agendamento_id": null,
+        "profissional_id": "37c9afa8-39f2-584b-b2f2-e068ab268da4",
+        "cliente_id": "90772889-4bc9-53cd-807a-0b1150142c83",
+        "data": "2026-09-07",
+        "hora": null,
+        "valor": 30,
+        "forma_pagamento": "pix",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "08e40293-da97-5c2f-b0b7-4fce6e0e6904",
+        "agendamento_id": null,
+        "profissional_id": "37c9afa8-39f2-584b-b2f2-e068ab268da4",
+        "cliente_id": "8dcd63e1-3733-5778-a9a5-b79fe24f204c",
+        "data": "2026-09-08",
+        "hora": null,
+        "valor": 30,
+        "forma_pagamento": "pix",
+        "caixinha": 0,
+        "observacao": null
+      },
+      {
+        "id": "57b9c8c3-a8b2-548c-9225-a2f94f6dd211",
+        "agendamento_id": null,
+        "profissional_id": "37c9afa8-39f2-584b-b2f2-e068ab268da4",
+        "cliente_id": "b0f7955c-e985-5fa1-9894-55575a6829de",
+        "data": "2026-09-08",
+        "hora": null,
+        "valor": 30,
+        "forma_pagamento": "pix",
+        "caixinha": 0,
+        "observacao": null
+      }
+    ],
+    "vendas": [
+      {
+        "id": "6083d1d0-8c09-52ea-af8d-100ed60d493f",
+        "produto_id": "81e5d2ce-7ce1-51dc-878c-28b01352b425",
+        "vendedor_id": null,
+        "cliente_id": null,
+        "data": "2026-08-24",
+        "quantidade": 2,
+        "valor_total": 10,
+        "comissao_valor": 0,
+        "forma_pagamento": null,
+        "observacao": "semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha"
+      },
+      {
+        "id": "652a7bdd-f216-5365-95ca-6261010c01f8",
+        "produto_id": "a8dda730-d1af-526e-8877-6b998eeb3a84",
+        "vendedor_id": null,
+        "cliente_id": null,
+        "data": "2026-08-24",
+        "quantidade": 1,
+        "valor_total": 3,
+        "comissao_valor": 0,
+        "forma_pagamento": null,
+        "observacao": "semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha"
+      },
+      {
+        "id": "07dca7f5-1da6-5ef9-9e3b-52923cfb5475",
+        "produto_id": "81e5d2ce-7ce1-51dc-878c-28b01352b425",
+        "vendedor_id": null,
+        "cliente_id": null,
+        "data": "2026-08-24",
+        "quantidade": 1,
+        "valor_total": 5,
+        "comissao_valor": 0,
+        "forma_pagamento": null,
+        "observacao": "semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha"
+      },
+      {
+        "id": "d7cca874-299f-5c98-87d4-0441852d5abe",
+        "produto_id": "a8dda730-d1af-526e-8877-6b998eeb3a84",
+        "vendedor_id": null,
+        "cliente_id": null,
+        "data": "2026-08-24",
+        "quantidade": 1,
+        "valor_total": 3,
+        "comissao_valor": 0,
+        "forma_pagamento": null,
+        "observacao": "semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha"
+      },
+      {
+        "id": "06aad9be-db12-5d28-bb43-066b2d5be38f",
+        "produto_id": "a8dda730-d1af-526e-8877-6b998eeb3a84",
+        "vendedor_id": null,
+        "cliente_id": null,
+        "data": "2026-08-24",
+        "quantidade": 1,
+        "valor_total": 3,
+        "comissao_valor": 0,
+        "forma_pagamento": null,
+        "observacao": "semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha"
+      },
+      {
+        "id": "2a8b33c0-a153-5b7f-8fb8-be02ea99dfc4",
+        "produto_id": "a8dda730-d1af-526e-8877-6b998eeb3a84",
+        "vendedor_id": null,
+        "cliente_id": null,
+        "data": "2026-08-24",
+        "quantidade": 1,
+        "valor_total": 3,
+        "comissao_valor": 0,
+        "forma_pagamento": null,
+        "observacao": "semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha"
+      },
+      {
+        "id": "b6af9e30-93a2-5a13-bd58-21177b680f6a",
+        "produto_id": "81e5d2ce-7ce1-51dc-878c-28b01352b425",
+        "vendedor_id": null,
+        "cliente_id": null,
+        "data": "2026-08-31",
+        "quantidade": 1,
+        "valor_total": 5,
+        "comissao_valor": 0,
+        "forma_pagamento": null,
+        "observacao": "semana 2 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha"
+      },
+      {
+        "id": "60848b05-2822-51f2-9039-4a8458410624",
+        "produto_id": "a8dda730-d1af-526e-8877-6b998eeb3a84",
+        "vendedor_id": null,
+        "cliente_id": null,
+        "data": "2026-08-31",
+        "quantidade": 1,
+        "valor_total": 3,
+        "comissao_valor": 0,
+        "forma_pagamento": null,
+        "observacao": "semana 2 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha"
+      },
+      {
+        "id": "bbf17ef5-0a73-5dfb-816d-9f4e4adc7470",
+        "produto_id": "81e5d2ce-7ce1-51dc-878c-28b01352b425",
+        "vendedor_id": null,
+        "cliente_id": null,
+        "data": "2026-08-31",
+        "quantidade": 1,
+        "valor_total": 5,
+        "comissao_valor": 0,
+        "forma_pagamento": null,
+        "observacao": "semana 2 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha"
+      },
+      {
+        "id": "b473552b-914e-5729-a2ed-c83796497e82",
+        "produto_id": "a8dda730-d1af-526e-8877-6b998eeb3a84",
+        "vendedor_id": null,
+        "cliente_id": null,
+        "data": "2026-08-31",
+        "quantidade": 1,
+        "valor_total": 3,
+        "comissao_valor": 0,
+        "forma_pagamento": null,
+        "observacao": "semana 2 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha"
+      },
+      {
+        "id": "8001a95e-a319-53c6-ac86-415fc6a69305",
+        "produto_id": "a8dda730-d1af-526e-8877-6b998eeb3a84",
+        "vendedor_id": null,
+        "cliente_id": null,
+        "data": "2026-08-31",
+        "quantidade": 1,
+        "valor_total": 3,
+        "comissao_valor": 0,
+        "forma_pagamento": null,
+        "observacao": "semana 2 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha"
+      },
+      {
+        "id": "e787d517-6d1e-57d2-8a74-15d2288434c3",
+        "produto_id": "a8dda730-d1af-526e-8877-6b998eeb3a84",
+        "vendedor_id": null,
+        "cliente_id": null,
+        "data": "2026-09-07",
+        "quantidade": 1,
+        "valor_total": 3,
+        "comissao_valor": 0,
+        "forma_pagamento": null,
+        "observacao": "semana 3 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha"
+      },
+      {
+        "id": "29c592ff-4f6a-5ff9-88d5-a9b545b763d9",
+        "produto_id": "a308d95f-2701-55fb-a846-e04780e2427d",
+        "vendedor_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": null,
+        "data": "2026-08-24",
+        "quantidade": 1,
+        "valor_total": 110,
+        "comissao_valor": 0,
+        "forma_pagamento": null,
+        "observacao": "semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha"
+      },
+      {
+        "id": "9aac7fb6-03fc-585f-8903-a5f111f277a5",
+        "produto_id": "fe06f7ab-a839-5273-9f6a-a02727523d97",
+        "vendedor_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": null,
+        "data": "2026-08-24",
+        "quantidade": 1,
+        "valor_total": 25,
+        "comissao_valor": 0,
+        "forma_pagamento": null,
+        "observacao": "semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha"
+      },
+      {
+        "id": "2c6a2324-bad7-5283-bf6f-6d34cbad40b7",
+        "produto_id": "fe06f7ab-a839-5273-9f6a-a02727523d97",
+        "vendedor_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": null,
+        "data": "2026-08-24",
+        "quantidade": 1,
+        "valor_total": 25,
+        "comissao_valor": 0,
+        "forma_pagamento": null,
+        "observacao": "semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha"
+      },
+      {
+        "id": "e3121a1c-427b-59c2-bf46-959a8d0e8e3c",
+        "produto_id": "a308d95f-2701-55fb-a846-e04780e2427d",
+        "vendedor_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": null,
+        "data": "2026-08-24",
+        "quantidade": 1,
+        "valor_total": 110,
+        "comissao_valor": 0,
+        "forma_pagamento": null,
+        "observacao": "semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha"
+      },
+      {
+        "id": "6d43b2ce-bd85-5834-a4c9-f1789da5ef9c",
+        "produto_id": "fe06f7ab-a839-5273-9f6a-a02727523d97",
+        "vendedor_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": null,
+        "data": "2026-08-24",
+        "quantidade": 1,
+        "valor_total": 25,
+        "comissao_valor": 0,
+        "forma_pagamento": null,
+        "observacao": "semana 1 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha"
+      },
+      {
+        "id": "5e09baa0-f3aa-53f5-81f3-80e3499d48b1",
+        "produto_id": "cbf78dbe-4f65-5a53-a8cc-238a672d251e",
+        "vendedor_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": null,
+        "data": "2026-08-31",
+        "quantidade": 1,
+        "valor_total": 35,
+        "comissao_valor": 0,
+        "forma_pagamento": null,
+        "observacao": "semana 2 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha"
+      },
+      {
+        "id": "fdcee3ff-f45f-5a44-89e1-83b3cf107321",
+        "produto_id": "ee33ddf8-a3ab-592d-91ac-c8d97da8061c",
+        "vendedor_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "cliente_id": null,
+        "data": "2026-08-31",
+        "quantidade": 1,
+        "valor_total": 35,
+        "comissao_valor": 0,
+        "forma_pagamento": null,
+        "observacao": "semana 2 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha"
+      },
+      {
+        "id": "3cb23602-3bdf-5c16-b90d-58f13784f2e6",
+        "produto_id": "fe06f7ab-a839-5273-9f6a-a02727523d97",
+        "vendedor_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "cliente_id": null,
+        "data": "2026-09-07",
+        "quantidade": 1,
+        "valor_total": 25,
+        "comissao_valor": 0,
+        "forma_pagamento": null,
+        "observacao": "semana 3 da aba VENDAS; importado da planilha; data aproximada; comissão não registrada na planilha"
+      }
+    ],
+    "assinaturas": [
+      {
+        "id": "d425906d-6d85-5db6-8af4-4febfb9ca03b",
+        "plano_id": "ab35f4ed-fa6a-580e-8e6b-7a02c5b49c77",
+        "cliente_id": "b8a67a0b-49f1-505c-80bc-dfca0bc901f7",
+        "vendedor_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "inicio": "2026-08-08",
+        "fim": "2026-10-07",
+        "valor_pago": 200,
+        "forma_pagamento": null,
+        "observacao": "início = data do 1º corte; data da compra não registrada"
+      },
+      {
+        "id": "81e3f0a7-71c6-5743-b93e-7c8550d5a2a6",
+        "plano_id": "ab35f4ed-fa6a-580e-8e6b-7a02c5b49c77",
+        "cliente_id": "334b7fe5-bb8a-57c9-8f4a-d08577d60787",
+        "vendedor_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "inicio": "2026-08-07",
+        "fim": "2026-10-06",
+        "valor_pago": 200,
+        "forma_pagamento": null,
+        "observacao": "início = data do 1º corte; data da compra não registrada"
+      },
+      {
+        "id": "ae9fd50c-eabe-5ec6-9c80-a0d705d070ee",
+        "plano_id": "ab35f4ed-fa6a-580e-8e6b-7a02c5b49c77",
+        "cliente_id": "cc06409a-01d3-5677-92b8-331001b59d96",
+        "vendedor_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "inicio": "2026-05-02",
+        "fim": "2026-07-01",
+        "valor_pago": 200,
+        "forma_pagamento": null,
+        "observacao": "início = data do 1º corte; data da compra não registrada"
+      }
+    ],
+    "assinatura_usos": [
+      {
+        "id": "2a0af0f7-921f-59da-b79c-8d24196d0dc9",
+        "assinatura_id": "d425906d-6d85-5db6-8af4-4febfb9ca03b",
+        "data": "2026-08-08",
+        "atendimento_id": null
+      },
+      {
+        "id": "ebd28288-6235-5551-bd83-942afa56b06a",
+        "assinatura_id": "81e3f0a7-71c6-5743-b93e-7c8550d5a2a6",
+        "data": "2026-08-07",
+        "atendimento_id": null
+      },
+      {
+        "id": "8a131009-301e-57b8-8dc7-f1ef8565dbf9",
+        "assinatura_id": "ae9fd50c-eabe-5ec6-9c80-a0d705d070ee",
+        "data": "2026-05-23",
+        "atendimento_id": null
+      },
+      {
+        "id": "3e898dd8-a64e-50b4-8eba-2868655cc304",
+        "assinatura_id": "ae9fd50c-eabe-5ec6-9c80-a0d705d070ee",
+        "data": "2026-05-02",
+        "atendimento_id": null
+      },
+      {
+        "id": "c4518275-1492-51a0-a501-a7eacc3d2b50",
+        "assinatura_id": "ae9fd50c-eabe-5ec6-9c80-a0d705d070ee",
+        "data": "2026-07-11",
+        "atendimento_id": null
+      }
+    ],
+    "fiados": [
+      {
+        "id": "dc01fef3-38ba-5eba-bd44-b20746db2fda",
+        "cliente_id": "e24c8595-404a-5899-b609-36218ea09996",
+        "valor": 60.0,
+        "data": "2026-09-10",
+        "descricao": "débito da aba VALORES (importado da planilha; data aproximada)",
+        "quitado_em": null,
+        "forma_pagamento_quitacao": null
+      },
+      {
+        "id": "cc05d7c2-74ef-5522-8daa-4a75828370eb",
+        "cliente_id": "6f1aaf9f-a5ff-5ea1-ae29-92ac6c9ab341",
+        "valor": 40.0,
+        "data": "2026-09-10",
+        "descricao": "débito da aba VALORES (importado da planilha; data aproximada)",
+        "quitado_em": null,
+        "forma_pagamento_quitacao": null
+      },
+      {
+        "id": "0091831e-e299-5cfa-8473-4e4fc0084826",
+        "cliente_id": "91341575-bcb4-586b-9ead-f75bb51f35fc",
+        "valor": 60.0,
+        "data": "2026-09-10",
+        "descricao": "débito da aba VALORES (importado da planilha; data aproximada)",
+        "quitado_em": null,
+        "forma_pagamento_quitacao": null
+      },
+      {
+        "id": "08c35979-7590-5912-b87b-3b938bae8623",
+        "cliente_id": "c25d7384-9fa4-587b-979f-af2e9288baf7",
+        "valor": 25.0,
+        "data": "2026-09-10",
+        "descricao": "débito da aba VALORES (importado da planilha; data aproximada)",
+        "quitado_em": null,
+        "forma_pagamento_quitacao": null
+      },
+      {
+        "id": "375d4dfe-2a04-5994-8231-12a4e20d2dbe",
+        "cliente_id": "60fa87cc-1740-5867-8a79-155a9576d662",
+        "valor": 100.0,
+        "data": "2026-09-10",
+        "descricao": "débito da aba VALORES (importado da planilha; data aproximada)",
+        "quitado_em": null,
+        "forma_pagamento_quitacao": null
+      },
+      {
+        "id": "ab9b2ab7-bbc8-520b-9d6d-43b2f1f8a55d",
+        "cliente_id": "59d96038-46e5-5146-9aec-447846695c9a",
+        "valor": 30.0,
+        "data": "2026-09-10",
+        "descricao": "débito da aba VALORES (importado da planilha; data aproximada)",
+        "quitado_em": null,
+        "forma_pagamento_quitacao": null
+      },
+      {
+        "id": "aa93ab0a-b41c-5e18-831d-064a0d922459",
+        "cliente_id": "4a40cf07-5660-5172-93ed-00619fa0b75e",
+        "valor": 110.0,
+        "data": "2026-09-10",
+        "descricao": "débito da aba VALORES (importado da planilha; data aproximada)",
+        "quitado_em": null,
+        "forma_pagamento_quitacao": null
+      },
+      {
+        "id": "1c2dd5bd-0610-5773-8010-cc2bbd20e950",
+        "cliente_id": "ac4f9890-d389-551a-856e-c28e40527708",
+        "valor": 30.0,
+        "data": "2026-09-10",
+        "descricao": "débito da aba VALORES (importado da planilha; data aproximada)",
+        "quitado_em": null,
+        "forma_pagamento_quitacao": null
+      },
+      {
+        "id": "a9f4cf83-2a76-5f09-b6b3-e94d0613022d",
+        "cliente_id": "6063a442-0e8c-5e99-8e58-c4de47eaa03f",
+        "valor": 30.0,
+        "data": "2026-09-10",
+        "descricao": "débito da aba VALORES (importado da planilha; data aproximada)",
+        "quitado_em": null,
+        "forma_pagamento_quitacao": null
+      }
+    ],
+    "despesas": [
+      {
+        "id": "e97410be-3367-525a-ac69-9e41d8dc9053",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "data": "2026-09-07",
+        "valor": 3,
+        "descricao": "agua (importado da planilha; data aproximada)",
+        "descontar_da_comissao": false
+      },
+      {
+        "id": "8c923404-1123-5de3-a97c-ec046067137a",
+        "profissional_id": "6e9589f8-3d64-5f13-9d6c-a86e6221b475",
+        "data": "2026-09-07",
+        "valor": 5,
+        "descricao": "cocada (importado da planilha; data aproximada)",
+        "descontar_da_comissao": false
+      },
+      {
+        "id": "21d6ad77-07c6-5ffc-a4db-a6859a32a630",
+        "profissional_id": "4eff4f73-ba2c-59ab-bc34-a41b1966e780",
+        "data": "2026-09-07",
+        "valor": 125,
+        "descricao": "corte max (importado da planilha; data aproximada)",
+        "descontar_da_comissao": false
+      },
+      {
+        "id": "228cb97f-15dd-50df-b2db-792c3976fdf5",
+        "profissional_id": "37c9afa8-39f2-584b-b2f2-e068ab268da4",
+        "data": "2026-09-07",
+        "valor": 10,
+        "descricao": "sem descrição (importado da planilha; data aproximada)",
+        "descontar_da_comissao": false
+      }
+    ],
+    "avaliacoes": [
+      {
+        "id": "f771acab-c70e-54fe-8df4-9187dbbdc341",
+        "atendente_id": "6ea0197c-2e6f-5fa8-ab94-ba482a0dac99",
+        "cliente_id": "36458fb0-6c80-5632-a51c-5fc374e55efa",
+        "data": "2026-09-08"
+      },
+      {
+        "id": "5e03284d-59b5-52a2-8341-0d9450cc74a3",
+        "atendente_id": "6ea0197c-2e6f-5fa8-ab94-ba482a0dac99",
+        "cliente_id": "a014f33e-5582-5086-8c1f-5553722f8183",
+        "data": "2026-09-09"
+      }
+    ]
+  }
+}

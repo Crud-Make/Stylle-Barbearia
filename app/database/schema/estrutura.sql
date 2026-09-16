@@ -1,0 +1,1872 @@
+--
+-- PostgreSQL database dump
+--
+
+\restrict estrutura
+
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+--
+-- Name: btree_gist; Type: EXTENSION; Schema: -; Owner: -
+--
+
+CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public;
+
+
+--
+-- Name: EXTENSION btree_gist; Type: COMMENT; Schema: -; Owner: -
+--
+
+COMMENT ON EXTENSION btree_gist IS 'support for indexing common datatypes in GiST';
+
+
+SET default_tablespace = '';
+
+SET default_table_access_method = heap;
+
+--
+-- Name: agendamentos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.agendamentos (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    profissional_id uuid NOT NULL,
+    cliente_id uuid,
+    inicio timestamp(6) with time zone NOT NULL,
+    fim timestamp(6) with time zone NOT NULL,
+    status character varying(255) DEFAULT 'agendado'::character varying NOT NULL,
+    observacao text,
+    criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT agendamentos_fim_depois_do_inicio CHECK ((fim > inicio)),
+    CONSTRAINT agendamentos_status_check CHECK (((status)::text = ANY ((ARRAY['agendado'::character varying, 'atendido'::character varying, 'faltou'::character varying, 'cancelado'::character varying])::text[])))
+);
+
+
+--
+-- Name: TABLE agendamentos; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.agendamentos IS 'Horários marcados na agenda de cada profissional.';
+
+
+--
+-- Name: assinatura_usos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.assinatura_usos (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    assinatura_id uuid NOT NULL,
+    data date DEFAULT CURRENT_DATE NOT NULL,
+    atendimento_id uuid
+);
+
+
+--
+-- Name: TABLE assinatura_usos; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.assinatura_usos IS 'Cada corte usado de uma assinatura.';
+
+
+--
+-- Name: assinaturas; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.assinaturas (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    plano_id uuid NOT NULL,
+    cliente_id uuid NOT NULL,
+    vendedor_id uuid,
+    inicio date NOT NULL,
+    fim date NOT NULL,
+    valor_pago numeric(10,2) NOT NULL,
+    forma_pagamento character varying(255),
+    observacao text,
+    criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT assinaturas_fim_depois_do_inicio CHECK ((fim >= inicio)),
+    CONSTRAINT assinaturas_forma_pagamento_check CHECK (((forma_pagamento)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying])::text[]))),
+    CONSTRAINT assinaturas_valor_pago_check CHECK ((valor_pago >= (0)::numeric))
+);
+
+
+--
+-- Name: TABLE assinaturas; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.assinaturas IS 'Plano vendido a um cliente, com validade.';
+
+
+--
+-- Name: atendimento_servicos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.atendimento_servicos (
+    atendimento_id uuid NOT NULL,
+    servico_id uuid NOT NULL,
+    preco numeric(10,2) NOT NULL,
+    CONSTRAINT atendimento_servicos_preco_check CHECK ((preco >= (0)::numeric))
+);
+
+
+--
+-- Name: TABLE atendimento_servicos; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.atendimento_servicos IS 'Serviços feitos em cada atendimento.';
+
+
+--
+-- Name: COLUMN atendimento_servicos.preco; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.atendimento_servicos.preco IS 'Preço cobrado; pode diferir da tabela.';
+
+
+--
+-- Name: atendimentos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.atendimentos (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    agendamento_id uuid,
+    profissional_id uuid NOT NULL,
+    cliente_id uuid,
+    data date DEFAULT CURRENT_DATE NOT NULL,
+    hora time(6) without time zone,
+    valor numeric(10,2) NOT NULL,
+    forma_pagamento character varying(255),
+    caixinha numeric(10,2) DEFAULT '0'::numeric NOT NULL,
+    observacao text,
+    criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT atendimentos_caixinha_check CHECK ((caixinha >= (0)::numeric)),
+    CONSTRAINT atendimentos_forma_pagamento_check CHECK (((forma_pagamento)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying])::text[]))),
+    CONSTRAINT atendimentos_valor_check CHECK ((valor >= (0)::numeric))
+);
+
+
+--
+-- Name: TABLE atendimentos; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.atendimentos IS 'Atendimentos fechados no caixa.';
+
+
+--
+-- Name: COLUMN atendimentos.valor; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.atendimentos.valor IS 'Total cobrado pelos serviços.';
+
+
+--
+-- Name: COLUMN atendimentos.forma_pagamento; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.atendimentos.forma_pagamento IS 'Null quando o corte sai de um plano.';
+
+
+--
+-- Name: avaliacoes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.avaliacoes (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    atendente_id uuid NOT NULL,
+    cliente_id uuid,
+    data date DEFAULT CURRENT_DATE NOT NULL,
+    criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+
+--
+-- Name: TABLE avaliacoes; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.avaliacoes IS 'Avaliações coletadas pelas atendentes.';
+
+
+--
+-- Name: bloqueios_agenda; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.bloqueios_agenda (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    profissional_id uuid NOT NULL,
+    inicio timestamp(6) with time zone NOT NULL,
+    fim timestamp(6) with time zone NOT NULL,
+    motivo text,
+    CONSTRAINT bloqueios_agenda_fim_depois_do_inicio CHECK ((fim > inicio))
+);
+
+
+--
+-- Name: TABLE bloqueios_agenda; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.bloqueios_agenda IS 'Intervalos em que o profissional não aceita agendamento.';
+
+
+--
+-- Name: cache; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.cache (
+    key character varying(255) NOT NULL,
+    value text NOT NULL,
+    expiration bigint NOT NULL
+);
+
+
+--
+-- Name: cache_locks; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.cache_locks (
+    key character varying(255) NOT NULL,
+    owner character varying(255) NOT NULL,
+    expiration bigint NOT NULL
+);
+
+
+--
+-- Name: clientes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.clientes (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    nome text NOT NULL,
+    telefone text,
+    observacao text,
+    criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+
+--
+-- Name: TABLE clientes; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.clientes IS 'Clientes da barbearia. Não usam o sistema.';
+
+
+--
+-- Name: COLUMN clientes.nome; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.clientes.nome IS 'Não é único: pode haver dois "Daniel".';
+
+
+--
+-- Name: configuracoes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.configuracoes (
+    chave text NOT NULL,
+    valor jsonb NOT NULL
+);
+
+
+--
+-- Name: TABLE configuracoes; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.configuracoes IS 'Configurações gerais da barbearia, em chave e valor.';
+
+
+--
+-- Name: despesas; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.despesas (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    profissional_id uuid,
+    data date DEFAULT CURRENT_DATE NOT NULL,
+    valor numeric(10,2) NOT NULL,
+    descricao text,
+    descontar_da_comissao boolean DEFAULT false NOT NULL,
+    criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT despesas_valor_check CHECK ((valor > (0)::numeric))
+);
+
+
+--
+-- Name: TABLE despesas; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.despesas IS 'Gastos da barbearia ou de um profissional.';
+
+
+--
+-- Name: COLUMN despesas.profissional_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.despesas.profissional_id IS 'Null = despesa da barbearia.';
+
+
+--
+-- Name: failed_jobs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.failed_jobs (
+    id bigint NOT NULL,
+    uuid character varying(255) NOT NULL,
+    connection character varying(255) NOT NULL,
+    queue character varying(255) NOT NULL,
+    payload text NOT NULL,
+    exception text NOT NULL,
+    failed_at timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+
+--
+-- Name: failed_jobs_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.failed_jobs_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: failed_jobs_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.failed_jobs_id_seq OWNED BY public.failed_jobs.id;
+
+
+--
+-- Name: fiados; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.fiados (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    cliente_id uuid NOT NULL,
+    valor numeric(10,2) NOT NULL,
+    data date DEFAULT CURRENT_DATE NOT NULL,
+    descricao text,
+    quitado_em date,
+    forma_pagamento_quitacao character varying(255),
+    criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT fiados_forma_pagamento_quitacao_check CHECK (((forma_pagamento_quitacao)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying])::text[]))),
+    CONSTRAINT fiados_valor_check CHECK ((valor > (0)::numeric))
+);
+
+
+--
+-- Name: TABLE fiados; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.fiados IS 'Débitos de clientes e a baixa quando pagos.';
+
+
+--
+-- Name: horarios_trabalho; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.horarios_trabalho (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    profissional_id uuid NOT NULL,
+    dia_semana smallint NOT NULL,
+    inicio time(6) without time zone NOT NULL,
+    fim time(6) without time zone NOT NULL,
+    almoco_inicio time(6) without time zone,
+    almoco_fim time(6) without time zone,
+    CONSTRAINT horarios_trabalho_almoco_completo CHECK (((almoco_inicio IS NULL) = (almoco_fim IS NULL))),
+    CONSTRAINT horarios_trabalho_almoco_fim_depois_do_inicio CHECK ((almoco_fim > almoco_inicio)),
+    CONSTRAINT horarios_trabalho_dia_semana_check CHECK (((dia_semana >= 0) AND (dia_semana <= 6))),
+    CONSTRAINT horarios_trabalho_fim_depois_do_inicio CHECK ((fim > inicio))
+);
+
+
+--
+-- Name: TABLE horarios_trabalho; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.horarios_trabalho IS 'Jornada semanal de cada profissional, com almoço opcional.';
+
+
+--
+-- Name: COLUMN horarios_trabalho.dia_semana; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.horarios_trabalho.dia_semana IS '0 = domingo, como extract(dow).';
+
+
+--
+-- Name: job_batches; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.job_batches (
+    id character varying(255) NOT NULL,
+    name character varying(255) NOT NULL,
+    total_jobs integer NOT NULL,
+    pending_jobs integer NOT NULL,
+    failed_jobs integer NOT NULL,
+    failed_job_ids text NOT NULL,
+    options text,
+    cancelled_at integer,
+    created_at integer NOT NULL,
+    finished_at integer
+);
+
+
+--
+-- Name: jobs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.jobs (
+    id bigint NOT NULL,
+    queue character varying(255) NOT NULL,
+    payload text NOT NULL,
+    attempts smallint NOT NULL,
+    reserved_at integer,
+    available_at integer NOT NULL,
+    created_at integer NOT NULL
+);
+
+
+--
+-- Name: jobs_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.jobs_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: jobs_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.jobs_id_seq OWNED BY public.jobs.id;
+
+
+--
+-- Name: metas; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.metas (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    profissional_id uuid,
+    periodo character varying(255) NOT NULL,
+    atendimentos integer NOT NULL,
+    CONSTRAINT metas_atendimentos_check CHECK ((atendimentos > 0)),
+    CONSTRAINT metas_periodo_check CHECK (((periodo)::text = ANY ((ARRAY['semanal'::character varying, 'mensal'::character varying])::text[])))
+);
+
+
+--
+-- Name: TABLE metas; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.metas IS 'Meta de atendimentos por profissional ou da barbearia inteira.';
+
+
+--
+-- Name: COLUMN metas.profissional_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.metas.profissional_id IS 'Null = meta da barbearia.';
+
+
+--
+-- Name: migrations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.migrations (
+    id integer NOT NULL,
+    migration character varying(255) NOT NULL,
+    batch integer NOT NULL
+);
+
+
+--
+-- Name: migrations_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.migrations_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: migrations_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.migrations_id_seq OWNED BY public.migrations.id;
+
+
+--
+-- Name: passkeys; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.passkeys (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    name character varying(255) NOT NULL,
+    credential_id character varying(255) NOT NULL,
+    credential json NOT NULL,
+    last_used_at timestamp(0) without time zone,
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone
+);
+
+
+--
+-- Name: passkeys_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.passkeys_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: passkeys_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.passkeys_id_seq OWNED BY public.passkeys.id;
+
+
+--
+-- Name: password_reset_tokens; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.password_reset_tokens (
+    email character varying(255) NOT NULL,
+    token character varying(255) NOT NULL,
+    created_at timestamp(0) without time zone
+);
+
+
+--
+-- Name: plano_servicos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.plano_servicos (
+    plano_id uuid NOT NULL,
+    servico_id uuid NOT NULL
+);
+
+
+--
+-- Name: TABLE plano_servicos; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.plano_servicos IS 'Serviços que cada plano cobre.';
+
+
+--
+-- Name: planos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.planos (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    nome text NOT NULL,
+    preco numeric(10,2) NOT NULL,
+    quantidade_usos integer NOT NULL,
+    validade_dias integer NOT NULL,
+    ativo boolean DEFAULT true NOT NULL,
+    CONSTRAINT planos_preco_check CHECK ((preco >= (0)::numeric)),
+    CONSTRAINT planos_quantidade_usos_check CHECK ((quantidade_usos > 0)),
+    CONSTRAINT planos_validade_dias_check CHECK ((validade_dias > 0))
+);
+
+
+--
+-- Name: TABLE planos; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.planos IS 'Planos de assinatura: quantidade de usos dentro da validade.';
+
+
+--
+-- Name: produtos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.produtos (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    nome text NOT NULL,
+    tipo character varying(255) NOT NULL,
+    preco numeric(10,2) NOT NULL,
+    comissao_percentual numeric(5,2),
+    ativo boolean DEFAULT true NOT NULL,
+    CONSTRAINT produtos_comissao_percentual_check CHECK (((comissao_percentual >= (0)::numeric) AND (comissao_percentual <= (100)::numeric))),
+    CONSTRAINT produtos_preco_check CHECK ((preco >= (0)::numeric)),
+    CONSTRAINT produtos_tipo_check CHECK (((tipo)::text = ANY ((ARRAY['revenda'::character varying, 'expositor'::character varying])::text[])))
+);
+
+
+--
+-- Name: TABLE produtos; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.produtos IS 'Produtos de revenda (com vendedor) e do expositor (sem vendedor).';
+
+
+--
+-- Name: COLUMN produtos.comissao_percentual; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.produtos.comissao_percentual IS 'Sugestão de comissão na venda.';
+
+
+--
+-- Name: profissionais; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.profissionais (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    nome text NOT NULL,
+    papel character varying(255) NOT NULL,
+    faz_atendimento boolean DEFAULT false NOT NULL,
+    nivel smallint,
+    ativo boolean DEFAULT true NOT NULL,
+    user_id bigint,
+    criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT profissionais_nivel_check CHECK (((nivel >= 1) AND (nivel <= 3))),
+    CONSTRAINT profissionais_papel_check CHECK (((papel)::text = ANY ((ARRAY['dono'::character varying, 'atendente'::character varying, 'barbeiro'::character varying])::text[])))
+);
+
+
+--
+-- Name: TABLE profissionais; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.profissionais IS 'Equipe: dono, atendentes e barbeiros.';
+
+
+--
+-- Name: COLUMN profissionais.faz_atendimento; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.profissionais.faz_atendimento IS 'Dono e barbeiros atendem; atendentes não.';
+
+
+--
+-- Name: COLUMN profissionais.nivel; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.profissionais.nivel IS 'Nível do barbeiro, de 1 a 3.';
+
+
+--
+-- Name: regras_bonus; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.regras_bonus (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    profissional_id uuid NOT NULL,
+    periodo character varying(255) DEFAULT 'semanal'::character varying NOT NULL,
+    valor numeric(10,2) NOT NULL,
+    min_atendimentos integer DEFAULT 0 NOT NULL,
+    min_produtos integer DEFAULT 0 NOT NULL,
+    min_combos integer DEFAULT 0 NOT NULL,
+    min_extras integer DEFAULT 0 NOT NULL,
+    ativo boolean DEFAULT false NOT NULL,
+    CONSTRAINT regras_bonus_periodo_check CHECK (((periodo)::text = ANY ((ARRAY['semanal'::character varying, 'mensal'::character varying])::text[]))),
+    CONSTRAINT regras_bonus_valor_check CHECK ((valor > (0)::numeric))
+);
+
+
+--
+-- Name: TABLE regras_bonus; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.regras_bonus IS 'Bônus em dinheiro ao bater um pacote de metas no período.';
+
+
+--
+-- Name: COLUMN regras_bonus.ativo; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.regras_bonus.ativo IS 'Regra ainda não confirmada pelo dono.';
+
+
+--
+-- Name: regras_comissao; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.regras_comissao (
+    profissional_id uuid NOT NULL,
+    periodo character varying(255) DEFAULT 'semanal'::character varying NOT NULL,
+    CONSTRAINT regras_comissao_periodo_check CHECK (((periodo)::text = ANY ((ARRAY['semanal'::character varying, 'mensal'::character varying])::text[])))
+);
+
+
+--
+-- Name: TABLE regras_comissao; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.regras_comissao IS 'Percentual sobre o faturamento em serviços. A faixa aplicada é a de maior "a_partir_de" que o total de atendimentos do período alcança.';
+
+
+--
+-- Name: regras_comissao_faixas; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.regras_comissao_faixas (
+    profissional_id uuid NOT NULL,
+    a_partir_de integer DEFAULT 0 NOT NULL,
+    percentual numeric(5,2) NOT NULL,
+    CONSTRAINT regras_comissao_faixas_a_partir_de_check CHECK ((a_partir_de >= 0)),
+    CONSTRAINT regras_comissao_faixas_percentual_check CHECK (((percentual >= (0)::numeric) AND (percentual <= (100)::numeric)))
+);
+
+
+--
+-- Name: TABLE regras_comissao_faixas; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.regras_comissao_faixas IS 'Faixas escalonadas da regra de comissão de serviço.';
+
+
+--
+-- Name: COLUMN regras_comissao_faixas.a_partir_de; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.regras_comissao_faixas.a_partir_de IS 'Total de atendimentos do período a partir do qual a faixa vale.';
+
+
+--
+-- Name: servicos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.servicos (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    nome text NOT NULL,
+    categoria character varying(255) NOT NULL,
+    preco numeric(10,2) NOT NULL,
+    duracao_min integer NOT NULL,
+    ativo boolean DEFAULT true NOT NULL,
+    CONSTRAINT servicos_categoria_check CHECK (((categoria)::text = ANY ((ARRAY['comum'::character varying, 'extra'::character varying, 'combo'::character varying])::text[]))),
+    CONSTRAINT servicos_duracao_min_check CHECK ((duracao_min > 0)),
+    CONSTRAINT servicos_preco_check CHECK ((preco >= (0)::numeric))
+);
+
+
+--
+-- Name: TABLE servicos; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.servicos IS 'Catálogo de serviços com preço de tabela e duração.';
+
+
+--
+-- Name: sessions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sessions (
+    id character varying(255) NOT NULL,
+    user_id bigint,
+    ip_address character varying(45),
+    user_agent text,
+    payload text NOT NULL,
+    last_activity integer NOT NULL
+);
+
+
+--
+-- Name: users; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.users (
+    id bigint NOT NULL,
+    name character varying(255) NOT NULL,
+    email character varying(255) NOT NULL,
+    email_verified_at timestamp(0) without time zone,
+    password character varying(255) NOT NULL,
+    remember_token character varying(100),
+    created_at timestamp(0) without time zone,
+    updated_at timestamp(0) without time zone,
+    two_factor_secret text,
+    two_factor_recovery_codes text,
+    two_factor_confirmed_at timestamp(0) without time zone
+);
+
+
+--
+-- Name: users_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.users_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: users_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.users_id_seq OWNED BY public.users.id;
+
+
+--
+-- Name: v_assinaturas; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.v_assinaturas AS
+SELECT
+    NULL::uuid AS id,
+    NULL::uuid AS cliente_id,
+    NULL::text AS cliente,
+    NULL::text AS plano,
+    NULL::date AS inicio,
+    NULL::date AS fim,
+    NULL::integer AS quantidade_usos,
+    NULL::bigint AS usos,
+    NULL::bigint AS usos_restantes,
+    NULL::bigint AS usos_fora_da_validade,
+    NULL::text AS situacao;
+
+
+--
+-- Name: VIEW v_assinaturas; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON VIEW public.v_assinaturas IS 'Saldo de usos e situação (ativa, vencida, esgotada) de cada assinatura.';
+
+
+--
+-- Name: vendas; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.vendas (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    produto_id uuid NOT NULL,
+    vendedor_id uuid,
+    cliente_id uuid,
+    data date DEFAULT CURRENT_DATE NOT NULL,
+    quantidade integer DEFAULT 1 NOT NULL,
+    valor_total numeric(10,2) NOT NULL,
+    comissao_valor numeric(10,2) DEFAULT '0'::numeric NOT NULL,
+    forma_pagamento character varying(255),
+    observacao text,
+    criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT vendas_comissao_valor_check CHECK ((comissao_valor >= (0)::numeric)),
+    CONSTRAINT vendas_forma_pagamento_check CHECK (((forma_pagamento)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying])::text[]))),
+    CONSTRAINT vendas_quantidade_check CHECK ((quantidade > 0)),
+    CONSTRAINT vendas_valor_total_check CHECK ((valor_total >= (0)::numeric))
+);
+
+
+--
+-- Name: TABLE vendas; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.vendas IS 'Vendas de produto (com vendedor) e do expositor.';
+
+
+--
+-- Name: COLUMN vendas.vendedor_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.vendas.vendedor_id IS 'Null no expositor.';
+
+
+--
+-- Name: v_comissoes; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.v_comissoes AS
+ WITH producao AS (
+         SELECT a.profissional_id,
+            COALESCE(r.periodo, 'semanal'::character varying) AS periodo,
+            (date_trunc(
+                CASE
+                    WHEN ((r.periodo)::text = 'mensal'::text) THEN 'month'::text
+                    ELSE 'week'::text
+                END, (a.data)::timestamp without time zone))::date AS periodo_inicio,
+            count(*) AS atendimentos,
+            sum(a.valor) AS faturamento_servicos,
+            sum(a.caixinha) AS caixinha
+           FROM (public.atendimentos a
+             LEFT JOIN public.regras_comissao r USING (profissional_id))
+          GROUP BY a.profissional_id, COALESCE(r.periodo, 'semanal'::character varying), ((date_trunc(
+                CASE
+                    WHEN ((r.periodo)::text = 'mensal'::text) THEN 'month'::text
+                    ELSE 'week'::text
+                END, (a.data)::timestamp without time zone))::date)
+        )
+ SELECT p.id AS profissional_id,
+    p.nome,
+    x.periodo,
+    x.periodo_inicio,
+    x.atendimentos,
+    x.faturamento_servicos,
+    f.percentual AS comissao_percentual,
+    round(((x.faturamento_servicos * COALESCE(f.percentual, (0)::numeric)) / (100)::numeric), 2) AS comissao_servicos,
+    COALESCE(v.vendas_produtos, (0)::numeric) AS vendas_produtos,
+    COALESCE(v.comissao_produtos, (0)::numeric) AS comissao_produtos,
+    x.caixinha,
+    COALESCE(d.descontos, (0)::numeric) AS descontos,
+    (((round(((x.faturamento_servicos * COALESCE(f.percentual, (0)::numeric)) / (100)::numeric), 2) + COALESCE(v.comissao_produtos, (0)::numeric)) + x.caixinha) - COALESCE(d.descontos, (0)::numeric)) AS total_a_receber
+   FROM ((((producao x
+     JOIN public.profissionais p ON ((p.id = x.profissional_id)))
+     LEFT JOIN LATERAL ( SELECT fx.percentual
+           FROM public.regras_comissao_faixas fx
+          WHERE ((fx.profissional_id = x.profissional_id) AND (fx.a_partir_de <= x.atendimentos))
+          ORDER BY fx.a_partir_de DESC
+         LIMIT 1) f ON (true))
+     LEFT JOIN LATERAL ( SELECT sum(vd.valor_total) AS vendas_produtos,
+            sum(vd.comissao_valor) AS comissao_produtos
+           FROM public.vendas vd
+          WHERE ((vd.vendedor_id = x.profissional_id) AND ((date_trunc(
+                CASE
+                    WHEN ((x.periodo)::text = 'mensal'::text) THEN 'month'::text
+                    ELSE 'week'::text
+                END, (vd.data)::timestamp without time zone))::date = x.periodo_inicio))) v ON (true))
+     LEFT JOIN LATERAL ( SELECT sum(de.valor) AS descontos
+           FROM public.despesas de
+          WHERE ((de.profissional_id = x.profissional_id) AND de.descontar_da_comissao AND ((date_trunc(
+                CASE
+                    WHEN ((x.periodo)::text = 'mensal'::text) THEN 'month'::text
+                    ELSE 'week'::text
+                END, (de.data)::timestamp without time zone))::date = x.periodo_inicio))) d ON (true));
+
+
+--
+-- Name: VIEW v_comissoes; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON VIEW public.v_comissoes IS 'Produção e comissão por profissional em cada período da sua regra (semana ou mês).';
+
+
+--
+-- Name: v_fiados_abertos; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.v_fiados_abertos AS
+SELECT
+    NULL::uuid AS cliente_id,
+    NULL::text AS cliente,
+    NULL::bigint AS lancamentos,
+    NULL::numeric AS total,
+    NULL::date AS desde;
+
+
+--
+-- Name: VIEW v_fiados_abertos; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON VIEW public.v_fiados_abertos IS 'Total em aberto por cliente.';
+
+
+--
+-- Name: failed_jobs id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.failed_jobs ALTER COLUMN id SET DEFAULT nextval('public.failed_jobs_id_seq'::regclass);
+
+
+--
+-- Name: jobs id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.jobs ALTER COLUMN id SET DEFAULT nextval('public.jobs_id_seq'::regclass);
+
+
+--
+-- Name: migrations id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.migrations ALTER COLUMN id SET DEFAULT nextval('public.migrations_id_seq'::regclass);
+
+
+--
+-- Name: passkeys id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.passkeys ALTER COLUMN id SET DEFAULT nextval('public.passkeys_id_seq'::regclass);
+
+
+--
+-- Name: users id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.users ALTER COLUMN id SET DEFAULT nextval('public.users_id_seq'::regclass);
+
+
+--
+-- Name: agendamentos agendamentos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.agendamentos
+    ADD CONSTRAINT agendamentos_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: agendamentos agendamentos_sem_conflito; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.agendamentos
+    ADD CONSTRAINT agendamentos_sem_conflito EXCLUDE USING gist (profissional_id WITH =, tstzrange(inicio, fim) WITH &&) WHERE (((status)::text = ANY ((ARRAY['agendado'::character varying, 'atendido'::character varying])::text[])));
+
+
+--
+-- Name: CONSTRAINT agendamentos_sem_conflito ON agendamentos; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON CONSTRAINT agendamentos_sem_conflito ON public.agendamentos IS 'Impede dois horários sobrepostos para o mesmo profissional.';
+
+
+--
+-- Name: assinatura_usos assinatura_usos_atendimento_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.assinatura_usos
+    ADD CONSTRAINT assinatura_usos_atendimento_id_unique UNIQUE (atendimento_id);
+
+
+--
+-- Name: assinatura_usos assinatura_usos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.assinatura_usos
+    ADD CONSTRAINT assinatura_usos_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: assinaturas assinaturas_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.assinaturas
+    ADD CONSTRAINT assinaturas_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: atendimento_servicos atendimento_servicos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.atendimento_servicos
+    ADD CONSTRAINT atendimento_servicos_pkey PRIMARY KEY (atendimento_id, servico_id);
+
+
+--
+-- Name: atendimentos atendimentos_agendamento_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.atendimentos
+    ADD CONSTRAINT atendimentos_agendamento_id_unique UNIQUE (agendamento_id);
+
+
+--
+-- Name: atendimentos atendimentos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.atendimentos
+    ADD CONSTRAINT atendimentos_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: avaliacoes avaliacoes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.avaliacoes
+    ADD CONSTRAINT avaliacoes_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: bloqueios_agenda bloqueios_agenda_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bloqueios_agenda
+    ADD CONSTRAINT bloqueios_agenda_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: cache_locks cache_locks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.cache_locks
+    ADD CONSTRAINT cache_locks_pkey PRIMARY KEY (key);
+
+
+--
+-- Name: cache cache_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.cache
+    ADD CONSTRAINT cache_pkey PRIMARY KEY (key);
+
+
+--
+-- Name: clientes clientes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clientes
+    ADD CONSTRAINT clientes_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: configuracoes configuracoes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.configuracoes
+    ADD CONSTRAINT configuracoes_pkey PRIMARY KEY (chave);
+
+
+--
+-- Name: despesas despesas_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.despesas
+    ADD CONSTRAINT despesas_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: failed_jobs failed_jobs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.failed_jobs
+    ADD CONSTRAINT failed_jobs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: failed_jobs failed_jobs_uuid_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.failed_jobs
+    ADD CONSTRAINT failed_jobs_uuid_unique UNIQUE (uuid);
+
+
+--
+-- Name: fiados fiados_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.fiados
+    ADD CONSTRAINT fiados_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: horarios_trabalho horarios_trabalho_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.horarios_trabalho
+    ADD CONSTRAINT horarios_trabalho_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: horarios_trabalho horarios_trabalho_profissional_id_dia_semana_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.horarios_trabalho
+    ADD CONSTRAINT horarios_trabalho_profissional_id_dia_semana_unique UNIQUE (profissional_id, dia_semana);
+
+
+--
+-- Name: job_batches job_batches_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.job_batches
+    ADD CONSTRAINT job_batches_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: jobs jobs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.jobs
+    ADD CONSTRAINT jobs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: metas metas_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.metas
+    ADD CONSTRAINT metas_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: metas metas_profissional_id_periodo_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.metas
+    ADD CONSTRAINT metas_profissional_id_periodo_unique UNIQUE NULLS NOT DISTINCT (profissional_id, periodo);
+
+
+--
+-- Name: migrations migrations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.migrations
+    ADD CONSTRAINT migrations_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: passkeys passkeys_credential_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.passkeys
+    ADD CONSTRAINT passkeys_credential_id_unique UNIQUE (credential_id);
+
+
+--
+-- Name: passkeys passkeys_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.passkeys
+    ADD CONSTRAINT passkeys_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: password_reset_tokens password_reset_tokens_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.password_reset_tokens
+    ADD CONSTRAINT password_reset_tokens_pkey PRIMARY KEY (email);
+
+
+--
+-- Name: plano_servicos plano_servicos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.plano_servicos
+    ADD CONSTRAINT plano_servicos_pkey PRIMARY KEY (plano_id, servico_id);
+
+
+--
+-- Name: planos planos_nome_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.planos
+    ADD CONSTRAINT planos_nome_unique UNIQUE (nome);
+
+
+--
+-- Name: planos planos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.planos
+    ADD CONSTRAINT planos_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: produtos produtos_nome_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.produtos
+    ADD CONSTRAINT produtos_nome_unique UNIQUE (nome);
+
+
+--
+-- Name: produtos produtos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.produtos
+    ADD CONSTRAINT produtos_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: profissionais profissionais_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.profissionais
+    ADD CONSTRAINT profissionais_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: profissionais profissionais_user_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.profissionais
+    ADD CONSTRAINT profissionais_user_id_unique UNIQUE (user_id);
+
+
+--
+-- Name: regras_bonus regras_bonus_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.regras_bonus
+    ADD CONSTRAINT regras_bonus_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: regras_comissao_faixas regras_comissao_faixas_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.regras_comissao_faixas
+    ADD CONSTRAINT regras_comissao_faixas_pkey PRIMARY KEY (profissional_id, a_partir_de);
+
+
+--
+-- Name: regras_comissao regras_comissao_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.regras_comissao
+    ADD CONSTRAINT regras_comissao_pkey PRIMARY KEY (profissional_id);
+
+
+--
+-- Name: servicos servicos_nome_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.servicos
+    ADD CONSTRAINT servicos_nome_unique UNIQUE (nome);
+
+
+--
+-- Name: servicos servicos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.servicos
+    ADD CONSTRAINT servicos_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: sessions sessions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sessions
+    ADD CONSTRAINT sessions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: users users_email_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_email_unique UNIQUE (email);
+
+
+--
+-- Name: users users_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: vendas vendas_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.vendas
+    ADD CONSTRAINT vendas_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: agendamentos_cliente_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX agendamentos_cliente_idx ON public.agendamentos USING btree (cliente_id);
+
+
+--
+-- Name: agendamentos_inicio_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX agendamentos_inicio_idx ON public.agendamentos USING btree (inicio);
+
+
+--
+-- Name: agendamentos_profissional_inicio_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX agendamentos_profissional_inicio_idx ON public.agendamentos USING btree (profissional_id, inicio);
+
+
+--
+-- Name: assinatura_usos_assinatura_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX assinatura_usos_assinatura_idx ON public.assinatura_usos USING btree (assinatura_id);
+
+
+--
+-- Name: assinaturas_cliente_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX assinaturas_cliente_idx ON public.assinaturas USING btree (cliente_id);
+
+
+--
+-- Name: assinaturas_plano_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX assinaturas_plano_idx ON public.assinaturas USING btree (plano_id);
+
+
+--
+-- Name: assinaturas_vendedor_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX assinaturas_vendedor_idx ON public.assinaturas USING btree (vendedor_id);
+
+
+--
+-- Name: atendimento_servicos_servico_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX atendimento_servicos_servico_idx ON public.atendimento_servicos USING btree (servico_id);
+
+
+--
+-- Name: atendimentos_cliente_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX atendimentos_cliente_idx ON public.atendimentos USING btree (cliente_id);
+
+
+--
+-- Name: atendimentos_data_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX atendimentos_data_idx ON public.atendimentos USING btree (data);
+
+
+--
+-- Name: atendimentos_profissional_data_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX atendimentos_profissional_data_idx ON public.atendimentos USING btree (profissional_id, data);
+
+
+--
+-- Name: avaliacoes_atendente_data_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX avaliacoes_atendente_data_idx ON public.avaliacoes USING btree (atendente_id, data);
+
+
+--
+-- Name: avaliacoes_cliente_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX avaliacoes_cliente_idx ON public.avaliacoes USING btree (cliente_id);
+
+
+--
+-- Name: bloqueios_agenda_profissional_inicio_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX bloqueios_agenda_profissional_inicio_idx ON public.bloqueios_agenda USING btree (profissional_id, inicio);
+
+
+--
+-- Name: cache_expiration_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX cache_expiration_index ON public.cache USING btree (expiration);
+
+
+--
+-- Name: cache_locks_expiration_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX cache_locks_expiration_index ON public.cache_locks USING btree (expiration);
+
+
+--
+-- Name: clientes_nome_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX clientes_nome_idx ON public.clientes USING btree (lower(nome));
+
+
+--
+-- Name: despesas_profissional_data_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX despesas_profissional_data_idx ON public.despesas USING btree (profissional_id, data);
+
+
+--
+-- Name: failed_jobs_connection_queue_failed_at_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX failed_jobs_connection_queue_failed_at_index ON public.failed_jobs USING btree (connection, queue, failed_at);
+
+
+--
+-- Name: fiados_abertos_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX fiados_abertos_idx ON public.fiados USING btree (cliente_id) WHERE (quitado_em IS NULL);
+
+
+--
+-- Name: fiados_cliente_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX fiados_cliente_idx ON public.fiados USING btree (cliente_id);
+
+
+--
+-- Name: jobs_queue_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX jobs_queue_index ON public.jobs USING btree (queue);
+
+
+--
+-- Name: passkeys_user_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX passkeys_user_id_index ON public.passkeys USING btree (user_id);
+
+
+--
+-- Name: plano_servicos_servico_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX plano_servicos_servico_idx ON public.plano_servicos USING btree (servico_id);
+
+
+--
+-- Name: regras_bonus_profissional_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX regras_bonus_profissional_idx ON public.regras_bonus USING btree (profissional_id);
+
+
+--
+-- Name: sessions_last_activity_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX sessions_last_activity_index ON public.sessions USING btree (last_activity);
+
+
+--
+-- Name: sessions_user_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX sessions_user_id_index ON public.sessions USING btree (user_id);
+
+
+--
+-- Name: vendas_cliente_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX vendas_cliente_idx ON public.vendas USING btree (cliente_id);
+
+
+--
+-- Name: vendas_data_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX vendas_data_idx ON public.vendas USING btree (data);
+
+
+--
+-- Name: vendas_produto_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX vendas_produto_idx ON public.vendas USING btree (produto_id);
+
+
+--
+-- Name: vendas_vendedor_data_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX vendas_vendedor_data_idx ON public.vendas USING btree (vendedor_id, data);
+
+
+--
+-- Name: v_assinaturas _RETURN; Type: RULE; Schema: public; Owner: -
+--
+
+CREATE OR REPLACE VIEW public.v_assinaturas AS
+ SELECT s.id,
+    s.cliente_id,
+    c.nome AS cliente,
+    pl.nome AS plano,
+    s.inicio,
+    s.fim,
+    pl.quantidade_usos,
+    count(u.id) AS usos,
+    (pl.quantidade_usos - count(u.id)) AS usos_restantes,
+    count(u.id) FILTER (WHERE (u.data > s.fim)) AS usos_fora_da_validade,
+        CASE
+            WHEN (count(u.id) >= pl.quantidade_usos) THEN 'esgotada'::text
+            WHEN (CURRENT_DATE > s.fim) THEN 'vencida'::text
+            ELSE 'ativa'::text
+        END AS situacao
+   FROM (((public.assinaturas s
+     JOIN public.planos pl ON ((pl.id = s.plano_id)))
+     JOIN public.clientes c ON ((c.id = s.cliente_id)))
+     LEFT JOIN public.assinatura_usos u ON ((u.assinatura_id = s.id)))
+  GROUP BY s.id, c.id, pl.id;
+
+
+--
+-- Name: v_fiados_abertos _RETURN; Type: RULE; Schema: public; Owner: -
+--
+
+CREATE OR REPLACE VIEW public.v_fiados_abertos AS
+ SELECT c.id AS cliente_id,
+    c.nome AS cliente,
+    count(*) AS lancamentos,
+    sum(f.valor) AS total,
+    min(f.data) AS desde
+   FROM (public.fiados f
+     JOIN public.clientes c ON ((c.id = f.cliente_id)))
+  WHERE (f.quitado_em IS NULL)
+  GROUP BY c.id;
+
+
+--
+-- Name: agendamentos agendamentos_cliente_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.agendamentos
+    ADD CONSTRAINT agendamentos_cliente_id_foreign FOREIGN KEY (cliente_id) REFERENCES public.clientes(id) ON DELETE SET NULL;
+
+
+--
+-- Name: agendamentos agendamentos_profissional_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.agendamentos
+    ADD CONSTRAINT agendamentos_profissional_id_foreign FOREIGN KEY (profissional_id) REFERENCES public.profissionais(id);
+
+
+--
+-- Name: assinatura_usos assinatura_usos_assinatura_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.assinatura_usos
+    ADD CONSTRAINT assinatura_usos_assinatura_id_foreign FOREIGN KEY (assinatura_id) REFERENCES public.assinaturas(id) ON DELETE CASCADE;
+
+
+--
+-- Name: assinatura_usos assinatura_usos_atendimento_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.assinatura_usos
+    ADD CONSTRAINT assinatura_usos_atendimento_id_foreign FOREIGN KEY (atendimento_id) REFERENCES public.atendimentos(id) ON DELETE SET NULL;
+
+
+--
+-- Name: assinaturas assinaturas_cliente_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.assinaturas
+    ADD CONSTRAINT assinaturas_cliente_id_foreign FOREIGN KEY (cliente_id) REFERENCES public.clientes(id);
+
+
+--
+-- Name: assinaturas assinaturas_plano_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.assinaturas
+    ADD CONSTRAINT assinaturas_plano_id_foreign FOREIGN KEY (plano_id) REFERENCES public.planos(id);
+
+
+--
+-- Name: assinaturas assinaturas_vendedor_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.assinaturas
+    ADD CONSTRAINT assinaturas_vendedor_id_foreign FOREIGN KEY (vendedor_id) REFERENCES public.profissionais(id);
+
+
+--
+-- Name: atendimento_servicos atendimento_servicos_atendimento_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.atendimento_servicos
+    ADD CONSTRAINT atendimento_servicos_atendimento_id_foreign FOREIGN KEY (atendimento_id) REFERENCES public.atendimentos(id) ON DELETE CASCADE;
+
+
+--
+-- Name: atendimento_servicos atendimento_servicos_servico_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.atendimento_servicos
+    ADD CONSTRAINT atendimento_servicos_servico_id_foreign FOREIGN KEY (servico_id) REFERENCES public.servicos(id);
+
+
+--
+-- Name: atendimentos atendimentos_agendamento_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.atendimentos
+    ADD CONSTRAINT atendimentos_agendamento_id_foreign FOREIGN KEY (agendamento_id) REFERENCES public.agendamentos(id) ON DELETE SET NULL;
+
+
+--
+-- Name: atendimentos atendimentos_cliente_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.atendimentos
+    ADD CONSTRAINT atendimentos_cliente_id_foreign FOREIGN KEY (cliente_id) REFERENCES public.clientes(id) ON DELETE SET NULL;
+
+
+--
+-- Name: atendimentos atendimentos_profissional_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.atendimentos
+    ADD CONSTRAINT atendimentos_profissional_id_foreign FOREIGN KEY (profissional_id) REFERENCES public.profissionais(id);
+
+
+--
+-- Name: avaliacoes avaliacoes_atendente_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.avaliacoes
+    ADD CONSTRAINT avaliacoes_atendente_id_foreign FOREIGN KEY (atendente_id) REFERENCES public.profissionais(id);
+
+
+--
+-- Name: avaliacoes avaliacoes_cliente_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.avaliacoes
+    ADD CONSTRAINT avaliacoes_cliente_id_foreign FOREIGN KEY (cliente_id) REFERENCES public.clientes(id) ON DELETE SET NULL;
+
+
+--
+-- Name: bloqueios_agenda bloqueios_agenda_profissional_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bloqueios_agenda
+    ADD CONSTRAINT bloqueios_agenda_profissional_id_foreign FOREIGN KEY (profissional_id) REFERENCES public.profissionais(id) ON DELETE CASCADE;
+
+
+--
+-- Name: despesas despesas_profissional_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.despesas
+    ADD CONSTRAINT despesas_profissional_id_foreign FOREIGN KEY (profissional_id) REFERENCES public.profissionais(id);
+
+
+--
+-- Name: fiados fiados_cliente_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.fiados
+    ADD CONSTRAINT fiados_cliente_id_foreign FOREIGN KEY (cliente_id) REFERENCES public.clientes(id);
+
+
+--
+-- Name: horarios_trabalho horarios_trabalho_profissional_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.horarios_trabalho
+    ADD CONSTRAINT horarios_trabalho_profissional_id_foreign FOREIGN KEY (profissional_id) REFERENCES public.profissionais(id) ON DELETE CASCADE;
+
+
+--
+-- Name: metas metas_profissional_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.metas
+    ADD CONSTRAINT metas_profissional_id_foreign FOREIGN KEY (profissional_id) REFERENCES public.profissionais(id) ON DELETE CASCADE;
+
+
+--
+-- Name: passkeys passkeys_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.passkeys
+    ADD CONSTRAINT passkeys_user_id_foreign FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: plano_servicos plano_servicos_plano_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.plano_servicos
+    ADD CONSTRAINT plano_servicos_plano_id_foreign FOREIGN KEY (plano_id) REFERENCES public.planos(id) ON DELETE CASCADE;
+
+
+--
+-- Name: plano_servicos plano_servicos_servico_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.plano_servicos
+    ADD CONSTRAINT plano_servicos_servico_id_foreign FOREIGN KEY (servico_id) REFERENCES public.servicos(id) ON DELETE CASCADE;
+
+
+--
+-- Name: profissionais profissionais_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.profissionais
+    ADD CONSTRAINT profissionais_user_id_foreign FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: regras_bonus regras_bonus_profissional_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.regras_bonus
+    ADD CONSTRAINT regras_bonus_profissional_id_foreign FOREIGN KEY (profissional_id) REFERENCES public.profissionais(id) ON DELETE CASCADE;
+
+
+--
+-- Name: regras_comissao_faixas regras_comissao_faixas_profissional_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.regras_comissao_faixas
+    ADD CONSTRAINT regras_comissao_faixas_profissional_id_foreign FOREIGN KEY (profissional_id) REFERENCES public.regras_comissao(profissional_id) ON DELETE CASCADE;
+
+
+--
+-- Name: regras_comissao regras_comissao_profissional_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.regras_comissao
+    ADD CONSTRAINT regras_comissao_profissional_id_foreign FOREIGN KEY (profissional_id) REFERENCES public.profissionais(id) ON DELETE CASCADE;
+
+
+--
+-- Name: vendas vendas_cliente_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.vendas
+    ADD CONSTRAINT vendas_cliente_id_foreign FOREIGN KEY (cliente_id) REFERENCES public.clientes(id) ON DELETE SET NULL;
+
+
+--
+-- Name: vendas vendas_produto_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.vendas
+    ADD CONSTRAINT vendas_produto_id_foreign FOREIGN KEY (produto_id) REFERENCES public.produtos(id);
+
+
+--
+-- Name: vendas vendas_vendedor_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.vendas
+    ADD CONSTRAINT vendas_vendedor_id_foreign FOREIGN KEY (vendedor_id) REFERENCES public.profissionais(id);
+
+
+--
+-- PostgreSQL database dump complete
+--
+
+\unrestrict estrutura
+

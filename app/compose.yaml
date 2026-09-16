@@ -1,0 +1,47 @@
+# Postgres locais.
+# - stally-pg-test (54329): testes. Vive em tmpfs e some quando o container para.
+#   composer db:test:up / composer db:test:down.
+# - stally-pg-dev (54330): desenvolvimento (app/.env). Dados persistem no volume stally-pg-dev.
+#   composer db:dev:up; recarregar a planilha: php artisan migrate:fresh --seed.
+#
+# A mesma imagem roda no CI, para que testes e o snapshot de estrutura
+# (database/schema/estrutura.sql) saiam do mesmo Postgres em qualquer máquina.
+name: stally
+
+services:
+    stally-pg-test:
+        image: postgres:17
+        container_name: stally-pg-test
+        environment:
+            POSTGRES_DB: stally_test
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: postgres
+        ports:
+            - '127.0.0.1:54329:5432'
+        tmpfs:
+            - /var/lib/postgresql/data
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U postgres -d stally_test']
+            interval: 2s
+            timeout: 3s
+            retries: 30
+
+    stally-pg-dev:
+        image: postgres:17
+        container_name: stally-pg-dev
+        environment:
+            POSTGRES_DB: stally_dev
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: postgres
+        ports:
+            - '127.0.0.1:54330:5432'
+        volumes:
+            - stally-pg-dev:/var/lib/postgresql/data
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U postgres -d stally_dev']
+            interval: 2s
+            timeout: 3s
+            retries: 30
+
+volumes:
+    stally-pg-dev:

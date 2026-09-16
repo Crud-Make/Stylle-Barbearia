@@ -86,6 +86,18 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
   - metas e bônus como regras configuráveis, que podem ficar desligadas no início.
 - **Tudo que a planilha faz, o sistema tem que fazer.** O que a planilha não deixa claro vira configuração, em vez de suposição.
 
+### Decisões de 16/09/2026
+
+- **Financeiro primeiro.** Ordem: cadastros base → caixa do dia → fiado → comissões e fechamento → planos → relatórios. A agenda fica para depois.
+- **Padrões do financeiro** (até o Luan dizer o contrário): uma forma de pagamento por atendimento; cartão sem crédito/débito nem taxa; fiado com baixa total; corte de plano não gera comissão; lançamento editável com registro de quem mudou até a semana ser fechada, depois só estorno; comissão e preço congelados no lançamento.
+- **Cadastros base:**
+  - Só o dono cria e altera cadastros; atendentes e barbeiros consultam.
+  - Nada é apagado: serviço, produto e profissional são **desativados**, para não quebrar o histórico. Cliente não é excluído.
+  - Telefone do cliente é **opcional**; quando preenchido, é guardado no formato internacional (`+5561999998888`) e não pode repetir entre clientes.
+  - Comissão de serviço é por faixas de atendimentos no período (semanal ou mensal). Comissão **fixa** é uma faixa só, a partir de 0 (Neto: 40%). **Escalonada** tem mais faixas (Eduardo: 50% a partir de 0 e 60% a partir de 30 atendimentos, como está na carga da planilha). A primeira faixa sempre começa em 0.
+  - A comissão de produto é um percentual sugerido no cadastro do produto e pode ser ajustada na venda.
+- **App de clientes (futuro):** o dono quer um app mobile para os clientes agendarem. Não está no MVP, mas as regras ficam no servidor (Actions) para uma API reaproveitar.
+
 ## 7. Proposta de MVP
 
 Substituir a planilha no dia a dia, usado pelo dono, pelas atendentes e pelos barbeiros:

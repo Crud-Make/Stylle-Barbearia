@@ -1,0 +1,150 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Enums\Papel;
+use Carbon\CarbonImmutable;
+use Database\Factories\ProfissionalFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+/**
+ * Integrante da equipe: dono, atendente ou barbeiro. O login, quando há, fica em users.
+ *
+ * @property string $id
+ * @property string $nome
+ * @property Papel $papel
+ * @property bool $faz_atendimento
+ * @property int|null $nivel
+ * @property bool $ativo
+ * @property int|null $user_id
+ * @property CarbonImmutable|null $criado_em
+ */
+#[Table('profissionais')]
+#[Fillable(['nome', 'papel', 'faz_atendimento', 'nivel', 'ativo', 'user_id'])]
+class Profissional extends Model
+{
+    /** @use HasFactory<ProfissionalFactory> */
+    use HasFactory, HasUuids;
+
+    public const CREATED_AT = 'criado_em';
+
+    /** A tabela só registra a criação. */
+    public const UPDATED_AT = null;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'papel' => Papel::class,
+            'faz_atendimento' => 'boolean',
+            'ativo' => 'boolean',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return HasMany<HorarioTrabalho, $this>
+     */
+    public function horariosTrabalho(): HasMany
+    {
+        return $this->hasMany(HorarioTrabalho::class);
+    }
+
+    /**
+     * @return HasOne<RegraComissao, $this>
+     */
+    public function regraComissao(): HasOne
+    {
+        return $this->hasOne(RegraComissao::class);
+    }
+
+    /**
+     * @return HasMany<Meta, $this>
+     */
+    public function metas(): HasMany
+    {
+        return $this->hasMany(Meta::class);
+    }
+
+    /**
+     * @return HasMany<RegraBonus, $this>
+     */
+    public function regrasBonus(): HasMany
+    {
+        return $this->hasMany(RegraBonus::class);
+    }
+
+    /**
+     * @return HasMany<Agendamento, $this>
+     */
+    public function agendamentos(): HasMany
+    {
+        return $this->hasMany(Agendamento::class);
+    }
+
+    /**
+     * @return HasMany<BloqueioAgenda, $this>
+     */
+    public function bloqueiosAgenda(): HasMany
+    {
+        return $this->hasMany(BloqueioAgenda::class);
+    }
+
+    /**
+     * @return HasMany<Atendimento, $this>
+     */
+    public function atendimentos(): HasMany
+    {
+        return $this->hasMany(Atendimento::class);
+    }
+
+    /**
+     * @return HasMany<Venda, $this>
+     */
+    public function vendas(): HasMany
+    {
+        return $this->hasMany(Venda::class, 'vendedor_id');
+    }
+
+    /**
+     * @return HasMany<Assinatura, $this>
+     */
+    public function assinaturasVendidas(): HasMany
+    {
+        return $this->hasMany(Assinatura::class, 'vendedor_id');
+    }
+
+    /**
+     * @return HasMany<Despesa, $this>
+     */
+    public function despesas(): HasMany
+    {
+        return $this->hasMany(Despesa::class);
+    }
+
+    /**
+     * @return HasMany<Avaliacao, $this>
+     */
+    public function avaliacoes(): HasMany
+    {
+        return $this->hasMany(Avaliacao::class, 'atendente_id');
+    }
+}

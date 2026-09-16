@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Database\Factories;
+
+use App\Enums\FormaPagamento;
+use App\Models\Atendimento;
+use App\Models\Cliente;
+use App\Models\Profissional;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends Factory<Atendimento>
+ */
+class AtendimentoFactory extends Factory
+{
+    /**
+     * Define the model's default state.
+     *
+     * @return array<string, mixed>
+     */
+    public function definition(): array
+    {
+        return [
+            'agendamento_id' => null,
+            'profissional_id' => Profissional::factory(),
+            'cliente_id' => Cliente::factory(),
+            'data' => today(),
+            'hora' => '10:00',
+            'valor' => '35.00',
+            'forma_pagamento' => FormaPagamento::Pix,
+            'caixinha' => '0.00',
+            'observacao' => null,
+        ];
+    }
+
+    /**
+     * Corte que sai de um plano: sem cobrança no caixa.
+     */
+    public function doPlano(): static
+    {
+        return $this->state(fn (): array => ['valor' => '0.00', 'forma_pagamento' => null]);
+    }
+}

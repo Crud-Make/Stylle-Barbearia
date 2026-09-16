@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
@@ -84,18 +86,20 @@ return [
             ]) : [],
         ],
 
+        // Sem DB_URL, os padrões apontam para o Postgres local de teste (compose.yaml), nunca para
+        // a 5432: ali pode estar o banco de outro projeto. Dev e produção entram pelo DB_URL do .env.
         'pgsql' => [
             'driver' => 'pgsql',
             'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
-            'port' => env('DB_PORT', '5432'),
-            'database' => env('DB_DATABASE', 'laravel'),
-            'username' => env('DB_USERNAME', 'root'),
+            'port' => env('DB_PORT', '54329'),
+            'database' => env('DB_DATABASE', 'stally_test'),
+            'username' => env('DB_USERNAME', 'postgres'),
             'password' => env('DB_PASSWORD', ''),
             'charset' => env('DB_CHARSET', 'utf8'),
             'prefix' => '',
             'prefix_indexes' => true,
-            'search_path' => env('DB_SEARCH_PATH', 'public'),
+            'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 
@@ -115,6 +119,20 @@ return [
         ],
 
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Trava de escrita fora dos Postgres locais
+    |--------------------------------------------------------------------------
+    |
+    | Comandos do Artisan que escrevem no banco (migrate*, db:seed, db:wipe, schema:dump, db,
+    | tinker) só rodam contra os Postgres locais, teste e dev (App\Support\DestinoDoBanco). Para
+    | qualquer outro destino, inclusive produção, é preciso liberar no próprio comando:
+    | DB_LIBERAR_ESCRITA_REMOTA=true php artisan migrate --force. Nunca grave isso no .env.
+    |
+    */
+
+    'liberar_escrita_remota' => (bool) env('DB_LIBERAR_ESCRITA_REMOTA', false),
 
     /*
     |--------------------------------------------------------------------------

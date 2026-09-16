@@ -1,6 +1,6 @@
 # Stally's Barbearia — Análise exploratória da planilha
 
-Fonte: `PLANILHA(1).xlsx`, estado de 10/09/2026. Extração: `scripts/extrair_planilha.py` → `data/*.csv` e `supabase/seed.sql`.
+Fonte: `PLANILHA(1).xlsx`, estado de 10/09/2026. Extração: `scripts/extrair_planilha.py` → `data/*.csv` e `app/database/seeders/planilha.json`.
 Todos os totais extraídos foram conferidos contra as fórmulas da própria planilha e batem.
 
 ## 1. Da planilha para o banco
