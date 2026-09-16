@@ -26,7 +26,7 @@ function LinhaDeValor({
     );
 }
 
-/** Conta do dinheiro da gaveta: fundo de troco + dinheiro recebido; no fechamento, a diferença. */
+/** Conta do dinheiro da gaveta: fundo de troco + recebido − saídas em dinheiro; no fechamento, a diferença. */
 export default function ConferenciaDoDinheiro({
     caixa,
     situacao,
@@ -34,8 +34,11 @@ export default function ConferenciaDoDinheiro({
     caixa: CaixaDoDiaData;
     situacao: SituacaoDoCaixaData;
 }) {
+    const saidas = caixa.saidasEmDinheiroCentavos;
     const recebido =
-        caixa.dinheiroEsperadoCentavos - situacao.valorAberturaCentavos;
+        caixa.dinheiroEsperadoCentavos -
+        situacao.valorAberturaCentavos +
+        saidas;
     const diferenca = caixa.diferencaCentavos;
 
     return (
@@ -46,6 +49,10 @@ export default function ConferenciaDoDinheiro({
                 centavos={situacao.valorAberturaCentavos}
             />
             <LinhaDeValor rotulo="Recebido em dinheiro" centavos={recebido} />
+            <LinhaDeValor
+                rotulo="Saídas em dinheiro"
+                centavos={saidas === 0 ? 0 : -saidas}
+            />
             <LinhaDeValor
                 rotulo="Deveria ter"
                 centavos={caixa.dinheiroEsperadoCentavos}

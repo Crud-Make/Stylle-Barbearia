@@ -15,6 +15,10 @@ export type CaixaDoDiaData = {
     atendimentosDePlano: number;
     entradas: EntradaPorFormaData[];
     totalCentavos: number;
+    saidas: SaidaDoCaixaData[];
+    totalSaidasCentavos: number;
+    saidasEmDinheiroCentavos: number;
+    saldoDoDiaCentavos: number;
     dinheiroEsperadoCentavos: number;
     diferencaCentavos: number | null;
 };
@@ -26,6 +30,7 @@ export type CartaoDoBarbeiroData = {
     produtosVendidosHoje: number;
     progresso: ProgressoDaMetaData | null;
 };
+export type CategoriaDespesa = 'contas' | 'produtos' | 'vale' | 'outros';
 export type CategoriaServico = 'comum' | 'extra' | 'combo';
 export type ClienteData = {
     id: string;
@@ -117,6 +122,10 @@ export type ProfissionalData = {
     ativo: boolean;
     comissao: RegraComissaoData | null;
 };
+export type ProfissionalDoValeData = {
+    id: string;
+    nome: string;
+};
 export type ProgressoDaMetaData = {
     periodo: string;
     inicio: string;
@@ -136,6 +145,15 @@ export type ResumoDoDiaData = {
     barbearia: IndicadoresDaBarbeariaData;
     barbeiros: CartaoDoBarbeiroData[];
     atendimentos: AtendimentoDoDiaData[];
+};
+export type SaidaDoCaixaData = {
+    id: string;
+    hora: string;
+    descricao: string;
+    categoria: CategoriaDespesa;
+    forma: FormaPagamento;
+    valorCentavos: number;
+    profissional: string | null;
 };
 export type ServicoData = {
     id: string;
