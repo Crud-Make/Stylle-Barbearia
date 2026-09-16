@@ -66,6 +66,17 @@ class Profissional extends Model
     }
 
     /**
+     * Escolha de quem recebe um vale no caixa: só ativos, por nome, com id e nome.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function paraVale(Builder $query): void
+    {
+        $query->select(['id', 'nome'])->where('ativo', true)->orderBy('nome');
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo

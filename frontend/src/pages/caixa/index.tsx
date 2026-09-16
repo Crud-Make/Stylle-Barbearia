@@ -1,21 +1,30 @@
 import { Head } from '@inertiajs/react';
 import CaixaController from '@/actions/App/Http/Controllers/Caixa/CaixaController';
 import AbrirCaixa from '@/components/caixa/abrir-caixa';
+import CabecalhoDoCaixa from '@/components/caixa/cabecalho-do-caixa';
 import ConferenciaDoDinheiro from '@/components/caixa/conferencia-do-dinheiro';
 import EntradasDoDia from '@/components/caixa/entradas-do-dia';
 import FecharCaixa from '@/components/caixa/fechar-caixa';
-import Heading from '@/components/heading';
-import { Badge } from '@/components/ui/badge';
-import { formatarDataPorExtenso } from '@/lib/formato';
-import type { CaixaDoDiaData } from '@/types';
+import ResumoDoDia from '@/components/caixa/resumo-do-dia';
+import SaidasDoDia from '@/components/caixa/saidas-do-dia';
+import AtendimentosDeHoje from '@/components/caixa/atendimentos-de-hoje';
+import type {
+    CaixaDoDiaData,
+    OpcoesDeAtendimentoData,
+    ProfissionalDoValeData,
+} from '@/types';
 
-/** Caixa de hoje: abertura com fundo de troco, entradas do dia e fechamento com conferência. */
+/** Caixa de hoje: abertura com fundo de troco, entradas e saídas do dia e fechamento com conferência. */
 export default function Caixa({
     caixa,
     podeOperar,
+    profissionais,
+    opcoesDeAtendimento,
 }: {
     caixa: CaixaDoDiaData;
     podeOperar: boolean;
+    profissionais: ProfissionalDoValeData[];
+    opcoesDeAtendimento: OpcoesDeAtendimentoData | null;
 }) {
     const situacao = caixa.caixa;
 
@@ -23,36 +32,24 @@ export default function Caixa({
         <>
             <Head title="Caixa" />
 
-            <div className="flex flex-col gap-6 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-4 [&>header]:mb-0">
-                    <Heading
-                        title="Caixa"
-                        description={formatarDataPorExtenso(caixa.data)}
-                    />
-                    {situacao !== null && (
-                        <div className="flex flex-col items-end gap-1 text-sm">
-                            <Badge
-                                variant={
-                                    situacao.fechado ? 'outline' : 'secondary'
-                                }
-                            >
-                                {situacao.fechado ? 'Fechado' : 'Aberto'}
-                            </Badge>
-                            <span className="text-muted-foreground">
-                                Aberto por {situacao.abertoPor} às{' '}
-                                {situacao.abertoAs}
-                                {situacao.fechado &&
-                                    ` · fechado por ${situacao.fechadoPor} às ${situacao.fechadoAs}`}
-                            </span>
-                        </div>
-                    )}
-                </div>
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-6">
+                <CabecalhoDoCaixa
+                    caixa={caixa}
+                    podeOperar={podeOperar}
+                    profissionais={profissionais}
+                    opcoesDeAtendimento={opcoesDeAtendimento}
+                />
 
                 {situacao === null ? (
                     <AbrirCaixa podeOperar={podeOperar} />
                 ) : (
                     <>
+                        <ResumoDoDia caixa={caixa} />
+                        <AtendimentosDeHoje
+                            atendimentos={caixa.atendimentosDeHoje}
+                        />
                         <EntradasDoDia caixa={caixa} />
+                        <SaidasDoDia caixa={caixa} />
                         <div className="grid gap-4 lg:grid-cols-2">
                             <ConferenciaDoDinheiro
                                 caixa={caixa}

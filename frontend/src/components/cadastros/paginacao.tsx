@@ -14,6 +14,7 @@ function BotaoDePagina({
         <Button
             variant="outline"
             size="sm"
+            className="h-11 px-4 md:h-8"
             disabled={url === null}
             asChild={url !== null}
         >
@@ -41,10 +42,11 @@ export default function Paginacao<T>({
     return (
         <nav
             aria-label="Páginas"
-            className="flex items-center justify-between gap-4 text-sm"
+            className="flex flex-wrap items-center justify-between gap-3 text-sm"
         >
-            <span className="text-muted-foreground">
-                {pagina.from}–{pagina.to} de {pagina.total}
+            <span className="text-muted-foreground tabular-nums">
+                {pagina.from}–{pagina.to} de {pagina.total} · página{' '}
+                {pagina.current_page} de {pagina.last_page}
             </span>
             <div className="flex gap-2">
                 <BotaoDePagina url={pagina.prev_page_url} rotulo="Anterior" />

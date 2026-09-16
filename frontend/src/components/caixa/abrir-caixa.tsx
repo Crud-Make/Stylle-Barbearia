@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 /** Caixa de hoje ainda fechado: quem opera informa o fundo de troco e abre. */
 export default function AbrirCaixa({ podeOperar }: { podeOperar: boolean }) {
     return (
-        <div className="bg-card flex max-w-xl flex-col gap-4 rounded-xl border p-6 shadow-sm">
+        <div className="bg-card mx-auto flex w-full max-w-xl flex-col gap-4 rounded-xl border p-6 shadow-sm">
             <div className="flex flex-col gap-1">
                 <h3 className="font-semibold">
                     O caixa de hoje ainda não foi aberto
@@ -17,6 +17,14 @@ export default function AbrirCaixa({ podeOperar }: { podeOperar: boolean }) {
                         : 'A atendente ou o dono abre o caixa no começo do dia.'}
                 </p>
             </div>
+
+            <p className="bg-muted text-muted-foreground rounded-md px-3 py-2 text-sm">
+                Depois de abrir aparecem no topo:{' '}
+                <strong className="text-foreground">
+                    Registrar atendimento
+                </strong>{' '}
+                e <strong className="text-foreground">Registrar saída</strong>.
+            </p>
 
             {podeOperar && (
                 <Form

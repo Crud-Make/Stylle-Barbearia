@@ -1,11 +1,8 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import ClienteController from '@/actions/App/Http/Controllers/Cadastros/ClienteController';
-import Campo from '@/components/cadastros/campo';
-import Heading from '@/components/heading';
+import CamposDoCliente from '@/components/clientes/campos-do-cliente';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { useSchemaValidation } from '@/hooks/use-schema-validation';
-import { formatarTelefone } from '@/lib/formato';
 import type { ClienteForm } from '@/schemas/cadastros/cliente';
 import { clienteSchema } from '@/schemas/cadastros/cliente';
 import type { ClienteData } from '@/types';
@@ -22,8 +19,17 @@ export default function FormularioDeCliente({
         <>
             <Head title={titulo} />
 
-            <div className="flex max-w-xl flex-col gap-6 p-4 [&>header]:mb-0">
-                <Heading title={titulo} />
+            <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4 md:gap-6 md:p-6">
+                <div className="flex flex-col gap-0.5">
+                    <h2 className="text-xl font-semibold tracking-tight">
+                        {titulo}
+                    </h2>
+                    <p className="text-muted-foreground text-sm">
+                        {cliente === null
+                            ? 'Só o nome é obrigatório. O resto dá para completar depois.'
+                            : cliente.nome}
+                    </p>
+                </div>
 
                 <Form<ClienteForm>
                     {...(cliente === null
@@ -31,62 +37,33 @@ export default function FormularioDeCliente({
                         : ClienteController.update.form(cliente.id))}
                     {...validacao}
                     noValidate
-                    className="flex flex-col gap-6"
+                    className="bg-card flex flex-col rounded-xl border shadow-sm"
                 >
                     {({ processing, errors }) => (
                         <>
-                            <Campo id="nome" rotulo="Nome" erro={errors.nome}>
-                                <Input
-                                    id="nome"
-                                    name="nome"
-                                    defaultValue={cliente?.nome}
-                                    required
-                                    autoFocus
+                            <div className="flex flex-col gap-6 p-4 md:p-6">
+                                <CamposDoCliente
+                                    cliente={cliente}
+                                    erros={errors}
                                 />
-                            </Campo>
-
-                            <Campo
-                                id="telefone"
-                                rotulo="Telefone (opcional)"
-                                dica="Com DDD. Não pode ser o mesmo de outro cliente."
-                                erro={errors.telefone}
-                            >
-                                <Input
-                                    id="telefone"
-                                    name="telefone"
-                                    type="tel"
-                                    inputMode="tel"
-                                    autoComplete="off"
-                                    placeholder="(61) 99999-8888"
-                                    defaultValue={
-                                        cliente?.telefone === null ||
-                                        cliente === null
-                                            ? ''
-                                            : formatarTelefone(cliente.telefone)
-                                    }
-                                />
-                            </Campo>
-
-                            <Campo
-                                id="observacao"
-                                rotulo="Observação (opcional)"
-                                erro={errors.observacao}
-                            >
-                                <textarea
-                                    id="observacao"
-                                    name="observacao"
-                                    rows={3}
-                                    defaultValue={cliente?.observacao ?? ''}
-                                    className="border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-xs outline-none focus-visible:ring-[3px] md:text-sm"
-                                />
-                            </Campo>
-
-                            <div className="flex items-center gap-3">
-                                <Button disabled={processing}>Salvar</Button>
-                                <Button variant="ghost" asChild>
+                            </div>
+                            <div className="flex flex-col-reverse gap-2 border-t p-4 sm:flex-row sm:justify-end md:px-6">
+                                <Button
+                                    variant="ghost"
+                                    asChild
+                                    className="h-11 sm:h-9"
+                                >
                                     <Link href={ClienteController.index()}>
                                         Cancelar
                                     </Link>
+                                </Button>
+                                <Button
+                                    disabled={processing}
+                                    className="h-11 sm:h-9"
+                                >
+                                    {cliente === null
+                                        ? 'Cadastrar cliente'
+                                        : 'Salvar alterações'}
                                 </Button>
                             </div>
                         </>

@@ -16,6 +16,7 @@ export default function CampoDeSelecao<T extends string>({
     opcoes,
     nomes,
     valorInicial,
+    aoMudar,
 }: {
     id: string;
     rotulo: string;
@@ -24,10 +25,15 @@ export default function CampoDeSelecao<T extends string>({
     opcoes: readonly T[];
     nomes: Record<T, string>;
     valorInicial: T;
+    aoMudar?: (valor: T) => void;
 }) {
     return (
         <Campo id={id} rotulo={rotulo} dica={dica} erro={erro}>
-            <Select name={id} defaultValue={valorInicial}>
+            <Select
+                name={id}
+                defaultValue={valorInicial}
+                onValueChange={(valor) => aoMudar?.(valor as T)}
+            >
                 <SelectTrigger id={id} className="w-full">
                     <SelectValue />
                 </SelectTrigger>

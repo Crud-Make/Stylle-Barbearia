@@ -1,4 +1,10 @@
-import type { CategoriaServico, FormaPagamento, Papel, Periodo } from '@/types';
+import type {
+    CategoriaDespesa,
+    CategoriaServico,
+    FormaPagamento,
+    Papel,
+    Periodo,
+} from '@/types';
 
 const reais = new Intl.NumberFormat('pt-BR', {
     style: 'currency',
@@ -66,3 +72,33 @@ export const nomesDeFormaPagamento: Record<FormaPagamento, string> = {
     dinheiro: 'Dinheiro',
     cartao: 'Cartão',
 };
+
+export const nomesDeCategoriaDespesa: Record<CategoriaDespesa, string> = {
+    contas: 'Contas',
+    produtos: 'Produtos',
+    vale: 'Vale',
+    outros: 'Outros',
+};
+
+/** Duração em minutos como se fala: 30 → "30 min", 90 → "1h30", 120 → "2h". */
+export function formatarDuracao(minutos: number): string {
+    if (minutos < 60) {
+        return `${minutos} min`;
+    }
+
+    const resto = minutos % 60;
+
+    return `${Math.floor(minutos / 60)}h${resto === 0 ? '' : String(resto).padStart(2, '0')}`;
+}
+
+/** "2026-09-10" → "10/09/2026". */
+export function formatarData(iso: string): string {
+    const [ano, mes, dia] = iso.split('-');
+
+    return `${dia}/${mes}/${ano}`;
+}
+
+/** Conversa de WhatsApp com um telefone em E.164: "+5561999998888" → "https://wa.me/5561999998888". */
+export function linkDoWhatsApp(telefone: string): string {
+    return `https://wa.me/${telefone.replace(/\D/g, '')}`;
+}

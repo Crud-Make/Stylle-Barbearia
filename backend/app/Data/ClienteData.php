@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace App\Data;
 
 use App\Models\Cliente;
+use App\Support\Hoje;
+use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Data;
 
 /**
- * Cliente como as telas de cadastro o mostram; o telefone vai em E.164.
+ * Cliente como as telas de cadastro o mostram; o telefone vai em E.164. A última visita
+ * ("2026-09-10"), os dias desde ela e o total de atendimentos só vêm preenchidos na listagem
+ * (escopo paraListagem); fora dela ficam null e 0.
  */
 final class ClienteData extends Data
 {
@@ -17,15 +21,25 @@ final class ClienteData extends Data
         public string $nome,
         public ?string $telefone,
         public ?string $observacao,
+        public ?string $ultimaVisita,
+        public ?int $diasSemVisita,
+        public int $atendimentos,
     ) {}
 
     public static function fromModel(Cliente $cliente): self
     {
+        $ultimaVisita = $cliente->atendimentos_max_data === null
+            ? null
+            : CarbonImmutable::parse($cliente->atendimentos_max_data, Hoje::FUSO)->startOfDay();
+
         return new self(
             id: $cliente->id,
             nome: $cliente->nome,
             telefone: $cliente->telefone,
             observacao: $cliente->observacao,
+            ultimaVisita: $ultimaVisita?->toDateString(),
+            diasSemVisita: $ultimaVisita === null ? null : (int) $ultimaVisita->diffInDays(Hoje::data()),
+            atendimentos: $cliente->atendimentos_count ?? 0,
         );
     }
 }

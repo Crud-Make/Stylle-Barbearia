@@ -2,14 +2,18 @@
 
 declare(strict_types=1);
 
+use App\Enums\CategoriaDespesa;
 use App\Enums\FormaPagamento;
 use App\Enums\Papel;
 use App\Models\Atendimento;
 use App\Models\Caixa;
+use App\Models\Despesa;
+use App\Models\Profissional;
 use App\Models\User;
 use App\Models\Venda;
 use App\Queries\Caixa\CaixaDoDiaQuery;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
 covers(CaixaDoDiaQuery::class);
@@ -64,4 +68,75 @@ it('recusa valor inválido e fechamento de caixa já fechado', function () {
 
     $caixa = Caixa::factory()->fechado()->create();
     $this->actingAs($dono)->put(route('caixa.fechar', $caixa), ['valor_contado' => '10'])->assertForbidden();
+});
+
+it('registra saídas e desconta só as pagas em dinheiro do que deveria ter na gaveta', function () {
+    $atendente = usuarioDaEquipe(Papel::Atendente);
+    $neto = Profissional::factory()->create(['nome' => 'Neto']);
+    $caixa = Caixa::factory()->create(['valor_abertura' => '100.00']);
+    Atendimento::factory()->create(['data' => '2026-09-16', 'valor' => '200.00', 'caixinha' => '0.00', 'forma_pagamento' => FormaPagamento::Dinheiro]);
+
+    $vale = ['chave_idempotencia' => '6f1c1f0e-8a0e-4f3e-9d53-2d8d4f5f3a01', 'descricao' => 'Vale', 'valor' => '50,00', 'categoria' => 'vale', 'forma_pagamento' => 'dinheiro', 'profissional_id' => $neto->id, 'descontar_da_comissao' => '1'];
+    $this->actingAs($atendente)->post(route('caixa.saidas.store', $caixa), $vale)->assertRedirect(route('caixa.index'));
+    $this->actingAs($atendente)->post(route('caixa.saidas.store', $caixa), $vale)->assertRedirect(route('caixa.index'));
+    $this->actingAs($atendente)->post(route('caixa.saidas.store', $caixa), [
+        'chave_idempotencia' => '6f1c1f0e-8a0e-4f3e-9d53-2d8d4f5f3a02', 'descricao' => 'Internet', 'valor' => '89,90', 'categoria' => 'contas', 'forma_pagamento' => 'pix',
+    ])->assertRedirect(route('caixa.index'));
+
+    expect(Despesa::query()->count())->toBe(2);
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $dia = app(CaixaDoDiaQuery::class)->handle(CarbonImmutable::parse('2026-09-16'));
+    expect(count(DB::getQueryLog()))->toBeLessThanOrEqual(5) // caixa, entradas, vendas, saídas e atendimentos de hoje
+        ->and($dia->saidas)->toHaveCount(2)
+        ->and($dia->saidas[0]->profissional)->toBe('Neto')
+        ->and($dia->saidas[1]->categoria)->toBe(CategoriaDespesa::Contas);
+
+    $this->actingAs($atendente)->get(route('caixa.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('caixa.totalCentavos', 20000)
+            ->where('caixa.totalSaidasCentavos', 13990)
+            ->where('caixa.saidasEmDinheiroCentavos', 5000)
+            ->where('caixa.saldoDoDiaCentavos', 6010)
+            ->where('caixa.dinheiroEsperadoCentavos', 25000)
+            ->has('profissionais', 3));
+});
+
+it('recusa saída de barbeiro, de caixa fechado e vale sem profissional', function () {
+    $caixa = Caixa::factory()->create();
+    $saida = ['chave_idempotencia' => '6f1c1f0e-8a0e-4f3e-9d53-2d8d4f5f3a03', 'descricao' => 'Luz', 'valor' => '120', 'categoria' => 'vale', 'forma_pagamento' => 'dinheiro'];
+
+    $this->actingAs(usuarioDaEquipe(Papel::Barbeiro))->post(route('caixa.saidas.store', $caixa), $saida)->assertForbidden();
+    $this->actingAs(usuarioDaEquipe(Papel::Dono))->post(route('caixa.saidas.store', $caixa), $saida)->assertSessionHasErrors('profissional_id');
+    $this->actingAs(usuarioDaEquipe(Papel::Dono))->post(route('caixa.saidas.store', Caixa::factory()->fechado()->create(['data' => '2026-09-15'])), $saida)->assertForbidden();
+});
+
+it('recusa saída no caixa de ontem ainda aberto e no caixa de hoje já fechado', function () {
+    $dono = usuarioDaEquipe(Papel::Dono);
+    $saida = ['chave_idempotencia' => '6f1c1f0e-8a0e-4f3e-9d53-2d8d4f5f3a04', 'descricao' => 'Luz', 'valor' => '120', 'categoria' => 'contas', 'forma_pagamento' => 'dinheiro'];
+
+    $this->actingAs($dono)->post(route('caixa.saidas.store', Caixa::factory()->create(['data' => '2026-09-15'])), $saida)->assertForbidden();
+    $this->actingAs($dono)->post(route('caixa.saidas.store', Caixa::factory()->fechado()->create()), $saida)->assertForbidden();
+
+    expect(Despesa::query()->count())->toBe(0);
+});
+
+it('recusa valor zero ou ilegível e ignora profissional fora do vale', function () {
+    $atendente = usuarioDaEquipe(Papel::Atendente);
+    $caixa = Caixa::factory()->create();
+    $saida = ['chave_idempotencia' => '6f1c1f0e-8a0e-4f3e-9d53-2d8d4f5f3a05', 'descricao' => 'Shampoo', 'categoria' => 'produtos', 'forma_pagamento' => 'pix'];
+
+    $this->actingAs($atendente)->post(route('caixa.saidas.store', $caixa), [...$saida, 'valor' => '0,00'])->assertSessionHasErrors('valor');
+    $this->actingAs($atendente)->post(route('caixa.saidas.store', $caixa), [...$saida, 'valor' => 'dez'])->assertSessionHasErrors('valor');
+    expect(Despesa::query()->count())->toBe(0);
+
+    $neto = Profissional::factory()->create();
+    $this->actingAs($atendente)->post(route('caixa.saidas.store', $caixa), [...$saida, 'valor' => '1.234,56', 'profissional_id' => $neto->id, 'descontar_da_comissao' => '1'])
+        ->assertRedirect(route('caixa.index'));
+
+    expect(Despesa::query()->sole())
+        ->valor->toBe('1234.56')
+        ->profissional_id->toBeNull()
+        ->descontar_da_comissao->toBeFalse();
 });

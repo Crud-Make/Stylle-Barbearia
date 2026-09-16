@@ -7,11 +7,13 @@ export default function CampoDeDinheiro({
     rotulo,
     dica,
     erro,
+    focar = true,
 }: {
     id: string;
     rotulo: string;
     dica?: string;
     erro?: string;
+    focar?: boolean;
 }) {
     return (
         <Campo id={id} rotulo={rotulo} dica={dica} erro={erro}>
@@ -27,7 +29,7 @@ export default function CampoDeDinheiro({
                     placeholder="0,00"
                     className="pl-9 tabular-nums"
                     required
-                    autoFocus
+                    autoFocus={focar}
                 />
             </div>
         </Campo>

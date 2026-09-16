@@ -32,6 +32,7 @@ class AtendimentoFactory extends Factory
             'forma_pagamento' => FormaPagamento::Pix,
             'caixinha' => '0.00',
             'observacao' => null,
+            'chave_idempotencia' => null,
         ];
     }
 
