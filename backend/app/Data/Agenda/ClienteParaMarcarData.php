@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Data\Agenda;
+
+use Spatie\LaravelData\Data;
+
+/**
+ * Cliente na busca do formulário de marcar horário.
+ */
+final class ClienteParaMarcarData extends Data
+{
+    public function __construct(
+        public string $id,
+        public string $nome,
+        public ?string $telefone,
+    ) {}
+}

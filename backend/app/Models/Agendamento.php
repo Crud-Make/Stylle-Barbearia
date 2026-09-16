@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
@@ -25,10 +26,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CarbonImmutable $fim
  * @property StatusAgendamento $status
  * @property string|null $observacao
+ * @property string|null $chave_idempotencia
  * @property CarbonImmutable|null $criado_em
  */
 #[Table('agendamentos')]
-#[Fillable(['profissional_id', 'cliente_id', 'inicio', 'fim', 'status', 'observacao'])]
+#[Fillable(['profissional_id', 'cliente_id', 'inicio', 'fim', 'status', 'observacao', 'chave_idempotencia'])]
 class Agendamento extends Model
 {
     /** @use HasFactory<AgendamentoFactory> */
@@ -65,6 +67,22 @@ class Agendamento extends Model
     public function cliente(): BelongsTo
     {
         return $this->belongsTo(Cliente::class);
+    }
+
+    /**
+     * @return BelongsToMany<Servico, $this>
+     */
+    public function servicos(): BelongsToMany
+    {
+        return $this->belongsToMany(Servico::class, 'agendamento_servicos');
+    }
+
+    /**
+     * Só horário ainda marcado muda de situação (falta ou cancelamento).
+     */
+    public function estaMarcado(): bool
+    {
+        return $this->status === StatusAgendamento::Agendado;
     }
 
     /**

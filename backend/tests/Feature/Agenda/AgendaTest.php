@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Enums\Papel;
+use App\Enums\StatusAgendamento;
+use App\Models\Agendamento;
+use App\Models\Cliente;
+use App\Models\HorarioTrabalho;
+use App\Models\Profissional;
+use App\Models\Servico;
+use App\Models\User;
+use App\Queries\Agenda\AgendaDoDiaQuery;
+use App\Queries\Agenda\ClientesParaMarcarQuery;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
+
+covers(AgendaDoDiaQuery::class, ClientesParaMarcarQuery::class);
+
+beforeEach(function () {
+    $this->travelTo(CarbonImmutable::parse('2026-09-16 08:00:00', 'America/Sao_Paulo'));
+    $this->barbeiro = Profissional::factory()->create(['nome' => 'Eduardo']);
+    HorarioTrabalho::factory()->for($this->barbeiro)->create(['dia_semana' => 3]);
+    $this->servico = Servico::factory()->create(['nome' => 'Cabelo', 'duracao_min' => 60, 'preco' => '30.00']);
+});
+
+it('marca um horário pela tela e mostra na agenda do dia', function () {
+    $atendente = usuarioDaEquipe(Papel::Atendente);
+    $cliente = Cliente::factory()->create(['nome' => 'Rikelme']);
+
+    $this->actingAs($atendente)->post(route('agenda.marcar'), [
+        'chave_idempotencia' => (string) Str::uuid(),
+        'profissional_id' => $this->barbeiro->id,
+        'cliente_id' => $cliente->id,
+        'data' => '2026-09-16',
+        'hora' => '14:00',
+        'servicos' => [$this->servico->id],
+        'observacao' => 'kids',
+    ])->assertRedirect(route('agenda.index', ['data' => '2026-09-16']));
+
+    $this->actingAs($atendente)->get(route('agenda.index', ['data' => '2026-09-16']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('agenda/index')
+            ->where('podeMarcar', true)
+            ->missing('clientes')
+            ->where('agenda.barbeiros.0.nome', 'Eduardo')
+            ->where('agenda.barbeiros.0.inicio', '09:00')
+            ->where('agenda.barbeiros.0.almocoInicio', '12:00')
+            ->has('agenda.horarios', 1)
+            ->where('agenda.horarios.0.inicio', '14:00')
+            ->where('agenda.horarios.0.fim', '15:00')
+            ->where('agenda.horarios.0.cliente', 'Rikelme')
+            ->where('agenda.horarios.0.servicos', 'Cabelo')
+            ->where('agenda.servicos.0.precoCentavos', 3000)
+            ->reloadOnly('clientes', fn (Assert $recarga) => $recarga->where('clientes.0.nome', 'Rikelme')));
+});
+
+it('mostra só os horários do dia pedido, sem os cancelados, e sem jornada na folga', function () {
+    $noDia = fn (string $data, string $hora) => ['inicio' => CarbonImmutable::parse("{$data} {$hora}", 'America/Sao_Paulo')->utc(), 'fim' => CarbonImmutable::parse("{$data} {$hora}", 'America/Sao_Paulo')->utc()->addMinutes(30)];
+    Agendamento::factory()->for($this->barbeiro)->create($noDia('2026-09-16', '23:30'));
+    Agendamento::factory()->for($this->barbeiro)->create($noDia('2026-09-17', '00:00'));
+    Agendamento::factory()->for($this->barbeiro)->cancelado()->create($noDia('2026-09-16', '10:00'));
+
+    $agenda = app(AgendaDoDiaQuery::class)->handle(CarbonImmutable::parse('2026-09-16', 'America/Sao_Paulo'));
+    $domingo = app(AgendaDoDiaQuery::class)->handle(CarbonImmutable::parse('2026-09-20', 'America/Sao_Paulo'));
+
+    expect(array_map(fn ($horario) => $horario->inicio, $agenda->horarios))->toBe(['23:30'])
+        ->and($domingo->barbeiros[0]->inicio)->toBeNull();
+});
+
+it('devolve o erro da regra no campo hora e dá falta pela tela', function () {
+    $dono = usuarioDaEquipe(Papel::Dono);
+
+    $this->actingAs($dono)->from(route('agenda.index'))->post(route('agenda.marcar'), [
+        'chave_idempotencia' => (string) Str::uuid(),
+        'profissional_id' => $this->barbeiro->id,
+        'data' => '2026-09-16',
+        'hora' => '11:30',
+        'servicos' => [$this->servico->id],
+    ])->assertSessionHasErrors(['hora' => 'Cai no almoço do barbeiro (12:00 às 13:00).']);
+
+    $horario = Agendamento::factory()->for($this->barbeiro)->create();
+    $this->actingAs($dono)->put(route('agenda.situacao', $horario), ['status' => 'faltou'])->assertRedirect();
+    expect($horario->refresh()->status)->toBe(StatusAgendamento::Faltou);
+
+    $this->actingAs($dono)->put(route('agenda.situacao', $horario), ['status' => 'cancelado'])->assertForbidden();
+});
+
+it('deixa barbeiro só ver, barra quem não é da equipe e valida a entrada', function () {
+    $barbeiro = usuarioDaEquipe(Papel::Barbeiro);
+
+    $this->actingAs($barbeiro)->get(route('agenda.index'))->assertInertia(fn (Assert $page) => $page->where('podeMarcar', false));
+    $this->actingAs($barbeiro)->post(route('agenda.marcar'), [])->assertForbidden();
+    $this->actingAs($barbeiro)->put(route('agenda.situacao', Agendamento::factory()->create()), ['status' => 'faltou'])->assertForbidden();
+    $this->actingAs(User::factory()->create())->get(route('agenda.index'))->assertForbidden();
+
+    $this->actingAs(usuarioDaEquipe(Papel::Atendente))->post(route('agenda.marcar'), ['hora' => '25:00', 'servicos' => []])
+        ->assertSessionHasErrors(['chave_idempotencia', 'profissional_id', 'data', 'hora', 'servicos' => 'Escolha ao menos um serviço.']);
+});

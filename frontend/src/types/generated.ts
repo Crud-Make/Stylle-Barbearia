@@ -1,3 +1,9 @@
+export type AgendaDoDiaData = {
+    data: string;
+    barbeiros: BarbeiroNaAgendaData[];
+    horarios: HorarioMarcadoData[];
+    servicos: ServicoParaMarcarData[];
+};
 export type AtendimentoDoDiaData = {
     hora: string | null;
     cliente: string;
@@ -7,6 +13,14 @@ export type AtendimentoDoDiaData = {
 };
 export type AuthData = {
     user: UserData | null;
+};
+export type BarbeiroNaAgendaData = {
+    id: string;
+    nome: string;
+    inicio: string | null;
+    fim: string | null;
+    almocoInicio: string | null;
+    almocoFim: string | null;
 };
 export type CaixaDoDiaData = {
     data: string;
@@ -32,6 +46,11 @@ export type ClienteData = {
     nome: string;
     telefone: string | null;
     observacao: string | null;
+};
+export type ClienteParaMarcarData = {
+    id: string;
+    nome: string;
+    telefone: string | null;
 };
 export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<
     TKey,
@@ -69,6 +88,17 @@ export type FaixaComissaoData = {
     percentual: string;
 };
 export type FormaPagamento = 'pix' | 'dinheiro' | 'cartao';
+export type HorarioMarcadoData = {
+    id: string;
+    profissionalId: string;
+    inicio: string;
+    fim: string;
+    status: StatusAgendamento;
+    cliente: string | null;
+    telefone: string | null;
+    servicos: string;
+    observacao: string | null;
+};
 export type IndicadoresDaBarbeariaData = {
     atendimentos: number;
     faturamentoCentavos: number;
@@ -144,6 +174,12 @@ export type ServicoData = {
     preco: string;
     duracao_min: number;
     ativo: boolean;
+};
+export type ServicoParaMarcarData = {
+    id: string;
+    nome: string;
+    duracaoMin: number;
+    precoCentavos: number;
 };
 export type SharedPropsData = {
     name: string;
