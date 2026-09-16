@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Data\Expositor\SituacaoDoExpositorData;
+use App\Data\Expositor\VenderDoExpositorData;
 use App\Enums\FormaPagamento;
 use App\Enums\Papel;
 use App\Enums\TipoMovimentoExpositor;
@@ -9,6 +11,9 @@ use App\Http\Controllers\Expositor\AjusteController;
 use App\Http\Controllers\Expositor\ExpositorController;
 use App\Http\Controllers\Expositor\ReposicaoController;
 use App\Http\Controllers\Expositor\VendaDoExpositorController;
+use App\Http\Requests\Expositor\AjustarExpositorRequest;
+use App\Http\Requests\Expositor\ReporExpositorRequest;
+use App\Http\Requests\Expositor\VenderDoExpositorRequest;
 use App\Models\Caixa;
 use App\Models\MovimentoExpositor;
 use App\Models\Produto;
@@ -18,7 +23,18 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
-covers(ExpositorController::class, VendaDoExpositorController::class, ReposicaoController::class, AjusteController::class);
+covers(
+    ExpositorController::class,
+    VendaDoExpositorController::class,
+    ReposicaoController::class,
+    AjusteController::class,
+    VenderDoExpositorRequest::class,
+    ReporExpositorRequest::class,
+    AjustarExpositorRequest::class,
+    VenderDoExpositorData::class,
+    SituacaoDoExpositorData::class,
+    MovimentoExpositor::class,
+);
 
 beforeEach(fn () => $this->travelTo(CarbonImmutable::parse('2026-09-16 15:00:00', 'America/Sao_Paulo')));
 

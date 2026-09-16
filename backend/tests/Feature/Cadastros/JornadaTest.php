@@ -3,12 +3,14 @@
 declare(strict_types=1);
 
 use App\Enums\Papel;
+use App\Http\Controllers\Cadastros\JornadaController;
+use App\Http\Requests\Cadastros\SalvarJornadaRequest;
 use App\Models\HorarioTrabalho;
 use App\Models\Profissional;
 use App\Queries\Cadastros\JornadaDoProfissionalQuery;
 use Inertia\Testing\AssertableInertia as Assert;
 
-covers(JornadaDoProfissionalQuery::class);
+covers(JornadaDoProfissionalQuery::class, JornadaController::class, SalvarJornadaRequest::class);
 
 /**
  * Semana inteira de folga, com os dias pedidos sobrescritos.

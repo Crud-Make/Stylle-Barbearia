@@ -4,19 +4,32 @@ declare(strict_types=1);
 
 use App\Enums\Papel;
 use App\Enums\StatusAgendamento;
+use App\Http\Controllers\Agenda\AgendaController;
+use App\Http\Requests\Agenda\AlterarSituacaoRequest;
+use App\Http\Requests\Agenda\MarcarHorarioRequest;
+use App\Http\Requests\Agenda\VerAgendaRequest;
 use App\Models\Agendamento;
 use App\Models\Cliente;
 use App\Models\HorarioTrabalho;
 use App\Models\Profissional;
 use App\Models\Servico;
 use App\Models\User;
+use App\Policies\AgendamentoPolicy;
 use App\Queries\Agenda\AgendaDoDiaQuery;
 use App\Queries\Agenda\ClientesParaMarcarQuery;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
-covers(AgendaDoDiaQuery::class, ClientesParaMarcarQuery::class);
+covers(
+    AgendaDoDiaQuery::class,
+    ClientesParaMarcarQuery::class,
+    AgendaController::class,
+    VerAgendaRequest::class,
+    MarcarHorarioRequest::class,
+    AlterarSituacaoRequest::class,
+    AgendamentoPolicy::class,
+);
 
 beforeEach(function () {
     $this->travelTo(CarbonImmutable::parse('2026-09-16 08:00:00', 'America/Sao_Paulo'));

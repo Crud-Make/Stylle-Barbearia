@@ -2,10 +2,16 @@
 
 declare(strict_types=1);
 
+use App\Data\Caixa\CaixaDoDiaData;
 use App\Enums\CategoriaDespesa;
 use App\Enums\FormaPagamento;
 use App\Enums\Papel;
 use App\Enums\Periodo;
+use App\Http\Controllers\Caixa\CaixaController;
+use App\Http\Controllers\Caixa\SaidaController;
+use App\Http\Requests\Caixa\AbrirCaixaRequest;
+use App\Http\Requests\Caixa\FecharCaixaRequest;
+use App\Http\Requests\Caixa\RegistrarSaidaRequest;
 use App\Models\Atendimento;
 use App\Models\Caixa;
 use App\Models\Despesa;
@@ -14,12 +20,25 @@ use App\Models\RegraComissao;
 use App\Models\RegraComissaoFaixa;
 use App\Models\User;
 use App\Models\Venda;
+use App\Policies\CaixaPolicy;
 use App\Queries\Caixa\CaixaDoDiaQuery;
+use App\Support\Dinheiro;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
-covers(CaixaDoDiaQuery::class);
+covers(
+    CaixaDoDiaQuery::class,
+    CaixaDoDiaData::class,
+    CaixaController::class,
+    SaidaController::class,
+    AbrirCaixaRequest::class,
+    FecharCaixaRequest::class,
+    RegistrarSaidaRequest::class,
+    CaixaPolicy::class,
+    Caixa::class,
+    Dinheiro::class,
+);
 
 beforeEach(fn () => $this->travelTo(CarbonImmutable::parse('2026-09-16 15:00:00', 'America/Sao_Paulo')));
 
