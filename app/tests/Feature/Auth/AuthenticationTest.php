@@ -50,7 +50,7 @@ test('users can not authenticate with invalid password', function () {
     $this->post(route('login.store'), [
         'email' => $user->email,
         'password' => 'wrong-password',
-    ]);
+    ])->assertSessionHasErrors(['email' => 'E-mail ou senha incorretos.']);
 
     $this->assertGuest();
 });
