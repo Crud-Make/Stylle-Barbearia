@@ -31,12 +31,12 @@ export default function Agenda({
 
     return (
         <>
-            <Head title="Agenda" />
+            <Head title="🗓️ Agenda" />
 
             <div className="flex flex-col gap-4 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3 [&>header]:mb-0">
                     <Heading
-                        title="Agenda"
+                        title="🗓️ Agenda"
                         description={`${formatarDataPorExtenso(agenda.data)} · ${marcados} ${marcados === 1 ? 'cliente' : 'clientes'}`}
                     />
                     <div className="flex items-center gap-2">

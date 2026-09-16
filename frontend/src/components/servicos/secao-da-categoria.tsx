@@ -2,6 +2,7 @@ import type { InertiaLinkProps } from '@inertiajs/react';
 import CartaoDeServico from '@/components/servicos/cartao-de-servico';
 import { Badge } from '@/components/ui/badge';
 import type { GrupoDeServicos } from '@/hooks/use-catalogo-de-servicos';
+import { emojiDaCategoria } from '@/lib/emojis';
 import { nomesDeCategoria } from '@/lib/formato';
 import type { CategoriaServico } from '@/types';
 
@@ -38,6 +39,7 @@ export default function SecaoDaCategoria({
             <div className="flex flex-col gap-0.5">
                 <div className="flex items-center gap-2">
                     <h3 id={titulo} className="text-lg font-semibold">
+                        {emojiDaCategoria[grupo.categoria]}{' '}
                         {nomesDeCategoria[grupo.categoria]}
                     </h3>
                     <Badge variant="secondary" className="tabular-nums">

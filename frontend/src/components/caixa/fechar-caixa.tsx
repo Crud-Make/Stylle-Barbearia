@@ -9,7 +9,7 @@ export default function FecharCaixa({ caixaId }: { caixaId: string }) {
     return (
         <div className="bg-card flex flex-col gap-4 rounded-xl border p-6 shadow-sm">
             <div className="flex flex-col gap-1">
-                <h3 className="font-semibold">Fechar o caixa</h3>
+                <h3 className="font-semibold">🔒 Fechar o caixa</h3>
                 <p className="text-muted-foreground text-sm">
                     Conte o dinheiro da gaveta, sem Pix e sem cartão.
                 </p>

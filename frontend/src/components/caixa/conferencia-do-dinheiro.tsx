@@ -1,3 +1,4 @@
+import { corDeEntrada, corDeSaida } from '@/lib/cores';
 import { formatarCentavos } from '@/lib/formato';
 import { cn } from '@/lib/utils';
 import type { CaixaDoDiaData, SituacaoDoCaixaData } from '@/types';
@@ -6,10 +7,12 @@ function LinhaDeValor({
     rotulo,
     centavos,
     forte = false,
+    cor,
 }: {
     rotulo: string;
     centavos: number;
     forte?: boolean;
+    cor?: string;
 }) {
     return (
         <div
@@ -21,7 +24,9 @@ function LinhaDeValor({
             <span className={forte ? undefined : 'text-muted-foreground'}>
                 {rotulo}
             </span>
-            <span className="tabular-nums">{formatarCentavos(centavos)}</span>
+            <span className={cn('tabular-nums', cor)}>
+                {formatarCentavos(centavos)}
+            </span>
         </div>
     );
 }
@@ -43,19 +48,27 @@ export default function ConferenciaDoDinheiro({
 
     return (
         <div className="bg-card flex flex-col gap-2 rounded-xl border p-6 shadow-sm">
-            <h3 className="mb-2 font-semibold">Dinheiro na gaveta</h3>
+            <h3 className="mb-2 font-semibold">🪙 Dinheiro na gaveta</h3>
             <LinhaDeValor
                 rotulo="Fundo de troco"
                 centavos={situacao.valorAberturaCentavos}
             />
-            <LinhaDeValor rotulo="Recebido em dinheiro" centavos={recebido} />
+            <LinhaDeValor
+                rotulo="Recebido em dinheiro"
+                centavos={recebido}
+                cor={recebido > 0 ? corDeEntrada : undefined}
+            />
             <LinhaDeValor
                 rotulo="Saídas em dinheiro"
                 centavos={saidas === 0 ? 0 : -saidas}
+                cor={saidas > 0 ? corDeSaida : undefined}
             />
             <LinhaDeValor
                 rotulo="Deveria ter"
                 centavos={caixa.dinheiroEsperadoCentavos}
+                cor={
+                    caixa.dinheiroEsperadoCentavos < 0 ? corDeSaida : undefined
+                }
                 forte
             />
             {situacao.valorContadoCentavos !== null && diferenca !== null && (
@@ -67,15 +80,15 @@ export default function ConferenciaDoDinheiro({
                     <div
                         className={cn(
                             'flex justify-between gap-4 border-t pt-2 text-sm font-semibold',
-                            diferenca < 0 && 'text-destructive',
+                            diferenca < 0 ? corDeSaida : corDeEntrada,
                         )}
                     >
                         <span>
                             {diferenca === 0
-                                ? 'Caixa confere'
+                                ? '✅ Caixa confere'
                                 : diferenca < 0
-                                  ? 'Faltou'
-                                  : 'Sobrou'}
+                                  ? '⚠️ Faltou'
+                                  : '🤑 Sobrou'}
                         </span>
                         <span className="tabular-nums">
                             {formatarCentavos(Math.abs(diferenca))}

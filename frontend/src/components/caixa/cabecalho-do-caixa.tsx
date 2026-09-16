@@ -26,7 +26,7 @@ export default function CabecalhoDoCaixa({
     return (
         <div className="flex flex-wrap items-start justify-between gap-4 [&>header]:mb-0">
             <Heading
-                title="Caixa"
+                title="💰 Caixa"
                 description={formatarDataPorExtenso(caixa.data)}
             />
             {situacao !== null && (
@@ -35,7 +35,7 @@ export default function CabecalhoDoCaixa({
                         <Badge
                             variant={situacao.fechado ? 'outline' : 'secondary'}
                         >
-                            {situacao.fechado ? 'Fechado' : 'Aberto'}
+                            {situacao.fechado ? '🔒 Fechado' : '🟢 Aberto'}
                         </Badge>
                         <span className="text-muted-foreground">
                             Aberto por {situacao.abertoPor} às{' '}

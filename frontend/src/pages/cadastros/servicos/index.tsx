@@ -24,7 +24,7 @@ export default function Servicos({
 
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-6">
                 <CabecalhoDaLista
-                    titulo="Serviços"
+                    titulo="✂️ Serviços"
                     descricao="Catálogo com o preço de tabela e a duração de cada serviço."
                     novo={
                         podeGerenciar

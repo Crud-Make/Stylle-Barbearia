@@ -1,4 +1,5 @@
 import CartaoDeIndicador from '@/components/painel/cartao-de-indicador';
+import { corDeEntrada, corDeSaida, corDoSaldo } from '@/lib/cores';
 import { formatarCentavos } from '@/lib/formato';
 import type { CaixaDoDiaData } from '@/types';
 
@@ -10,21 +11,34 @@ export default function ResumoDoDia({ caixa }: { caixa: CaixaDoDiaData }) {
     return (
         <div className="grid gap-4 sm:grid-cols-3">
             <CartaoDeIndicador
-                rotulo="Entradas"
-                valor={formatarCentavos(caixa.totalCentavos)}
+                rotulo="💵 Entradas"
+                valor={
+                    <span className={corDeEntrada}>
+                        {formatarCentavos(caixa.totalCentavos)}
+                    </span>
+                }
                 detalhe="Pix, dinheiro e cartão"
             />
             <CartaoDeIndicador
-                rotulo="Saídas"
-                valor={formatarCentavos(caixa.totalSaidasCentavos)}
+                rotulo="💸 Saídas"
+                valor={
+                    <span
+                        className={
+                            caixa.totalSaidasCentavos > 0
+                                ? corDeSaida
+                                : undefined
+                        }
+                    >
+                        {caixa.totalSaidasCentavos > 0 && '− '}
+                        {formatarCentavos(caixa.totalSaidasCentavos)}
+                    </span>
+                }
                 detalhe={`${saidas} ${saidas === 1 ? 'saída registrada' : 'saídas registradas'}`}
             />
             <CartaoDeIndicador
-                rotulo="Saldo do dia"
+                rotulo={saldo < 0 ? '📉 Saldo do dia' : '📈 Saldo do dia'}
                 valor={
-                    <span
-                        className={saldo < 0 ? 'text-destructive' : undefined}
-                    >
+                    <span className={corDoSaldo(saldo)}>
                         {formatarCentavos(saldo)}
                     </span>
                 }

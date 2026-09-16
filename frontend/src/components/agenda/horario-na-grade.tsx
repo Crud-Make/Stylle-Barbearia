@@ -58,6 +58,8 @@ export default function HorarioNaGrade({
                                 'text-muted-foreground line-through',
                         )}
                     >
+                        {horario.status === 'atendido' && '✅ '}
+                        {horario.status === 'faltou' && '❌ '}
                         {cliente}
                     </span>
                     {faixas > 1 && (

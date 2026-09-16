@@ -36,7 +36,7 @@ export default function CelulaDaAgenda({
                     'bg-muted/60 text-muted-foreground flex items-center px-3 text-xs',
                 )}
             >
-                {mostrarRotulo && 'Almoço'}
+                {mostrarRotulo && '🍽️ Almoço'}
             </div>
         );
     }

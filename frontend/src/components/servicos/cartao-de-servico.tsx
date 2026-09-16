@@ -8,6 +8,7 @@ import {
     formatarDuracao,
     nomesDeCategoria,
 } from '@/lib/formato';
+import { corDeEntrada } from '@/lib/cores';
 import { cn } from '@/lib/utils';
 import type { CategoriaServico } from '@/types';
 
@@ -78,7 +79,7 @@ export default function CartaoDeServico({
                 <span
                     className={cn(
                         'text-3xl leading-9 font-semibold tracking-tight tabular-nums',
-                        !ativo && 'text-muted-foreground',
+                        ativo ? corDeEntrada : 'text-muted-foreground',
                     )}
                 >
                     {formatarDinheiro(preco)}

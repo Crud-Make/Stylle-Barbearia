@@ -17,7 +17,7 @@ export default function GradeDaAgenda({
     if (faixa === null) {
         return (
             <div className="bg-card text-muted-foreground rounded-xl border p-10 text-center text-sm">
-                Ninguém atende neste dia.
+                😴 Ninguém atende neste dia.
             </div>
         );
     }
@@ -47,7 +47,7 @@ export default function GradeDaAgenda({
                         <span className="text-muted-foreground text-xs tabular-nums">
                             {barbeiro.inicio
                                 ? `${barbeiro.inicio}–${barbeiro.fim}`
-                                : 'Folga'}
+                                : '🏖️ Folga'}
                         </span>
                     </div>
                 ))}

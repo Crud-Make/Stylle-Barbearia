@@ -21,7 +21,7 @@ export default function JornadaDoProfissional({
         <section className="flex flex-col gap-3 rounded-xl border p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                    <h3 className="font-semibold">Jornada</h3>
+                    <h3 className="font-semibold">🕐 Jornada</h3>
                     <p className="text-muted-foreground text-sm">
                         Horário de trabalho e almoço de cada dia. A agenda só
                         deixa marcar dentro dele.

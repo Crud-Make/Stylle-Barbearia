@@ -6,6 +6,8 @@ import {
     Vazia,
 } from '@/components/cadastros/tabela';
 import { Badge } from '@/components/ui/badge';
+import { corDeSaida } from '@/lib/cores';
+import { emojiDaDespesa, emojiDaForma } from '@/lib/emojis';
 import {
     formatarCentavos,
     nomesDeCategoriaDespesa,
@@ -30,7 +32,7 @@ export default function TabelaDeSaidas({
                 {saidas.length === 0 && (
                     <Vazia
                         colunas={colunas.length}
-                        texto="Nenhuma saída hoje."
+                        texto="Nenhuma saída hoje. 🙌"
                     />
                 )}
                 {saidas.map((saida) => (
@@ -48,12 +50,18 @@ export default function TabelaDeSaidas({
                         </Celula>
                         <Celula>
                             <Badge variant="outline">
+                                {emojiDaDespesa[saida.categoria]}{' '}
                                 {nomesDeCategoriaDespesa[saida.categoria]}
                             </Badge>
                         </Celula>
-                        <Celula>{nomesDeFormaPagamento[saida.forma]}</Celula>
-                        <Celula className="font-medium tabular-nums">
-                            {formatarCentavos(saida.valorCentavos)}
+                        <Celula>
+                            {emojiDaForma[saida.forma]}{' '}
+                            {nomesDeFormaPagamento[saida.forma]}
+                        </Celula>
+                        <Celula
+                            className={`font-medium tabular-nums ${corDeSaida}`}
+                        >
+                            − {formatarCentavos(saida.valorCentavos)}
                         </Celula>
                     </Linha>
                 ))}
@@ -65,8 +73,10 @@ export default function TabelaDeSaidas({
                         <Celula>{null}</Celula>
                         <Celula>{null}</Celula>
                         <Celula>{null}</Celula>
-                        <Celula className="font-semibold tabular-nums">
-                            {formatarCentavos(totalCentavos)}
+                        <Celula
+                            className={`font-semibold tabular-nums ${corDeSaida}`}
+                        >
+                            − {formatarCentavos(totalCentavos)}
                         </Celula>
                     </Linha>
                 )}
