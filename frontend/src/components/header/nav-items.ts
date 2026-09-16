@@ -1,16 +1,35 @@
-import { LayoutGrid, Scissors, UserCog, Users } from 'lucide-react';
+import {
+    CupSoda,
+    LayoutGrid,
+    Scissors,
+    UserCog,
+    Users,
+    Wallet,
+} from 'lucide-react';
+import CaixaController from '@/actions/App/Http/Controllers/Caixa/CaixaController';
 import ClienteController from '@/actions/App/Http/Controllers/Cadastros/ClienteController';
 import ProfissionalController from '@/actions/App/Http/Controllers/Cadastros/ProfissionalController';
 import ServicoController from '@/actions/App/Http/Controllers/Cadastros/ServicoController';
+import ExpositorController from '@/actions/App/Http/Controllers/Expositor/ExpositorController';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
-/** Itens do menu principal no cabeçalho (os mesmos do menu lateral). */
+/** Itens do menu principal: a mesma lista serve o menu lateral e o cabeçalho. */
 export const mainNavItems: NavItem[] = [
     {
         title: 'Painel',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'Caixa',
+        href: CaixaController.index(),
+        icon: Wallet,
+    },
+    {
+        title: 'Expositor',
+        href: ExpositorController.index(),
+        icon: CupSoda,
     },
     {
         title: 'Clientes',
