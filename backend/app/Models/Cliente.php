@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Fidelidade;
 use Carbon\CarbonImmutable;
 use Database\Factories\ClienteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -24,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $observacao
  * @property CarbonImmutable|null $criado_em
  * @property-read int|null $atendimentos_count Só com withCount('atendimentos') (escopo paraListagem).
+ * @property-read int|null $atendimentos_no_mes_count Atendimentos do mês corrente (fidelidade), só no escopo paraListagem.
  * @property-read string|null $atendimentos_max_data Data da última visita, só com withMax (escopo paraListagem).
  */
 #[Table('clientes')]
@@ -66,7 +68,8 @@ class Cliente extends Model
 
     /**
      * Tela de clientes: resultado da busca em ordem alfabética, com quantos atendimentos cada um
-     * teve e a data do último (índice atendimentos_cliente_idx).
+     * teve, quantos no mês corrente em São Paulo (fidelidade) e a data do último, tudo em subconsultas
+     * por cliente (índice atendimentos_cliente_idx), sem uma consulta por linha.
      *
      * @param  Builder<self>  $query
      */
@@ -74,7 +77,12 @@ class Cliente extends Model
     protected function paraListagem(Builder $query, string $busca): void
     {
         $query->buscando($busca)
-            ->withCount('atendimentos')
+            ->withCount([
+                'atendimentos',
+                'atendimentos as atendimentos_no_mes_count' => function (Builder $atendimentos): void {
+                    $atendimentos->whereBetween('data', Fidelidade::mesCorrente());
+                },
+            ])
             ->withMax('atendimentos', 'data')
             ->orderBy('nome');
     }
