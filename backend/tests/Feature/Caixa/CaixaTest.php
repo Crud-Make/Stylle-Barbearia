@@ -111,3 +111,32 @@ it('recusa saída de barbeiro, de caixa fechado e vale sem profissional', functi
     $this->actingAs(usuarioDaEquipe(Papel::Dono))->post(route('caixa.saidas.store', $caixa), $saida)->assertSessionHasErrors('profissional_id');
     $this->actingAs(usuarioDaEquipe(Papel::Dono))->post(route('caixa.saidas.store', Caixa::factory()->fechado()->create(['data' => '2026-09-15'])), $saida)->assertForbidden();
 });
+
+it('recusa saída no caixa de ontem ainda aberto e no caixa de hoje já fechado', function () {
+    $dono = usuarioDaEquipe(Papel::Dono);
+    $saida = ['chave_idempotencia' => '6f1c1f0e-8a0e-4f3e-9d53-2d8d4f5f3a04', 'descricao' => 'Luz', 'valor' => '120', 'categoria' => 'contas', 'forma_pagamento' => 'dinheiro'];
+
+    $this->actingAs($dono)->post(route('caixa.saidas.store', Caixa::factory()->create(['data' => '2026-09-15'])), $saida)->assertForbidden();
+    $this->actingAs($dono)->post(route('caixa.saidas.store', Caixa::factory()->fechado()->create()), $saida)->assertForbidden();
+
+    expect(Despesa::query()->count())->toBe(0);
+});
+
+it('recusa valor zero ou ilegível e ignora profissional fora do vale', function () {
+    $atendente = usuarioDaEquipe(Papel::Atendente);
+    $caixa = Caixa::factory()->create();
+    $saida = ['chave_idempotencia' => '6f1c1f0e-8a0e-4f3e-9d53-2d8d4f5f3a05', 'descricao' => 'Shampoo', 'categoria' => 'produtos', 'forma_pagamento' => 'pix'];
+
+    $this->actingAs($atendente)->post(route('caixa.saidas.store', $caixa), [...$saida, 'valor' => '0,00'])->assertSessionHasErrors('valor');
+    $this->actingAs($atendente)->post(route('caixa.saidas.store', $caixa), [...$saida, 'valor' => 'dez'])->assertSessionHasErrors('valor');
+    expect(Despesa::query()->count())->toBe(0);
+
+    $neto = Profissional::factory()->create();
+    $this->actingAs($atendente)->post(route('caixa.saidas.store', $caixa), [...$saida, 'valor' => '1.234,56', 'profissional_id' => $neto->id, 'descontar_da_comissao' => '1'])
+        ->assertRedirect(route('caixa.index'));
+
+    expect(Despesa::query()->sole())
+        ->valor->toBe('1234.56')
+        ->profissional_id->toBeNull()
+        ->descontar_da_comissao->toBeFalse();
+});
