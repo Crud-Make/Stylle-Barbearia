@@ -93,7 +93,26 @@ O snapshot é o detector de drift: diff nele num PR é mudança de schema. Tipos
 
 ## Produção
 
-Ainda não há deploy. O plano: VPS (Oracle Cloud, São Paulo) com Docker Compose — app, fila, agendador e Postgres 17 na rede interna, sem porta pública — e backup diário (`pg_dump`) fora da VPS.
+[Laravel Cloud](https://cloud.laravel.com), região `us-east-1` (não há região na América do Sul). O deploy só sai depois do gate verde: o job `deploy` do `.github/workflows/gate.yml` chama o deploy hook do Cloud (secret `LARAVEL_CLOUD_DEPLOY_HOOK`) num push no `main`. O push-to-deploy do Cloud fica desligado.
+
+Configuração no painel do Cloud:
+
+| Onde | Valor |
+|---|---|
+| Aplicação | repositório `Crud-Make/Stylle-Barbearia`, diretório raiz `backend` |
+| Runtime | PHP 8.5, Node 24 |
+| Build commands | `bash scripts/cloud-build.sh` (composer sem dev + build do Vite no `frontend/`) |
+| Deploy commands | `DB_LIBERAR_ESCRITA_REMOTA=true php artisan migrate --force` |
+| Banco | Laravel Serverless Postgres 17 (backup com PITR do próprio Cloud) |
+| Cache | Laravel Valkey (Flex); o Cloud injeta `REDIS_HOST`, `REDIS_PASSWORD` e `CACHE_STORE` |
+| App cluster | Scheduler ligado; background process `queue:work redis --tries=3` |
+| Variáveis | `APP_ENV=production`, `APP_DEBUG=false`, `DB_SSLMODE=require`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=redis`, `REDIS_CLIENT=phpredis` |
+
+Carga inicial, uma vez, na aba Commands do Cloud (o `DatabaseSeeder` é só de dev: usa factory e cria `test@example.com`):
+
+```bash
+DB_LIBERAR_ESCRITA_REMOTA=true php artisan db:seed --class=PlanilhaSeeder --force
+```
 
 **Trava de escrita.** `migrate*`, `db:seed`, `db:wipe`, `schema:dump`, `db` e `tinker` recusam rodar se a conexão não for um Postgres local (54329 ou 54330). O deploy libera no próprio comando, nunca no `.env`:
 

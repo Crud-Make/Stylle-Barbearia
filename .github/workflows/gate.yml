@@ -108,3 +108,17 @@ jobs:
 
       - name: Gate
         run: composer ci
+
+  # Deploy no Laravel Cloud só depois do gate verde num push no main. O push-to-deploy do Cloud fica
+  # desligado; o secret LARAVEL_CLOUD_DEPLOY_HOOK é a URL do deploy hook (Settings > Deployments).
+  deploy:
+    needs: gate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Disparar deploy no Laravel Cloud
+        env:
+          DEPLOY_HOOK: ${{ secrets.LARAVEL_CLOUD_DEPLOY_HOOK }}
+        run: curl --fail-with-body --silent --show-error -X POST "${DEPLOY_HOOK}?commit_hash=${GITHUB_SHA}"
