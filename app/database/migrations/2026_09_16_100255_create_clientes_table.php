@@ -17,7 +17,7 @@ return new class extends Migration
         Schema::create('clientes', function (Blueprint $table) {
             $table->uuid('id')->primary()->default(new Expression('gen_random_uuid()'));
             $table->text('nome')->comment('Não é único: pode haver dois "Daniel".');
-            $table->text('telefone')->nullable();
+            $table->text('telefone')->nullable()->unique()->comment('E.164 (+5561999998888); opcional, mas não repete entre clientes.');
             $table->text('observacao')->nullable();
             $table->timestampTz('criado_em', 6)->useCurrent();
 

@@ -1,7 +1,9 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import { LayoutGrid, Scissors, UserCog, Users } from 'lucide-react';
+import ClienteController from '@/actions/App/Http/Controllers/Cadastros/ClienteController';
+import ProfissionalController from '@/actions/App/Http/Controllers/Cadastros/ProfissionalController';
+import ServicoController from '@/actions/App/Http/Controllers/Cadastros/ServicoController';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -18,22 +20,24 @@ import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
     {
-        title: 'Dashboard',
+        title: 'Painel',
         href: dashboard(),
         icon: LayoutGrid,
     },
-];
-
-const footerNavItems: NavItem[] = [
     {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
+        title: 'Clientes',
+        href: ClienteController.index(),
+        icon: Users,
     },
     {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
+        title: 'Serviços',
+        href: ServicoController.index(),
+        icon: Scissors,
+    },
+    {
+        title: 'Equipe',
+        href: ProfissionalController.index(),
+        icon: UserCog,
     },
 ];
 
@@ -57,7 +61,6 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

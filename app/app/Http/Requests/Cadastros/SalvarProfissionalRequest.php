@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Cadastros;
+
+use App\Data\FaixaComissaoData;
+use App\Data\RegraComissaoData;
+use App\Data\SalvarProfissionalData;
+use App\Enums\Papel;
+use App\Enums\Periodo;
+use App\Models\Profissional;
+use App\Rules\FaixasDeComissao;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+/**
+ * Cadastro e alteração de integrante da equipe com a regra de comissão
+ * (rotas profissionais.store e profissionais.update).
+ *
+ * Sem "recebe_comissao", período e faixas são descartados e a regra é removida.
+ */
+class SalvarProfissionalRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        $profissional = $this->profissional();
+
+        return $profissional === null
+            ? $this->user()?->can('create', Profissional::class) === true
+            : $this->user()?->can('update', $profissional) === true;
+    }
+
+    /**
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'nome' => ['required', 'string', 'max:255'],
+            'papel' => ['required', Rule::enum(Papel::class)],
+            'nivel' => ['nullable', 'integer', 'min:1', 'max:3'],
+            'faz_atendimento' => ['boolean'],
+            'ativo' => ['boolean'],
+            'recebe_comissao' => ['boolean'],
+            'periodo' => ['exclude_unless:recebe_comissao,true', 'required', Rule::enum(Periodo::class)],
+            'faixas' => ['exclude_unless:recebe_comissao,true', 'required', 'array', 'min:1', new FaixasDeComissao],
+            'faixas.*.a_partir_de' => ['exclude_unless:recebe_comissao,true', 'required', 'integer', 'min:0', 'max:100000'],
+            'faixas.*.percentual' => ['exclude_unless:recebe_comissao,true', 'required', 'numeric', 'decimal:0,2', 'min:0', 'max:100'],
+        ];
+    }
+
+    public function toData(): SalvarProfissionalData
+    {
+        return new SalvarProfissionalData(
+            nome: $this->string('nome')->trim()->value(),
+            papel: Papel::from($this->string('papel')->value()),
+            nivel: $this->filled('nivel') ? $this->integer('nivel') : null,
+            fazAtendimento: $this->boolean('faz_atendimento'),
+            ativo: $this->boolean('ativo'),
+            comissao: $this->boolean('recebe_comissao') ? $this->comissao() : null,
+        );
+    }
+
+    /**
+     * Checkbox desmarcado não é enviado: ausência vira false.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'faz_atendimento' => $this->boolean('faz_atendimento'),
+            'ativo' => $this->boolean('ativo'),
+            'recebe_comissao' => $this->boolean('recebe_comissao'),
+        ]);
+    }
+
+    private function comissao(): RegraComissaoData
+    {
+        $faixas = [];
+
+        foreach (array_keys($this->array('faixas')) as $indice) {
+            $faixas[] = new FaixaComissaoData(
+                aPartirDe: $this->integer("faixas.{$indice}.a_partir_de"),
+                percentual: $this->string("faixas.{$indice}.percentual")->value(),
+            );
+        }
+
+        return new RegraComissaoData(
+            periodo: Periodo::from($this->string('periodo')->value()),
+            faixas: $faixas,
+        );
+    }
+
+    private function profissional(): ?Profissional
+    {
+        $profissional = $this->route('profissional');
+
+        return $profissional instanceof Profissional ? $profissional : null;
+    }
+}

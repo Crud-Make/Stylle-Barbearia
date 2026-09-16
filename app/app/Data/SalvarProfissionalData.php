@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Data;
+
+use App\Enums\Papel;
+
+/**
+ * Entrada de SalvarProfissional, já validada pelo SalvarProfissionalRequest. Sem comissão, o
+ * profissional fica sem regra (caso do dono e das atendentes).
+ */
+final readonly class SalvarProfissionalData
+{
+    public function __construct(
+        public string $nome,
+        public Papel $papel,
+        public ?int $nivel,
+        public bool $fazAtendimento,
+        public bool $ativo,
+        public ?RegraComissaoData $comissao,
+    ) {}
+}

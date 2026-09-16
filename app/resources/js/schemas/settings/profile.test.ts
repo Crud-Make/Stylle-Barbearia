@@ -18,8 +18,8 @@ describe('profileUpdateSchema', () => {
 
     it('requires name and email, ignoring surrounding whitespace', () => {
         expect(errorsFor({ name: '   ', email: '' })).toEqual({
-            name: 'The name field is required.',
-            email: 'The email field is required.',
+            name: 'O campo nome é obrigatório.',
+            email: 'O campo e-mail é obrigatório.',
         });
     });
 
@@ -30,8 +30,8 @@ describe('profileUpdateSchema', () => {
                 email: `${'a'.repeat(250)}@b.com`,
             }),
         ).toEqual({
-            name: 'The name field must not be greater than 255 characters.',
-            email: 'The email field must not be greater than 255 characters.',
+            name: 'O campo nome não pode ter mais de 255 caracteres.',
+            email: 'O campo e-mail não pode ter mais de 255 caracteres.',
         });
     });
 
@@ -41,7 +41,7 @@ describe('profileUpdateSchema', () => {
 
     it('rejects an email without the at sign', () => {
         expect(errorsFor({ name: 'Stally', email: 'stallys.com.br' })).toEqual({
-            email: 'The email field must be a valid email address.',
+            email: 'O campo e-mail deve ser um endereço de e-mail válido.',
         });
     });
 });

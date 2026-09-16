@@ -68,18 +68,18 @@ test('profile information is rejected with the messages mirrored by the front-en
 })->with([
     'blank fields' => [
         ['name' => '   ', 'email' => ''],
-        ['name' => 'The name field is required.', 'email' => 'The email field is required.'],
+        ['name' => 'O campo nome é obrigatório.', 'email' => 'O campo e-mail é obrigatório.'],
     ],
     'too long' => [
         ['name' => str_repeat('a', 256), 'email' => str_repeat('a', 250).'@b.com'],
         [
-            'name' => 'The name field must not be greater than 255 characters.',
-            'email' => 'The email field must not be greater than 255 characters.',
+            'name' => 'O campo nome não pode ter mais de 255 caracteres.',
+            'email' => 'O campo e-mail não pode ter mais de 255 caracteres.',
         ],
     ],
     'malformed email' => [
         ['name' => 'Stally', 'email' => 'stallys.com.br'],
-        ['email' => 'The email field must be a valid email address.'],
+        ['email' => 'O campo e-mail deve ser um endereço de e-mail válido.'],
     ],
 ]);
 
@@ -91,7 +91,7 @@ test('profile email already used by another account is rejected by the server on
         ->actingAs($user)
         ->from(route('profile.edit'))
         ->patch(route('profile.update'), ['name' => 'Stally', 'email' => $other->email])
-        ->assertSessionHasErrors(['email' => 'The email has already been taken.']);
+        ->assertSessionHasErrors(['email' => 'Este e-mail já está em uso.']);
 });
 
 test('user can delete their account', function () {

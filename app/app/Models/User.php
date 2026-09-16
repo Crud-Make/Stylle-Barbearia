@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\Papel;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -29,6 +30,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Profissional|null $profissional
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
@@ -59,5 +61,16 @@ class User extends Authenticatable implements PasskeyUser
     public function profissional(): HasOne
     {
         return $this->hasOne(Profissional::class);
+    }
+
+    /**
+     * Papel na equipe de quem está logado. Sem profissional vinculado, ou com ele desativado,
+     * não há papel: a pessoa não acessa nada da barbearia.
+     */
+    public function papel(): ?Papel
+    {
+        $profissional = $this->profissional;
+
+        return $profissional !== null && $profissional->ativo ? $profissional->papel : null;
     }
 }

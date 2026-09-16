@@ -7,7 +7,9 @@ namespace App\Models;
 use Carbon\CarbonImmutable;
 use Database\Factories\ClienteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -33,6 +35,37 @@ class Cliente extends Model
 
     /** A tabela só registra a criação. */
     public const UPDATED_AT = null;
+
+    /**
+     * Clientes cujo nome contém o termo (sem diferenciar maiúsculas) ou cujo telefone contém os
+     * dígitos dele. Termo em branco não filtra.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function buscando(Builder $query, string $termo): void
+    {
+        $termo = trim($termo);
+
+        if ($termo === '') {
+            return;
+        }
+
+        $query->where(function (Builder $query) use ($termo): void {
+            $query->whereRaw('lower(nome) like ?', ['%'.self::escaparLike(mb_strtolower($termo)).'%']);
+
+            $digitos = preg_replace('/\D/', '', $termo) ?? '';
+
+            if ($digitos !== '') {
+                $query->orWhere('telefone', 'like', '%'.$digitos.'%');
+            }
+        });
+    }
+
+    private static function escaparLike(string $termo): string
+    {
+        return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $termo);
+    }
 
     /**
      * @return HasMany<Agendamento, $this>

@@ -267,6 +267,13 @@ COMMENT ON COLUMN public.clientes.nome IS 'Não é único: pode haver dois "Dani
 
 
 --
+-- Name: COLUMN clientes.telefone; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.clientes.telefone IS 'E.164 (+5561999998888); opcional, mas não repete entre clientes.';
+
+
+--
 -- Name: configuracoes; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1122,6 +1129,14 @@ ALTER TABLE ONLY public.cache
 
 ALTER TABLE ONLY public.clientes
     ADD CONSTRAINT clientes_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: clientes clientes_telefone_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clientes
+    ADD CONSTRAINT clientes_telefone_unique UNIQUE (telefone);
 
 
 --

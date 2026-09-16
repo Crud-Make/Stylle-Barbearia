@@ -2,6 +2,13 @@
 
 Monólito Laravel + Inertia/React para uma barbearia (agenda, caixa, comissões, planos, fiado). Nada de microsserviço, CQRS, repositório ou fila para o que cabe numa requisição.
 
+## Idioma: só PT-BR
+
+- A aplicação inteira é em português do Brasil: telas, títulos, botões, menus, mensagens de validação, toasts, e-mails, páginas de erro e textos de exceção que chegam ao usuário. Nada de texto em inglês visível para quem usa o sistema.
+- `APP_LOCALE=pt_BR`. Mensagens de validação vêm de `lang/pt_BR/validation.php` (regra nova usada num Form Request ganha a tradução e o nome do campo em `attributes`); textos do Laravel e do Fortify que aparecem na tela ganham tradução em `lang/pt_BR/` ou `lang/pt_BR.json`.
+- Dinheiro e datas no formato brasileiro na tela (`R$ 30,00`, `16/09/2026`).
+- Tela nova ou alterada sai em PT-BR; texto em inglês herdado do starter kit é traduzido quando a tela for tocada.
+
 ## Onde fica cada coisa
 
 | Precisa de                                        | Vai em                                                                                                   | Gere com                                                            |

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Models\Profissional;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -17,13 +18,14 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
+        $user = User::factory()->create([
+            'name' => 'Luan',
             'email' => 'test@example.com',
         ]);
 
         $this->call(PlanilhaSeeder::class);
+
+        // Login de desenvolvimento ligado ao dono da planilha, para ver e testar os cadastros.
+        Profissional::query()->where('nome', 'Luan')->update(['user_id' => $user->id]);
     }
 }

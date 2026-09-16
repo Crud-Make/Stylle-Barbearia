@@ -1,0 +1,127 @@
+import { z } from 'zod';
+import {
+    escolhaObrigatoria,
+    marcado,
+    numeroObrigatorio,
+    pareceInteiro,
+    textoObrigatorio,
+} from '@/schemas/regras';
+import type { Papel, Periodo } from '@/types';
+
+export const papeis = [
+    'dono',
+    'atendente',
+    'barbeiro',
+] as const satisfies readonly Papel[];
+
+export const periodos = [
+    'semanal',
+    'mensal',
+] as const satisfies readonly Periodo[];
+
+const faixaSchema = z.object({
+    a_partir_de: numeroObrigatorio('a partir de', {
+        inteiro: true,
+        min: 0,
+        max: 100000,
+    }),
+    percentual: numeroObrigatorio('percentual', {
+        inteiro: false,
+        min: 0,
+        max: 100,
+    }),
+});
+
+const comissaoSchema = z.object({
+    periodo: escolhaObrigatoria('período', periodos),
+    faixas: z
+        .array(faixaSchema, { error: 'O campo faixas é obrigatório.' })
+        .min(1, 'O campo faixas é obrigatório.')
+        .superRefine((faixas, contexto) => {
+            const inicios = faixas.map((faixa) => Number(faixa.a_partir_de));
+
+            if (inicios[0] !== 0) {
+                contexto.addIssue({
+                    code: 'custom',
+                    message: 'A primeira faixa deve começar em 0 atendimentos.',
+                });
+
+                return;
+            }
+
+            if (
+                inicios.some((inicio, i) => i > 0 && inicio <= inicios[i - 1])
+            ) {
+                contexto.addIssue({
+                    code: 'custom',
+                    message:
+                        'Cada faixa deve começar em mais atendimentos que a anterior.',
+                });
+            }
+        }),
+});
+
+const dadosSchema = z.object({
+    nome: textoObrigatorio('nome'),
+    papel: escolhaObrigatoria('papel', papeis),
+    nivel: z
+        .string()
+        .trim()
+        .refine((nivel) => nivel === '' || pareceInteiro(nivel), {
+            message: 'O campo nível deve ser um número inteiro.',
+            abort: true,
+        })
+        .refine((nivel) => nivel === '' || Number(nivel) >= 1, {
+            message: 'O campo nível deve ser pelo menos 1.',
+            abort: true,
+        })
+        .refine((nivel) => nivel === '' || Number(nivel) <= 3, {
+            message: 'O campo nível não pode ser maior que 3.',
+        })
+        .optional(),
+});
+
+/** Repete no schema de fora os problemas de um schema interno, com o mesmo caminho. */
+function repassar(
+    resultado: z.ZodSafeParseResult<unknown>,
+    contexto: z.RefinementCtx,
+): void {
+    for (const issue of resultado.error?.issues ?? []) {
+        contexto.addIssue({
+            code: 'custom',
+            path: issue.path,
+            message: issue.message,
+        });
+    }
+}
+
+/**
+ * Espelho de App\Http\Requests\Cadastros\SalvarProfissionalRequest (com a regra
+ * App\Rules\FaixasDeComissao). Sem "recebe_comissao" marcado, período e faixas não são
+ * conferidos, como o exclude_unless do servidor. Dados e comissão são conferidos juntos, para
+ * mostrar todos os erros de uma vez, como o servidor.
+ */
+export const profissionalSchema = z
+    .object({
+        nome: z.unknown().optional(),
+        papel: z.unknown().optional(),
+        nivel: z.unknown().optional(),
+        faz_atendimento: z.unknown().optional(),
+        ativo: z.unknown().optional(),
+        recebe_comissao: z.unknown().optional(),
+        periodo: z.unknown().optional(),
+        faixas: z.unknown().optional(),
+    })
+    .superRefine((dados, contexto) => {
+        repassar(dadosSchema.safeParse(dados), contexto);
+
+        if (marcado(dados.recebe_comissao)) {
+            repassar(
+                comissaoSchema.safeParse({
+                    periodo: dados.periodo ?? '',
+                    faixas: dados.faixas,
+                }),
+                contexto,
+            );
+        }
+    });

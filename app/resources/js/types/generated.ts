@@ -2,6 +2,12 @@ export type AuthData = {
     user: UserData | null;
 };
 export type CategoriaServico = 'comum' | 'extra' | 'combo';
+export type ClienteData = {
+    id: string;
+    nome: string;
+    telefone: string | null;
+    observacao: string | null;
+};
 export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<
     TKey,
     TValue
@@ -26,6 +32,10 @@ export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<
     TKey,
     TValue
 >;
+export type FaixaComissaoData = {
+    a_partir_de: number;
+    percentual: string;
+};
 export type FormaPagamento = 'pix' | 'dinheiro' | 'cartao';
 export type LengthAwarePaginator<TKey, TValue> = {
     data: TKey extends string ? Record<TKey, TValue> : TValue[];
@@ -58,6 +68,27 @@ export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<
 >;
 export type Papel = 'dono' | 'atendente' | 'barbeiro';
 export type Periodo = 'semanal' | 'mensal';
+export type ProfissionalData = {
+    id: string;
+    nome: string;
+    papel: Papel;
+    nivel: number | null;
+    faz_atendimento: boolean;
+    ativo: boolean;
+    comissao: RegraComissaoData | null;
+};
+export type RegraComissaoData = {
+    periodo: Periodo;
+    faixas: FaixaComissaoData[];
+};
+export type ServicoData = {
+    id: string;
+    nome: string;
+    categoria: CategoriaServico;
+    preco: string;
+    duracao_min: number;
+    ativo: boolean;
+};
 export type SharedPropsData = {
     name: string;
     auth: AuthData;

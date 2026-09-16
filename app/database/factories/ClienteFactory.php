@@ -21,7 +21,7 @@ class ClienteFactory extends Factory
     {
         return [
             'nome' => fake()->firstName(),
-            'telefone' => fake()->numerify('(##) 9####-####'),
+            'telefone' => fake()->unique()->numerify('+55##9########'),
             'observacao' => null,
         ];
     }

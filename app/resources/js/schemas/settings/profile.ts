@@ -1,11 +1,5 @@
 import { z } from 'zod';
-
-/**
- * Tamanho como o `max` do Laravel conta para strings (mb_strlen, em code points), e não como o
- * `.length` do JavaScript, que conta um emoji como dois.
- */
-const atMostCharacters = (limit: number) => (value: string) =>
-    Array.from(value).length <= limit;
+import { atMostCharacters } from '@/schemas/regras';
 
 /**
  * Espelho de App\Http\Requests\Settings\ProfileUpdateRequest
@@ -14,28 +8,28 @@ const atMostCharacters = (limit: number) => (value: string) =>
  * O servidor segue como fonte da verdade. Fica só lá o que o cliente não sabe decidir (e-mail
  * já usado por outra conta). O formato do e-mail aqui é propositalmente frouxo, para nunca
  * recusar um endereço que a regra `email` do Laravel aceitaria. As mensagens são as do
- * Laravel (locale en), para o usuário ver o mesmo texto venha o erro de onde vier.
+ * Laravel (lang/pt_BR/validation.php), para o usuário ver o mesmo texto venha o erro de onde vier.
  */
 export const profileUpdateSchema = z.object({
     name: z
         .string()
         .trim()
-        .min(1, 'The name field is required.')
+        .min(1, 'O campo nome é obrigatório.')
         .refine(atMostCharacters(255), {
-            message: 'The name field must not be greater than 255 characters.',
+            message: 'O campo nome não pode ter mais de 255 caracteres.',
             abort: true,
         }),
     email: z
         .string()
         .trim()
-        .min(1, 'The email field is required.')
+        .min(1, 'O campo e-mail é obrigatório.')
         .refine(atMostCharacters(255), {
-            message: 'The email field must not be greater than 255 characters.',
+            message: 'O campo e-mail não pode ter mais de 255 caracteres.',
             abort: true,
         })
         .regex(
             /^[^\s@]+@[^\s@]+$/,
-            'The email field must be a valid email address.',
+            'O campo e-mail deve ser um endereço de e-mail válido.',
         ),
 });
 

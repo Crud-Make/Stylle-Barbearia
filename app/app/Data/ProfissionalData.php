@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Data;
+
+use App\Enums\Papel;
+use App\Models\Profissional;
+use Spatie\LaravelData\Attributes\MapName;
+use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+
+/**
+ * Integrante da equipe como as telas de cadastro o mostram, com a regra de comissão quando há.
+ * Carregue regraComissao.faixas antes (with) para não gerar N+1.
+ */
+#[MapName(SnakeCaseMapper::class)]
+final class ProfissionalData extends Data
+{
+    public function __construct(
+        public string $id,
+        public string $nome,
+        public Papel $papel,
+        public ?int $nivel,
+        public bool $fazAtendimento,
+        public bool $ativo,
+        public ?RegraComissaoData $comissao,
+    ) {}
+
+    public static function fromModel(Profissional $profissional): self
+    {
+        $regra = $profissional->regraComissao;
+
+        return new self(
+            id: $profissional->id,
+            nome: $profissional->nome,
+            papel: $profissional->papel,
+            nivel: $profissional->nivel,
+            fazAtendimento: $profissional->faz_atendimento,
+            ativo: $profissional->ativo,
+            comissao: $regra === null ? null : RegraComissaoData::fromModel($regra),
+        );
+    }
+}

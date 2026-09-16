@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Cadastros;
+
+use App\Actions\Cadastros\SalvarProfissional;
+use App\Data\ProfissionalData;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Cadastros\SalvarProfissionalRequest;
+use App\Models\Profissional;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Equipe e regras de comissão de serviço. A permissão vem da ProfissionalPolicy.
+ */
+class ProfissionalController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $profissionais = Profissional::query()
+            ->with('regraComissao.faixas')
+            ->orderByDesc('ativo')
+            ->orderBy('nome')
+            ->get();
+
+        return Inertia::render('cadastros/profissionais/index', [
+            'profissionais' => ProfissionalData::collect($profissionais),
+            'podeGerenciar' => $request->user()?->can('create', Profissional::class) === true,
+        ]);
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('cadastros/profissionais/form', ['profissional' => null]);
+    }
+
+    public function store(SalvarProfissionalRequest $request, SalvarProfissional $salvarProfissional): RedirectResponse
+    {
+        $salvarProfissional->handle($request->toData());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Profissional cadastrado.']);
+
+        return to_route('profissionais.index');
+    }
+
+    public function edit(Profissional $profissional): Response
+    {
+        $profissional->load('regraComissao.faixas');
+
+        return Inertia::render('cadastros/profissionais/form', ['profissional' => ProfissionalData::fromModel($profissional)]);
+    }
+
+    public function update(SalvarProfissionalRequest $request, Profissional $profissional, SalvarProfissional $salvarProfissional): RedirectResponse
+    {
+        $salvarProfissional->handle($request->toData(), $profissional);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Profissional atualizado.']);
+
+        return to_route('profissionais.index');
+    }
+}
