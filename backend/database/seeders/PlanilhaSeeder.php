@@ -54,6 +54,20 @@ class PlanilhaSeeder extends Seeder
             $tabelas[$tabela] = array_values(array_filter($linhas, is_array(...)));
         }
 
+        $tabelas['produtos'] = array_map($this->comEstoque(...), $tabelas['produtos'] ?? []);
+
         return $tabelas;
+    }
+
+    /**
+     * A planilha não conta estoque: bebida do expositor começa zerada (o ExpositorSeeder faz a
+     * carga inicial) e produto de revenda fica sem estoque.
+     *
+     * @param  array<mixed>  $produto
+     * @return array<mixed>
+     */
+    private function comEstoque(array $produto): array
+    {
+        return [...$produto, 'estoque' => ($produto['tipo'] ?? null) === 'expositor' ? 0 : null];
     }
 }

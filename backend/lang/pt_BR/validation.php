@@ -78,5 +78,12 @@ return [
         'faixas' => 'faixas',
         'faixas.*.a_partir_de' => 'a partir de',
         'faixas.*.percentual' => 'percentual',
+        'produto_id' => 'bebida',
+        'quantidade' => 'quantidade',
+        'itens' => 'itens',
+        'itens.*.produto_id' => 'bebida',
+        'itens.*.quantidade' => 'quantidade',
+        'estoque' => 'estoque contado',
+        'motivo' => 'motivo',
     ],
 ];

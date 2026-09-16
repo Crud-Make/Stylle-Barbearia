@@ -26,14 +26,16 @@ class ProdutoFactory extends Factory
             'preco' => '45.00',
             'comissao_percentual' => '10.00',
             'ativo' => true,
+            'estoque' => null,
+            'estoque_minimo' => 3,
         ];
     }
 
     /**
-     * Produto do expositor: vendido sem vendedor nem comissão.
+     * Produto do expositor: vendido sem vendedor nem comissão, com estoque contado.
      */
     public function expositor(): static
     {
-        return $this->state(fn (): array => ['tipo' => TipoProduto::Expositor, 'comissao_percentual' => null]);
+        return $this->state(fn (): array => ['tipo' => TipoProduto::Expositor, 'preco' => '5.00', 'comissao_percentual' => null, 'estoque' => 10]);
     }
 }

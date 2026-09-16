@@ -9,6 +9,7 @@ import ResumoDoDia from '@/components/caixa/resumo-do-dia';
 import SaidasDoDia from '@/components/caixa/saidas-do-dia';
 import AtendimentosDeHoje from '@/components/caixa/atendimentos-de-hoje';
 import type {
+    BebidaDoExpositorData,
     CaixaDoDiaData,
     OpcoesDeAtendimentoData,
     ProfissionalDoValeData,
@@ -20,11 +21,13 @@ export default function Caixa({
     podeOperar,
     profissionais,
     opcoesDeAtendimento,
+    bebidas,
 }: {
     caixa: CaixaDoDiaData;
     podeOperar: boolean;
     profissionais: ProfissionalDoValeData[];
     opcoesDeAtendimento: OpcoesDeAtendimentoData | null;
+    bebidas: BebidaDoExpositorData[] | null;
 }) {
     const situacao = caixa.caixa;
 
@@ -38,6 +41,7 @@ export default function Caixa({
                     podeOperar={podeOperar}
                     profissionais={profissionais}
                     opcoesDeAtendimento={opcoesDeAtendimento}
+                    bebidas={bebidas}
                 />
 
                 {situacao === null ? (

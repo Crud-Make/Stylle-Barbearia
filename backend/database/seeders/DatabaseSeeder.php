@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call(PlanilhaSeeder::class);
+        $this->call(ExpositorSeeder::class);
 
         // Login de desenvolvimento ligado ao dono da planilha, para ver e testar os cadastros.
         Profissional::query()->where('nome', 'Luan')->update(['user_id' => $user->id]);
