@@ -86,3 +86,36 @@ it('recusa lançamento sem serviço, com valor inválido ou barbeiro inativo', f
         ]))
         ->assertSessionHasErrors(['servicos', 'valor', 'forma_pagamento', 'profissional_id']);
 });
+
+it('lança o exemplo do Eduardo com desconto somando exatamente o valor no pivot', function () {
+    $caixa = Caixa::factory()->create(['data' => '2026-09-16']);
+
+    $this->actingAs(usuarioDaEquipe(Papel::Atendente))->post(route('caixa.atendimentos.store', $caixa), lancamento())->assertSessionHasNoErrors();
+
+    $atendimento = Atendimento::query()->with('servicos', 'profissional')->sole();
+
+    expect($atendimento)
+        ->valor->toBe('30.00')
+        ->profissional->nome->toBe('Eduardo')
+        ->and($atendimento->servicos->mapWithKeys(fn (Servico $servico): array => [$servico->nome => $servico->pivot->preco])->all())
+        ->toEqual(['Corte militar' => '20.00', 'Barba' => '10.00']);
+});
+
+it('não duplica o atendimento quando o mesmo envio chega duas vezes', function () {
+    $caixa = Caixa::factory()->create(['data' => '2026-09-16']);
+    $dados = lancamento();
+    $atendente = usuarioDaEquipe(Papel::Atendente);
+
+    $this->actingAs($atendente)->post(route('caixa.atendimentos.store', $caixa), $dados)->assertRedirect(route('caixa.index'));
+    $this->actingAs($atendente)->post(route('caixa.atendimentos.store', $caixa), $dados)->assertRedirect(route('caixa.index'));
+
+    expect(Atendimento::query()->count())->toBe(1);
+});
+
+it('recusa lançamento no caixa de hoje já fechado', function () {
+    $caixa = Caixa::factory()->fechado()->create(['data' => '2026-09-16']);
+
+    $this->actingAs(usuarioDaEquipe(Papel::Dono))->post(route('caixa.atendimentos.store', $caixa), lancamento())->assertForbidden();
+
+    expect(Atendimento::query()->count())->toBe(0);
+});

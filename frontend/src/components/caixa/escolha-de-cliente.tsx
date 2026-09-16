@@ -96,6 +96,18 @@ export default function EscolhaDeCliente({
                         id="busca_cliente"
                         value={busca}
                         onChange={(e) => setBusca(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key !== 'Enter') {
+                                return;
+                            }
+
+                            e.preventDefault();
+
+                            if (achados.length === 1) {
+                                setCliente(achados[0]);
+                                setBusca('');
+                            }
+                        }}
                         placeholder="Sem cadastro — busque por nome ou telefone"
                         autoComplete="off"
                         className="h-11 pl-9 text-base"
