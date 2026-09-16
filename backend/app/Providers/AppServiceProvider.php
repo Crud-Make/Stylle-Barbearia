@@ -92,14 +92,7 @@ class AppServiceProvider extends ServiceProvider
             app()->isProduction(),
         );
 
-        Password::defaults(fn (): ?Password => app()->isProduction()
-            ? Password::min(12)
-                ->mixedCase()
-                ->letters()
-                ->numbers()
-                ->symbols()
-                ->uncompromised()
-            : null,
-        );
+        // Decisão do dono do projeto (16/09/2026): senha simples, só com mínimo de 6 caracteres, em todo ambiente.
+        Password::defaults(fn (): Password => Password::min(6));
     }
 }
