@@ -8,12 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { edit } from '@/routes/profile';
-import type { Auth } from '@/types';
+import { useSchemaValidation } from '@/hooks/use-schema-validation';
 import { send } from '@/routes/verification';
-
-type PageProps = {
-    auth: Auth;
-};
+import type { ProfileUpdateForm } from '@/schemas/settings/profile';
+import { profileUpdateSchema } from '@/schemas/settings/profile';
 
 export default function Profile({
     mustVerifyEmail,
@@ -22,7 +20,15 @@ export default function Profile({
     mustVerifyEmail: boolean;
     status?: string;
 }) {
-    const { auth } = usePage<PageProps>().props;
+    const { auth } = usePage().props;
+    const validation = useSchemaValidation(profileUpdateSchema);
+
+    // A rota exige login (middleware auth); sem usuário não há o que editar.
+    if (auth.user === null) {
+        return null;
+    }
+
+    const user = auth.user;
 
     return (
         <>
@@ -37,8 +43,10 @@ export default function Profile({
                     description="Update your name and email address"
                 />
 
-                <Form
+                <Form<ProfileUpdateForm>
                     {...ProfileController.update.form()}
+                    {...validation}
+                    noValidate
                     options={{
                         preserveScroll: true,
                     }}
@@ -52,7 +60,7 @@ export default function Profile({
                                 <Input
                                     id="name"
                                     className="mt-1 block w-full"
-                                    defaultValue={auth.user.name}
+                                    defaultValue={user.name}
                                     name="name"
                                     required
                                     autoComplete="name"
@@ -72,7 +80,7 @@ export default function Profile({
                                     id="email"
                                     type="email"
                                     className="mt-1 block w-full"
-                                    defaultValue={auth.user.email}
+                                    defaultValue={user.email}
                                     name="email"
                                     required
                                     autoComplete="username"
@@ -86,7 +94,7 @@ export default function Profile({
                             </div>
 
                             {mustVerifyEmail &&
-                                auth.user.email_verified_at === null && (
+                                user.email_verified_at === null && (
                                     <div>
                                         <p className="text-muted-foreground -mt-4 text-sm">
                                             Your email address is unverified.{' '}

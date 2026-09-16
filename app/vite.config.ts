@@ -39,6 +39,10 @@ export default defineConfig({
             ],
         },
     },
+    // Testes do front (Vitest via vp): lógica pura, como schemas Zod e utilitários.
+    test: {
+        include: ['resources/js/**/*.test.{ts,tsx}'],
+    },
     lint: {
         ignorePatterns: [
             'vendor/**',
@@ -63,7 +67,15 @@ export default defineConfig({
         semi: true,
         singleAttributePerLine: false,
         htmlWhitespaceSensitivity: 'css',
+        // Arquivos gerados por ferramenta: o formatador brigaria com quem os regrava.
+        // .claude/, CLAUDE.md, .mcp.json e boost.json saem do php artisan boost:install/update;
+        // planilha.json, de scripts/extrair_planilha.py.
         ignorePatterns: [
+            '.claude/**',
+            '.mcp.json',
+            'boost.json',
+            'CLAUDE.md',
+            'database/seeders/planilha.json',
             '.github/**',
             'composer.json',
             'resources/js/components/ui/*',
