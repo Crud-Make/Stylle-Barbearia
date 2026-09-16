@@ -19,7 +19,7 @@ export default function FormularioDeCliente({
         <>
             <Head title={titulo} />
 
-            <div className="flex w-full max-w-2xl flex-col gap-4 p-4 md:gap-6">
+            <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4 md:gap-6 md:p-6">
                 <div className="flex flex-col gap-0.5">
                     <h2 className="text-xl font-semibold tracking-tight">
                         {titulo}

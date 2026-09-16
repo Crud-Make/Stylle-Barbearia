@@ -1,18 +1,25 @@
+import RegistrarAtendimento from '@/components/caixa/registrar-atendimento';
 import RegistrarSaida from '@/components/caixa/registrar-saida';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { formatarDataPorExtenso } from '@/lib/formato';
-import type { CaixaDoDiaData, ProfissionalDoValeData } from '@/types';
+import type {
+    CaixaDoDiaData,
+    OpcoesDeAtendimentoData,
+    ProfissionalDoValeData,
+} from '@/types';
 
-/** Título com a data, situação do caixa e, com o caixa aberto, o botão de registrar saída. */
+/** Título com a data, situação do caixa e, com o caixa aberto, os botões de lançar atendimento e saída. */
 export default function CabecalhoDoCaixa({
     caixa,
     podeOperar,
     profissionais,
+    opcoesDeAtendimento,
 }: {
     caixa: CaixaDoDiaData;
     podeOperar: boolean;
     profissionais: ProfissionalDoValeData[];
+    opcoesDeAtendimento: OpcoesDeAtendimentoData | null;
 }) {
     const situacao = caixa.caixa;
 
@@ -37,6 +44,12 @@ export default function CabecalhoDoCaixa({
                                 ` · fechado por ${situacao.fechadoPor} às ${situacao.fechadoAs}`}
                         </span>
                     </div>
+                    {!situacao.fechado && opcoesDeAtendimento !== null && (
+                        <RegistrarAtendimento
+                            caixaId={situacao.id}
+                            opcoes={opcoesDeAtendimento}
+                        />
+                    )}
                     {!situacao.fechado && podeOperar && (
                         <RegistrarSaida
                             caixaId={situacao.id}

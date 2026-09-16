@@ -16,7 +16,7 @@ export default function PaginaDeFormulario({
         <>
             <Head title={titulo} />
 
-            <div className="flex max-w-xl flex-col gap-6 p-4 [&>header]:mb-0">
+            <div className="mx-auto flex w-full max-w-xl flex-col gap-6 p-4 md:p-6 [&>header]:mb-0">
                 <Heading title={titulo} description={descricao} />
                 {children}
             </div>

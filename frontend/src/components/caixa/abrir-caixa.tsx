@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 /** Caixa de hoje ainda fechado: quem opera informa o fundo de troco e abre. */
 export default function AbrirCaixa({ podeOperar }: { podeOperar: boolean }) {
     return (
-        <div className="bg-card flex max-w-xl flex-col gap-4 rounded-xl border p-6 shadow-sm">
+        <div className="bg-card mx-auto flex w-full max-w-xl flex-col gap-4 rounded-xl border p-6 shadow-sm">
             <div className="flex flex-col gap-1">
                 <h3 className="font-semibold">
                     O caixa de hoje ainda não foi aberto

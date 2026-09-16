@@ -8,7 +8,6 @@ import FecharCaixa from '@/components/caixa/fechar-caixa';
 import ResumoDoDia from '@/components/caixa/resumo-do-dia';
 import SaidasDoDia from '@/components/caixa/saidas-do-dia';
 import AtendimentosDeHoje from '@/components/caixa/atendimentos-de-hoje';
-import RegistrarAtendimento from '@/components/caixa/registrar-atendimento';
 import type {
     CaixaDoDiaData,
     OpcoesDeAtendimentoData,
@@ -33,11 +32,12 @@ export default function Caixa({
         <>
             <Head title="Caixa" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-6">
                 <CabecalhoDoCaixa
                     caixa={caixa}
                     podeOperar={podeOperar}
                     profissionais={profissionais}
+                    opcoesDeAtendimento={opcoesDeAtendimento}
                 />
 
                 {situacao === null ? (
@@ -45,12 +45,6 @@ export default function Caixa({
                 ) : (
                     <>
                         <ResumoDoDia caixa={caixa} />
-                        {!situacao.fechado && opcoesDeAtendimento !== null && (
-                            <RegistrarAtendimento
-                                caixaId={situacao.id}
-                                opcoes={opcoesDeAtendimento}
-                            />
-                        )}
                         <AtendimentosDeHoje
                             atendimentos={caixa.atendimentosDeHoje}
                         />
