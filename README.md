@@ -18,9 +18,9 @@ Regras de arquitetura, banco, qualidade e validação: `backend/.ai/guidelines/`
 
 ## Pré-requisitos
 
-- PHP 8.5 com `pdo_pgsql` e Xdebug (só para cobertura), Composer.
+- PHP 8.5 com `pdo_pgsql`, `redis` (phpredis) e Xdebug (só para cobertura), Composer.
 - Node 24 pelo [fnm](https://github.com/Schniz/fnm) (`frontend/.node-version`).
-- Docker, para o Postgres local.
+- Docker, para o Postgres e o Redis locais.
 - [uv](https://docs.astral.sh/uv/), para os scripts Python.
 
 ## Instalar
@@ -32,15 +32,19 @@ composer setup   # hooks do git, composer/npm install, .env, key:generate e migr
 
 O `composer setup` migra só o Postgres local de teste. Para o de dev: `composer db:dev:up && php artisan migrate:fresh --seed`.
 
-## Postgres local
+## Postgres e Redis locais
 
-Dois Postgres 17 em Docker (`backend/compose.yaml`):
+Dois Postgres 17 e um Redis 7 em Docker (`backend/compose.yaml`):
 
 ```bash
+composer infra:up       # db:dev:up + redis:up: tudo que o backend/.env e o gate precisam
 composer db:dev:up      # stally-pg-dev em 127.0.0.1:54330 (banco stally_dev, dados persistentes) — é o do backend/.env
+composer redis:up       # stally-redis em 127.0.0.1:63790 (cache, locks e fila do .env; dados persistentes)
 composer db:test:up     # stally-pg-test em 127.0.0.1:54329 (banco stally_test, tmpfs) — forçado pelo phpunit.xml
 composer db:test:down   # derruba só o de teste
 ```
+
+O Redis fica na 63790 porque outro projeto pode ocupar a 6379. Cache e fila da aplicação são Redis (`CACHE_STORE=redis`, `QUEUE_CONNECTION=redis`); a sessão fica no banco. Comando pesado vira Job e roda no worker: `php artisan queue:work redis --tries=3`. Job que esgota as tentativas cai em `failed_jobs` (`queue:retry` reprocessa; o agendador apaga os com mais de 30 dias).
 
 Rodar a aplicação:
 
@@ -59,7 +63,7 @@ composer test:mutate                     # mutation testing do domínio, mínimo
 cd ../frontend && npm run test           # Vitest (schemas Zod e utilitários)
 ```
 
-O `phpunit.xml` força a conexão do Postgres local: os testes nunca usam o banco do `.env`.
+O `phpunit.xml` força a conexão do Postgres local: os testes nunca usam o banco do `.env`. Cache e fila da suíte são `array`/`sync`; só `tests/Feature/Infra/RedisTest.php` fala com o Redis local (`composer redis:up`), e o gate falha sem ele.
 
 ## Quality gate
 
@@ -72,7 +76,7 @@ composer ci     # gate + cobertura ≥ 90% (o que o GitHub Actions roda)
 Onde roda:
 
 1. Hooks do Claude Code (`.claude/hooks/`): conferem cada arquivo logo depois de editado.
-2. GitHub Actions (`.github/workflows/gate.yml`): `composer ci` com PHP 8.5, Xdebug e `postgres:17`.
+2. GitHub Actions (`.github/workflows/gate.yml`): `composer ci` com PHP 8.5, Xdebug, `postgres:17` e `redis:7-alpine`.
 
 Manuais, fora do gate: `composer test:mutate` (mutation ≥ 80%), `composer db:schema:check` e `composer docs:mapa:check`.
 

@@ -72,6 +72,13 @@
         "db:dev:up": [
             "bash -c 'if (exec 3<>/dev/tcp/127.0.0.1/54330) 2>/dev/null; then echo \"Postgres de dev já responde em 127.0.0.1:54330.\"; else docker compose up -d --wait stally-pg-dev; fi'"
         ],
+        "redis:up": [
+            "bash -c 'if (exec 3<>/dev/tcp/127.0.0.1/63790) 2>/dev/null; then echo \"Redis já responde em 127.0.0.1:63790.\"; else docker compose up -d --wait stally-redis; fi'"
+        ],
+        "infra:up": [
+            "@db:dev:up",
+            "@redis:up"
+        ],
         "db:schema": [
             "@php artisan config:clear --ansi",
             "@db:test:up",
@@ -196,6 +203,8 @@
         "test": "Pest em paralelo contra o Postgres local de teste (phpunit.xml força a conexão).",
         "gate": "Gate do dia a dia (~1-2 min): Pint, PHPStan, Deptrac, tipos TS gerados, Pest em Postgres, Wayfinder, vp check, tsc e Vitest.",
         "ci": "O que o GitHub Actions roda: gate + cobertura ≥ 90% (Xdebug). Mutation (test:mutate) é manual.",
-        "db:dev:up": "Sobe o Postgres local de dev (compose.yaml, porta 54330, dados persistentes) usado pelo backend/.env."
+        "db:dev:up": "Sobe o Postgres local de dev (compose.yaml, porta 54330, dados persistentes) usado pelo backend/.env.",
+        "redis:up": "Sobe o Redis local (compose.yaml, porta 63790, dados persistentes) de cache, locks e fila do backend/.env; não faz nada se a porta já responde.",
+        "infra:up": "Sobe o Postgres de dev e o Redis (db:dev:up + redis:up): o que o backend/.env e tests/Feature/Infra/RedisTest.php precisam."
     }
 }

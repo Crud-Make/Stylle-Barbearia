@@ -67,6 +67,14 @@
         <env name="DB_URL" value="postgresql://postgres:postgres@127.0.0.1:54329/stally_test?sslmode=disable" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
+        <!-- Redis de verdade só em tests/Feature/Infra/RedisTest.php (cache e fila do resto da suíte ficam
+             em array/sync). Sem force: o CI exporta REDIS_PORT=6379 (service redis) e vence estes valores.
+             Bancos 14 e 15 para não misturar com os do .env (0 e 1) no mesmo Redis. -->
+        <env name="REDIS_CLIENT" value="phpredis"/>
+        <env name="REDIS_HOST" value="127.0.0.1"/>
+        <env name="REDIS_PORT" value="63790"/>
+        <env name="REDIS_DB" value="14"/>
+        <env name="REDIS_CACHE_DB" value="15"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>

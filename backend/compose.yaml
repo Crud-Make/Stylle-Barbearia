@@ -3,8 +3,14 @@
 #   composer db:test:up / composer db:test:down.
 # - stally-pg-dev (54330): desenvolvimento (app/.env). Dados persistem no volume stally-pg-dev.
 #   composer db:dev:up; recarregar a planilha: php artisan migrate:fresh --seed.
+# - stally-redis (63790): cache, locks e fila do .env (CACHE_STORE=redis, QUEUE_CONNECTION=redis).
+#   Porta 63790 no host porque outro projeto pode ocupar a 6379. Dados persistem no volume
+#   stally-redis. composer redis:up; composer infra:up sobe pg-dev + redis de uma vez.
+#   Os testes usam cache array e fila sync, menos tests/Feature/Infra/RedisTest.php, que fala com
+#   este Redis de verdade (REDIS_HOST/REDIS_PORT do phpunit.xml; o CI aponta para 6379).
+#   Worker da fila (comandos pesados viram Job): php artisan queue:work redis --tries=3
 #
-# A mesma imagem roda no CI, para que testes e o snapshot de estrutura
+# As mesmas imagens rodam no CI, para que testes e o snapshot de estrutura
 # (database/schema/estrutura.sql) saiam do mesmo Postgres em qualquer máquina.
 name: stally
 
@@ -43,5 +49,20 @@ services:
             timeout: 3s
             retries: 30
 
+    stally-redis:
+        image: redis:7-alpine
+        container_name: stally-redis
+        command: ['redis-server', '--appendonly', 'yes']
+        ports:
+            - '127.0.0.1:63790:6379'
+        volumes:
+            - stally-redis:/data
+        healthcheck:
+            test: ['CMD-SHELL', 'redis-cli ping | grep -q PONG']
+            interval: 2s
+            timeout: 3s
+            retries: 30
+
 volumes:
     stally-pg-dev:
+    stally-redis:

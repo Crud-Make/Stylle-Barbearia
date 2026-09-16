@@ -1,5 +1,7 @@
 # Gate de qualidade: `composer ci` (o `composer gate` da máquina + cobertura ≥ 90%). Não há segredo de produção aqui: o banco é o service postgres:17 abaixo,
 # na mesma porta 54329 do compose.yaml local, e o phpunit.xml força essa conexão nos testes.
+# O Redis (service redis:7-alpine) atende na 6379 padrão; o REDIS_PORT exportado abaixo vence o 63790 do phpunit.xml
+# e do .env.example (tests/Feature/Infra/RedisTest.php é o único teste que fala com ele).
 name: gate
 
 on:
@@ -20,7 +22,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
+    env:
+      REDIS_HOST: 127.0.0.1
+      REDIS_PORT: 6379
+
     services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+
       postgres:
         image: postgres:17
         env:
@@ -51,7 +67,7 @@ jobs:
           php-version: '8.5'
           tools: composer:v2
           coverage: xdebug
-          extensions: pdo_pgsql, pgsql
+          extensions: pdo_pgsql, pgsql, redis
 
       - name: Setup Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
