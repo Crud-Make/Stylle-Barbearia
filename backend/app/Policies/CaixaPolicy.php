@@ -10,8 +10,8 @@ use App\Models\User;
 use App\Support\Hoje;
 
 /**
- * Caixa: a equipe ativa vê; dono e atendente abrem, registram saídas e fecham. Caixa fechado não
- * fecha de novo nem recebe saída, e saída só entra no caixa de hoje.
+ * Caixa: a equipe ativa vê; dono e atendente abrem, lançam atendimentos, registram saídas e fecham.
+ * Caixa fechado não fecha de novo nem recebe lançamento, e só o caixa de hoje recebe lançamento.
  */
 final class CaixaPolicy
 {
@@ -33,5 +33,10 @@ final class CaixaPolicy
     public function registrarSaida(User $user, Caixa $caixa): bool
     {
         return $this->fechar($user, $caixa) && $caixa->data->toDateString() === Hoje::data()->toDateString();
+    }
+
+    public function lancar(User $user, Caixa $caixa): bool
+    {
+        return $this->abrir($user) && ! $caixa->estaFechado() && $caixa->data->toDateString() === Hoje::data()->toDateString();
     }
 }

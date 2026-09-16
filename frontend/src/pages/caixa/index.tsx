@@ -7,17 +7,25 @@ import EntradasDoDia from '@/components/caixa/entradas-do-dia';
 import FecharCaixa from '@/components/caixa/fechar-caixa';
 import ResumoDoDia from '@/components/caixa/resumo-do-dia';
 import SaidasDoDia from '@/components/caixa/saidas-do-dia';
-import type { CaixaDoDiaData, ProfissionalDoValeData } from '@/types';
+import AtendimentosDeHoje from '@/components/caixa/atendimentos-de-hoje';
+import RegistrarAtendimento from '@/components/caixa/registrar-atendimento';
+import type {
+    CaixaDoDiaData,
+    OpcoesDeAtendimentoData,
+    ProfissionalDoValeData,
+} from '@/types';
 
 /** Caixa de hoje: abertura com fundo de troco, entradas e saídas do dia e fechamento com conferência. */
 export default function Caixa({
     caixa,
     podeOperar,
     profissionais,
+    opcoesDeAtendimento,
 }: {
     caixa: CaixaDoDiaData;
     podeOperar: boolean;
     profissionais: ProfissionalDoValeData[];
+    opcoesDeAtendimento: OpcoesDeAtendimentoData | null;
 }) {
     const situacao = caixa.caixa;
 
@@ -37,6 +45,15 @@ export default function Caixa({
                 ) : (
                     <>
                         <ResumoDoDia caixa={caixa} />
+                        {!situacao.fechado && opcoesDeAtendimento !== null && (
+                            <RegistrarAtendimento
+                                caixaId={situacao.id}
+                                opcoes={opcoesDeAtendimento}
+                            />
+                        )}
+                        <AtendimentosDeHoje
+                            atendimentos={caixa.atendimentosDeHoje}
+                        />
                         <EntradasDoDia caixa={caixa} />
                         <SaidasDoDia caixa={caixa} />
                         <div className="grid gap-4 lg:grid-cols-2">

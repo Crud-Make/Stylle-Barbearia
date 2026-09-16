@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Caixa\AtendimentoController;
 use App\Http\Controllers\Caixa\CaixaController;
 use App\Http\Controllers\Caixa\SaidaController;
 use App\Models\Caixa;
@@ -17,4 +18,5 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('caixa', [CaixaController::class, 'store'])->name('caixa.abrir');
     Route::post('caixa/{caixa}/saidas', [SaidaController::class, 'store'])->name('caixa.saidas.store');
     Route::put('caixa/{caixa}/fechar', [CaixaController::class, 'update'])->name('caixa.fechar');
+    Route::post('caixa/{caixa}/atendimentos', [AtendimentoController::class, 'store'])->name('caixa.atendimentos.store');
 });

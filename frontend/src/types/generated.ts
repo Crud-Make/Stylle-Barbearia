@@ -1,3 +1,13 @@
+export type AtendimentoDoCaixaData = {
+    id: string;
+    hora: string | null;
+    barbeiro: string;
+    servicos: string;
+    cliente: string;
+    formaPagamento: string | null;
+    valorCentavos: number;
+    caixinhaCentavos: number;
+};
 export type AtendimentoDoDiaData = {
     hora: string | null;
     cliente: string;
@@ -21,6 +31,7 @@ export type CaixaDoDiaData = {
     saldoDoDiaCentavos: number;
     dinheiroEsperadoCentavos: number;
     diferencaCentavos: number | null;
+    atendimentosDeHoje: AtendimentoDoCaixaData[];
 };
 export type CartaoDoBarbeiroData = {
     id: string;
@@ -110,6 +121,26 @@ export type LengthAwarePaginatorInterface<TKey, TValue> = LengthAwarePaginator<
     TKey,
     TValue
 >;
+export type OpcaoDeBarbeiroData = {
+    id: string;
+    nome: string;
+};
+export type OpcaoDeClienteData = {
+    id: string;
+    nome: string;
+    telefone: string | null;
+};
+export type OpcaoDeServicoData = {
+    id: string;
+    nome: string;
+    categoria: string;
+    precoCentavos: number;
+};
+export type OpcoesDeAtendimentoData = {
+    barbeiros: OpcaoDeBarbeiroData[];
+    servicos: OpcaoDeServicoData[];
+    clientes: OpcaoDeClienteData[];
+};
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<
     TKey,
     TValue
