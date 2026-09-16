@@ -24,10 +24,10 @@ function servicoValido(array $sobrescrever = []): array
     ];
 }
 
-it('lists the services to any active team member, without management for non-owners', function () {
+it('lists the services to any active team member, without management for non-owners', function (Papel $papel) {
     Servico::factory()->create(['nome' => 'Barba', 'preco' => '30.00']);
 
-    $this->actingAs(usuarioDaEquipe(Papel::Atendente))
+    $this->actingAs(usuarioDaEquipe($papel))
         ->get(route('servicos.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
@@ -37,7 +37,7 @@ it('lists the services to any active team member, without management for non-own
             ->where('servicos.0.nome', 'Barba')
             ->where('servicos.0.preco', '30.00')
             ->where('servicos.0.duracao_min', 30));
-});
+})->with([Papel::Atendente, Papel::Barbeiro]);
 
 it('lets the owner manage services', function () {
     $this->actingAs(usuarioDaEquipe(Papel::Dono))

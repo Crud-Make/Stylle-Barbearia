@@ -79,3 +79,14 @@ export const nomesDeCategoriaDespesa: Record<CategoriaDespesa, string> = {
     vale: 'Vale',
     outros: 'Outros',
 };
+
+/** Duração em minutos como se fala: 30 → "30 min", 90 → "1h30", 120 → "2h". */
+export function formatarDuracao(minutos: number): string {
+    if (minutos < 60) {
+        return `${minutos} min`;
+    }
+
+    const resto = minutos % 60;
+
+    return `${Math.floor(minutos / 60)}h${resto === 0 ? '' : String(resto).padStart(2, '0')}`;
+}
