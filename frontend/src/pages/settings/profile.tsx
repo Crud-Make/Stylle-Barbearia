@@ -1,17 +1,8 @@
-import { Form, Head, usePage } from '@inertiajs/react';
-import { Link } from '@inertiajs/react';
-import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
+import { Head, usePage } from '@inertiajs/react';
 import DeleteUser from '@/components/delete-user';
 import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import FormularioDePerfil from '@/components/settings/formulario-de-perfil';
 import { edit } from '@/routes/profile';
-import { useSchemaValidation } from '@/hooks/use-schema-validation';
-import { send } from '@/routes/verification';
-import type { ProfileUpdateForm } from '@/schemas/settings/profile';
-import { profileUpdateSchema } from '@/schemas/settings/profile';
 
 export default function Profile({
     mustVerifyEmail,
@@ -21,14 +12,11 @@ export default function Profile({
     status?: string;
 }) {
     const { auth } = usePage().props;
-    const validation = useSchemaValidation(profileUpdateSchema);
 
     // A rota exige login (middleware auth); sem usuário não há o que editar.
     if (auth.user === null) {
         return null;
     }
-
-    const user = auth.user;
 
     return (
         <>
@@ -43,92 +31,11 @@ export default function Profile({
                     description="Atualize seu nome e seu e-mail"
                 />
 
-                <Form<ProfileUpdateForm>
-                    {...ProfileController.update.form()}
-                    {...validation}
-                    noValidate
-                    options={{
-                        preserveScroll: true,
-                    }}
-                    className="space-y-6"
-                >
-                    {({ processing, errors }) => (
-                        <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">Nome</Label>
-
-                                <Input
-                                    id="name"
-                                    className="mt-1 block w-full"
-                                    defaultValue={user.name}
-                                    name="name"
-                                    required
-                                    autoComplete="name"
-                                    placeholder="Nome completo"
-                                />
-
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.name}
-                                />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">E-mail</Label>
-
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    className="mt-1 block w-full"
-                                    defaultValue={user.email}
-                                    name="email"
-                                    required
-                                    autoComplete="username"
-                                    placeholder="E-mail"
-                                />
-
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.email}
-                                />
-                            </div>
-
-                            {mustVerifyEmail &&
-                                user.email_verified_at === null && (
-                                    <div>
-                                        <p className="text-muted-foreground -mt-4 text-sm">
-                                            Seu e-mail ainda não foi confirmado.{' '}
-                                            <Link
-                                                href={send()}
-                                                as="button"
-                                                className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-                                            >
-                                                Clique aqui para reenviar o
-                                                e-mail de confirmação.
-                                            </Link>
-                                        </p>
-
-                                        {status ===
-                                            'verification-link-sent' && (
-                                            <div className="mt-2 text-sm font-medium text-green-600">
-                                                Enviamos um novo link de
-                                                confirmação para o seu e-mail.
-                                            </div>
-                                        )}
-                                    </div>
-                                )}
-
-                            <div className="flex items-center gap-4">
-                                <Button
-                                    disabled={processing}
-                                    data-test="update-profile-button"
-                                >
-                                    Salvar
-                                </Button>
-                            </div>
-                        </>
-                    )}
-                </Form>
+                <FormularioDePerfil
+                    user={auth.user}
+                    mustVerifyEmail={mustVerifyEmail}
+                    status={status}
+                />
             </div>
 
             <DeleteUser />

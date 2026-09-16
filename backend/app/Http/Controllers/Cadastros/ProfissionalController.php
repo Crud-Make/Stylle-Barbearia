@@ -21,11 +21,7 @@ class ProfissionalController extends Controller
 {
     public function index(Request $request): Response
     {
-        $profissionais = Profissional::query()
-            ->with('regraComissao.faixas')
-            ->orderByDesc('ativo')
-            ->orderBy('nome')
-            ->get();
+        $profissionais = Profissional::paraListagem()->get();
 
         return Inertia::render('cadastros/profissionais/index', [
             'profissionais' => ProfissionalData::collect($profissionais),
@@ -49,8 +45,6 @@ class ProfissionalController extends Controller
 
     public function edit(Profissional $profissional): Response
     {
-        $profissional->load('regraComissao.faixas');
-
         return Inertia::render('cadastros/profissionais/form', ['profissional' => ProfissionalData::fromModel($profissional)]);
     }
 

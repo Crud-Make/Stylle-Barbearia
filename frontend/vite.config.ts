@@ -81,6 +81,141 @@ export default defineConfig({
             denyWarnings: true,
             typeAware: true,
         },
+        // Regras de tamanho e de responsabilidade do front (backend/.ai/guidelines/frontend.md).
+        // Travadas por backend/tests/Arch/ValvulasDeEscapeTest.php: afrouxar é decisão do usuário.
+        overrides: [
+            {
+                // Componente, página, hook ou módulo grande demais: quebre em partes menores.
+                files: ['src/**/*.ts', 'src/**/*.tsx'],
+                rules: {
+                    'max-lines': [
+                        'error',
+                        { max: 150, skipBlankLines: true, skipComments: true },
+                    ],
+                    'max-lines-per-function': [
+                        'error',
+                        { max: 80, skipBlankLines: true, skipComments: true },
+                    ],
+                },
+            },
+            {
+                // Página só compõe: validação vem de src/schemas, lógica de src/lib e src/hooks.
+                files: ['src/pages/**'],
+                rules: {
+                    'no-restricted-imports': [
+                        'error',
+                        {
+                            paths: [
+                                {
+                                    name: 'zod',
+                                    message:
+                                        'Schema de validação fica em src/schemas; a página só importa o schema pronto.',
+                                },
+                            ],
+                            patterns: [
+                                {
+                                    group: ['@/pages/*', '@/pages/**'],
+                                    message:
+                                        'Página não importa outra página: extraia o trecho comum para src/components.',
+                                },
+                            ],
+                        },
+                    ],
+                },
+            },
+            {
+                // Componente e layout não conhecem páginas.
+                files: ['src/components/**', 'src/layouts/**'],
+                rules: {
+                    'no-restricted-imports': [
+                        'error',
+                        {
+                            patterns: [
+                                {
+                                    group: ['@/pages/*', '@/pages/**'],
+                                    message:
+                                        'Componente e layout não importam páginas; a dependência é da página para o componente.',
+                                },
+                            ],
+                        },
+                    ],
+                },
+            },
+            {
+                // Hook é lógica de estado: sem JSX de componente, layout ou página.
+                files: ['src/hooks/**'],
+                rules: {
+                    'no-restricted-imports': [
+                        'error',
+                        {
+                            patterns: [
+                                {
+                                    group: [
+                                        '@/pages/*',
+                                        '@/pages/**',
+                                        '@/components/*',
+                                        '@/components/**',
+                                        '@/layouts/*',
+                                        '@/layouts/**',
+                                    ],
+                                    message:
+                                        'Hook não importa página, componente nem layout.',
+                                },
+                            ],
+                        },
+                    ],
+                },
+            },
+            {
+                // lib, schemas e types são lógica pura, testável sem React nem Inertia.
+                files: ['src/lib/**', 'src/schemas/**', 'src/types/**'],
+                rules: {
+                    'no-restricted-imports': [
+                        'error',
+                        {
+                            paths: [
+                                {
+                                    name: 'react',
+                                    message:
+                                        'src/lib, src/schemas e src/types são lógica pura: sem React (import type é permitido).',
+                                    allowTypeImports: true,
+                                },
+                                {
+                                    name: '@inertiajs/react',
+                                    message:
+                                        'src/lib, src/schemas e src/types são lógica pura: sem Inertia (import type é permitido).',
+                                    allowTypeImports: true,
+                                },
+                            ],
+                            patterns: [
+                                {
+                                    group: [
+                                        '@/pages/*',
+                                        '@/pages/**',
+                                        '@/components/*',
+                                        '@/components/**',
+                                        '@/layouts/*',
+                                        '@/layouts/**',
+                                        '@/hooks/*',
+                                        '@/hooks/**',
+                                    ],
+                                    message:
+                                        'Lógica pura não importa tela, componente, layout nem hook.',
+                                },
+                            ],
+                        },
+                    ],
+                },
+            },
+            {
+                // Arquivo de teste descreve muitos casos num describe só.
+                files: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+                rules: {
+                    'max-lines': 'off',
+                    'max-lines-per-function': 'off',
+                },
+            },
+        ],
     },
     fmt: {
         printWidth: 80,

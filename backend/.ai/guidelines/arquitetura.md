@@ -23,7 +23,7 @@ Monólito Laravel + Inertia/React para uma barbearia (agenda, caixa, comissões,
 | Regra de validação reutilizável                   | `app/Rules/`                                                                                             | `php artisan make:rule`                                             |
 | Utilitário puro (dinheiro, datas)                 | `app/Support/`                                                                                           | `php artisan make:class Support/<Nome>`                             |
 
-- Controller fino: recebe o Form Request, chama `$this->authorize()`/Policy, delega à Action com um Data e devolve `Inertia::render()` ou redirect. Sem regra de negócio e sem query montada no controller.
+- Controller fino: recebe o Form Request, chama `$this->authorize()`/Policy, delega à Action com um Data e devolve `Inertia::render()` ou redirect. Sem regra de negócio e sem query montada no controller: filtro, ordenação e eager loading ficam num escopo `#[Scope]` do Model (ex.: `Servico::paraListagem()->get()`, `Cliente::paraListagem($busca)->paginate(25)`). `tests/Arch/ControllersTest.php` barra `::query()`, `where*`, `orderBy*`, `select*`, `join*`, `load*`, `Model::with()` e `DB::` em `app/Http/Controllers`.
 - Action não conhece HTTP: nada de `request()`, `redirect()`, `abort()`, `session()`, `Inertia`. Sinalize falha com exceção de `app/Exceptions/`.
 - Operação de dinheiro ou que não pode duplicar (fechar atendimento, venda, baixa de fiado, uso de plano) roda em `DB::transaction()` dentro da Action, com `unique`/`check` no banco que barre o duplo envio.
 

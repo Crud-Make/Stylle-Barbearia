@@ -49,6 +49,7 @@ Exceção da aplicação em qualquer etapa: consulte `last-error` e `read-log-en
 - **`tests/Arch/ValvulasDeEscapeTest.php`**: apareceu anotação que silencia ferramenta, teste pulado, parâmetro novo no `phpstan.neon`/`deptrac.yaml`, arquivo excluído do `<source>`, `--min` alterado ou `->ignoring()` novo → desfaça e corrija o código. Não edite as listas do teste para passar.
 - **`tests/Feature/Database/SchemaTest.php`** (`indexes every foreign key`): FK sem índice que comece pelas colunas dela → `$table->index(...)` na migration que cria a tabela, depois `composer db:schema`.
 - **`Testes recusados: a conexão [...] aponta para ...`**: o teste não está no Postgres local. Rode por `composer test` ou `php artisan test` (que leem o `phpunit.xml`), apague `bootstrap/cache/config.php` e nunca aponte `DB_URL` do `phpunit.xml` para outro banco.
+- **`tests/Arch/ControllersTest.php`**: controller montando consulta (`::query()`, `where*`, `orderBy*`, `select*`, `join*`, `load*`, `Model::with()`, `DB::`) → crie um escopo `#[Scope] protected function paraListagem(Builder $query, ...)` no Model e chame `Model::paraListagem(...)->get()`/`->paginate()`. Carregamento de relação para um registro só vai para o Data (`loadMissing`) ou para um método do Model.
 - **`tests/Arch/RotasDeEscritaTest.php`**: rota POST/PUT/PATCH/DELETE sem Form Request → `php artisan make:request` e tipe o parâmetro do método. Não use `$request->validate()`.
 - **`tests/Feature/Database/ModelosTest.php`**: Model declara coluna/relação que a migration não tem (ou vice-versa), cast não bate com a constraint do enum, estado de factory não persiste → alinhe migration, Model, Enum e factory. A migration é a fonte da verdade.
 - **Mensagens de validação**: teste Pest e schema Zod divergindo → ajuste o Zod para o texto do Laravel.
@@ -62,9 +63,11 @@ Exceção da aplicação em qualquer etapa: consulte `last-error` e `read-log-en
 - `estrutura.sql desatualizado`: migration mudou sem snapshot. Rode `composer db:schema` e, na raiz, `uv run scripts/mapa_dependencias.py`; revise o diff (é a mudança de schema) e versione ambos.
 - `falha ao gerar o snapshot`: migration quebra num banco limpo. Rode `DB_CONNECTION=pgsql DB_URL='postgresql://postgres:postgres@127.0.0.1:54329/stally_test?sslmode=disable' php artisan migrate:fresh` para ver o erro. Nunca com o `.env` padrão (produção).
 
-## Front (`npm run check`, `npm run types:check`, `npm run test`)
+## Front (`npm run check`, `npm run types:check`, `npm run test`, em `frontend/`)
 
 - `vp check`: rode `npm run check:fix`; o que sobrar é lint real, corrija no código.
+- `eslint(max-lines)` (arquivo > 150 linhas) ou `eslint(max-lines-per-function)` (função > 80): quebre a tela como descreve a guideline de frontend. Blocos visuais viram componentes em `src/components/<área>/`, estado vira hook em `src/hooks/`, cálculo e formatação viram função pura em `src/lib/` com teste. Nunca suba o limite nem desligue a regra para o arquivo.
+- `eslint(no-restricted-imports)`: import fora da camada (página importando `zod` ou outra página, componente importando página, hook importando componente, `lib`/`schemas`/`types` importando React em tempo de execução) → mova o código para a pasta certa; em `lib`/`types`, tipo de React/Inertia entra com `import type`.
 - `tsc`: use os tipos de `@/types/generated` e do Wayfinder; nada de `any` ou `@ts-ignore`. Rotas faltando → `php artisan wayfinder:generate --with-form`.
 - Vitest: schema Zod diverge do teste → alinhe ao Form Request, nunca mais restritivo.
 

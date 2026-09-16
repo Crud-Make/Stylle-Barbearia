@@ -22,7 +22,7 @@ class ServicoController extends Controller
 {
     public function index(Request $request): Response
     {
-        $servicos = Servico::query()->orderByDesc('ativo')->orderBy('nome')->get();
+        $servicos = Servico::paraListagem()->get();
 
         return Inertia::render('cadastros/servicos/index', [
             'servicos' => ServicoData::collect($servicos),

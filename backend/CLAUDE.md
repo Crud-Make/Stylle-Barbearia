@@ -26,7 +26,7 @@ Monólito Laravel + Inertia/React para uma barbearia (agenda, caixa, comissões,
 | Regra de validação reutilizável                   | `app/Rules/`                                                                                             | `php artisan make:rule`                                             |
 | Utilitário puro (dinheiro, datas)                 | `app/Support/`                                                                                           | `php artisan make:class Support/<Nome>`                             |
 
-- Controller fino: recebe o Form Request, chama `$this->authorize()`/Policy, delega à Action com um Data e devolve `Inertia::render()` ou redirect. Sem regra de negócio e sem query montada no controller.
+- Controller fino: recebe o Form Request, chama `$this->authorize()`/Policy, delega à Action com um Data e devolve `Inertia::render()` ou redirect. Sem regra de negócio e sem query montada no controller: filtro, ordenação e eager loading ficam num escopo `#[Scope]` do Model (ex.: `Servico::paraListagem()->get()`, `Cliente::paraListagem($busca)->paginate(25)`). `tests/Arch/ControllersTest.php` barra `::query()`, `where*`, `orderBy*`, `select*`, `join*`, `load*`, `Model::with()` e `DB::` em `app/Http/Controllers`.
 - Action não conhece HTTP: nada de `request()`, `redirect()`, `abort()`, `session()`, `Inertia`. Sinalize falha com exceção de `app/Exceptions/`.
 - Operação de dinheiro ou que não pode duplicar (fechar atendimento, venda, baixa de fiado, uso de plano) roda em `DB::transaction()` dentro da Action, com `unique`/`check` no banco que barre o duplo envio.
 
@@ -91,6 +91,40 @@ O que o Deptrac não enxerga fica nos testes de arquitetura do Pest em `tests/Ar
 - Em seguida, na raiz: `uv run scripts/mapa_dependencias.py` regenera `docs/arquitetura.md`.
 - Não estão no gate (ficaram lentos para o dia a dia). Depois de mudar migration, rode `composer db:schema:check` e `composer docs:mapa:check`. Nunca edite esses arquivos à mão.
 
+=== .ai/frontend rules ===
+
+# Frontend (frontend/)
+
+React 19 + Inertia 3 + Tailwind 4 em `frontend/src`, servido pelo Laravel de `backend/`. Comandos Node rodam em `frontend/` (`npm run check`, `npm run types:check`, `npm run test`); o `composer gate` os chama com `npm --prefix ../frontend`.
+
+## Onde fica cada coisa
+
+| Pasta              | Responsabilidade                                                                  | Pode importar                                        |
+| ------------------ | --------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `src/pages/`       | Tela do Inertia: só compõe (Head, título, `<Form>`, componentes). Sem regra.      | components, layouts, hooks, lib, schemas, types, Wayfinder |
+| `src/components/`  | Peças visuais reutilizáveis; as de uma área ficam em subpasta (`cadastros/`, `auth/`, `settings/`, `two-factor/`) | components, hooks, lib, types, Wayfinder |
+| `src/layouts/`     | Casca das páginas (menu, cabeçalho, breadcrumbs)                                  | components, hooks, lib, types                        |
+| `src/hooks/`       | Estado e efeitos (`useX`), sem JSX de tela                                        | hooks, lib, schemas, types, Wayfinder                |
+| `src/lib/`         | Funções puras (formatação, cálculo), com teste Vitest ao lado                     | lib, types (React/Inertia só `import type`)          |
+| `src/schemas/`     | Zod que espelha o Form Request (veja a guideline de validação)                    | lib, types, zod                                      |
+| `src/types/`       | Tipos; `generated.ts` sai do PHP (`composer types:generate`), nunca à mão         | types (React/Inertia só `import type`)               |
+| `src/actions`, `src/routes`, `src/wayfinder` | Gerados pelo Wayfinder, fora do git                     | —                                                    |
+
+## Regras travadas pelo linter
+
+Configuradas no oxlint de `frontend/vite.config.ts` e conferidas por `tests/Arch/ValvulasDeEscapeTest.php` (afrouxar é decisão do usuário):
+
+- **Arquivo `.ts`/`.tsx` com no máximo 150 linhas** e **função com no máximo 80** (sem contar linhas em branco e comentários). Testes `*.test.ts` ficam fora. Passou do limite: extraia componente (`src/components/<área>/`), hook (`src/hooks/`) ou função pura (`src/lib/`), nunca junte tudo num arquivo.
+- **Imports por camada** (`no-restricted-imports`): página não importa `zod` nem outra página; componente e layout não importam página; hook não importa página, componente nem layout; `lib`, `schemas` e `types` não importam React/Inertia em tempo de execução nem nada de tela.
+- Sem `oxlint-disable`/`eslint-disable`, `@ts-ignore` ou `@ts-expect-error`.
+
+## Como quebrar uma tela grande
+
+- Formulário: a página monta o `<Form>` e passa `errors` para componentes de campos (`campos-do-<coisa>.tsx`); blocos dinâmicos (ex.: faixas de comissão) viram componente + hook de estado.
+- Lista: a página compõe cabeçalho, busca, tabela e paginação; cada linha da tabela é um componente.
+- Nomes de arquivo em kebab-case; componentes novos do domínio com nome em português, como os de `src/components/cadastros/`.
+- Textos visíveis sempre em PT-BR (guideline de arquitetura, seção Idioma).
+
 === .ai/qualidade rules ===
 
 # Qualidade garantida por máquina
@@ -107,6 +141,7 @@ O gate do dia a dia é rápido de propósito; cobertura roda no CI e mutation é
 | Cobertura de linhas no domínio | ≥ 90% no total                                                      | `composer test:coverage` (`pest --coverage --min=90 --parallel`)              |
 | Cobertura por arquivo          | ≥ 90% em cada arquivo de `app/Actions`, `app/Policies`, `app/Rules` | `composer test:coverage` (`tests/cobertura-por-arquivo.php`)                  |
 | Mutation score no domínio      | ≥ 80% (manual)                                                      | `composer test:mutate` (`pest --mutate --everything --covered-only --min=80`) |
+| Tamanho no front               | arquivo ≤ 150 linhas, função ≤ 80 (`frontend/src`)                  | oxlint em `frontend/vite.config.ts` (`max-lines`, `max-lines-per-function`)    |
 
 - **Domínio** é o `<source>` do `phpunit.xml`: `app/Actions`, `app/Concerns`, `app/Data`, `app/Enums`, `app/Exceptions`, `app/Http`, `app/Models`, `app/Policies`, `app/Rules`, `app/Support`. Fora só os arquivos do starter kit listados lá (`app/Actions/Fortify`, `User`, os controllers/requests/middleware de Settings e os dois `*ValidationRules`). Form Request, controller e regra de validação de feature nova entram na meta sozinhos.
 - `--covered-only`: a mutação só muta linhas executadas pelos testes. Sem a flag, atributos (`#[Fillable]`, `#[Table]`) e constantes viram mutantes "uncovered" que nenhum teste consegue matar (a nota cai para ~38% com a suíte atual). O que não é executado fica barrado pela cobertura (≥ 90% no total e por arquivo nas pastas de regra). Consequência prática: lógica em constante de classe não é mutada; prefira o literal dentro do método.
@@ -126,7 +161,10 @@ O gate do dia a dia é rápido de propósito; cobertura roda no CI e mutation é
 - `composer gate` (dia a dia, ~1-2 min): Pint `--test`, PHPStan, Deptrac, tipos TS gerados em dia, Pest em paralelo no Postgres local (inclui `tests/Arch`), Wayfinder, `vp check`, `tsc`, Vitest.
 - `composer ci`: `gate` + `test:coverage` (Xdebug). É o que o GitHub Actions roda (`.github/workflows/gate.yml`, PHP 8.5, `postgres:17`).
 - Manuais, fora do gate: `composer test:mutate` (mutation ≥ 80%), `composer db:schema:check` e `composer docs:mapa:check` (snapshot e mapa depois de mudar migration).
-- Hook PostToolUse do Claude Code (`.claude/hooks/deptrac.sh`, ~1 s): a cada `.php` editado em `backend/app`, roda `deptrac analyse` e `deptrac debug:unassigned`. Violação de camada ou classe sem camada volta na hora; corrija antes de continuar. Não existe hook Stop (removido em 16/09/2026 por deixar cada resposta lenta).
+- Hooks PostToolUse do Claude Code (`.claude/settings.json`), rodam a cada arquivo editado e devolvem o erro na hora; corrija antes de continuar:
+  - `.php`: Pint no arquivo; em `backend/app`, `.claude/hooks/deptrac.sh` (camadas e classe sem camada, ~1 s); em `backend/app/Http/Controllers`, `.claude/hooks/controllers.sh` (`tests/Arch/ControllersTest.php`: controller sem consulta).
+  - `.ts`/`.tsx` em `frontend/src`: `.claude/hooks/frontend.sh` (`vp check --fix`: formatação, tamanho de arquivo e de função, imports por camada).
+- Não há pre-commit do git: a barreira é o hook do Claude Code, o `composer gate` e o CI. Não existe hook Stop (removido em 16/09/2026 por deixar cada resposta lenta).
 - Antes de dar uma tarefa como pronta, rode `composer gate` em `backend/`; mexeu em domínio, rode também `composer test:coverage`. A suíte completa é sua: não peça ao usuário para rodá-la.
 - No `test:coverage` e no `test:mutate`, vale o exit code. O JSON do Pest pode dizer `"result":"passed"` (os testes passaram) com a nota abaixo do mínimo; os scripts imprimem `FALHOU` nesse caso.
 - Para corrigir uma falha do gate, ative a skill `corrigindo-quality-gate`.

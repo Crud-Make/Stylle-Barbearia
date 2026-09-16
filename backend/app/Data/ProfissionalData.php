@@ -12,7 +12,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
  * Integrante da equipe como as telas de cadastro o mostram, com a regra de comissão quando há.
- * Carregue regraComissao.faixas antes (with) para não gerar N+1.
+ * Em listas, carregue regraComissao.faixas antes (escopo paraListagem) para não gerar N+1.
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ProfissionalData extends Data
@@ -29,7 +29,7 @@ final class ProfissionalData extends Data
 
     public static function fromModel(Profissional $profissional): self
     {
-        $regra = $profissional->regraComissao;
+        $regra = $profissional->loadMissing('regraComissao.faixas')->regraComissao;
 
         return new self(
             id: $profissional->id,

@@ -62,6 +62,17 @@ class Cliente extends Model
         });
     }
 
+    /**
+     * Tela de clientes: resultado da busca em ordem alfabética.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function paraListagem(Builder $query, string $busca): void
+    {
+        $query->buscando($busca)->orderBy('nome');
+    }
+
     private static function escaparLike(string $termo): string
     {
         return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $termo);

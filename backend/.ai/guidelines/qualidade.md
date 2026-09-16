@@ -12,6 +12,7 @@ O gate do dia a dia é rápido de propósito; cobertura roda no CI e mutation é
 | Cobertura de linhas no domínio | ≥ 90% no total                                                      | `composer test:coverage` (`pest --coverage --min=90 --parallel`)              |
 | Cobertura por arquivo          | ≥ 90% em cada arquivo de `app/Actions`, `app/Policies`, `app/Rules` | `composer test:coverage` (`tests/cobertura-por-arquivo.php`)                  |
 | Mutation score no domínio      | ≥ 80% (manual)                                                      | `composer test:mutate` (`pest --mutate --everything --covered-only --min=80`) |
+| Tamanho no front               | arquivo ≤ 150 linhas, função ≤ 80 (`frontend/src`)                  | oxlint em `frontend/vite.config.ts` (`max-lines`, `max-lines-per-function`)    |
 
 - **Domínio** é o `<source>` do `phpunit.xml`: `app/Actions`, `app/Concerns`, `app/Data`, `app/Enums`, `app/Exceptions`, `app/Http`, `app/Models`, `app/Policies`, `app/Rules`, `app/Support`. Fora só os arquivos do starter kit listados lá (`app/Actions/Fortify`, `User`, os controllers/requests/middleware de Settings e os dois `*ValidationRules`). Form Request, controller e regra de validação de feature nova entram na meta sozinhos.
 - `--covered-only`: a mutação só muta linhas executadas pelos testes. Sem a flag, atributos (`#[Fillable]`, `#[Table]`) e constantes viram mutantes "uncovered" que nenhum teste consegue matar (a nota cai para ~38% com a suíte atual). O que não é executado fica barrado pela cobertura (≥ 90% no total e por arquivo nas pastas de regra). Consequência prática: lógica em constante de classe não é mutada; prefira o literal dentro do método.
@@ -31,7 +32,10 @@ O gate do dia a dia é rápido de propósito; cobertura roda no CI e mutation é
 - `composer gate` (dia a dia, ~1-2 min): Pint `--test`, PHPStan, Deptrac, tipos TS gerados em dia, Pest em paralelo no Postgres local (inclui `tests/Arch`), Wayfinder, `vp check`, `tsc`, Vitest.
 - `composer ci`: `gate` + `test:coverage` (Xdebug). É o que o GitHub Actions roda (`.github/workflows/gate.yml`, PHP 8.5, `postgres:17`).
 - Manuais, fora do gate: `composer test:mutate` (mutation ≥ 80%), `composer db:schema:check` e `composer docs:mapa:check` (snapshot e mapa depois de mudar migration).
-- Hook PostToolUse do Claude Code (`.claude/hooks/deptrac.sh`, ~1 s): a cada `.php` editado em `backend/app`, roda `deptrac analyse` e `deptrac debug:unassigned`. Violação de camada ou classe sem camada volta na hora; corrija antes de continuar. Não existe hook Stop (removido em 16/09/2026 por deixar cada resposta lenta).
+- Hooks PostToolUse do Claude Code (`.claude/settings.json`), rodam a cada arquivo editado e devolvem o erro na hora; corrija antes de continuar:
+  - `.php`: Pint no arquivo; em `backend/app`, `.claude/hooks/deptrac.sh` (camadas e classe sem camada, ~1 s); em `backend/app/Http/Controllers`, `.claude/hooks/controllers.sh` (`tests/Arch/ControllersTest.php`: controller sem consulta).
+  - `.ts`/`.tsx` em `frontend/src`: `.claude/hooks/frontend.sh` (`vp check --fix`: formatação, tamanho de arquivo e de função, imports por camada).
+- Não há pre-commit do git: a barreira é o hook do Claude Code, o `composer gate` e o CI. Não existe hook Stop (removido em 16/09/2026 por deixar cada resposta lenta).
 - Antes de dar uma tarefa como pronta, rode `composer gate` em `backend/`; mexeu em domínio, rode também `composer test:coverage`. A suíte completa é sua: não peça ao usuário para rodá-la.
 - No `test:coverage` e no `test:mutate`, vale o exit code. O JSON do Pest pode dizer `"result":"passed"` (os testes passaram) com a nota abaixo do mínimo; os scripts imprimem `FALHOU` nesse caso.
 - Para corrigir uma falha do gate, ative a skill `corrigindo-quality-gate`.

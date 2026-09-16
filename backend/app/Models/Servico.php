@@ -7,7 +7,9 @@ namespace App\Models;
 use App\Enums\CategoriaServico;
 use Database\Factories\ServicoFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -40,6 +42,17 @@ class Servico extends Model
             'preco' => 'decimal:2',
             'ativo' => 'boolean',
         ];
+    }
+
+    /**
+     * Ordem da tela de cadastro: ativos primeiro, depois por nome.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function paraListagem(Builder $query): void
+    {
+        $query->orderByDesc('ativo')->orderBy('nome');
     }
 
     /**

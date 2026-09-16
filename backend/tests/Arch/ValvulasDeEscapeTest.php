@@ -224,3 +224,13 @@ it('ignores only the Fortify contracts in architecture tests', function () {
 
     expect($ignorados)->toBe(array_fill(0, 3, "CamadasTest.php: 'App\\Actions\\Fortify'"));
 });
+
+it('keeps the front-end size limits and layer rules in the linter config', function () {
+    $config = (string) file_get_contents(dirname(__DIR__, 3).'/frontend/vite.config.ts');
+
+    expect($config)
+        ->toMatch("/'max-lines': \[\s*'error',\s*\{ max: 150, skipBlankLines: true, skipComments: true \}/")
+        ->toMatch("/'max-lines-per-function': \[\s*'error',\s*\{ max: 80, skipBlankLines: true, skipComments: true \}/")
+        ->toContain("files: ['src/pages/**']", "files: ['src/components/**', 'src/layouts/**']", "files: ['src/hooks/**']", "files: ['src/lib/**', 'src/schemas/**', 'src/types/**']")
+        ->and(substr_count($config, "'no-restricted-imports'"))->toBe(4);
+});

@@ -27,10 +27,7 @@ class SecurityController extends Controller
             'canManagePasskeys' => Features::canManagePasskeys(),
             'passkeys' => Features::canManagePasskeys()
                 ? $user
-                    ->passkeys()
-                    ->select(['id', 'name', 'credential', 'created_at', 'last_used_at'])
-                    ->latest()
-                    ->get()
+                    ->chavesDeAcessoRecentes()
                     ->map(fn ($passkey) => [
                         'id' => $passkey->id,
                         'name' => $passkey->name,

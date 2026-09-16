@@ -1,6 +1,7 @@
 import { useHttp } from '@inertiajs/react';
 import { useCallback, useState } from 'react';
-import { qrCode, recoveryCodes, secretKey } from '@/routes/two-factor';
+import { useTwoFactorRecoveryCodes } from '@/hooks/use-two-factor-recovery-codes';
+import { useTwoFactorSetup } from '@/hooks/use-two-factor-setup';
 
 export type UseTwoFactorAuthReturn = {
     qrCodeSvg: string | null;
@@ -21,100 +22,39 @@ export const OTP_MAX_LENGTH = 6;
 
 export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
     const { submit } = useHttp();
-
-    const [qrCodeSvg, setQrCodeSvg] = useState<string | null>(null);
-    const [manualSetupKey, setManualSetupKey] = useState<string | null>(null);
-    const [recoveryCodesList, setRecoveryCodesList] = useState<string[]>([]);
     const [errors, setErrors] = useState<string[]>([]);
-
-    const hasSetupData = qrCodeSvg !== null && manualSetupKey !== null;
+    const setup = useTwoFactorSetup(submit, setErrors);
+    const recovery = useTwoFactorRecoveryCodes(submit, setErrors);
+    const { resetSetupData } = setup;
+    const { resetRecoveryCodes } = recovery;
 
     const clearErrors = useCallback((): void => {
         setErrors([]);
     }, []);
 
     const clearSetupData = useCallback((): void => {
-        setManualSetupKey(null);
-        setQrCodeSvg(null);
+        resetSetupData();
         setErrors([]);
-    }, []);
+    }, [resetSetupData]);
 
     const clearTwoFactorAuthData = useCallback((): void => {
-        setManualSetupKey(null);
-        setQrCodeSvg(null);
+        resetSetupData();
         setErrors([]);
-        setRecoveryCodesList([]);
-    }, []);
-
-    const fetchQrCode = useCallback(async (): Promise<void> => {
-        try {
-            const { svg } = (await submit(qrCode())) as {
-                svg: string;
-                url: string;
-            };
-
-            setQrCodeSvg(svg);
-        } catch {
-            setErrors((prev) => [
-                ...prev,
-                'Não foi possível carregar o QR code.',
-            ]);
-            setQrCodeSvg(null);
-        }
-    }, [submit]);
-
-    const fetchSetupKey = useCallback(async (): Promise<void> => {
-        try {
-            const { secretKey: key } = (await submit(secretKey())) as {
-                secretKey: string;
-            };
-
-            setManualSetupKey(key);
-        } catch {
-            setErrors((prev) => [
-                ...prev,
-                'Não foi possível carregar a chave de configuração.',
-            ]);
-            setManualSetupKey(null);
-        }
-    }, [submit]);
-
-    const fetchRecoveryCodes = useCallback(async (): Promise<void> => {
-        try {
-            setErrors([]);
-            const codes = (await submit(recoveryCodes())) as string[];
-            setRecoveryCodesList(codes);
-        } catch {
-            setErrors((prev) => [
-                ...prev,
-                'Não foi possível carregar os códigos de recuperação.',
-            ]);
-            setRecoveryCodesList([]);
-        }
-    }, [submit]);
-
-    const fetchSetupData = useCallback(async (): Promise<void> => {
-        try {
-            setErrors([]);
-            await Promise.all([fetchQrCode(), fetchSetupKey()]);
-        } catch {
-            setQrCodeSvg(null);
-            setManualSetupKey(null);
-        }
-    }, [fetchQrCode, fetchSetupKey]);
+        resetRecoveryCodes();
+    }, [resetSetupData, resetRecoveryCodes]);
 
     return {
-        qrCodeSvg,
-        manualSetupKey,
-        recoveryCodesList,
-        hasSetupData,
+        qrCodeSvg: setup.qrCodeSvg,
+        manualSetupKey: setup.manualSetupKey,
+        recoveryCodesList: recovery.recoveryCodesList,
+        hasSetupData: setup.qrCodeSvg !== null && setup.manualSetupKey !== null,
         errors,
         clearErrors,
         clearSetupData,
         clearTwoFactorAuthData,
-        fetchQrCode,
-        fetchSetupKey,
-        fetchSetupData,
-        fetchRecoveryCodes,
+        fetchQrCode: setup.fetchQrCode,
+        fetchSetupKey: setup.fetchSetupKey,
+        fetchSetupData: setup.fetchSetupData,
+        fetchRecoveryCodes: recovery.fetchRecoveryCodes,
     };
 };

@@ -1,0 +1,51 @@
+import ProfissionalController from '@/actions/App/Http/Controllers/Cadastros/ProfissionalController';
+import LinkDeEditar from '@/components/cadastros/link-de-editar';
+import Situacao from '@/components/cadastros/situacao';
+import { Celula, Linha } from '@/components/cadastros/tabela';
+import { periodoDaComissao, resumoDaComissao } from '@/lib/comissao';
+import { nomesDePapel } from '@/lib/formato';
+import type { ProfissionalData } from '@/types';
+
+/** Um integrante da equipe na lista, com papel, nível e regra de comissão. */
+export default function LinhaDeProfissional({
+    profissional,
+    podeGerenciar,
+}: {
+    profissional: ProfissionalData;
+    podeGerenciar: boolean;
+}) {
+    const { comissao } = profissional;
+
+    return (
+        <Linha inativa={!profissional.ativo}>
+            <Celula className="font-medium">{profissional.nome}</Celula>
+            <Celula className="whitespace-nowrap">
+                {nomesDePapel[profissional.papel]}
+                {profissional.nivel !== null &&
+                    ` · nível ${profissional.nivel}`}
+            </Celula>
+            <Celula>{profissional.faz_atendimento ? 'Sim' : 'Não'}</Celula>
+            <Celula>
+                {comissao === null ? (
+                    <span className="text-muted-foreground">Sem comissão</span>
+                ) : (
+                    <>
+                        {resumoDaComissao(comissao)}
+                        <span className="text-muted-foreground">
+                            {' '}
+                            ({periodoDaComissao(comissao)})
+                        </span>
+                    </>
+                )}
+            </Celula>
+            <Celula>
+                <Situacao ativo={profissional.ativo} />
+            </Celula>
+            {podeGerenciar && (
+                <LinkDeEditar
+                    href={ProfissionalController.edit(profissional.id)}
+                />
+            )}
+        </Linha>
+    );
+}

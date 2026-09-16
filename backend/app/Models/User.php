@@ -9,6 +9,7 @@ use App\Enums\Papel;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -17,6 +18,7 @@ use Illuminate\Support\Carbon;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Laravel\Passkeys\Passkey;
 
 /**
  * @property int $id
@@ -72,5 +74,18 @@ class User extends Authenticatable implements PasskeyUser
         $profissional = $this->profissional;
 
         return $profissional !== null && $profissional->ativo ? $profissional->papel : null;
+    }
+
+    /**
+     * Chaves de acesso para a tela de segurança: só as colunas exibidas, as mais recentes primeiro.
+     *
+     * @return Collection<int, Passkey>
+     */
+    public function chavesDeAcessoRecentes(): Collection
+    {
+        return $this->passkeys()
+            ->select(['id', 'name', 'credential', 'created_at', 'last_used_at'])
+            ->latest()
+            ->get();
     }
 }

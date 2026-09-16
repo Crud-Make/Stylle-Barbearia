@@ -1,12 +1,9 @@
-import { Form } from '@inertiajs/react';
-import { ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import Heading from '@/components/heading';
-import TwoFactorRecoveryCodes from '@/components/two-factor-recovery-codes';
+import TwoFactorDisabled from '@/components/two-factor/two-factor-disabled';
+import TwoFactorEnabled from '@/components/two-factor/two-factor-enabled';
 import TwoFactorSetupModal from '@/components/two-factor-setup-modal';
-import { Button } from '@/components/ui/button';
 import { useTwoFactorAuth } from '@/hooks/use-two-factor-auth';
-import { disable, enable } from '@/routes/two-factor';
 
 export type Props = {
     canManageTwoFactor?: boolean;
@@ -18,17 +15,8 @@ export default function ManageTwoFactor(props: Props) {
     const requiresConfirmation = props.requiresConfirmation ?? false;
     const twoFactorEnabled = props.twoFactorEnabled ?? false;
 
-    const {
-        qrCodeSvg,
-        hasSetupData,
-        manualSetupKey,
-        clearSetupData,
-        clearTwoFactorAuthData,
-        fetchSetupData,
-        recoveryCodesList,
-        fetchRecoveryCodes,
-        errors,
-    } = useTwoFactorAuth();
+    const twoFactor = useTwoFactorAuth();
+    const { clearTwoFactorAuthData } = twoFactor;
     const [showSetupModal, setShowSetupModal] = useState<boolean>(false);
     const prevTwoFactorEnabled = useRef(twoFactorEnabled);
 
@@ -52,61 +40,16 @@ export default function ManageTwoFactor(props: Props) {
                 description="Gerencie a autenticação em duas etapas da sua conta"
             />
             {twoFactorEnabled ? (
-                <div className="flex flex-col items-start justify-start space-y-4">
-                    <p className="text-muted-foreground text-sm">
-                        Ao entrar, você vai precisar digitar um código aleatório
-                        gerado pelo aplicativo autenticador (TOTP) do seu
-                        celular.
-                    </p>
-
-                    <div className="relative inline">
-                        <Form {...disable.form()}>
-                            {({ processing }) => (
-                                <Button
-                                    variant="destructive"
-                                    type="submit"
-                                    disabled={processing}
-                                >
-                                    Desativar
-                                </Button>
-                            )}
-                        </Form>
-                    </div>
-
-                    <TwoFactorRecoveryCodes
-                        recoveryCodesList={recoveryCodesList}
-                        fetchRecoveryCodes={fetchRecoveryCodes}
-                        errors={errors}
-                    />
-                </div>
+                <TwoFactorEnabled
+                    recoveryCodesList={twoFactor.recoveryCodesList}
+                    fetchRecoveryCodes={twoFactor.fetchRecoveryCodes}
+                    errors={twoFactor.errors}
+                />
             ) : (
-                <div className="flex flex-col items-start justify-start space-y-4">
-                    <p className="text-muted-foreground text-sm">
-                        Com a autenticação em duas etapas ativada, você vai
-                        precisar digitar um código ao entrar. O código é gerado
-                        por um aplicativo autenticador (TOTP) no seu celular.
-                    </p>
-
-                    <div>
-                        {hasSetupData ? (
-                            <Button onClick={() => setShowSetupModal(true)}>
-                                <ShieldCheck />
-                                Continuar configuração
-                            </Button>
-                        ) : (
-                            <Form
-                                {...enable.form()}
-                                onSuccess={() => setShowSetupModal(true)}
-                            >
-                                {({ processing }) => (
-                                    <Button type="submit" disabled={processing}>
-                                        Ativar
-                                    </Button>
-                                )}
-                            </Form>
-                        )}
-                    </div>
-                </div>
+                <TwoFactorDisabled
+                    hasSetupData={twoFactor.hasSetupData}
+                    onOpenSetup={() => setShowSetupModal(true)}
+                />
             )}
 
             <TwoFactorSetupModal
@@ -114,11 +57,11 @@ export default function ManageTwoFactor(props: Props) {
                 onClose={() => setShowSetupModal(false)}
                 requiresConfirmation={requiresConfirmation}
                 twoFactorEnabled={twoFactorEnabled}
-                qrCodeSvg={qrCodeSvg}
-                manualSetupKey={manualSetupKey}
-                clearSetupData={clearSetupData}
-                fetchSetupData={fetchSetupData}
-                errors={errors}
+                qrCodeSvg={twoFactor.qrCodeSvg}
+                manualSetupKey={twoFactor.manualSetupKey}
+                clearSetupData={twoFactor.clearSetupData}
+                fetchSetupData={twoFactor.fetchSetupData}
+                errors={twoFactor.errors}
             />
         </div>
     );

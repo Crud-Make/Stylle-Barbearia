@@ -23,11 +23,7 @@ class ClienteController extends Controller
     {
         $busca = $request->string('busca')->trim()->value();
 
-        $clientes = Cliente::query()
-            ->buscando($busca)
-            ->orderBy('nome')
-            ->paginate(25)
-            ->withQueryString();
+        $clientes = Cliente::paraListagem($busca)->paginate(25)->withQueryString();
 
         return Inertia::render('cadastros/clientes/index', [
             'clientes' => ClienteData::collect($clientes),

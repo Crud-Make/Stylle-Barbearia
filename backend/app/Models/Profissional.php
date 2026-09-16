@@ -8,7 +8,9 @@ use App\Enums\Papel;
 use Carbon\CarbonImmutable;
 use Database\Factories\ProfissionalFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -50,6 +52,17 @@ class Profissional extends Model
             'faz_atendimento' => 'boolean',
             'ativo' => 'boolean',
         ];
+    }
+
+    /**
+     * Tela da equipe: ativos primeiro, por nome, com a regra de comissão e as faixas já carregadas.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function paraListagem(Builder $query): void
+    {
+        $query->with('regraComissao.faixas')->orderByDesc('ativo')->orderBy('nome');
     }
 
     /**
