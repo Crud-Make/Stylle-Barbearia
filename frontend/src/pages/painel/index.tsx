@@ -1,21 +1,24 @@
 import { Head, usePoll } from '@inertiajs/react';
 import Heading from '@/components/heading';
 import CartaoDoBarbeiro from '@/components/painel/cartao-do-barbeiro';
+import EstoqueDoExpositor from '@/components/painel/estoque-do-expositor';
 import IndicadoresDoDia from '@/components/painel/indicadores-do-dia';
 import ListaDoDia from '@/components/painel/lista-do-dia';
 import MetaDaBarbearia from '@/components/painel/meta-da-barbearia';
 import SeletorDeData from '@/components/painel/seletor-de-data';
 import { formatarDataPorExtenso } from '@/lib/formato';
 import { dashboard } from '@/routes';
-import type { ResumoNaTela } from '@/types';
+import type { EstoqueBaixoData, ResumoNaTela } from '@/types';
 
 /** Painel do dia: cortes, dinheiro, meta da barbearia, cartão de cada barbeiro e a lista do dia. */
 export default function Painel({
     data,
     resumo,
+    expositor,
 }: {
     data: string;
     resumo: ResumoNaTela;
+    expositor: EstoqueBaixoData[] | null;
 }) {
     usePoll(60_000, { only: ['resumo'] });
 
@@ -38,6 +41,10 @@ export default function Painel({
                     progresso={resumo.barbearia.progresso}
                     data={data}
                 />
+
+                {expositor !== null && (
+                    <EstoqueDoExpositor bebidas={expositor} />
+                )}
 
                 {resumo.barbeiros.length > 0 && (
                     <div className="grid gap-4 md:grid-cols-2">

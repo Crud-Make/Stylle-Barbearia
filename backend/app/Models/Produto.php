@@ -7,7 +7,9 @@ namespace App\Models;
 use App\Enums\TipoProduto;
 use Database\Factories\ProdutoFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,9 +24,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $preco
  * @property string|null $comissao_percentual
  * @property bool $ativo
+ * @property int|null $estoque
+ * @property int $estoque_minimo
  */
 #[Table('produtos', timestamps: false)]
-#[Fillable(['nome', 'tipo', 'preco', 'comissao_percentual', 'ativo'])]
+#[Fillable(['nome', 'tipo', 'preco', 'comissao_percentual', 'ativo', 'estoque', 'estoque_minimo'])]
 class Produto extends Model
 {
     /** @use HasFactory<ProdutoFactory> */
@@ -44,10 +48,29 @@ class Produto extends Model
     }
 
     /**
+     * Bebidas ativas do expositor, por nome.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function doExpositor(Builder $query): void
+    {
+        $query->where('tipo', TipoProduto::Expositor)->where('ativo', true)->orderBy('nome');
+    }
+
+    /**
      * @return HasMany<Venda, $this>
      */
     public function vendas(): HasMany
     {
         return $this->hasMany(Venda::class);
+    }
+
+    /**
+     * @return HasMany<MovimentoExpositor, $this>
+     */
+    public function movimentosExpositor(): HasMany
+    {
+        return $this->hasMany(MovimentoExpositor::class);
     }
 }

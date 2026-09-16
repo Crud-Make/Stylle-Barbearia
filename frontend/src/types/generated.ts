@@ -18,6 +18,13 @@ export type AtendimentoDoDiaData = {
 export type AuthData = {
     user: UserData | null;
 };
+export type BebidaDoExpositorData = {
+    id: string;
+    nome: string;
+    precoCentavos: number;
+    estoque: number;
+    estoqueMinimo: number;
+};
 export type CaixaDoDiaData = {
     data: string;
     caixa: SituacaoDoCaixaData | null;
@@ -83,6 +90,11 @@ export type EntradaPorFormaData = {
     vendasCentavos: number;
     totalCentavos: number;
 };
+export type EstoqueBaixoData = {
+    nome: string;
+    estoque: number;
+    estoqueMinimo: number;
+};
 export type FaixaComissaoData = {
     a_partir_de: number;
     percentual: string;
@@ -121,6 +133,14 @@ export type LengthAwarePaginatorInterface<TKey, TValue> = LengthAwarePaginator<
     TKey,
     TValue
 >;
+export type MovimentoDoExpositorData = {
+    id: string;
+    quando: string;
+    bebida: string;
+    tipo: TipoMovimentoExpositor;
+    quantidade: number;
+    quem: string | null;
+};
 export type OpcaoDeBarbeiroData = {
     id: string;
     nome: string;
@@ -213,11 +233,18 @@ export type SituacaoDoCaixaData = {
     valorContadoCentavos: number | null;
     observacaoFechamento: string | null;
 };
+export type SituacaoDoExpositorData = {
+    bebidas: BebidaDoExpositorData[];
+    totalDeItens: number;
+    precisamDeReposicao: number;
+    movimentos: MovimentoDoExpositorData[];
+};
 export type StatusAgendamento =
     | 'agendado'
     | 'atendido'
     | 'faltou'
     | 'cancelado';
+export type TipoMovimentoExpositor = 'entrada' | 'saida' | 'ajuste';
 export type TipoProduto = 'revenda' | 'expositor';
 export type UserData = {
     id: number;

@@ -1,9 +1,17 @@
 import { Link } from '@inertiajs/react';
-import { LayoutGrid, Scissors, UserCog, Users, Wallet } from 'lucide-react';
+import {
+    CupSoda,
+    LayoutGrid,
+    Scissors,
+    UserCog,
+    Users,
+    Wallet,
+} from 'lucide-react';
 import CaixaController from '@/actions/App/Http/Controllers/Caixa/CaixaController';
 import ClienteController from '@/actions/App/Http/Controllers/Cadastros/ClienteController';
 import ProfissionalController from '@/actions/App/Http/Controllers/Cadastros/ProfissionalController';
 import ServicoController from '@/actions/App/Http/Controllers/Cadastros/ServicoController';
+import ExpositorController from '@/actions/App/Http/Controllers/Expositor/ExpositorController';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -29,6 +37,11 @@ const mainNavItems: NavItem[] = [
         title: 'Caixa',
         href: CaixaController.index(),
         icon: Wallet,
+    },
+    {
+        title: 'Expositor',
+        href: ExpositorController.index(),
+        icon: CupSoda,
     },
     {
         title: 'Clientes',

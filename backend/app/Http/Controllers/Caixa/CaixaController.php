@@ -14,6 +14,7 @@ use App\Models\Caixa;
 use App\Models\Profissional;
 use App\Queries\Caixa\CaixaDoDiaQuery;
 use App\Queries\Caixa\OpcoesDeAtendimentoQuery;
+use App\Queries\Expositor\BebidasDoExpositorQuery;
 use App\Support\Hoje;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,16 +26,19 @@ use Inertia\Response;
  */
 class CaixaController extends Controller
 {
-    public function index(Request $request, CaixaDoDiaQuery $caixaDoDia, OpcoesDeAtendimentoQuery $opcoesDeAtendimento): Response
+    public function index(Request $request, CaixaDoDiaQuery $caixaDoDia, OpcoesDeAtendimentoQuery $opcoesDeAtendimento, BebidasDoExpositorQuery $bebidasDoExpositor): Response
     {
         $caixa = $caixaDoDia->handle(Hoje::data());
         $podeOperar = $request->user()?->can('abrir', Caixa::class) === true;
+        // Mesma regra da CaixaPolicy::lancar: quem opera e caixa de hoje aberto.
+        $podeLancar = $podeOperar && $caixa->caixa !== null && ! $caixa->caixa->fechado;
 
         return Inertia::render('caixa/index', [
             'caixa' => $caixa,
             'podeOperar' => $podeOperar,
             'profissionais' => $podeOperar ? ProfissionalDoValeData::collect(Profissional::paraVale()->get()) : [],
-            'opcoesDeAtendimento' => $podeOperar && $caixa->caixa !== null && ! $caixa->caixa->fechado ? $opcoesDeAtendimento->handle() : null,
+            'opcoesDeAtendimento' => $podeLancar ? $opcoesDeAtendimento->handle() : null,
+            'bebidas' => $podeLancar ? $bebidasDoExpositor->handle() : null,
         ]);
     }
 

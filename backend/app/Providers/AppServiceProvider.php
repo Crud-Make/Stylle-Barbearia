@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Models\MovimentoExpositor;
+use App\Policies\ExpositorPolicy;
 use App\Policies\PainelPolicy;
 use App\Support\DestinoDoBanco;
 use Carbon\CarbonImmutable;
@@ -42,6 +44,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::define('ver-painel', [PainelPolicy::class, 'ver']);
+        Gate::policy(MovimentoExpositor::class, ExpositorPolicy::class);
         $this->configureDefaults();
         $this->preventWritesOutsideLocalDatabases();
     }
