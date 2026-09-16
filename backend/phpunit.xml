@@ -33,6 +33,7 @@
             <directory>app/Http</directory>
             <directory>app/Models</directory>
             <directory>app/Policies</directory>
+            <directory>app/Queries</directory>
             <directory>app/Rules</directory>
             <directory>app/Support</directory>
         </include>

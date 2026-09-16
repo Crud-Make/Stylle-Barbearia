@@ -8,8 +8,6 @@ use App\Models\Produto;
 use Database\Seeders\ExpositorSeeder;
 use Database\Seeders\PlanilhaSeeder;
 
-covers(ExpositorSeeder::class);
-
 it('carrega o expositor informado sobre a planilha e rodar de novo não duplica nada', function () {
     $this->seed(PlanilhaSeeder::class);
     $aguaSemGas = Produto::query()->where('nome', 'Água sem gás')->sole();

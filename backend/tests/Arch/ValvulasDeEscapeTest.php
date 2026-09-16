@@ -49,7 +49,7 @@ const DIRETIVAS_PROIBIDAS = [
  */
 const PASTAS_DO_DOMINIO = [
     'app/Actions', 'app/Concerns', 'app/Data', 'app/Enums', 'app/Exceptions', 'app/Http', 'app/Models',
-    'app/Policies', 'app/Rules', 'app/Support',
+    'app/Policies', 'app/Queries', 'app/Rules', 'app/Support',
 ];
 
 /**
