@@ -2,14 +2,18 @@
 
 declare(strict_types=1);
 
+use App\Enums\FormaPagamento;
 use App\Enums\Papel;
+use App\Enums\TipoMovimentoExpositor;
 use App\Http\Controllers\Expositor\AjusteController;
 use App\Http\Controllers\Expositor\ExpositorController;
 use App\Http\Controllers\Expositor\ReposicaoController;
 use App\Http\Controllers\Expositor\VendaDoExpositorController;
 use App\Models\Caixa;
+use App\Models\MovimentoExpositor;
 use App\Models\Produto;
 use App\Models\User;
+use App\Models\Venda;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -53,7 +57,25 @@ it('vende bebida no caixa de hoje e recusa sem estoque', function () {
         'chave_idempotencia' => (string) Str::uuid(), 'produto_id' => $heineken->id, 'quantidade' => 2, 'forma_pagamento' => 'pix',
     ])->assertSessionHasErrors(['quantidade' => 'Sem estoque suficiente de Heineken (restam 1).']);
 
-    expect($heineken->refresh()->estoque)->toBe(1);
+    expect($heineken->refresh()->estoque)->toBe(1)
+        ->and(Venda::query()->sole())->valor_total->toBe('20.00')->forma_pagamento->toBe(FormaPagamento::Pix)
+        ->and(MovimentoExpositor::query()->sole())->tipo->toBe(TipoMovimentoExpositor::Saida)->quantidade->toBe(2);
+});
+
+it('barra o barbeiro de vender e repor bebida', function () {
+    $barbeiro = usuarioDaEquipe(Papel::Barbeiro);
+    $caixa = Caixa::factory()->create(['data' => '2026-09-16']);
+    $soda = Produto::factory()->expositor()->create(['estoque' => 5]);
+
+    $this->actingAs($barbeiro)->post(route('caixa.vendas-expositor.store', $caixa), [
+        'chave_idempotencia' => (string) Str::uuid(), 'produto_id' => $soda->id, 'quantidade' => 1, 'forma_pagamento' => 'pix',
+    ])->assertForbidden();
+    $this->actingAs($barbeiro)->post(route('expositor.reposicoes.store'), [
+        'chave_idempotencia' => (string) Str::uuid(), 'itens' => [['produto_id' => $soda->id, 'quantidade' => 6]],
+    ])->assertForbidden();
+    $this->actingAs($barbeiro)->post(route('expositor.ajustes.store', $soda), ['estoque' => 0, 'motivo' => 'Sumiu'])->assertForbidden();
+
+    expect($soda->refresh()->estoque)->toBe(5)->and(MovimentoExpositor::query()->count())->toBe(0);
 });
 
 it('deixa a atendente repor, mas só o dono ajustar', function () {
