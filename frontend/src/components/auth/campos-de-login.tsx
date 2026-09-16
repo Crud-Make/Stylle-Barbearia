@@ -70,6 +70,7 @@ export default function CamposDeLogin({
 
                 <Button
                     type="submit"
+                    size="lg"
                     className="mt-4 w-full"
                     tabIndex={4}
                     disabled={processing}

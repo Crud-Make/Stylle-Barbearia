@@ -1,6 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
 import CamposDeLogin from '@/components/auth/campos-de-login';
-import PasskeyVerify from '@/components/passkey-verify';
 import { store } from '@/routes/login';
 
 type Props = {
@@ -12,8 +11,6 @@ export default function Login({ status, canResetPassword }: Props) {
     return (
         <>
             <Head title="Entrar" />
-
-            <PasskeyVerify />
 
             <Form
                 {...store.form()}
@@ -39,6 +36,6 @@ export default function Login({ status, canResetPassword }: Props) {
 }
 
 Login.layout = {
-    title: 'Entre na sua conta',
-    description: 'Informe seu e-mail e sua senha para entrar',
+    title: '',
+    description: 'Entre com seu e-mail e senha',
 };

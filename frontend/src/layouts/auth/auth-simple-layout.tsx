@@ -1,33 +1,39 @@
 import { Link } from '@inertiajs/react';
-import AppLogoIcon from '@/components/app-logo-icon';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
+/** Telas de entrada: o brasão completo em destaque, o título (quando há) e o formulário. */
 export default function AuthSimpleLayout({
     children,
     title,
     description,
 }: AuthLayoutProps) {
     return (
-        <div className="bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-            <div className="w-full max-w-sm">
+        <div className="bg-background relative flex min-h-svh flex-col items-center justify-center gap-6 overflow-hidden p-6 md:p-10">
+            <div className="relative w-full max-w-sm">
                 <div className="flex flex-col gap-8">
-                    <div className="flex flex-col items-center gap-4">
-                        <Link
-                            href={home()}
-                            className="flex flex-col items-center gap-2 font-medium"
-                        >
-                            <div className="mb-1 flex h-9 w-9 items-center justify-center rounded-md">
-                                <AppLogoIcon className="size-9" />
-                            </div>
-                            <span className="sr-only">{title}</span>
+                    <div className="flex flex-col items-center gap-5">
+                        <Link href={home()} className="relative block">
+                            <div
+                                aria-hidden
+                                className="pointer-events-none absolute top-1/2 left-1/2 hidden size-[640px] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgb(250_250_250/0.07),transparent)] dark:block"
+                            />
+                            <img
+                                src="/logo-stallys.png"
+                                alt="Stally's Barbearia"
+                                className="relative h-auto w-[190px] object-contain md:w-60 dark:invert"
+                            />
                         </Link>
 
                         <div className="space-y-2 text-center">
-                            <h1 className="text-xl font-medium">{title}</h1>
-                            <p className="text-muted-foreground text-center text-sm">
-                                {description}
-                            </p>
+                            {title && (
+                                <h1 className="text-xl font-medium">{title}</h1>
+                            )}
+                            {description && (
+                                <p className="text-muted-foreground text-center text-sm">
+                                    {description}
+                                </p>
+                            )}
                         </div>
                     </div>
                     {children}
