@@ -1,4 +1,4 @@
-import type { CategoriaServico, Papel, Periodo } from '@/types';
+import type { CategoriaServico, FormaPagamento, Papel, Periodo } from '@/types';
 
 const reais = new Intl.NumberFormat('pt-BR', {
     style: 'currency',
@@ -42,4 +42,27 @@ export const nomesDePapel: Record<Papel, string> = {
 export const nomesDePeriodo: Record<Periodo, string> = {
     semanal: 'Semanal',
     mensal: 'Mensal',
+};
+
+/** Centavos inteiros vindos do servidor (4500) em reais: "R$ 45,00". */
+export function formatarCentavos(centavos: number): string {
+    return reais.format(centavos / 100);
+}
+
+/** "2026-09-16" → "Quarta-feira, 16 de setembro de 2026". */
+export function formatarDataPorExtenso(iso: string): string {
+    const texto = new Date(`${iso}T12:00:00`).toLocaleDateString('pt-BR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    });
+
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+export const nomesDeFormaPagamento: Record<FormaPagamento, string> = {
+    pix: 'Pix',
+    dinheiro: 'Dinheiro',
+    cartao: 'Cartão',
 };

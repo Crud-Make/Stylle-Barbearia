@@ -37,6 +37,11 @@ deptrac:
               - type: classNameRegex
                 value: '#^App\\Actions\\(?!Fortify\\)#'
         # Contratos do Fortify (starter kit): implementam interfaces dele, não são casos de uso.
+        # Leitura pura para telas e relatórios, em App\Queries\<Contexto>\<Nome>Query: devolve Data.
+        - name: Query
+          collectors:
+              - type: classNameRegex
+                value: '#^App\\Queries\\#'
         - name: FortifyAction
           collectors:
               - type: classNameRegex
@@ -101,12 +106,13 @@ deptrac:
     ruleset:
         # Controller fino: valida (Request), autoriza, delega (Action) e responde.
         # Model entra só para route model binding e leitura.
-        Controller: [Request, Action, Data, Model, Enum, Support, Http]
+        Controller: [Request, Query, Action, Data, Model, Enum, Support, Http]
         Request: [Concern, Rule, Data, Model, Enum, Support, Http]
         Middleware: [Data, Model, Enum, Support, Http]
 
         # Domínio não conhece HTTP nem a camada de entrada.
         Action: [Data, Model, Enum, Exception, Support]
+        Query: [Data, Model, Enum, Support]
         FortifyAction: [Concern, Model, Support]
         Data: [Model, Enum, Support]
         Model: [Data, Enum, Support]
@@ -125,6 +131,7 @@ deptrac:
                 Request,
                 Middleware,
                 Action,
+                Query,
                 FortifyAction,
                 Data,
                 Model,

@@ -1,5 +1,20 @@
+export type AtendimentoDoDiaData = {
+    hora: string | null;
+    cliente: string;
+    barbeiro: string;
+    valorCentavos: number;
+    formaPagamento: string | null;
+};
 export type AuthData = {
     user: UserData | null;
+};
+export type CartaoDoBarbeiroData = {
+    id: string;
+    nome: string;
+    atendimentosHoje: number;
+    faturamentoHojeCentavos: number;
+    produtosVendidosHoje: number;
+    progresso: ProgressoDaMetaData | null;
 };
 export type CategoriaServico = 'comum' | 'extra' | 'combo';
 export type ClienteData = {
@@ -37,6 +52,14 @@ export type FaixaComissaoData = {
     percentual: string;
 };
 export type FormaPagamento = 'pix' | 'dinheiro' | 'cartao';
+export type IndicadoresDaBarbeariaData = {
+    atendimentos: number;
+    faturamentoCentavos: number;
+    vendasQuantidade: number;
+    vendasCentavos: number;
+    caixinhaCentavos: number;
+    progresso: ProgressoDaMetaData | null;
+};
 export type LengthAwarePaginator<TKey, TValue> = {
     data: TKey extends string ? Record<TKey, TValue> : TValue[];
     links: {
@@ -77,9 +100,25 @@ export type ProfissionalData = {
     ativo: boolean;
     comissao: RegraComissaoData | null;
 };
+export type ProgressoDaMetaData = {
+    periodo: string;
+    inicio: string;
+    fim: string;
+    meta: number;
+    realizados: number;
+    faltam: number;
+    metaDeHoje: number;
+    diasUteisRestantes: number;
+};
 export type RegraComissaoData = {
     periodo: Periodo;
     faixas: FaixaComissaoData[];
+};
+export type ResumoDoDiaData = {
+    data: string;
+    barbearia: IndicadoresDaBarbeariaData;
+    barbeiros: CartaoDoBarbeiroData[];
+    atendimentos: AtendimentoDoDiaData[];
 };
 export type ServicoData = {
     id: string;

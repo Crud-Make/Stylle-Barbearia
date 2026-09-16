@@ -3,4 +3,5 @@ export type * from './auth';
 export type * from './generated';
 export type * from './navigation';
 export type * from './paginacao';
+export type * from './painel';
 export type * from './ui';

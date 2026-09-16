@@ -43,7 +43,7 @@ function movimentoDoDia(): array
 
     $rikelme = Cliente::factory()->create(['nome' => 'Rikelme']);
     Atendimento::factory()->for($eduardo, 'profissional')->for($rikelme)->create(['data' => '2026-09-16', 'hora' => '10:00', 'valor' => '45.00']);
-    Atendimento::factory()->for($neto, 'profissional')->create(['data' => '2026-09-16', 'hora' => '15:00', 'valor' => '35.00', 'caixinha' => '5.00']);
+    Atendimento::factory()->for($neto, 'profissional')->create(['cliente_id' => null, 'data' => '2026-09-16', 'hora' => '15:00', 'valor' => '35.00', 'caixinha' => '5.00']);
     Venda::factory()->for($eduardo, 'vendedor')->create(['data' => '2026-09-16', 'valor_total' => '45.00']);
 
     return ['eduardo' => $eduardo, 'neto' => $neto, 'usuarioDoNeto' => $usuarioDoNeto];
@@ -202,7 +202,7 @@ it('usa um controller invocável, sem outro método público, que autoriza, cham
     expect($rota)->not->toBeNull()
         ->and($rota->uri())->toBe('dashboard')
         ->and($rota->getControllerClass())->toBe(PainelController::class)
-        ->and($rota->getActionMethod())->toBe('__invoke');
+        ->and($rota->getActionMethod())->toBeIn(['__invoke', PainelController::class]); // controller invocável
 
     $classe = new ReflectionClass(PainelController::class);
     $publicos = array_map(

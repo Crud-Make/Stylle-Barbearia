@@ -1,0 +1,63 @@
+import { Head, usePoll } from '@inertiajs/react';
+import Heading from '@/components/heading';
+import CartaoDoBarbeiro from '@/components/painel/cartao-do-barbeiro';
+import IndicadoresDoDia from '@/components/painel/indicadores-do-dia';
+import ListaDoDia from '@/components/painel/lista-do-dia';
+import MetaDaBarbearia from '@/components/painel/meta-da-barbearia';
+import SeletorDeData from '@/components/painel/seletor-de-data';
+import { formatarDataPorExtenso } from '@/lib/formato';
+import { dashboard } from '@/routes';
+import type { ResumoNaTela } from '@/types';
+
+/** Painel do dia: cortes, dinheiro, meta da barbearia, cartão de cada barbeiro e a lista do dia. */
+export default function Painel({
+    data,
+    resumo,
+}: {
+    data: string;
+    resumo: ResumoNaTela;
+}) {
+    usePoll(60_000, { only: ['resumo'] });
+
+    return (
+        <>
+            <Head title="Painel" />
+
+            <div className="flex flex-col gap-6 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-4 [&>header]:mb-0">
+                    <Heading
+                        title="Painel"
+                        description={formatarDataPorExtenso(data)}
+                    />
+                    <SeletorDeData data={data} />
+                </div>
+
+                <IndicadoresDoDia barbearia={resumo.barbearia} />
+
+                <MetaDaBarbearia
+                    progresso={resumo.barbearia.progresso}
+                    data={data}
+                />
+
+                {resumo.barbeiros.length > 0 && (
+                    <div className="grid gap-4 md:grid-cols-2">
+                        {resumo.barbeiros.map((cartao) => (
+                            <CartaoDoBarbeiro key={cartao.id} cartao={cartao} />
+                        ))}
+                    </div>
+                )}
+
+                <ListaDoDia
+                    atendimentos={resumo.atendimentos}
+                    mostrarValor={resumo.atendimentos.some(
+                        (a) => a.valorCentavos !== undefined,
+                    )}
+                />
+            </div>
+        </>
+    );
+}
+
+Painel.layout = {
+    breadcrumbs: [{ title: 'Painel', href: dashboard() }],
+};
