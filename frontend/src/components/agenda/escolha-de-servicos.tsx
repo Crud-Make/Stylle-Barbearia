@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import InputError from '@/components/input-error';
-import { formatarDuracao } from '@/lib/agenda';
+import { formatarDuracao } from '@/lib/busca';
 import { formatarCentavos } from '@/lib/formato';
 import { cn } from '@/lib/utils';
 import type { ServicoParaMarcarData } from '@/types';
 
-/** Serviços do horário como botões marcáveis; a soma das durações diz quanto tempo ocupa. */
+/** Serviços como etiquetas marcáveis: os comuns à vista, os extras ao pedir. */
 export default function EscolhaDeServicos({
     servicos,
     erro,
@@ -14,13 +14,18 @@ export default function EscolhaDeServicos({
     erro?: string;
 }) {
     const [escolhidos, setEscolhidos] = useState<string[]>([]);
+    const [verExtras, setVerExtras] = useState(false);
     const selecionados = servicos.filter((s) => escolhidos.includes(s.id));
-    const duracao = selecionados.reduce((t, s) => t + s.duracaoMin, 0);
-    const preco = selecionados.reduce((t, s) => t + s.precoCentavos, 0);
+    const extras = servicos.filter((s) => s.categoria !== 'comum');
+    const visiveis = verExtras
+        ? servicos
+        : servicos.filter(
+              (s) => s.categoria === 'comum' || escolhidos.includes(s.id),
+          );
 
-    function alternar(id: string, marcado: boolean) {
+    function alternar(id: string) {
         setEscolhidos((atual) =>
-            marcado ? [...atual, id] : atual.filter((e) => e !== id),
+            atual.includes(id) ? atual.filter((e) => e !== id) : [...atual, id],
         );
     }
 
@@ -28,42 +33,40 @@ export default function EscolhaDeServicos({
         <fieldset className="grid gap-2">
             <legend className="mb-2 flex w-full items-baseline justify-between text-sm font-medium">
                 Serviços
-                {selecionados.length > 0 && (
-                    <span className="text-muted-foreground text-xs font-normal tabular-nums">
-                        {formatarDuracao(duracao)} · {formatarCentavos(preco)}
-                    </span>
-                )}
+                <span className="text-muted-foreground text-xs font-normal tabular-nums">
+                    {selecionados.length > 0 &&
+                        `${formatarDuracao(selecionados.reduce((t, s) => t + s.duracaoMin, 0))} · ${formatarCentavos(selecionados.reduce((t, s) => t + s.precoCentavos, 0))}`}
+                </span>
             </legend>
-            <div className="grid max-h-48 grid-cols-2 gap-1.5 overflow-y-auto pr-1">
-                {servicos.map((servico) => {
-                    const marcado = escolhidos.includes(servico.id);
-
-                    return (
-                        <label
-                            key={servico.id}
-                            className={cn(
-                                'hover:bg-accent flex cursor-pointer items-center justify-between gap-2 rounded-md border px-2.5 py-2 text-sm transition-colors has-focus-visible:ring-2',
-                                marcado && 'border-primary bg-primary/10',
-                            )}
-                        >
-                            <input
-                                type="checkbox"
-                                name="servicos[]"
-                                value={servico.id}
-                                checked={marcado}
-                                onChange={(e) =>
-                                    alternar(servico.id, e.target.checked)
-                                }
-                                className="sr-only"
-                            />
-                            <span className="truncate">{servico.nome}</span>
-                            <span className="text-muted-foreground shrink-0 text-xs">
-                                {formatarDuracao(servico.duracaoMin)}
-                            </span>
-                        </label>
-                    );
-                })}
+            <div className="flex flex-wrap gap-1.5">
+                {visiveis.map((servico) => (
+                    <button
+                        key={servico.id}
+                        type="button"
+                        aria-pressed={escolhidos.includes(servico.id)}
+                        onClick={() => alternar(servico.id)}
+                        className={cn(
+                            'hover:bg-accent rounded-full border px-3 py-1 text-sm transition-colors',
+                            escolhidos.includes(servico.id) &&
+                                'border-primary bg-primary text-primary-foreground hover:bg-primary/90',
+                        )}
+                    >
+                        {servico.nome}
+                    </button>
+                ))}
+                {!verExtras && extras.length > 0 && (
+                    <button
+                        type="button"
+                        onClick={() => setVerExtras(true)}
+                        className="text-muted-foreground hover:text-foreground px-2 py-1 text-sm underline-offset-4 hover:underline"
+                    >
+                        + {extras.length} extras
+                    </button>
+                )}
             </div>
+            {escolhidos.map((id) => (
+                <input key={id} type="hidden" name="servicos[]" value={id} />
+            ))}
             <InputError message={erro} />
         </fieldset>
     );

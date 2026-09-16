@@ -4,7 +4,7 @@ import ClientesAchados from '@/components/agenda/clientes-achados';
 import InputError from '@/components/input-error';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { filtrarClientes } from '@/lib/agenda';
+import { filtrarClientes } from '@/lib/busca';
 import type { ClienteParaMarcarData } from '@/types';
 
 /** Busca de cliente cadastrado por nome ou telefone. Vazio = cliente sem cadastro. */

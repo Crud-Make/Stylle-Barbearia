@@ -1,89 +1,78 @@
-import ColunaDoBarbeiro from '@/components/agenda/coluna-do-barbeiro';
-import {
-    agoraEmMinutos,
-    ALTURA_DA_FAIXA,
-    faixaDoDia,
-    faixas,
-    hojeIso,
-    paraHora,
-} from '@/lib/agenda';
-import type {
-    AgendaDoDiaData,
-    BarbeiroNaAgendaData,
-    HorarioMarcadoData,
-} from '@/types';
+import ColunaDaAgenda from '@/components/agenda/coluna-da-agenda';
+import { faixaDoDia, faixas, paraHora } from '@/lib/agenda';
+import type { AgendaDoDiaData, BarbeiroNaAgendaData } from '@/types';
 
-/** Grade do dia: uma coluna por barbeiro, faixas de 30 min e a hora de cada linha à esquerda. */
+/** Grade do dia: horários nas linhas, um barbeiro por coluna; cabeçalho e horas ficam fixos ao rolar. */
 export default function GradeDaAgenda({
     agenda,
     podeMarcar,
-    aoEscolherVaga,
-    aoAbrirHorario,
+    aoMarcar,
 }: {
     agenda: AgendaDoDiaData;
     podeMarcar: boolean;
-    aoEscolherVaga: (barbeiro: BarbeiroNaAgendaData, hora: string) => void;
-    aoAbrirHorario: (horario: HorarioMarcadoData) => void;
+    aoMarcar: (barbeiro: BarbeiroNaAgendaData, hora: string) => void;
 }) {
     const faixa = faixaDoDia(agenda.barbeiros);
 
     if (faixa === null) {
         return (
-            <div className="bg-card text-muted-foreground rounded-xl border p-10 text-center text-sm shadow-sm">
-                Ninguém atende neste dia. Escolha outro dia para marcar.
+            <div className="bg-card text-muted-foreground rounded-xl border p-10 text-center text-sm">
+                Ninguém atende neste dia.
             </div>
         );
     }
 
     const linhas = faixas(faixa.inicio, faixa.fim);
-    const agora = agenda.data === hojeIso() ? agoraEmMinutos() : null;
 
     return (
-        <div className="bg-card overflow-x-auto rounded-xl border shadow-sm">
+        <div className="bg-card max-h-[calc(100svh-13rem)] min-h-80 overflow-auto rounded-xl border">
             <div
-                className="grid min-w-max"
+                className="grid min-w-max text-sm"
                 style={{
-                    gridTemplateColumns: `3.75rem repeat(${agenda.barbeiros.length}, minmax(11rem, 1fr))`,
+                    gridTemplateColumns: `3.5rem repeat(${agenda.barbeiros.length}, minmax(9.5rem, 1fr))`,
+                    gridTemplateRows: `auto repeat(${linhas.length}, 2.5rem)`,
                 }}
             >
-                <div className="bg-card sticky left-0 z-30 border-b" />
-                {agenda.barbeiros.map((barbeiro) => (
+                <div
+                    className="bg-card sticky top-0 left-0 z-30 border-b"
+                    style={{ gridRow: 1, gridColumn: 1 }}
+                />
+                {agenda.barbeiros.map((barbeiro, i) => (
                     <div
                         key={barbeiro.id}
-                        className="border-b border-l px-3 py-2.5"
+                        style={{ gridRow: 1, gridColumn: i + 2 }}
+                        className="bg-card sticky top-0 z-20 flex items-baseline justify-between gap-2 border-b border-l px-3 py-2"
                     >
-                        <p className="font-semibold">{barbeiro.nome}</p>
-                        <p className="text-muted-foreground text-xs tabular-nums">
+                        <span className="font-semibold">{barbeiro.nome}</span>
+                        <span className="text-muted-foreground text-xs tabular-nums">
                             {barbeiro.inicio
-                                ? `${barbeiro.inicio} às ${barbeiro.fim} · ${agenda.horarios.filter((h) => h.profissionalId === barbeiro.id && h.status !== 'faltou').length} marcados`
+                                ? `${barbeiro.inicio}–${barbeiro.fim}`
                                 : 'Folga'}
-                        </p>
+                        </span>
                     </div>
                 ))}
 
-                <div className="bg-card sticky left-0 z-20">
-                    {linhas.map((minuto) => (
-                        <div
-                            key={minuto}
-                            style={{ height: ALTURA_DA_FAIXA }}
-                            className="text-muted-foreground -translate-y-2 pr-2 text-right text-xs tabular-nums"
-                        >
-                            {minuto % 60 === 0 ? paraHora(minuto) : ''}
-                        </div>
-                    ))}
-                </div>
-                {agenda.barbeiros.map((barbeiro) => (
-                    <ColunaDoBarbeiro
+                {linhas.map((minuto, i) => (
+                    <div
+                        key={minuto}
+                        style={{ gridRow: i + 2, gridColumn: 1 }}
+                        className="bg-card text-muted-foreground sticky left-0 z-10 border-b pt-1 pr-2 text-right text-xs tabular-nums"
+                    >
+                        {paraHora(minuto)}
+                    </div>
+                ))}
+
+                {agenda.barbeiros.map((barbeiro, i) => (
+                    <ColunaDaAgenda
                         key={barbeiro.id}
                         barbeiro={barbeiro}
+                        coluna={i + 2}
                         linhas={linhas}
                         horarios={agenda.horarios.filter(
                             (h) => h.profissionalId === barbeiro.id,
                         )}
-                        agora={agora}
                         podeMarcar={podeMarcar}
-                        aoEscolherVaga={aoEscolherVaga}
-                        aoAbrirHorario={aoAbrirHorario}
+                        aoMarcar={aoMarcar}
                     />
                 ))}
             </div>

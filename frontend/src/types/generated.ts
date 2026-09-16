@@ -178,6 +178,7 @@ export type ServicoData = {
 export type ServicoParaMarcarData = {
     id: string;
     nome: string;
+    categoria: CategoriaServico;
     duracaoMin: number;
     precoCentavos: number;
 };

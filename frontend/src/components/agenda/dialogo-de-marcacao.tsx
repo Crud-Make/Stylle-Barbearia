@@ -8,25 +8,19 @@ import {
 } from '@/components/ui/dialog';
 import { useClientesAoAbrir } from '@/hooks/use-clientes-ao-abrir';
 import { formatarDataPorExtenso } from '@/lib/formato';
-import type {
-    BarbeiroNaAgendaData,
-    ClienteParaMarcarData,
-    ServicoParaMarcarData,
-} from '@/types';
+import type { AgendaDoDiaData, ClienteParaMarcarData } from '@/types';
 
-export type Vaga = { barbeiro: BarbeiroNaAgendaData; hora: string };
+/** Onde o formulário abre: numa vaga clicada da grade ou pelo botão "Marcar horário". */
+export type Vaga = { barbeiroId: string; hora?: string };
 
-/** Diálogo aberto ao clicar numa vaga livre da grade. */
 export default function DialogoDeMarcacao({
     vaga,
-    data,
-    servicos,
+    agenda,
     clientes,
     aoFechar,
 }: {
     vaga: Vaga | null;
-    data: string;
-    servicos: ServicoParaMarcarData[];
+    agenda: AgendaDoDiaData;
     clientes: ClienteParaMarcarData[] | undefined;
     aoFechar: () => void;
 }) {
@@ -37,20 +31,19 @@ export default function DialogoDeMarcacao({
             open={vaga !== null}
             onOpenChange={(aberto) => !aberto && aoFechar()}
         >
-            <DialogContent className="sm:max-w-lg">
+            <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle>Marcar com {vaga?.barbeiro.nome}</DialogTitle>
+                    <DialogTitle>Marcar horário</DialogTitle>
                     <DialogDescription>
-                        {formatarDataPorExtenso(data)}
+                        {formatarDataPorExtenso(agenda.data)}
                     </DialogDescription>
                 </DialogHeader>
                 {vaga && (
                     <FormularioDeMarcacao
-                        key={`${vaga.barbeiro.id}-${vaga.hora}`}
-                        data={data}
-                        barbeiro={vaga.barbeiro}
-                        hora={vaga.hora}
-                        servicos={servicos}
+                        key={`${vaga.barbeiroId}-${vaga.hora ?? ''}`}
+                        agenda={agenda}
+                        barbeiroInicial={vaga.barbeiroId}
+                        horaInicial={vaga.hora}
                         clientes={clientes}
                         aoMarcar={aoFechar}
                     />

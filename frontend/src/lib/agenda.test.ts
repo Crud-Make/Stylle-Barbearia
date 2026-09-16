@@ -1,62 +1,93 @@
 import { describe, expect, it } from 'vite-plus/test';
 import {
     faixaDoDia,
-    faixaLivreNaJornada,
     faixas,
-    filtrarClientes,
-    formatarDuracao,
+    horariosVisiveis,
+    lugarNaGrade,
     paraHora,
     paraMinutos,
-    posicaoNaGrade,
+    situacaoDaFaixa,
+    vagasLivres,
 } from '@/lib/agenda';
-import type { BarbeiroNaAgendaData } from '@/types';
+import { filtrarClientes, formatarDuracao } from '@/lib/busca';
+import type { BarbeiroNaAgendaData, HorarioMarcadoData } from '@/types';
 
-const eduardo: BarbeiroNaAgendaData = {
+const neto: BarbeiroNaAgendaData = {
     id: '1',
-    nome: 'Eduardo',
+    nome: 'Neto',
     inicio: '09:00',
-    fim: '19:00',
-    almocoInicio: '12:00',
-    almocoFim: '13:00',
+    fim: '12:00',
+    almocoInicio: '10:00',
+    almocoFim: '10:30',
 };
-const neto = { ...eduardo, id: '2', inicio: '08:00', fim: '17:00' };
-const folga = { ...eduardo, id: '3', inicio: null, fim: null };
+const folga = { ...neto, id: '2', inicio: null, fim: null };
+
+function horario(
+    inicio: string,
+    fim: string,
+    status: HorarioMarcadoData['status'] = 'agendado',
+): HorarioMarcadoData {
+    return {
+        id: inicio + status,
+        profissionalId: '1',
+        inicio,
+        fim,
+        status,
+        cliente: 'Rikelme',
+        telefone: null,
+        servicos: 'Cabelo',
+        observacao: null,
+    };
+}
 
 describe('agenda', () => {
-    it('converts between hours and minutes', () => {
+    it('converts hours and spans the working day', () => {
         expect(paraMinutos('09:30')).toBe(570);
         expect(paraHora(570)).toBe('09:30');
-    });
-
-    it('spans the day from the earliest start to the latest end', () => {
-        expect(faixaDoDia([eduardo, neto, folga])).toEqual({
-            inicio: 480,
-            fim: 1140,
-        });
+        expect(faixaDoDia([neto, folga])).toEqual({ inicio: 540, fim: 720 });
         expect(faixaDoDia([folga])).toBeNull();
         expect(faixas(540, 630)).toEqual([540, 570, 600]);
     });
 
-    it('offers only slots inside the shift and outside lunch', () => {
-        expect(faixaLivreNaJornada(eduardo, 540)).toBe(true);
-        expect(faixaLivreNaJornada(eduardo, 510)).toBe(false);
-        expect(faixaLivreNaJornada(eduardo, 720)).toBe(false);
-        expect(faixaLivreNaJornada(eduardo, 1110)).toBe(true);
-        expect(faixaLivreNaJornada(eduardo, 1140)).toBe(false);
-        expect(faixaLivreNaJornada(folga, 600)).toBe(false);
+    it('tells shift, lunch and free slots apart', () => {
+        expect(situacaoDaFaixa(neto, 510)).toBe('fora');
+        expect(situacaoDaFaixa(neto, 540)).toBe('livre');
+        expect(situacaoDaFaixa(neto, 600)).toBe('almoco');
+        expect(situacaoDaFaixa(neto, 720)).toBe('fora');
+        expect(situacaoDaFaixa(folga, 600)).toBe('fora');
     });
 
-    it('positions an appointment and formats durations', () => {
-        expect(posicaoNaGrade(540, '10:00', '11:30')).toEqual({
-            top: 88,
-            height: 132,
+    it('lists free slots skipping booked ones but not cancelled or missed', () => {
+        const marcados = [
+            horario('09:00', '09:45'),
+            horario('11:00', '11:30', 'faltou'),
+        ];
+
+        expect(vagasLivres(neto, marcados).map(paraHora)).toEqual([
+            '10:30',
+            '11:00',
+            '11:30',
+        ]);
+        expect(vagasLivres(folga, marcados)).toEqual([]);
+    });
+
+    it('places appointments on grid rows and hides a no-show under a new booking', () => {
+        expect(lugarNaGrade(540, horario('09:00', '09:45'))).toEqual({
+            linha: 0,
+            faixas: 2,
         });
-        expect(formatarDuracao(45)).toBe('45 min');
-        expect(formatarDuracao(90)).toBe('1h30');
-        expect(formatarDuracao(120)).toBe('2h');
+        expect(lugarNaGrade(540, horario('10:15', '10:30'))).toEqual({
+            linha: 2,
+            faixas: 1,
+        });
+
+        const falta = horario('11:00', '11:30', 'faltou');
+        const novo = horario('11:00', '11:30');
+        expect(horariosVisiveis([falta, novo])).toEqual([novo]);
+        expect(horariosVisiveis([falta])).toEqual([falta]);
     });
 
-    it('finds clients by name without accents or by phone digits', () => {
+    it('finds clients by name without accents or phone digits and formats durations', () => {
         const clientes = [
             { nome: 'João Pedro', telefone: '+5561999998888' },
             { nome: 'Rikelme', telefone: null },
@@ -65,5 +96,8 @@ describe('agenda', () => {
         expect(filtrarClientes(clientes, 'joao')).toEqual([clientes[0]]);
         expect(filtrarClientes(clientes, '99999')).toEqual([clientes[0]]);
         expect(filtrarClientes(clientes, '  ')).toEqual([]);
+        expect(formatarDuracao(45)).toBe('45 min');
+        expect(formatarDuracao(90)).toBe('1h30');
+        expect(formatarDuracao(120)).toBe('2h');
     });
 });

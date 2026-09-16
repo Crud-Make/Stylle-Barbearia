@@ -1,20 +1,17 @@
 import { Head, usePoll } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import AgendaController from '@/actions/App/Http/Controllers/Agenda/AgendaController';
 import DialogoDeMarcacao from '@/components/agenda/dialogo-de-marcacao';
 import type { Vaga } from '@/components/agenda/dialogo-de-marcacao';
-import DialogoDoHorario from '@/components/agenda/dialogo-do-horario';
 import GradeDaAgenda from '@/components/agenda/grade-da-agenda';
 import NavegacaoDoDia from '@/components/agenda/navegacao-do-dia';
 import Heading from '@/components/heading';
+import { Button } from '@/components/ui/button';
 import { formatarDataPorExtenso } from '@/lib/formato';
-import type {
-    AgendaDoDiaData,
-    ClienteParaMarcarData,
-    HorarioMarcadoData,
-} from '@/types';
+import type { AgendaDoDiaData, ClienteParaMarcarData } from '@/types';
 
-/** Agenda do dia por barbeiro: clique numa vaga para marcar, num horário para ver ou dar falta. */
+/** Agenda do dia por barbeiro: marcar numa vaga ou pelo botão; falta e desmarcar no "⋯" do horário. */
 export default function Agenda({
     agenda,
     podeMarcar,
@@ -25,10 +22,10 @@ export default function Agenda({
     clientes?: ClienteParaMarcarData[];
 }) {
     const [vaga, setVaga] = useState<Vaga | null>(null);
-    const [aberto, setAberto] = useState<HorarioMarcadoData | null>(null);
     const marcados = agenda.horarios.filter(
         (h) => h.status !== 'faltou',
     ).length;
+    const primeiroQueAtende = agenda.barbeiros.find((b) => b.inicio !== null);
 
     usePoll(60_000, { only: ['agenda'] });
 
@@ -36,48 +33,43 @@ export default function Agenda({
         <>
             <Head title="Agenda" />
 
-            <div className="flex flex-col gap-6 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-4 [&>header]:mb-0">
+            <div className="flex flex-col gap-4 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 [&>header]:mb-0">
                     <Heading
                         title="Agenda"
-                        description={`${formatarDataPorExtenso(agenda.data)} · ${marcados} ${marcados === 1 ? 'horário marcado' : 'horários marcados'}`}
+                        description={`${formatarDataPorExtenso(agenda.data)} · ${marcados} ${marcados === 1 ? 'cliente' : 'clientes'}`}
                     />
-                    <NavegacaoDoDia data={agenda.data} />
+                    <div className="flex items-center gap-2">
+                        <NavegacaoDoDia data={agenda.data} />
+                        {podeMarcar && primeiroQueAtende && (
+                            <Button
+                                onClick={() =>
+                                    setVaga({
+                                        barbeiroId: primeiroQueAtende.id,
+                                    })
+                                }
+                            >
+                                <Plus />
+                                Marcar horário
+                            </Button>
+                        )}
+                    </div>
                 </div>
-
-                {podeMarcar && (
-                    <p className="text-muted-foreground -mt-3 text-sm">
-                        Clique numa vaga livre para marcar. Áreas listradas
-                        estão fora da jornada.
-                    </p>
-                )}
 
                 <GradeDaAgenda
                     agenda={agenda}
                     podeMarcar={podeMarcar}
-                    aoEscolherVaga={(barbeiro, hora) =>
-                        setVaga({ barbeiro, hora })
+                    aoMarcar={(barbeiro, hora) =>
+                        setVaga({ barbeiroId: barbeiro.id, hora })
                     }
-                    aoAbrirHorario={setAberto}
                 />
             </div>
 
             <DialogoDeMarcacao
                 vaga={vaga}
-                data={agenda.data}
-                servicos={agenda.servicos}
+                agenda={agenda}
                 clientes={clientes}
                 aoFechar={() => setVaga(null)}
-            />
-            <DialogoDoHorario
-                horario={aberto}
-                barbeiro={
-                    agenda.barbeiros.find(
-                        (b) => b.id === aberto?.profissionalId,
-                    )?.nome ?? ''
-                }
-                podeMarcar={podeMarcar}
-                aoFechar={() => setAberto(null)}
             />
         </>
     );

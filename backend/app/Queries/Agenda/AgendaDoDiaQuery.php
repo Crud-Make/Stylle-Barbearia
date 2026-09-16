@@ -103,6 +103,7 @@ final class AgendaDoDiaQuery
             ->map(fn (Servico $servico): ServicoParaMarcarData => new ServicoParaMarcarData(
                 id: $servico->id,
                 nome: $servico->nome,
+                categoria: $servico->categoria,
                 duracaoMin: $servico->duracao_min,
                 precoCentavos: Dinheiro::centavos($servico->preco),
             ))
