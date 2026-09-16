@@ -24,12 +24,12 @@ export default function Painel({
 
     return (
         <>
-            <Head title="Painel" />
+            <Head title="📊 Painel" />
 
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-4 [&>header]:mb-0">
                     <Heading
-                        title="Painel"
+                        title="📊 Painel"
                         description={formatarDataPorExtenso(data)}
                     />
                     <SeletorDeData data={data} />

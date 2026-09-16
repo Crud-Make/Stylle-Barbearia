@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Exceptions\HorarioIndisponivel;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
@@ -29,4 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Regra de agenda recusada na Action volta ao formulário como erro do campo "hora".
+        $exceptions->render(fn (HorarioIndisponivel $erro) => back()->withErrors(['hora' => $erro->getMessage()])->withInput());
     })->create();

@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Data\Agenda;
+
+use App\Enums\StatusAgendamento;
+use Spatie\LaravelData\Data;
+
+/**
+ * Um horário na grade: barbeiro, começo e fim em "HH:MM" no fuso da barbearia, cliente e serviços.
+ */
+final class HorarioMarcadoData extends Data
+{
+    public function __construct(
+        public string $id,
+        public string $profissionalId,
+        public string $inicio,
+        public string $fim,
+        public StatusAgendamento $status,
+        public ?string $cliente,
+        public ?string $telefone,
+        public string $servicos,
+        public ?string $observacao,
+    ) {}
+}

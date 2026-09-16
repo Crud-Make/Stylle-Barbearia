@@ -1,4 +1,5 @@
 import {
+    CalendarDays,
     CupSoda,
     LayoutGrid,
     Scissors,
@@ -6,6 +7,7 @@ import {
     Users,
     Wallet,
 } from 'lucide-react';
+import AgendaController from '@/actions/App/Http/Controllers/Agenda/AgendaController';
 import CaixaController from '@/actions/App/Http/Controllers/Caixa/CaixaController';
 import ClienteController from '@/actions/App/Http/Controllers/Cadastros/ClienteController';
 import ProfissionalController from '@/actions/App/Http/Controllers/Cadastros/ProfissionalController';
@@ -20,6 +22,11 @@ export const mainNavItems: NavItem[] = [
         title: 'Painel',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: 'Agenda',
+        href: AgendaController.index(),
+        icon: CalendarDays,
     },
     {
         title: 'Caixa',

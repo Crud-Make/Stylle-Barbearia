@@ -27,7 +27,7 @@ export default function Profissionais({
 
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-6">
                 <CabecalhoDaLista
-                    titulo="Equipe"
+                    titulo="💈 Equipe"
                     descricao="Dono, atendentes e barbeiros, com a regra de comissão de cada um."
                     novo={
                         podeGerenciar

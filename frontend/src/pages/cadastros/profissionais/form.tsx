@@ -3,15 +3,18 @@ import ProfissionalController from '@/actions/App/Http/Controllers/Cadastros/Pro
 import BotoesDoFormulario from '@/components/cadastros/botoes-do-formulario';
 import CamposDoProfissional from '@/components/cadastros/campos-do-profissional';
 import ComissaoDoProfissional from '@/components/cadastros/comissao-do-profissional';
+import JornadaDoProfissional from '@/components/cadastros/jornada-do-profissional';
 import PaginaDeFormulario from '@/components/cadastros/pagina-de-formulario';
 import { useSchemaValidation } from '@/hooks/use-schema-validation';
 import { profissionalSchema } from '@/schemas/cadastros/profissional';
-import type { ProfissionalData } from '@/types';
+import type { DiaDeJornadaData, ProfissionalData } from '@/types';
 
 export default function FormularioDeProfissional({
     profissional,
+    jornada,
 }: {
     profissional: ProfissionalData | null;
+    jornada: DiaDeJornadaData[] | null;
 }) {
     const validacao = useSchemaValidation(profissionalSchema);
 
@@ -52,6 +55,13 @@ export default function FormularioDeProfissional({
                     );
                 }}
             </Form>
+
+            {profissional !== null && jornada !== null && (
+                <JornadaDoProfissional
+                    profissionalId={profissional.id}
+                    salva={jornada}
+                />
+            )}
         </PaginaDeFormulario>
     );
 }

@@ -29,7 +29,7 @@ export default function CabecalhoDeClientes({
         <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-col gap-0.5">
                 <h2 className="text-xl font-semibold tracking-tight">
-                    Clientes
+                    👥 Clientes
                 </h2>
                 <p className="text-muted-foreground text-sm tabular-nums">
                     {resumo(total, busca)}

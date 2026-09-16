@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Agenda;
+
+use App\Data\Agenda\MarcarHorarioData;
+use App\Models\Agendamento;
+use App\Support\Hoje;
+use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+/**
+ * Marcação de horário (rota agenda.marcar). Se o horário cabe na agenda, quem decide é a Action.
+ */
+class MarcarHorarioRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->can('marcar', Agendamento::class) === true;
+    }
+
+    /**
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'chave_idempotencia' => ['required', 'uuid'],
+            'profissional_id' => ['required', 'uuid', Rule::exists('profissionais', 'id')->where('ativo', true)->where('faz_atendimento', true)],
+            'cliente_id' => ['nullable', 'uuid', Rule::exists('clientes', 'id')],
+            'data' => ['required', 'date_format:Y-m-d'],
+            'hora' => ['required', 'date_format:H:i'],
+            'servicos' => ['required', 'array', 'min:1', 'max:10'],
+            'servicos.*' => ['uuid', 'distinct', Rule::exists('servicos', 'id')->where('ativo', true)],
+            'observacao' => ['nullable', 'string', 'max:500'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'servicos.required' => 'Escolha ao menos um serviço.',
+        ];
+    }
+
+    public function toData(): MarcarHorarioData
+    {
+        /** @var list<string> $servicos */
+        $servicos = array_values($this->array('servicos'));
+        $observacao = $this->string('observacao')->trim()->value();
+
+        return new MarcarHorarioData(
+            chaveIdempotencia: $this->string('chave_idempotencia')->value(),
+            profissionalId: $this->string('profissional_id')->value(),
+            clienteId: $this->filled('cliente_id') ? $this->string('cliente_id')->value() : null,
+            inicio: CarbonImmutable::createFromFormat('Y-m-d H:i', $this->string('data').' '.$this->string('hora'), Hoje::FUSO) ?? abort(422),
+            servicoIds: $servicos,
+            observacao: $observacao === '' ? null : $observacao,
+        );
+    }
+}

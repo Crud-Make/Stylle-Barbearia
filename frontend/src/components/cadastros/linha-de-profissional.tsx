@@ -3,6 +3,7 @@ import LinkDeEditar from '@/components/cadastros/link-de-editar';
 import Situacao from '@/components/cadastros/situacao';
 import { Celula, Linha } from '@/components/cadastros/tabela';
 import { periodoDaComissao, resumoDaComissao } from '@/lib/comissao';
+import { emojiDoPapel } from '@/lib/emojis';
 import { nomesDePapel } from '@/lib/formato';
 import type { ProfissionalData } from '@/types';
 
@@ -20,6 +21,7 @@ export default function LinhaDeProfissional({
         <Linha inativa={!profissional.ativo}>
             <Celula className="font-medium">{profissional.nome}</Celula>
             <Celula className="whitespace-nowrap">
+                {emojiDoPapel[profissional.papel]}{' '}
                 {nomesDePapel[profissional.papel]}
                 {profissional.nivel !== null &&
                     ` · nível ${profissional.nivel}`}

@@ -1,4 +1,5 @@
 import CartaoDeIndicador from '@/components/painel/cartao-de-indicador';
+import { corDeEntrada, corDeSaida, corDoSaldo } from '@/lib/cores';
 import { formatarCentavos } from '@/lib/formato';
 import type { CaixaDoDiaData } from '@/types';
 
@@ -10,16 +11,21 @@ export default function ResumoDoDia({ caixa }: { caixa: CaixaDoDiaData }) {
     const saidas = caixa.saidas.length;
     const pagos = caixa.atendimentos - caixa.atendimentosDePlano;
     const lucro = caixa.lucroCentavos;
+    const saldo = caixa.saldoDoDiaCentavos;
 
     return (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <CartaoDeIndicador
-                rotulo="Faturamento"
-                valor={formatarCentavos(caixa.faturamentoCentavos)}
+                rotulo="💵 Faturamento"
+                valor={
+                    <span className={corDeEntrada}>
+                        {formatarCentavos(caixa.faturamentoCentavos)}
+                    </span>
+                }
                 detalhe="Serviços e vendas, sem caixinha"
             />
             <CartaoDeIndicador
-                rotulo="Ticket médio"
+                rotulo="🎟️ Ticket médio"
                 valor={
                     caixa.ticketMedioCentavos === null
                         ? '—'
@@ -28,25 +34,36 @@ export default function ResumoDoDia({ caixa }: { caixa: CaixaDoDiaData }) {
                 detalhe={`${pagos} ${pagos === 1 ? 'atendimento pago' : 'atendimentos pagos'}`}
             />
             <CartaoDeIndicador
-                rotulo="Saídas"
-                valor={formatarCentavos(caixa.totalSaidasCentavos)}
+                rotulo="💸 Saídas"
+                valor={
+                    <span
+                        className={
+                            caixa.totalSaidasCentavos > 0
+                                ? corDeSaida
+                                : undefined
+                        }
+                    >
+                        {caixa.totalSaidasCentavos > 0 && '− '}
+                        {formatarCentavos(caixa.totalSaidasCentavos)}
+                    </span>
+                }
                 detalhe={`${saidas} ${saidas === 1 ? 'saída registrada' : 'saídas registradas'}`}
             />
             {lucro === null ? (
                 <CartaoDeIndicador
-                    rotulo="Saldo do dia"
-                    valor={formatarCentavos(caixa.saldoDoDiaCentavos)}
+                    rotulo={saldo < 0 ? '📉 Saldo do dia' : '📈 Saldo do dia'}
+                    valor={
+                        <span className={corDoSaldo(saldo)}>
+                            {formatarCentavos(saldo)}
+                        </span>
+                    }
                     detalhe="Entradas menos saídas"
                 />
             ) : (
                 <CartaoDeIndicador
-                    rotulo="Lucro"
+                    rotulo={lucro < 0 ? '📉 Lucro' : '🤑 Lucro'}
                     valor={
-                        <span
-                            className={
-                                lucro < 0 ? 'text-destructive' : undefined
-                            }
-                        >
+                        <span className={corDoSaldo(lucro)}>
                             {formatarCentavos(lucro)}
                         </span>
                     }

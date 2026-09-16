@@ -18,7 +18,7 @@ export default function MetaDaBarbearia({
             <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div className="flex flex-col gap-1">
                     <h3 className="font-semibold">
-                        Meta da barbearia · {nomeDoMes}
+                        🎯 Meta da barbearia · {nomeDoMes}
                     </h3>
                     {progresso !== null && (
                         <span className="text-muted-foreground text-sm">

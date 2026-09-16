@@ -1,13 +1,16 @@
 import { Badge } from '@/components/ui/badge';
+import { corDeEntrada } from '@/lib/cores';
+import { emojiDaForma } from '@/lib/emojis';
 import { formatarCentavos, nomesDeFormaPagamento } from '@/lib/formato';
 import type { AtendimentoDoCaixaData, FormaPagamento } from '@/types';
 
 /** Nome da forma de pagamento; atendimento sem forma é corte de plano. */
 export function FormaDoAtendimento({ forma }: { forma: string | null }) {
     return forma === null ? (
-        <Badge variant="outline">Plano</Badge>
+        <Badge variant="outline">🎟️ Plano</Badge>
     ) : (
         <Badge variant="secondary">
+            {emojiDaForma[forma as FormaPagamento]}{' '}
             {nomesDeFormaPagamento[forma as FormaPagamento] ?? forma}
         </Badge>
     );
@@ -28,7 +31,7 @@ export default function CartaoDeAtendimento({
                     </span>{' '}
                     · {atendimento.barbeiro}
                 </span>
-                <span className="font-semibold tabular-nums">
+                <span className={`font-semibold tabular-nums ${corDeEntrada}`}>
                     {formatarCentavos(atendimento.valorCentavos)}
                 </span>
             </div>

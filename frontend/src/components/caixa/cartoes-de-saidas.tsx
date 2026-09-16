@@ -1,4 +1,6 @@
 import { Badge } from '@/components/ui/badge';
+import { corDeSaida } from '@/lib/cores';
+import { emojiDaDespesa, emojiDaForma } from '@/lib/emojis';
 import {
     formatarCentavos,
     nomesDeCategoriaDespesa,
@@ -15,7 +17,7 @@ export default function CartoesDeSaidas({
     if (saidas.length === 0) {
         return (
             <div className="bg-card text-muted-foreground rounded-xl border p-6 text-center text-sm shadow-sm">
-                Nenhuma saída hoje.
+                Nenhuma saída hoje. 🙌
             </div>
         );
     }
@@ -32,18 +34,22 @@ export default function CartoesDeSaidas({
                             {saida.descricao}
                         </span>
                         <span className="text-muted-foreground text-xs">
-                            {saida.hora} · {nomesDeFormaPagamento[saida.forma]}
+                            {saida.hora} · {emojiDaForma[saida.forma]}{' '}
+                            {nomesDeFormaPagamento[saida.forma]}
                             {saida.profissional !== null &&
                                 ` · ${saida.profissional}`}
                         </span>
                         <div>
                             <Badge variant="outline">
+                                {emojiDaDespesa[saida.categoria]}{' '}
                                 {nomesDeCategoriaDespesa[saida.categoria]}
                             </Badge>
                         </div>
                     </div>
-                    <span className="font-semibold whitespace-nowrap tabular-nums">
-                        {formatarCentavos(saida.valorCentavos)}
+                    <span
+                        className={`font-semibold whitespace-nowrap tabular-nums ${corDeSaida}`}
+                    >
+                        − {formatarCentavos(saida.valorCentavos)}
                     </span>
                 </li>
             ))}

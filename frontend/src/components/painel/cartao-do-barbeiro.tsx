@@ -1,6 +1,7 @@
 import ProgressoDaMeta from '@/components/painel/progresso-da-meta';
 import { Badge } from '@/components/ui/badge';
 import { useInitials } from '@/hooks/use-initials';
+import { corDeEntrada } from '@/lib/cores';
 import { formatarCentavos } from '@/lib/formato';
 import type { CartaoNaTela } from '@/types';
 
@@ -31,7 +32,7 @@ export default function CartaoDoBarbeiro({ cartao }: { cartao: CartaoNaTela }) {
                         {cartao.atendimentosHoje}
                     </span>
                     <span className="text-muted-foreground text-sm">
-                        cortes hoje
+                        ✂️ cortes hoje
                     </span>
                 </div>
             </div>
@@ -43,13 +44,20 @@ export default function CartaoDoBarbeiro({ cartao }: { cartao: CartaoNaTela }) {
 
             <div className="flex flex-wrap gap-2">
                 <Badge variant="secondary">
-                    {cartao.produtosVendidosHoje}{' '}
+                    🧴 {cartao.produtosVendidosHoje}{' '}
                     {cartao.produtosVendidosHoje === 1 ? 'produto' : 'produtos'}{' '}
                     hoje
                 </Badge>
                 {cartao.faturamentoHojeCentavos !== undefined && (
-                    <Badge variant="secondary">
-                        {formatarCentavos(cartao.faturamentoHojeCentavos)} em
+                    <Badge
+                        variant="secondary"
+                        className={
+                            cartao.faturamentoHojeCentavos > 0
+                                ? corDeEntrada
+                                : undefined
+                        }
+                    >
+                        💰 {formatarCentavos(cartao.faturamentoHojeCentavos)} em
                         serviços
                     </Badge>
                 )}

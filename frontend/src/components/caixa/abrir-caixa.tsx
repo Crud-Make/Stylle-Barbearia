@@ -9,7 +9,7 @@ export default function AbrirCaixa({ podeOperar }: { podeOperar: boolean }) {
         <div className="bg-card mx-auto flex w-full max-w-xl flex-col gap-4 rounded-xl border p-6 shadow-sm">
             <div className="flex flex-col gap-1">
                 <h3 className="font-semibold">
-                    O caixa de hoje ainda não foi aberto
+                    🔓 O caixa de hoje ainda não foi aberto
                 </h3>
                 <p className="text-muted-foreground text-sm">
                     {podeOperar

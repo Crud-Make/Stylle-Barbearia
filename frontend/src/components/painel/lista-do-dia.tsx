@@ -6,11 +6,16 @@ import {
     Vazia,
 } from '@/components/cadastros/tabela';
 import { Badge } from '@/components/ui/badge';
+import { corDeEntrada } from '@/lib/cores';
+import { emojiDaForma } from '@/lib/emojis';
 import { formatarCentavos, nomesDeFormaPagamento } from '@/lib/formato';
 import type { AtendimentoNaTela, FormaPagamento } from '@/types';
 
 function nomeDoPagamento(forma: string): string {
-    return nomesDeFormaPagamento[forma as FormaPagamento] ?? forma;
+    const nome = nomesDeFormaPagamento[forma as FormaPagamento] ?? forma;
+    const emoji = emojiDaForma[forma as FormaPagamento];
+
+    return emoji === undefined ? nome : `${emoji} ${nome}`;
 }
 
 /** Os atendimentos fechados no dia, do mais cedo ao mais tarde. */
@@ -32,7 +37,7 @@ export default function ListaDoDia({
     return (
         <div className="flex flex-col gap-3">
             <div className="flex items-baseline justify-between gap-4">
-                <h3 className="font-semibold">Atendimentos do dia</h3>
+                <h3 className="font-semibold">✂️ Atendimentos do dia</h3>
                 <span className="text-muted-foreground text-sm">
                     {atendimentos.length}{' '}
                     {atendimentos.length === 1 ? 'fechado' : 'fechados'}
@@ -70,7 +75,9 @@ export default function ListaDoDia({
                                 )}
                             </Celula>
                             {mostrarValor && (
-                                <Celula className="text-right tabular-nums">
+                                <Celula
+                                    className={`text-right tabular-nums ${atendimento.formaPagamento === null ? '' : corDeEntrada}`}
+                                >
                                     {atendimento.valorCentavos === undefined ||
                                     atendimento.formaPagamento === null
                                         ? '—'

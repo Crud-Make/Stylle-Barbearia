@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Actions\Agenda\MarcarHorario;
+use App\Data\Agenda\MarcarHorarioData;
+use App\Exceptions\HorarioIndisponivel;
+use App\Models\Agendamento;
+use App\Models\BloqueioAgenda;
+use App\Models\HorarioTrabalho;
+use App\Models\Profissional;
+use App\Models\Servico;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
+
+covers(MarcarHorario::class);
+
+/** Quarta-feira, 16/09/2026, com jornada das 09h às 19h e almoço das 12h às 13h. */
+function marcacao(Profissional $profissional, string $hora, array $servicos, ?string $chave = null): MarcarHorarioData
+{
+    return new MarcarHorarioData(
+        chaveIdempotencia: $chave ?? (string) Str::uuid(),
+        profissionalId: $profissional->id,
+        clienteId: null,
+        inicio: CarbonImmutable::parse("2026-09-16 {$hora}", 'America/Sao_Paulo'),
+        servicoIds: array_map(fn (Servico $servico): string => $servico->id, $servicos),
+        observacao: null,
+    );
+}
+
+beforeEach(function () {
+    $this->barbeiro = Profissional::factory()->create();
+    HorarioTrabalho::factory()->for($this->barbeiro)->create(['dia_semana' => 3]);
+    $this->corte = Servico::factory()->create(['duracao_min' => 30]);
+    $this->barba = Servico::factory()->create(['duracao_min' => 30]);
+});
+
+it('marca com o fim somando as durações e não duplica no segundo envio', function () {
+    $chave = (string) Str::uuid();
+
+    $primeiro = app(MarcarHorario::class)->handle(marcacao($this->barbeiro, '10:00', [$this->corte, $this->barba], $chave));
+    $segundo = app(MarcarHorario::class)->handle(marcacao($this->barbeiro, '10:00', [$this->corte, $this->barba], $chave));
+
+    expect($segundo->id)->toBe($primeiro->id)
+        ->and($primeiro->fim->setTimezone('America/Sao_Paulo')->format('H:i'))->toBe('11:00')
+        ->and($primeiro->servicos()->count())->toBe(2)
+        ->and(Agendamento::query()->count())->toBe(1);
+});
+
+it('recusa horário que não cabe na agenda do barbeiro', function (string $hora, string $mensagem) {
+    Agendamento::factory()->for($this->barbeiro)->create([
+        'inicio' => CarbonImmutable::parse('2026-09-16 15:00', 'America/Sao_Paulo')->utc(),
+        'fim' => CarbonImmutable::parse('2026-09-16 15:30', 'America/Sao_Paulo')->utc(),
+    ]);
+    BloqueioAgenda::factory()->for($this->barbeiro)->create([
+        'inicio' => CarbonImmutable::parse('2026-09-16 17:00', 'America/Sao_Paulo')->utc(),
+        'fim' => CarbonImmutable::parse('2026-09-16 18:00', 'America/Sao_Paulo')->utc(),
+    ]);
+
+    expect(fn () => app(MarcarHorario::class)->handle(marcacao($this->barbeiro, $hora, [$this->corte, $this->barba])))
+        ->toThrow(HorarioIndisponivel::class, $mensagem);
+})->with([
+    'antes da jornada' => ['08:30', 'Fora do horário de trabalho (09:00 às 19:00).'],
+    'passa do fim' => ['18:30', 'Fora do horário de trabalho (09:00 às 19:00).'],
+    'no almoço' => ['11:30', 'Cai no almoço do barbeiro (12:00 às 13:00).'],
+    'em cima de outro' => ['14:30', 'Já tem cliente marcado neste horário.'],
+    'no bloqueio' => ['16:30', 'O barbeiro está com a agenda bloqueada neste horário.'],
+]);
+
+it('recusa dia em que o barbeiro não trabalha e libera a vaga de horário cancelado', function () {
+    $domingo = new MarcarHorarioData((string) Str::uuid(), $this->barbeiro->id, null, CarbonImmutable::parse('2026-09-20 10:00', 'America/Sao_Paulo'), [$this->corte->id], null);
+    expect(fn () => app(MarcarHorario::class)->handle($domingo))->toThrow(HorarioIndisponivel::class, 'O barbeiro não trabalha neste dia.');
+
+    Agendamento::factory()->for($this->barbeiro)->cancelado()->create([
+        'inicio' => CarbonImmutable::parse('2026-09-16 10:00', 'America/Sao_Paulo')->utc(),
+        'fim' => CarbonImmutable::parse('2026-09-16 10:30', 'America/Sao_Paulo')->utc(),
+    ]);
+    expect(app(MarcarHorario::class)->handle(marcacao($this->barbeiro, '10:00', [$this->corte]))->status->value)->toBe('agendado');
+});

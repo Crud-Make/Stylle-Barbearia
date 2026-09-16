@@ -8,6 +8,7 @@ import {
     Tabela,
     Vazia,
 } from '@/components/cadastros/tabela';
+import { corDeEntrada } from '@/lib/cores';
 import { formatarCentavos } from '@/lib/formato';
 import type { AtendimentoDoCaixaData } from '@/types';
 
@@ -54,12 +55,16 @@ function TabelaDeAtendimentos({
                         <Celula>
                             <FormaDoAtendimento forma={a.formaPagamento} />
                         </Celula>
-                        <Celula className="text-muted-foreground tabular-nums">
+                        <Celula
+                            className={`tabular-nums ${a.caixinhaCentavos > 0 ? corDeEntrada : 'text-muted-foreground'}`}
+                        >
                             {a.caixinhaCentavos > 0
                                 ? formatarCentavos(a.caixinhaCentavos)
                                 : '—'}
                         </Celula>
-                        <Celula className="font-medium tabular-nums">
+                        <Celula
+                            className={`font-medium tabular-nums ${corDeEntrada}`}
+                        >
                             {formatarCentavos(a.valorCentavos)}
                         </Celula>
                     </Linha>
@@ -84,12 +89,12 @@ export default function AtendimentosDeHoje({
     return (
         <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h3 className="font-semibold">Atendimentos de hoje</h3>
+                <h3 className="font-semibold">✂️ Atendimentos de hoje</h3>
                 <span className="text-muted-foreground text-sm tabular-nums">
                     {atendimentos.length}{' '}
                     {atendimentos.length === 1 ? 'atendimento' : 'atendimentos'}{' '}
                     ·{' '}
-                    <span className="text-foreground font-semibold">
+                    <span className={`font-semibold ${corDeEntrada}`}>
                         {formatarCentavos(total)}
                     </span>
                     {caixinha > 0 &&
