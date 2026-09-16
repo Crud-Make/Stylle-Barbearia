@@ -1,17 +1,14 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import ServicoController from '@/actions/App/Http/Controllers/Cadastros/ServicoController';
 import CabecalhoDaLista from '@/components/cadastros/cabecalho-da-lista';
-import Situacao from '@/components/cadastros/situacao';
-import {
-    Cabecalho,
-    Celula,
-    Linha,
-    Tabela,
-    Vazia,
-} from '@/components/cadastros/tabela';
-import { formatarDinheiro, nomesDeCategoria } from '@/lib/formato';
+import CatalogoVazio from '@/components/servicos/catalogo-vazio';
+import FiltroDoCatalogo from '@/components/servicos/filtro-do-catalogo';
+import IndicadoresDoCatalogo from '@/components/servicos/indicadores-do-catalogo';
+import SecaoDaCategoria from '@/components/servicos/secao-da-categoria';
+import { useCatalogoDeServicos } from '@/hooks/use-catalogo-de-servicos';
 import type { ServicoData } from '@/types';
 
+/** Catálogo de serviços agrupado por categoria, com filtro no cliente. */
 export default function Servicos({
     servicos,
     podeGerenciar,
@@ -19,11 +16,7 @@ export default function Servicos({
     servicos: ServicoData[];
     podeGerenciar: boolean;
 }) {
-    const colunas = ['Nome', 'Categoria', 'Preço', 'Duração', 'Situação'];
-
-    if (podeGerenciar) {
-        colunas.push('');
-    }
+    const catalogo = useCatalogoDeServicos(servicos);
 
     return (
         <>
@@ -43,48 +36,38 @@ export default function Servicos({
                     }
                 />
 
-                <Tabela>
-                    <Cabecalho colunas={colunas} />
-                    <tbody>
-                        {servicos.length === 0 && (
-                            <Vazia
-                                colunas={colunas.length}
-                                texto="Nenhum serviço cadastrado."
-                            />
-                        )}
-                        {servicos.map((servico) => (
-                            <Linha key={servico.id} inativa={!servico.ativo}>
-                                <Celula className="font-medium">
-                                    {servico.nome}
-                                </Celula>
-                                <Celula>
-                                    {nomesDeCategoria[servico.categoria]}
-                                </Celula>
-                                <Celula className="tabular-nums">
-                                    {formatarDinheiro(servico.preco)}
-                                </Celula>
-                                <Celula className="tabular-nums">
-                                    {servico.duracao_min} min
-                                </Celula>
-                                <Celula>
-                                    <Situacao ativo={servico.ativo} />
-                                </Celula>
-                                {podeGerenciar && (
-                                    <Celula className="text-right">
-                                        <Link
-                                            href={ServicoController.edit(
-                                                servico.id,
-                                            )}
-                                            className="font-medium underline-offset-4 hover:underline"
-                                        >
-                                            Editar
-                                        </Link>
-                                    </Celula>
-                                )}
-                            </Linha>
-                        ))}
-                    </tbody>
-                </Tabela>
+                {servicos.length === 0 ? (
+                    <CatalogoVazio
+                        novoEm={
+                            podeGerenciar ? ServicoController.create() : null
+                        }
+                    />
+                ) : (
+                    <>
+                        <IndicadoresDoCatalogo resumo={catalogo.resumo} />
+                        <FiltroDoCatalogo
+                            categoria={catalogo.categoria}
+                            aoEscolherCategoria={catalogo.setCategoria}
+                            contagem={catalogo.contagemPorCategoria}
+                            mostrarInativos={catalogo.mostrarInativos}
+                            aoMostrarInativos={catalogo.setMostrarInativos}
+                            inativos={catalogo.inativos}
+                        />
+                        <div className="flex flex-col gap-10">
+                            {catalogo.grupos.map((grupo) => (
+                                <SecaoDaCategoria
+                                    key={grupo.categoria}
+                                    grupo={grupo}
+                                    editarEm={
+                                        podeGerenciar
+                                            ? (id) => ServicoController.edit(id)
+                                            : null
+                                    }
+                                />
+                            ))}
+                        </div>
+                    </>
+                )}
             </div>
         </>
     );
