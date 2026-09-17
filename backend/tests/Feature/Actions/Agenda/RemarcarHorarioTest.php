@@ -56,6 +56,17 @@ it('pode escorregar por cima do próprio horário, mas não de outro cliente', f
         ->toThrow(HorarioIndisponivel::class, 'Já tem cliente marcado neste horário.');
 });
 
+it('traduz a corrida perdida para o banco (outro cliente marcado entre a checagem e a gravação)', function () {
+    $horario = horarioNaQuarta($this->eduardo, '10:00', '10:30');
+    Agendamento::updating(function () {
+        // Outro envio marca o mesmo barbeiro às 15:00 depois da checagem e antes do UPDATE.
+        Agendamento::withoutEvents(fn () => horarioNaQuarta($this->neto, '15:00', '15:30'));
+    });
+
+    expect(fn () => app(RemarcarHorario::class)->handle($horario, paraAs($this->neto, '15:00')))
+        ->toThrow(HorarioIndisponivel::class, 'Já tem cliente marcado neste horário.');
+});
+
 it('não move horário que já foi atendido, faltou ou foi cancelado', function () {
     $horario = horarioNaQuarta($this->eduardo, '10:00', '10:30');
     $horario->update(['status' => 'atendido']);
