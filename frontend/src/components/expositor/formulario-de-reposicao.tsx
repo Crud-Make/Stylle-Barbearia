@@ -6,6 +6,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
+import { emojiDaBebida } from '@/lib/emojis';
 import type { BebidaDoExpositorData } from '@/types';
 
 /** Quantas unidades entraram de cada bebida; só as maiores que zero vão para o servidor. */
@@ -51,7 +52,7 @@ export default function FormularioDeReposicao({
                     >
                         <div className="flex min-w-0 flex-col">
                             <span className="truncate font-medium">
-                                {bebida.nome}
+                                {emojiDaBebida(bebida.nome)} {bebida.nome}
                             </span>
                             <span className="text-muted-foreground text-xs tabular-nums">
                                 Tem {bebida.estoque} · mínimo{' '}

@@ -2,6 +2,7 @@ import InputError from '@/components/input-error';
 import { classeDeBotaoGrande } from '@/components/caixa/escolha-em-botoes';
 import { Label } from '@/components/ui/label';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { emojiDaBebida } from '@/lib/emojis';
 import { formatarCentavos } from '@/lib/formato';
 import { cn } from '@/lib/utils';
 import type { BebidaDoExpositorData } from '@/types';
@@ -44,7 +45,7 @@ export default function EscolhaDeBebida({
                         )}
                     >
                         <span className="w-full truncate text-sm font-medium">
-                            {bebida.nome}
+                            {emojiDaBebida(bebida.nome)} {bebida.nome}
                         </span>
                         <span className="text-sm tabular-nums">
                             {formatarCentavos(bebida.precoCentavos)}

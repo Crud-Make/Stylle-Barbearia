@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { Pencil } from 'lucide-react';
 import ClienteController from '@/actions/App/Http/Controllers/Cadastros/ClienteController';
+import FidelidadeDoCliente from '@/components/clientes/fidelidade-do-cliente';
 import IdentidadeDoCliente from '@/components/clientes/identidade-do-cliente';
 import TelefoneDoCliente from '@/components/clientes/telefone-do-cliente';
 import VisitasDoCliente from '@/components/clientes/visitas-do-cliente';
@@ -27,8 +28,9 @@ export default function ItemDeCliente({
             <div className="pl-13 md:pl-0">
                 <TelefoneDoCliente telefone={cliente.telefone} />
             </div>
-            <div className="pl-13 md:pl-0">
+            <div className="flex flex-col gap-1 pl-13 md:pl-0">
                 <VisitasDoCliente cliente={cliente} />
+                <FidelidadeDoCliente fidelidade={cliente.fidelidade} />
             </div>
             <div className="md:text-right">
                 {podeGerenciar && (
