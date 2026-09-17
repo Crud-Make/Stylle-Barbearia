@@ -28,7 +28,7 @@ export default function GradeDaAgenda({
     const linhas = faixas(faixa.inicio, faixa.fim);
 
     return (
-        <div className="bg-card max-h-[calc(100svh-18rem)] min-h-80 overflow-auto rounded-xl border">
+        <div className="bg-card max-h-[calc(100svh-19rem)] min-h-80 overflow-auto rounded-xl border">
             <div
                 className="grid min-w-max text-sm"
                 style={{
