@@ -12,7 +12,7 @@ use Spatie\LaravelData\Data;
 /**
  * Cliente como as telas de cadastro o mostram; o telefone vai em E.164. A última visita
  * ("2026-09-10"), os dias desde ela e o total de atendimentos só vêm preenchidos na listagem
- * (escopo paraListagem); fora dela ficam null e 0.
+ * (escopo paraListagem); fora dela ficam null e 0. O mesmo vale para a fidelidade do mês.
  */
 final class ClienteData extends Data
 {
@@ -24,6 +24,7 @@ final class ClienteData extends Data
         public ?string $ultimaVisita,
         public ?int $diasSemVisita,
         public int $atendimentos,
+        public FidelidadeData $fidelidade,
     ) {}
 
     public static function fromModel(Cliente $cliente): self
@@ -40,6 +41,7 @@ final class ClienteData extends Data
             ultimaVisita: $ultimaVisita?->toDateString(),
             diasSemVisita: $ultimaVisita === null ? null : (int) $ultimaVisita->diffInDays(Hoje::data()),
             atendimentos: $cliente->atendimentos_count ?? 0,
+            fidelidade: FidelidadeData::doMes($cliente->atendimentos_no_mes_count ?? 0),
         );
     }
 }

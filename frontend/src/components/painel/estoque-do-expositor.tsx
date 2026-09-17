@@ -1,4 +1,5 @@
 import { CupSoda } from 'lucide-react';
+import { emojiDaBebida } from '@/lib/emojis';
 import type { EstoqueBaixoData } from '@/types';
 
 /** Aviso pequeno do painel: bebidas do expositor no mínimo ou abaixo ("Uva: 1 de 3"). */
@@ -22,8 +23,8 @@ export default function EstoqueDoExpositor({
                             key={bebida.nome}
                             className="text-destructive font-medium tabular-nums"
                         >
-                            {bebida.nome}: {bebida.estoque} de{' '}
-                            {bebida.estoqueMinimo}
+                            {emojiDaBebida(bebida.nome)} {bebida.nome}:{' '}
+                            {bebida.estoque} de {bebida.estoqueMinimo}
                         </li>
                     ))}
                 </ul>

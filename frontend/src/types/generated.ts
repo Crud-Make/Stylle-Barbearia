@@ -102,6 +102,7 @@ export type ClienteData = {
     ultimaVisita: string | null;
     diasSemVisita: number | null;
     atendimentos: number;
+    fidelidade: FidelidadeData;
 };
 export type ClienteParaMarcarData = {
     id: string;
@@ -172,6 +173,11 @@ export type EstoqueBaixoData = {
 export type FaixaComissaoData = {
     a_partir_de: number;
     percentual: string;
+};
+export type FidelidadeData = {
+    atendimentosNoMes: number;
+    atendimentosPorCorte: number;
+    ganhouCorte: boolean;
 };
 export type FormaPagamento = 'pix' | 'dinheiro' | 'cartao';
 export type HorarioEscolhendoCorteData = {
