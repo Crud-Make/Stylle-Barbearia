@@ -6,6 +6,7 @@ import {
     pareceInteiro,
     textoObrigatorio,
 } from '@/schemas/regras';
+import { problemaDaFoto } from '@/schemas/cadastros/foto';
 import type { Papel, Periodo } from '@/types';
 
 export const papeis = [
@@ -97,9 +98,9 @@ function repassar(
 
 /**
  * Espelho de App\Http\Requests\Cadastros\SalvarProfissionalRequest (com a regra
- * App\Rules\FaixasDeComissao). Sem "recebe_comissao" marcado, período e faixas não são
- * conferidos, como o exclude_unless do servidor. Dados e comissão são conferidos juntos, para
- * mostrar todos os erros de uma vez, como o servidor.
+ * App\Rules\FaixasDeComissao e as regras da foto, em ./foto.ts). Sem "recebe_comissao" marcado,
+ * período e faixas não são conferidos, como o exclude_unless do servidor. Dados, foto e comissão
+ * são conferidos juntos, para mostrar todos os erros de uma vez, como o servidor.
  */
 export const profissionalSchema = z
     .object({
@@ -111,9 +112,21 @@ export const profissionalSchema = z
         recebe_comissao: z.unknown().optional(),
         periodo: z.unknown().optional(),
         faixas: z.unknown().optional(),
+        foto: z.unknown().optional(),
+        remover_foto: z.unknown().optional(),
     })
     .superRefine((dados, contexto) => {
         repassar(dadosSchema.safeParse(dados), contexto);
+
+        const foto = problemaDaFoto(dados.foto);
+
+        if (foto !== null) {
+            contexto.addIssue({
+                code: 'custom',
+                path: ['foto'],
+                message: foto,
+            });
+        }
 
         if (marcado(dados.recebe_comissao)) {
             repassar(

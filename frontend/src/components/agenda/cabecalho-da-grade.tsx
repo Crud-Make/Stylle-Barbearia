@@ -1,6 +1,7 @@
+import FotoDoProfissional from '@/components/cadastros/foto-do-profissional';
 import type { BarbeiroNaAgendaData } from '@/types';
 
-/** Primeira linha da grade, fixa ao rolar: nome e jornada de cada barbeiro. */
+/** Primeira linha da grade, fixa ao rolar: foto, nome e jornada de cada barbeiro. */
 export default function CabecalhoDaGrade({
     barbeiros,
 }: {
@@ -16,9 +17,17 @@ export default function CabecalhoDaGrade({
                 <div
                     key={barbeiro.id}
                     style={{ gridRow: 1, gridColumn: i + 2 }}
-                    className="bg-card sticky top-0 z-20 flex items-baseline justify-between gap-2 border-b border-l px-3 py-2"
+                    className="bg-card sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-l px-3 py-2"
                 >
-                    <span className="font-semibold">{barbeiro.nome}</span>
+                    <span className="flex items-center gap-2 font-semibold">
+                        <FotoDoProfissional
+                            nome={barbeiro.nome}
+                            fotoUrl={barbeiro.fotoUrl}
+                            className="size-7"
+                            classeDasIniciais="text-[0.625rem]"
+                        />
+                        {barbeiro.nome}
+                    </span>
                     <span className="text-muted-foreground text-xs tabular-nums">
                         {barbeiro.inicio
                             ? `${barbeiro.inicio}–${barbeiro.fim}`

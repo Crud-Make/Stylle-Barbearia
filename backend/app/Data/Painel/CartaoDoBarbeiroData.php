@@ -7,7 +7,7 @@ namespace App\Data\Painel;
 use Spatie\LaravelData\Data;
 
 /**
- * O dia de um barbeiro e o progresso da meta dele.
+ * O dia de um barbeiro e o progresso da meta dele. fotoUrl nula sem foto: o cartão mostra as iniciais.
  */
 final class CartaoDoBarbeiroData extends Data
 {
@@ -18,5 +18,6 @@ final class CartaoDoBarbeiroData extends Data
         public int $faturamentoHojeCentavos,
         public int $produtosVendidosHoje,
         public ?ProgressoDaMetaData $progresso,
+        public ?string $fotoUrl,
     ) {}
 }

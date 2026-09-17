@@ -8,6 +8,7 @@ use Spatie\LaravelData\Data;
 
 /**
  * Coluna de um barbeiro na agenda. Jornada nula quando ele não trabalha no dia; horas em "HH:MM".
+ * fotoUrl nula sem foto: o cabeçalho mostra as iniciais.
  */
 final class BarbeiroNaAgendaData extends Data
 {
@@ -18,5 +19,6 @@ final class BarbeiroNaAgendaData extends Data
         public ?string $fim,
         public ?string $almocoInicio,
         public ?string $almocoFim,
+        public ?string $fotoUrl,
     ) {}
 }

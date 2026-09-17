@@ -14,6 +14,7 @@ use App\Models\HorarioTrabalho;
 use App\Models\Profissional;
 use App\Models\Servico;
 use App\Support\Dinheiro;
+use App\Support\FotosDaEquipe;
 use App\Support\Hoje;
 use Carbon\CarbonImmutable;
 
@@ -46,7 +47,7 @@ final class AgendaDoDiaQuery
             ->where('ativo', true)
             ->where('faz_atendimento', true)
             ->orderBy('nome')
-            ->get(['id', 'nome'])
+            ->get(['id', 'nome', 'foto_path'])
             ->map(function (Profissional $profissional) use ($jornadas): BarbeiroNaAgendaData {
                 $jornada = $jornadas->get($profissional->id);
 
@@ -57,6 +58,7 @@ final class AgendaDoDiaQuery
                     fim: self::hora($jornada?->fim),
                     almocoInicio: self::hora($jornada?->almoco_inicio),
                     almocoFim: self::hora($jornada?->almoco_fim),
+                    fotoUrl: FotosDaEquipe::url($profissional->foto_path),
                 );
             })
             ->all();
