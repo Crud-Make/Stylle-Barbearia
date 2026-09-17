@@ -19,6 +19,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Disco das fotos
+    |--------------------------------------------------------------------------
+    |
+    | Onde ficam as fotos de perfil (profissionais/<uuid>.<ext>) e do cardápio de cortes
+    | (cardapio/<uuid>.<ext>). Precisa ser um disco com URL pública: localmente o "public"
+    | (php artisan storage:link); no Laravel Cloud, o disco do bucket de visibilidade pública (o
+    | disco local de lá não sobrevive a um deploy).
+    |
+    */
+
+    'fotos' => env('FILESYSTEM_FOTOS_DISK', 'public'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |

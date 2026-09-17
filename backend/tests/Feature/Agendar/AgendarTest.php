@@ -87,6 +87,9 @@ it('marca pelo link, entra na agenda como vindo do link e devolve o resumo', fun
     $agendamento = Agendamento::query()->sole();
     expect($agendamento->origem)->toBe(OrigemAgendamento::Link)
         ->and($agendamento->cliente?->telefone)->toBe('+5561999998888');
+
+    $this->actingAs(usuarioDaEquipe())->get(route('agenda.index', ['data' => '2026-09-17']))
+        ->assertInertia(fn (Assert $page) => $page->where('agenda.horarios.0.origem', 'link'));
 });
 
 it('valida o formulário com mensagens em português', function () {

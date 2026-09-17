@@ -29,10 +29,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property OrigemAgendamento $origem
  * @property string|null $observacao
  * @property string|null $chave_idempotencia
+ * @property string|null $estilo_de_corte_id
  * @property CarbonImmutable|null $criado_em
  */
 #[Table('agendamentos')]
-#[Fillable(['profissional_id', 'cliente_id', 'inicio', 'fim', 'status', 'observacao', 'chave_idempotencia', 'origem'])]
+#[Fillable(['profissional_id', 'cliente_id', 'inicio', 'fim', 'status', 'observacao', 'chave_idempotencia', 'origem', 'estilo_de_corte_id'])]
 class Agendamento extends Model
 {
     /** @use HasFactory<AgendamentoFactory> */
@@ -62,6 +63,16 @@ class Agendamento extends Model
     public function profissional(): BelongsTo
     {
         return $this->belongsTo(Profissional::class);
+    }
+
+    /**
+     * Corte do cardápio escolhido pelo cliente.
+     *
+     * @return BelongsTo<EstiloDeCorte, $this>
+     */
+    public function estiloDeCorte(): BelongsTo
+    {
+        return $this->belongsTo(EstiloDeCorte::class);
     }
 
     /**

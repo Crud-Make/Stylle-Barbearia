@@ -1,4 +1,5 @@
 import {
+    BookOpen,
     CalendarDays,
     CupSoda,
     LayoutGrid,
@@ -9,6 +10,7 @@ import {
 } from 'lucide-react';
 import AgendaController from '@/actions/App/Http/Controllers/Agenda/AgendaController';
 import CaixaController from '@/actions/App/Http/Controllers/Caixa/CaixaController';
+import CardapioController from '@/actions/App/Http/Controllers/Cardapio/CardapioController';
 import ClienteController from '@/actions/App/Http/Controllers/Cadastros/ClienteController';
 import ProfissionalController from '@/actions/App/Http/Controllers/Cadastros/ProfissionalController';
 import ServicoController from '@/actions/App/Http/Controllers/Cadastros/ServicoController';
@@ -27,6 +29,11 @@ export const mainNavItems: NavItem[] = [
         title: 'Agenda',
         href: AgendaController.index(),
         icon: CalendarDays,
+    },
+    {
+        title: 'Cardápio',
+        href: CardapioController.index(),
+        icon: BookOpen,
     },
     {
         title: 'Caixa',

@@ -1,13 +1,12 @@
+import FotoDoProfissional from '@/components/cadastros/foto-do-profissional';
 import ProgressoDaMeta from '@/components/painel/progresso-da-meta';
 import { Badge } from '@/components/ui/badge';
-import { useInitials } from '@/hooks/use-initials';
 import { corDeEntrada } from '@/lib/cores';
 import { formatarCentavos } from '@/lib/formato';
 import type { CartaoNaTela } from '@/types';
 
 /** O dia de um barbeiro: cortes de hoje, meta do período e produtos vendidos. */
 export default function CartaoDoBarbeiro({ cartao }: { cartao: CartaoNaTela }) {
-    const iniciais = useInitials();
     const periodo =
         cartao.progresso === null
             ? 'Sem meta cadastrada'
@@ -17,9 +16,12 @@ export default function CartaoDoBarbeiro({ cartao }: { cartao: CartaoNaTela }) {
         <div className="bg-card flex flex-col gap-4 rounded-xl border p-6 shadow-sm">
             <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                    <div className="bg-muted flex size-10 items-center justify-center rounded-full text-sm font-semibold">
-                        {iniciais(cartao.nome)}
-                    </div>
+                    <FotoDoProfissional
+                        nome={cartao.nome}
+                        fotoUrl={cartao.fotoUrl}
+                        className="size-10"
+                        classeDasIniciais="text-sm font-semibold"
+                    />
                     <div className="flex flex-col gap-0.5">
                         <span className="font-semibold">{cartao.nome}</span>
                         <span className="text-muted-foreground text-sm">

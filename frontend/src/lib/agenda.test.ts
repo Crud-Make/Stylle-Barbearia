@@ -21,6 +21,7 @@ const neto: BarbeiroNaAgendaData = {
     fim: '12:00',
     almocoInicio: '10:00',
     almocoFim: '10:30',
+    fotoUrl: null,
 };
 const folga = { ...neto, id: '2', inicio: null, fim: null };
 
@@ -39,6 +40,9 @@ function horario(
         telefone: null,
         servicos: 'Cabelo',
         observacao: null,
+        corte: null,
+        corteFotoUrl: null,
+        origem: 'balcao',
     };
 }
 

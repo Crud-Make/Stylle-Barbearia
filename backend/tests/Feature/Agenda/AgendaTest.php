@@ -73,6 +73,7 @@ it('marca um horário pela tela e mostra na agenda do dia', function () {
             ->where('agenda.horarios.0.fim', '15:00')
             ->where('agenda.horarios.0.cliente', 'Rikelme')
             ->where('agenda.horarios.0.servicos', 'Cabelo')
+            ->where('agenda.horarios.0.origem', 'balcao')
             ->where('agenda.servicos.0.precoCentavos', 3000)
             ->reloadOnly('clientes', fn (Assert $recarga) => $recarga->where('clientes.0.nome', 'Rikelme')));
 });

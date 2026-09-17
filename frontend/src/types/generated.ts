@@ -38,6 +38,7 @@ export type BarbeiroNaAgendaData = {
     fim: string | null;
     almocoInicio: string | null;
     almocoFim: string | null;
+    fotoUrl: string | null;
 };
 export type BarbeiroParaAgendarData = {
     id: string;
@@ -70,6 +71,10 @@ export type CaixaDoDiaData = {
     comissoesCentavos: number | null;
     lucroCentavos: number | null;
 };
+export type CardapioData = {
+    estilos: EstiloDeCorteData[];
+    servicos: OpcaoDeServicoDoCardapioData[];
+};
 export type CartaoDoBarbeiroData = {
     id: string;
     nome: string;
@@ -77,7 +82,14 @@ export type CartaoDoBarbeiroData = {
     faturamentoHojeCentavos: number;
     produtosVendidosHoje: number;
     progresso: ProgressoDaMetaData | null;
+    fotoUrl: string | null;
 };
+export type CategoriaDeCorte =
+    | 'degrade'
+    | 'social'
+    | 'moderno'
+    | 'infantil'
+    | 'barba';
 export type CategoriaDespesa = 'contas' | 'produtos' | 'vale' | 'outros';
 export type CategoriaServico = 'comum' | 'extra' | 'combo';
 export type ClienteData = {
@@ -138,6 +150,18 @@ export type EntradaPorFormaData = {
     vendasCentavos: number;
     totalCentavos: number;
 };
+export type EstiloDeCorteData = {
+    id: string;
+    nome: string;
+    descricao: string | null;
+    categoria: CategoriaDeCorte;
+    servicoId: string;
+    servico: string;
+    precoCentavos: number;
+    duracaoMin: number;
+    fotoUrl: string | null;
+    ativo: boolean;
+};
 export type EstoqueBaixoData = {
     nome: string;
     estoque: number;
@@ -148,16 +172,27 @@ export type FaixaComissaoData = {
     percentual: string;
 };
 export type FormaPagamento = 'pix' | 'dinheiro' | 'cartao';
+export type HorarioEscolhendoCorteData = {
+    id: string;
+    data: string;
+    hora: string;
+    cliente: string | null;
+    barbeiro: string;
+    estiloDeCorteId: string | null;
+};
 export type HorarioMarcadoData = {
     id: string;
     profissionalId: string;
     inicio: string;
     fim: string;
     status: StatusAgendamento;
+    origem: OrigemAgendamento;
     cliente: string | null;
     telefone: string | null;
     servicos: string;
     observacao: string | null;
+    corte: string | null;
+    corteFotoUrl: string | null;
 };
 export type IndicadoresDaBarbeariaData = {
     atendimentos: number;
@@ -215,6 +250,10 @@ export type OpcaoDeServicoData = {
     categoria: string;
     precoCentavos: number;
 };
+export type OpcaoDeServicoDoCardapioData = {
+    id: string;
+    nome: string;
+};
 export type OpcoesDeAtendimentoData = {
     barbeiros: OpcaoDeBarbeiroData[];
     servicos: OpcaoDeServicoData[];
@@ -240,6 +279,7 @@ export type ProfissionalData = {
     faz_atendimento: boolean;
     ativo: boolean;
     comissao: RegraComissaoData | null;
+    foto_url: string | null;
 };
 export type ProfissionalDoValeData = {
     id: string;

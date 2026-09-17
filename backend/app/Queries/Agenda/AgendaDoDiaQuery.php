@@ -14,12 +14,14 @@ use App\Models\HorarioTrabalho;
 use App\Models\Profissional;
 use App\Models\Servico;
 use App\Support\Dinheiro;
+use App\Support\Fotos;
 use App\Support\Hoje;
 use Carbon\CarbonImmutable;
 
 /**
- * Agenda de um dia: quem atende e em que jornada, os horários marcados (cancelados somem, porque
- * liberam a vaga) e os serviços ativos. Quatro consultas, sem N+1, sem gravar nada.
+ * Agenda de um dia: quem atende e em que jornada, os horários marcados com o corte escolhido no
+ * cardápio (cancelados somem, porque liberam a vaga) e os serviços ativos. Quatro consultas, sem
+ * N+1, sem gravar nada.
  *
  * Índices usados: agendamentos_inicio_idx, horarios_trabalho (profissional_id, dia_semana) unique.
  */
@@ -46,7 +48,7 @@ final class AgendaDoDiaQuery
             ->where('ativo', true)
             ->where('faz_atendimento', true)
             ->orderBy('nome')
-            ->get(['id', 'nome'])
+            ->get(['id', 'nome', 'foto_path'])
             ->map(function (Profissional $profissional) use ($jornadas): BarbeiroNaAgendaData {
                 $jornada = $jornadas->get($profissional->id);
 
@@ -57,6 +59,7 @@ final class AgendaDoDiaQuery
                     fim: self::hora($jornada?->fim),
                     almocoInicio: self::hora($jornada?->almoco_inicio),
                     almocoFim: self::hora($jornada?->almoco_fim),
+                    fotoUrl: Fotos::url($profissional->foto_path),
                 );
             })
             ->all();
@@ -73,7 +76,7 @@ final class AgendaDoDiaQuery
             ->where('inicio', '>=', $comeco->utc())
             ->where('inicio', '<', $comeco->addDay()->utc())
             ->where('status', '!=', StatusAgendamento::Cancelado)
-            ->with(['cliente:id,nome,telefone', 'servicos:id,nome'])
+            ->with(['cliente:id,nome,telefone', 'servicos:id,nome', 'estiloDeCorte:id,nome,foto_path'])
             ->orderBy('inicio')
             ->get()
             ->map(fn (Agendamento $horario): HorarioMarcadoData => new HorarioMarcadoData(
@@ -82,10 +85,13 @@ final class AgendaDoDiaQuery
                 inicio: $horario->inicio->setTimezone(Hoje::FUSO)->format('H:i'),
                 fim: $horario->fim->setTimezone(Hoje::FUSO)->format('H:i'),
                 status: $horario->status,
+                origem: $horario->origem,
                 cliente: $horario->cliente?->nome,
                 telefone: $horario->cliente?->telefone,
                 servicos: $horario->servicos->pluck('nome')->implode(' + '),
                 observacao: $horario->observacao,
+                corte: $horario->estiloDeCorte?->nome,
+                corteFotoUrl: Fotos::url($horario->estiloDeCorte?->foto_path),
             ))
             ->all();
     }

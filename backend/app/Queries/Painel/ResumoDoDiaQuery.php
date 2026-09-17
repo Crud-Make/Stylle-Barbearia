@@ -18,6 +18,7 @@ use App\Models\Venda;
 use App\Support\CacheComLock;
 use App\Support\Coluna;
 use App\Support\Dinheiro;
+use App\Support\Fotos;
 use App\Support\PeriodoDaMeta;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -31,7 +32,7 @@ use stdClass;
  * profissionais por papel/ativo e metas por profissional.
  *
  * @phpstan-type Linha array{profissional_id: string, data: string, hora: ?string, valor: string, caixinha: string, forma_pagamento: ?string, cliente_nome: ?string, profissional_nome: string}
- * @phpstan-type Barbeiro array{id: string, nome: string, dias: non-empty-list<int>}
+ * @phpstan-type Barbeiro array{id: string, nome: string, foto_path: ?string, dias: non-empty-list<int>}
  */
 final class ResumoDoDiaQuery
 {
@@ -85,7 +86,7 @@ final class ResumoDoDiaQuery
     {
         return Profissional::query()
             ->toBase()
-            ->select(['id', 'nome'])
+            ->select(['id', 'nome', 'foto_path'])
             ->selectRaw("(select string_agg(dia_semana::text, ',') from horarios_trabalho h where h.profissional_id = profissionais.id) as dias")
             ->where('papel', Papel::Barbeiro->value)
             ->where('ativo', true)
@@ -95,6 +96,7 @@ final class ResumoDoDiaQuery
             ->map(fn (stdClass $linha): array => [
                 'id' => Coluna::texto($linha->id),
                 'nome' => Coluna::texto($linha->nome),
+                'foto_path' => Coluna::textoOuNulo($linha->foto_path),
                 'dias' => $linha->dias === null ? PeriodoDaMeta::DIAS_UTEIS_PADRAO : array_map(intval(...), explode(',', Coluna::texto($linha->dias))),
             ]);
     }
@@ -162,6 +164,7 @@ final class ResumoDoDiaQuery
             faturamentoHojeCentavos: $this->somaEmCentavos($hoje->map(fn (array $linha): string => $linha['valor'])),
             produtosVendidosHoje: $this->quantidadeVendida($vendas->where('vendedor_id', $barbeiro['id'])),
             progresso: $this->progresso($meta, $dia, $seus, $barbeiro['dias']),
+            fotoUrl: Fotos::url($barbeiro['foto_path']),
         );
     }
 

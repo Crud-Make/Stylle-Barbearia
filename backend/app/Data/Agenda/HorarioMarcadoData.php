@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Data\Agenda;
 
+use App\Enums\OrigemAgendamento;
 use App\Enums\StatusAgendamento;
 use Spatie\LaravelData\Data;
 
 /**
- * Um horário na grade: barbeiro, começo e fim em "HH:MM" no fuso da barbearia, cliente e serviços.
+ * Um horário na grade: barbeiro, começo e fim em "HH:MM" no fuso da barbearia, cliente, serviços e se
+ * foi o próprio cliente quem marcou pelo link.
  */
 final class HorarioMarcadoData extends Data
 {
@@ -18,9 +20,12 @@ final class HorarioMarcadoData extends Data
         public string $inicio,
         public string $fim,
         public StatusAgendamento $status,
+        public OrigemAgendamento $origem,
         public ?string $cliente,
         public ?string $telefone,
         public string $servicos,
         public ?string $observacao,
+        public ?string $corte,
+        public ?string $corteFotoUrl,
     ) {}
 }
