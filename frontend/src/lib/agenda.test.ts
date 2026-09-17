@@ -6,6 +6,8 @@ import {
     lugarNaGrade,
     paraHora,
     paraMinutos,
+    primeiraVaga,
+    proximaFaixa,
     situacaoDaFaixa,
     vagasLivres,
 } from '@/lib/agenda';
@@ -99,5 +101,28 @@ describe('agenda', () => {
         expect(formatarDuracao(45)).toBe('45 min');
         expect(formatarDuracao(90)).toBe('1h30');
         expect(formatarDuracao(120)).toBe('2h');
+    });
+
+    it('finds the earliest free slot across barbers for a walk-in', () => {
+        const eduardo = {
+            ...neto,
+            id: '3',
+            inicio: '08:30',
+            almocoInicio: null,
+            almocoFim: null,
+        };
+        const marcados = [horario('09:00', '09:30')];
+
+        expect(primeiraVaga([neto, eduardo], marcados)).toEqual({
+            barbeiroId: '3',
+            hora: '08:30',
+        });
+        expect(primeiraVaga([neto, eduardo], marcados, 570)).toEqual({
+            barbeiroId: '1',
+            hora: '09:30',
+        });
+        expect(primeiraVaga([neto, eduardo, folga], marcados, 720)).toBeNull();
+        expect(proximaFaixa(845)).toBe(870);
+        expect(proximaFaixa(870)).toBe(870);
     });
 });

@@ -1,14 +1,13 @@
 import { Head, usePoll } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import AgendaController from '@/actions/App/Http/Controllers/Agenda/AgendaController';
+import BotoesDeMarcar from '@/components/agenda/botoes-de-marcar';
 import DialogoDeMarcacao from '@/components/agenda/dialogo-de-marcacao';
 import type { Vaga } from '@/components/agenda/dialogo-de-marcacao';
 import GradeDaAgenda from '@/components/agenda/grade-da-agenda';
 import SemanaDaAgenda from '@/components/agenda/semana-da-agenda';
 import Heading from '@/components/heading';
 import SeletorDeDia from '@/components/seletor-de-dia';
-import { Button } from '@/components/ui/button';
 import { formatarDataPorExtenso } from '@/lib/formato';
 import type {
     AgendaDoDiaData,
@@ -16,7 +15,7 @@ import type {
     DiaDaSemanaData,
 } from '@/types';
 
-/** Agenda do dia por barbeiro: marcar numa vaga ou pelo botão; falta e desmarcar no "⋯" do horário. */
+/** Agenda do dia por barbeiro: marcar numa vaga, pelo botão ou no encaixe; arrastar remarca; falta e desmarcar no "⋯". */
 export default function Agenda({
     agenda,
     semana,
@@ -32,7 +31,6 @@ export default function Agenda({
     const marcados = agenda.horarios.filter(
         (h) => h.status !== 'faltou',
     ).length;
-    const primeiroQueAtende = agenda.barbeiros.find((b) => b.inicio !== null);
 
     usePoll(60_000, { only: ['agenda', 'semana'] });
 
@@ -55,17 +53,8 @@ export default function Agenda({
                                 })
                             }
                         />
-                        {podeMarcar && primeiroQueAtende && (
-                            <Button
-                                onClick={() =>
-                                    setVaga({
-                                        barbeiroId: primeiroQueAtende.id,
-                                    })
-                                }
-                            >
-                                <Plus />
-                                Marcar horário
-                            </Button>
+                        {podeMarcar && (
+                            <BotoesDeMarcar agenda={agenda} aoAbrir={setVaga} />
                         )}
                     </div>
                 </div>

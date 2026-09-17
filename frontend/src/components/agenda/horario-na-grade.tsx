@@ -1,4 +1,6 @@
 import MenuDoHorario from '@/components/agenda/menu-do-horario';
+import type { ArrasteDeHorario } from '@/hooks/use-arraste-de-horario';
+import { TIPO_DO_ARRASTE } from '@/lib/agenda';
 import { cn } from '@/lib/utils';
 import type { HorarioMarcadoData, StatusAgendamento } from '@/types';
 
@@ -10,19 +12,21 @@ const cores: Record<StatusAgendamento, string> = {
     cancelado: 'border-l-muted-foreground bg-muted',
 };
 
-/** Cliente marcado na grade; o menu "⋯" dá falta ou desmarca. */
+/** Cliente marcado na grade: arrasta para remarcar; o menu "⋯" dá falta ou desmarca. */
 export default function HorarioNaGrade({
     horario,
     linha,
     faixas,
     coluna,
     podeMarcar,
+    arraste,
 }: {
     horario: HorarioMarcadoData;
     linha: number;
     faixas: number;
     coluna: number;
     podeMarcar: boolean;
+    arraste: ArrasteDeHorario;
 }) {
     const podeAlterar = podeMarcar && horario.status === 'agendado';
     const cliente = horario.cliente ?? horario.observacao ?? 'Sem cadastro';
@@ -30,7 +34,20 @@ export default function HorarioNaGrade({
     return (
         <div
             style={{ gridRow: `${linha} / span ${faixas}`, gridColumn: coluna }}
-            className="border-b border-l p-1"
+            className={cn(
+                'relative z-[1] border-b border-l p-1',
+                podeAlterar && 'cursor-grab active:cursor-grabbing',
+                arraste.arrastando === horario.id &&
+                    'pointer-events-none opacity-40',
+            )}
+            draggable={podeAlterar}
+            title={podeAlterar ? 'Arraste para remarcar' : undefined}
+            onDragStart={(e) => {
+                e.dataTransfer.setData(TIPO_DO_ARRASTE, horario.id);
+                e.dataTransfer.effectAllowed = 'move';
+                arraste.comecar(horario.id);
+            }}
+            onDragEnd={arraste.terminar}
         >
             <div
                 className={cn(

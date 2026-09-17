@@ -5,8 +5,10 @@ declare(strict_types=1);
 use App\Enums\Papel;
 use App\Enums\StatusAgendamento;
 use App\Http\Controllers\Agenda\AgendaController;
+use App\Http\Controllers\Agenda\RemarcacaoController;
 use App\Http\Requests\Agenda\AlterarSituacaoRequest;
 use App\Http\Requests\Agenda\MarcarHorarioRequest;
+use App\Http\Requests\Agenda\RemarcarHorarioRequest;
 use App\Http\Requests\Agenda\VerAgendaRequest;
 use App\Models\Agendamento;
 use App\Models\Cliente;
@@ -27,8 +29,10 @@ covers(
     ClientesParaMarcarQuery::class,
     SemanaDaAgendaQuery::class,
     AgendaController::class,
+    RemarcacaoController::class,
     VerAgendaRequest::class,
     MarcarHorarioRequest::class,
+    RemarcarHorarioRequest::class,
     AlterarSituacaoRequest::class,
     AgendamentoPolicy::class,
 );
@@ -132,6 +136,26 @@ it('devolve o erro da regra no campo hora e dá falta pela tela', function () {
     expect($horario->refresh()->status)->toBe(StatusAgendamento::Faltou);
 
     $this->actingAs($dono)->put(route('agenda.situacao', $horario), ['status' => 'cancelado'])->assertForbidden();
+});
+
+it('remarca arrastando pela tela, devolve a regra no campo hora e barra quem só vê', function () {
+    $atendente = usuarioDaEquipe(Papel::Atendente);
+    $horario = Agendamento::factory()->for($this->barbeiro)->create([
+        'inicio' => CarbonImmutable::parse('2026-09-16 10:00', 'America/Sao_Paulo')->utc(),
+        'fim' => CarbonImmutable::parse('2026-09-16 11:00', 'America/Sao_Paulo')->utc(),
+    ]);
+
+    $this->actingAs($atendente)->put(route('agenda.remarcar', $horario), ['profissional_id' => $this->barbeiro->id, 'data' => '2026-09-16', 'hora' => '15:00'])
+        ->assertRedirect(route('agenda.index', ['data' => '2026-09-16']))
+        ->assertInertiaFlash('toast.message', 'Horário remarcado para 15:00.');
+    expect($horario->refresh()->fim->setTimezone('America/Sao_Paulo')->format('H:i'))->toBe('16:00');
+
+    $this->actingAs($atendente)->from(route('agenda.index'))->put(route('agenda.remarcar', $horario), ['profissional_id' => $this->barbeiro->id, 'data' => '2026-09-16', 'hora' => '11:30'])
+        ->assertSessionHasErrors(['hora' => 'Cai no almoço do barbeiro (12:00 às 13:00).']);
+    $this->actingAs($atendente)->put(route('agenda.remarcar', $horario), ['hora' => '25:00'])
+        ->assertSessionHasErrors(['profissional_id', 'data', 'hora']);
+    $this->actingAs(usuarioDaEquipe(Papel::Barbeiro))->put(route('agenda.remarcar', $horario), ['profissional_id' => $this->barbeiro->id, 'data' => '2026-09-16', 'hora' => '17:00'])
+        ->assertForbidden();
 });
 
 it('deixa barbeiro só ver, barra quem não é da equipe e valida a entrada', function () {

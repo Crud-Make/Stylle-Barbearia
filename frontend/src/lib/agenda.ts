@@ -2,6 +2,9 @@ import type { BarbeiroNaAgendaData, HorarioMarcadoData } from '@/types';
 
 export const PASSO_MIN = 30;
 
+/** Tipo do dado no arraste de um horário pela grade (leva o id do horário). */
+export const TIPO_DO_ARRASTE = 'application/x-stally-horario';
+
 /** "09:30" → 570. */
 export function paraMinutos(hora: string): number {
     const [h, m] = hora.split(':').map(Number);
@@ -128,4 +131,38 @@ export function vagasLivres(
             situacaoDaFaixa(barbeiro, m) === 'livre' &&
             !doBarbeiro.some((h) => sobrepoe(h, m, m + PASSO_MIN)),
     );
+}
+
+/**
+ * Encaixe: a vaga livre mais cedo entre todos os barbeiros, a partir de um minuto do dia (hoje,
+ * a próxima faixa depois de agora). Empate fica com quem vem primeiro na lista. Null se não há vaga.
+ */
+export function primeiraVaga(
+    barbeiros: BarbeiroNaAgendaData[],
+    horarios: HorarioMarcadoData[],
+    aPartirDe = 0,
+): { barbeiroId: string; hora: string } | null {
+    let melhor: { barbeiroId: string; minuto: number } | null = null;
+
+    for (const barbeiro of barbeiros) {
+        const vaga = vagasLivres(barbeiro, horarios).find(
+            (m) => m >= aPartirDe,
+        );
+
+        if (vaga !== undefined && (melhor === null || vaga < melhor.minuto)) {
+            melhor = { barbeiroId: barbeiro.id, minuto: vaga };
+        }
+    }
+
+    return (
+        melhor && {
+            barbeiroId: melhor.barbeiroId,
+            hora: paraHora(melhor.minuto),
+        }
+    );
+}
+
+/** Começo da próxima faixa de 30 min a partir de um minuto: 845 (14:05) → 870 (14:30). */
+export function proximaFaixa(minuto: number): number {
+    return Math.ceil(minuto / PASSO_MIN) * PASSO_MIN;
 }
