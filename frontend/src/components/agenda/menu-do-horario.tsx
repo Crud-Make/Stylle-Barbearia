@@ -1,6 +1,7 @@
-import { router } from '@inertiajs/react';
-import { Ban, MoreHorizontal, UserX } from 'lucide-react';
+import { Link, router } from '@inertiajs/react';
+import { Ban, BookOpen, MoreHorizontal, UserX } from 'lucide-react';
 import AgendaController from '@/actions/App/Http/Controllers/Agenda/AgendaController';
+import EscolhaDeCorteController from '@/actions/App/Http/Controllers/Cardapio/EscolhaDeCorteController';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -20,7 +21,7 @@ function alterar(id: string, status: 'faltou' | 'cancelado') {
     );
 }
 
-/** Menu "⋯" de um horário marcado: detalhes, falta e desmarcar. */
+/** Menu "⋯" de um horário: detalhes e corte do cardápio; falta e desmarcar só enquanto está marcado. */
 export default function MenuDoHorario({
     horario,
     cliente,
@@ -46,17 +47,29 @@ export default function MenuDoHorario({
                     </p>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem
-                    onSelect={() => alterar(horario.id, 'faltou')}
-                >
-                    <UserX /> Cliente faltou
+                <DropdownMenuItem asChild>
+                    <Link href={EscolhaDeCorteController.edit(horario.id)}>
+                        <BookOpen />
+                        {horario.corte
+                            ? `Corte: ${horario.corte}`
+                            : 'Escolher corte'}
+                    </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                    variant="destructive"
-                    onSelect={() => alterar(horario.id, 'cancelado')}
-                >
-                    <Ban /> Desmarcar horário
-                </DropdownMenuItem>
+                {horario.status === 'agendado' && (
+                    <>
+                        <DropdownMenuItem
+                            onSelect={() => alterar(horario.id, 'faltou')}
+                        >
+                            <UserX /> Cliente faltou
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                            variant="destructive"
+                            onSelect={() => alterar(horario.id, 'cancelado')}
+                        >
+                            <Ban /> Desmarcar horário
+                        </DropdownMenuItem>
+                    </>
+                )}
             </DropdownMenuContent>
         </DropdownMenu>
     );

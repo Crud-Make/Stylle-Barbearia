@@ -5,7 +5,7 @@ import EstoqueDoExpositor from '@/components/painel/estoque-do-expositor';
 import IndicadoresDoDia from '@/components/painel/indicadores-do-dia';
 import ListaDoDia from '@/components/painel/lista-do-dia';
 import MetaDaBarbearia from '@/components/painel/meta-da-barbearia';
-import SeletorDeData from '@/components/painel/seletor-de-data';
+import SeletorDeDia from '@/components/seletor-de-dia';
 import { formatarDataPorExtenso } from '@/lib/formato';
 import { dashboard } from '@/routes';
 import type { EstoqueBaixoData, ResumoNaTela } from '@/types';
@@ -32,7 +32,11 @@ export default function Painel({
                         title="📊 Painel"
                         description={formatarDataPorExtenso(data)}
                     />
-                    <SeletorDeData data={data} />
+                    <SeletorDeDia
+                        data={data}
+                        url={(iso) => dashboard.url({ query: { data: iso } })}
+                        ateHoje
+                    />
                 </div>
 
                 <IndicadoresDoDia barbearia={resumo.barbearia} />

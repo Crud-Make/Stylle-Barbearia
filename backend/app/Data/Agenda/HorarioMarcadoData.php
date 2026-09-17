@@ -22,5 +22,7 @@ final class HorarioMarcadoData extends Data
         public ?string $telefone,
         public string $servicos,
         public ?string $observacao,
+        public ?string $corte,
+        public ?string $corteFotoUrl,
     ) {}
 }

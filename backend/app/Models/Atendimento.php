@@ -31,9 +31,10 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $observacao
  * @property CarbonImmutable|null $criado_em
  * @property string|null $chave_idempotencia
+ * @property string|null $estilo_de_corte_id
  */
 #[Table('atendimentos')]
-#[Fillable(['agendamento_id', 'profissional_id', 'cliente_id', 'data', 'hora', 'valor', 'forma_pagamento', 'caixinha', 'observacao', 'chave_idempotencia'])]
+#[Fillable(['agendamento_id', 'profissional_id', 'cliente_id', 'data', 'hora', 'valor', 'forma_pagamento', 'caixinha', 'observacao', 'chave_idempotencia', 'estilo_de_corte_id'])]
 class Atendimento extends Model
 {
     /** @use HasFactory<AtendimentoFactory> */

@@ -1,8 +1,16 @@
+import CabecalhoDaGrade from '@/components/agenda/cabecalho-da-grade';
 import ColunaDaAgenda from '@/components/agenda/coluna-da-agenda';
-import { faixaDoDia, faixas, paraHora } from '@/lib/agenda';
+import HorasDaGrade from '@/components/agenda/horas-da-grade';
+import LinhaDoAgora from '@/components/agenda/linha-do-agora';
+import { useArrasteDeHorario } from '@/hooks/use-arraste-de-horario';
+import { faixaDoDia, faixas } from '@/lib/agenda';
+import { hojeIso } from '@/lib/datas';
 import type { AgendaDoDiaData, BarbeiroNaAgendaData } from '@/types';
 
-/** Grade do dia: horários nas linhas, um barbeiro por coluna; cabeçalho e horas ficam fixos ao rolar. */
+/**
+ * Grade do dia: horários nas linhas, um barbeiro por coluna; cabeçalho e horas ficam fixos ao rolar.
+ * Quem marca arrasta um cliente para outra vaga para remarcar.
+ */
 export default function GradeDaAgenda({
     agenda,
     podeMarcar,
@@ -12,6 +20,7 @@ export default function GradeDaAgenda({
     podeMarcar: boolean;
     aoMarcar: (barbeiro: BarbeiroNaAgendaData, hora: string) => void;
 }) {
+    const arraste = useArrasteDeHorario(agenda.data);
     const faixa = faixaDoDia(agenda.barbeiros);
 
     if (faixa === null) {
@@ -25,7 +34,7 @@ export default function GradeDaAgenda({
     const linhas = faixas(faixa.inicio, faixa.fim);
 
     return (
-        <div className="bg-card max-h-[calc(100svh-13rem)] min-h-80 overflow-auto rounded-xl border">
+        <div className="bg-card max-h-[calc(100svh-19rem)] min-h-80 overflow-auto rounded-xl border">
             <div
                 className="grid min-w-max text-sm"
                 style={{
@@ -33,34 +42,9 @@ export default function GradeDaAgenda({
                     gridTemplateRows: `auto repeat(${linhas.length}, 2.5rem)`,
                 }}
             >
-                <div
-                    className="bg-card sticky top-0 left-0 z-30 border-b"
-                    style={{ gridRow: 1, gridColumn: 1 }}
-                />
-                {agenda.barbeiros.map((barbeiro, i) => (
-                    <div
-                        key={barbeiro.id}
-                        style={{ gridRow: 1, gridColumn: i + 2 }}
-                        className="bg-card sticky top-0 z-20 flex items-baseline justify-between gap-2 border-b border-l px-3 py-2"
-                    >
-                        <span className="font-semibold">{barbeiro.nome}</span>
-                        <span className="text-muted-foreground text-xs tabular-nums">
-                            {barbeiro.inicio
-                                ? `${barbeiro.inicio}–${barbeiro.fim}`
-                                : '🏖️ Folga'}
-                        </span>
-                    </div>
-                ))}
+                <CabecalhoDaGrade barbeiros={agenda.barbeiros} />
 
-                {linhas.map((minuto, i) => (
-                    <div
-                        key={minuto}
-                        style={{ gridRow: i + 2, gridColumn: 1 }}
-                        className="bg-card text-muted-foreground sticky left-0 z-10 border-b pt-1 pr-2 text-right text-xs tabular-nums"
-                    >
-                        {paraHora(minuto)}
-                    </div>
-                ))}
+                <HorasDaGrade linhas={linhas} />
 
                 {agenda.barbeiros.map((barbeiro, i) => (
                     <ColunaDaAgenda
@@ -73,8 +57,16 @@ export default function GradeDaAgenda({
                         )}
                         podeMarcar={podeMarcar}
                         aoMarcar={aoMarcar}
+                        arraste={arraste}
                     />
                 ))}
+
+                {agenda.data === hojeIso() && (
+                    <LinhaDoAgora
+                        inicioDaGrade={faixa.inicio}
+                        faixas={linhas.length}
+                    />
+                )}
             </div>
         </div>
     );

@@ -1,4 +1,5 @@
 import CaixaDeMarcacao from '@/components/cadastros/caixa-de-marcacao';
+import CampoDaFoto from '@/components/cadastros/campo-da-foto';
 import Campo from '@/components/cadastros/campo';
 import CampoDeSelecao from '@/components/cadastros/campo-de-selecao';
 import { Input } from '@/components/ui/input';
@@ -6,7 +7,7 @@ import { nomesDePapel } from '@/lib/formato';
 import { papeis } from '@/schemas/cadastros/profissional';
 import type { ProfissionalData } from '@/types';
 
-/** Dados do integrante da equipe: nome, papel, nível e situação. */
+/** Dados do integrante da equipe: nome, foto, papel, nível e situação. */
 export default function CamposDoProfissional({
     profissional,
     erros,
@@ -25,6 +26,8 @@ export default function CamposDoProfissional({
                     autoFocus
                 />
             </Campo>
+
+            <CampoDaFoto profissional={profissional} erro={erros.foto} />
 
             <div className="grid gap-6 sm:grid-cols-2">
                 <CampoDeSelecao

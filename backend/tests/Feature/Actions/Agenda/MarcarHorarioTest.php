@@ -7,6 +7,7 @@ use App\Data\Agenda\MarcarHorarioData;
 use App\Exceptions\HorarioIndisponivel;
 use App\Models\Agendamento;
 use App\Models\BloqueioAgenda;
+use App\Models\EstiloDeCorte;
 use App\Models\HorarioTrabalho;
 use App\Models\Profissional;
 use App\Models\Servico;
@@ -45,6 +46,15 @@ it('marca com o fim somando as durações e não duplica no segundo envio', func
         ->and($primeiro->fim->setTimezone('America/Sao_Paulo')->format('H:i'))->toBe('11:00')
         ->and($primeiro->servicos()->count())->toBe(2)
         ->and(Agendamento::query()->count())->toBe(1);
+});
+
+it('guarda o corte do cardápio escolhido ao marcar', function () {
+    $estilo = EstiloDeCorte::factory()->create();
+    $dados = marcacao($this->barbeiro, '10:00', [$this->corte]);
+
+    $horario = app(MarcarHorario::class)->handle(new MarcarHorarioData($dados->chaveIdempotencia, $dados->profissionalId, null, $dados->inicio, $dados->servicoIds, null, $estilo->id));
+
+    expect($horario->refresh()->estilo_de_corte_id)->toBe($estilo->id);
 });
 
 it('recusa horário que não cabe na agenda do barbeiro', function (string $hora, string $mensagem) {

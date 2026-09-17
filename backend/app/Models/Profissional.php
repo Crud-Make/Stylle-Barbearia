@@ -28,10 +28,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int|null $nivel
  * @property bool $ativo
  * @property int|null $user_id
+ * @property string|null $foto_path
  * @property CarbonImmutable|null $criado_em
  */
 #[Table('profissionais')]
-#[Fillable(['nome', 'papel', 'faz_atendimento', 'nivel', 'ativo', 'user_id'])]
+#[Fillable(['nome', 'papel', 'faz_atendimento', 'nivel', 'ativo', 'user_id', 'foto_path'])]
 class Profissional extends Model
 {
     /** @use HasFactory<ProfissionalFactory> */

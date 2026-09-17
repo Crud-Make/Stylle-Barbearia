@@ -49,6 +49,7 @@ final class RegistrarAtendimento
             'forma_pagamento' => $dados->formaPagamento,
             'caixinha' => $dados->caixinha,
             'observacao' => $dados->observacao,
+            'estilo_de_corte_id' => $dados->estiloDeCorteId,
         ]);
 
         $atendimento->servicos()->attach($this->precosCongelados($dados->servicoIds, Dinheiro::centavos($dados->valor)));

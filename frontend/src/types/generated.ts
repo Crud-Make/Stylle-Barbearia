@@ -3,12 +3,14 @@ export type AgendaDoDiaData = {
     barbeiros: BarbeiroNaAgendaData[];
     horarios: HorarioMarcadoData[];
     servicos: ServicoParaMarcarData[];
+    cortes: OpcaoDeCorteData[];
 };
 export type AtendimentoDoCaixaData = {
     id: string;
     hora: string | null;
     barbeiro: string;
     servicos: string;
+    corte: string | null;
     cliente: string;
     formaPagamento: string | null;
     valorCentavos: number;
@@ -31,6 +33,7 @@ export type BarbeiroNaAgendaData = {
     fim: string | null;
     almocoInicio: string | null;
     almocoFim: string | null;
+    fotoUrl: string | null;
 };
 export type BebidaDoExpositorData = {
     id: string;
@@ -58,6 +61,10 @@ export type CaixaDoDiaData = {
     comissoesCentavos: number | null;
     lucroCentavos: number | null;
 };
+export type CardapioData = {
+    estilos: EstiloDeCorteData[];
+    servicos: OpcaoDeServicoDoCardapioData[];
+};
 export type CartaoDoBarbeiroData = {
     id: string;
     nome: string;
@@ -65,7 +72,14 @@ export type CartaoDoBarbeiroData = {
     faturamentoHojeCentavos: number;
     produtosVendidosHoje: number;
     progresso: ProgressoDaMetaData | null;
+    fotoUrl: string | null;
 };
+export type CategoriaDeCorte =
+    | 'degrade'
+    | 'social'
+    | 'moderno'
+    | 'infantil'
+    | 'barba';
 export type CategoriaDespesa = 'contas' | 'produtos' | 'vale' | 'outros';
 export type CategoriaServico = 'comum' | 'extra' | 'combo';
 export type ClienteData = {
@@ -107,6 +121,11 @@ export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<
     TKey,
     TValue
 >;
+export type DiaDaSemanaData = {
+    data: string;
+    marcados: number;
+    atende: boolean;
+};
 export type DiaDeJornadaData = {
     diaSemana: number;
     trabalha: boolean;
@@ -121,6 +140,18 @@ export type EntradaPorFormaData = {
     caixinhaCentavos: number;
     vendasCentavos: number;
     totalCentavos: number;
+};
+export type EstiloDeCorteData = {
+    id: string;
+    nome: string;
+    descricao: string | null;
+    categoria: CategoriaDeCorte;
+    servicoId: string;
+    servico: string;
+    precoCentavos: number;
+    duracaoMin: number;
+    fotoUrl: string | null;
+    ativo: boolean;
 };
 export type EstoqueBaixoData = {
     nome: string;
@@ -137,6 +168,14 @@ export type FidelidadeData = {
     ganhouCorte: boolean;
 };
 export type FormaPagamento = 'pix' | 'dinheiro' | 'cartao';
+export type HorarioEscolhendoCorteData = {
+    id: string;
+    data: string;
+    hora: string;
+    cliente: string | null;
+    barbeiro: string;
+    estiloDeCorteId: string | null;
+};
 export type HorarioMarcadoData = {
     id: string;
     profissionalId: string;
@@ -147,6 +186,8 @@ export type HorarioMarcadoData = {
     telefone: string | null;
     servicos: string;
     observacao: string | null;
+    corte: string | null;
+    corteFotoUrl: string | null;
 };
 export type IndicadoresDaBarbeariaData = {
     atendimentos: number;
@@ -198,16 +239,27 @@ export type OpcaoDeClienteData = {
     nome: string;
     telefone: string | null;
 };
+export type OpcaoDeCorteData = {
+    id: string;
+    nome: string;
+    servicoId: string;
+    fotoUrl: string | null;
+};
 export type OpcaoDeServicoData = {
     id: string;
     nome: string;
     categoria: string;
     precoCentavos: number;
 };
+export type OpcaoDeServicoDoCardapioData = {
+    id: string;
+    nome: string;
+};
 export type OpcoesDeAtendimentoData = {
     barbeiros: OpcaoDeBarbeiroData[];
     servicos: OpcaoDeServicoData[];
     clientes: OpcaoDeClienteData[];
+    cortes: OpcaoDeCorteData[];
 };
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<
     TKey,
@@ -223,6 +275,7 @@ export type ProfissionalData = {
     faz_atendimento: boolean;
     ativo: boolean;
     comissao: RegraComissaoData | null;
+    foto_url: string | null;
 };
 export type ProfissionalDoValeData = {
     id: string;

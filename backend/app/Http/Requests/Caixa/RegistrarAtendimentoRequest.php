@@ -45,6 +45,7 @@ class RegistrarAtendimentoRequest extends FormRequest
             'caixinha' => ['nullable', 'decimal:0,2', 'min:0', 'max:99999.99'],
             'cliente_id' => ['nullable', 'uuid', Rule::exists('clientes', 'id')],
             'observacao' => ['nullable', 'string', 'max:1000'],
+            'estilo_de_corte_id' => ['nullable', 'uuid', Rule::exists('estilos_de_corte', 'id')->where('ativo', true)],
         ];
     }
 
@@ -71,6 +72,7 @@ class RegistrarAtendimentoRequest extends FormRequest
             caixinha: $this->filled('caixinha') ? $this->string('caixinha')->value() : '0.00',
             clienteId: $this->filled('cliente_id') ? $this->string('cliente_id')->value() : null,
             observacao: $this->filled('observacao') ? $this->string('observacao')->trim()->value() : null,
+            estiloDeCorteId: $this->filled('estilo_de_corte_id') ? $this->string('estilo_de_corte_id')->value() : null,
         );
     }
 

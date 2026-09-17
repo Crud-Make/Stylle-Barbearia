@@ -5,8 +5,10 @@ declare(strict_types=1);
 use App\Enums\Papel;
 use App\Enums\StatusAgendamento;
 use App\Http\Controllers\Agenda\AgendaController;
+use App\Http\Controllers\Agenda\RemarcacaoController;
 use App\Http\Requests\Agenda\AlterarSituacaoRequest;
 use App\Http\Requests\Agenda\MarcarHorarioRequest;
+use App\Http\Requests\Agenda\RemarcarHorarioRequest;
 use App\Http\Requests\Agenda\VerAgendaRequest;
 use App\Models\Agendamento;
 use App\Models\Cliente;
@@ -17,6 +19,7 @@ use App\Models\User;
 use App\Policies\AgendamentoPolicy;
 use App\Queries\Agenda\AgendaDoDiaQuery;
 use App\Queries\Agenda\ClientesParaMarcarQuery;
+use App\Queries\Agenda\SemanaDaAgendaQuery;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -24,9 +27,12 @@ use Inertia\Testing\AssertableInertia as Assert;
 covers(
     AgendaDoDiaQuery::class,
     ClientesParaMarcarQuery::class,
+    SemanaDaAgendaQuery::class,
     AgendaController::class,
+    RemarcacaoController::class,
     VerAgendaRequest::class,
     MarcarHorarioRequest::class,
+    RemarcarHorarioRequest::class,
     AlterarSituacaoRequest::class,
     AgendamentoPolicy::class,
 );
@@ -84,6 +90,36 @@ it('mostra só os horários do dia pedido, sem os cancelados, e sem jornada na f
         ->and($domingo->barbeiros[0]->inicio)->toBeNull();
 });
 
+it('conta os clientes de cada dia da semana, de segunda a domingo, e marca os dias em que alguém atende', function () {
+    $noDia = fn (string $data, string $hora) => ['inicio' => CarbonImmutable::parse("{$data} {$hora}", 'America/Sao_Paulo')->utc(), 'fim' => CarbonImmutable::parse("{$data} {$hora}", 'America/Sao_Paulo')->utc()->addMinutes(30)];
+    Agendamento::factory()->for($this->barbeiro)->create($noDia('2026-09-14', '00:00'));
+    Agendamento::factory()->for($this->barbeiro)->create($noDia('2026-09-16', '23:30'));
+    Agendamento::factory()->for($this->barbeiro)->atendido()->create($noDia('2026-09-16', '09:00'));
+    Agendamento::factory()->for($this->barbeiro)->cancelado()->create($noDia('2026-09-16', '10:00'));
+    Agendamento::factory()->for($this->barbeiro)->create(['status' => StatusAgendamento::Faltou] + $noDia('2026-09-17', '10:00'));
+    Agendamento::factory()->for($this->barbeiro)->create($noDia('2026-09-13', '23:30'));
+    Agendamento::factory()->for($this->barbeiro)->create($noDia('2026-09-21', '00:00'));
+    $inativo = Profissional::factory()->create(['ativo' => false]);
+    HorarioTrabalho::factory()->for($inativo)->create(['dia_semana' => 6]);
+
+    $semana = app(SemanaDaAgendaQuery::class)->handle(CarbonImmutable::parse('2026-09-20', 'America/Sao_Paulo'));
+
+    expect(array_map(fn ($dia) => [$dia->data, $dia->marcados, $dia->atende], $semana))->toBe([
+        ['2026-09-14', 1, false],
+        ['2026-09-15', 0, false],
+        ['2026-09-16', 2, true],
+        ['2026-09-17', 0, false],
+        ['2026-09-18', 0, false],
+        ['2026-09-19', 0, false],
+        ['2026-09-20', 0, false],
+    ]);
+
+    $this->actingAs(usuarioDaEquipe(Papel::Barbeiro))->get(route('agenda.index', ['data' => '2026-09-16']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('semana', 7)
+            ->where('semana.2', ['data' => '2026-09-16', 'marcados' => 2, 'atende' => true]));
+});
+
 it('devolve o erro da regra no campo hora e dá falta pela tela', function () {
     $dono = usuarioDaEquipe(Papel::Dono);
 
@@ -100,6 +136,26 @@ it('devolve o erro da regra no campo hora e dá falta pela tela', function () {
     expect($horario->refresh()->status)->toBe(StatusAgendamento::Faltou);
 
     $this->actingAs($dono)->put(route('agenda.situacao', $horario), ['status' => 'cancelado'])->assertForbidden();
+});
+
+it('remarca arrastando pela tela, devolve a regra no campo hora e barra quem só vê', function () {
+    $atendente = usuarioDaEquipe(Papel::Atendente);
+    $horario = Agendamento::factory()->for($this->barbeiro)->create([
+        'inicio' => CarbonImmutable::parse('2026-09-16 10:00', 'America/Sao_Paulo')->utc(),
+        'fim' => CarbonImmutable::parse('2026-09-16 11:00', 'America/Sao_Paulo')->utc(),
+    ]);
+
+    $this->actingAs($atendente)->put(route('agenda.remarcar', $horario), ['profissional_id' => $this->barbeiro->id, 'data' => '2026-09-16', 'hora' => '15:00'])
+        ->assertRedirect(route('agenda.index', ['data' => '2026-09-16']))
+        ->assertInertiaFlash('toast.message', 'Horário remarcado para 15:00.');
+    expect($horario->refresh()->fim->setTimezone('America/Sao_Paulo')->format('H:i'))->toBe('16:00');
+
+    $this->actingAs($atendente)->from(route('agenda.index'))->put(route('agenda.remarcar', $horario), ['profissional_id' => $this->barbeiro->id, 'data' => '2026-09-16', 'hora' => '11:30'])
+        ->assertSessionHasErrors(['hora' => 'Cai no almoço do barbeiro (12:00 às 13:00).']);
+    $this->actingAs($atendente)->put(route('agenda.remarcar', $horario), ['hora' => '25:00'])
+        ->assertSessionHasErrors(['profissional_id', 'data', 'hora']);
+    $this->actingAs(usuarioDaEquipe(Papel::Barbeiro))->put(route('agenda.remarcar', $horario), ['profissional_id' => $this->barbeiro->id, 'data' => '2026-09-16', 'hora' => '17:00'])
+        ->assertForbidden();
 });
 
 it('deixa barbeiro só ver, barra quem não é da equipe e valida a entrada', function () {

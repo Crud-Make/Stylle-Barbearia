@@ -400,3 +400,19 @@ it('não reaproveita o cache de outro dia nem de outro barbeiro', function () {
     expect($consultasDoBarbeiro)->toBeGreaterThan(0)
         ->and(DB::getQueryLog())->not->toBe([]);
 });
+
+it('mostra a URL pública da foto no cartão de cada barbeiro, ou null sem foto', function () {
+    $disco = discoDeFotosFalso();
+    barbeiroChamado('Eduardo')->update(['foto_path' => 'profissionais/eduardo.webp']);
+    barbeiroChamado('Neto');
+
+    $barbeiros = resumoDoDia()->barbeiros;
+
+    expect($barbeiros)->toHaveCount(2)
+        ->and($barbeiros[0])
+        ->nome->toBe('Eduardo')
+        ->fotoUrl->toBe($disco->url('profissionais/eduardo.webp'))
+        ->and($barbeiros[1])
+        ->nome->toBe('Neto')
+        ->fotoUrl->toBeNull();
+});

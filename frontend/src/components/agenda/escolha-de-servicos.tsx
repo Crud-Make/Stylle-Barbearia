@@ -1,19 +1,23 @@
 import { useState } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import InputError from '@/components/input-error';
 import { formatarDuracao } from '@/lib/busca';
 import { formatarCentavos } from '@/lib/formato';
 import { cn } from '@/lib/utils';
 import type { ServicoParaMarcarData } from '@/types';
 
-/** Serviços como etiquetas marcáveis: os comuns à vista, os extras ao pedir. */
+/** Serviços como etiquetas marcáveis: os comuns à vista, os extras ao pedir. A escolha fica no formulário. */
 export default function EscolhaDeServicos({
     servicos,
+    escolhidos,
+    setEscolhidos,
     erro,
 }: {
     servicos: ServicoParaMarcarData[];
+    escolhidos: string[];
+    setEscolhidos: Dispatch<SetStateAction<string[]>>;
     erro?: string;
 }) {
-    const [escolhidos, setEscolhidos] = useState<string[]>([]);
     const [verExtras, setVerExtras] = useState(false);
     const selecionados = servicos.filter((s) => escolhidos.includes(s.id));
     const extras = servicos.filter((s) => s.categoria !== 'comum');

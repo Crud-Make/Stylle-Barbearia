@@ -6,12 +6,14 @@ namespace App\Data;
 
 use App\Enums\Papel;
 use App\Models\Profissional;
+use App\Support\Fotos;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
- * Integrante da equipe como as telas de cadastro o mostram, com a regra de comissão quando há.
+ * Integrante da equipe como as telas de cadastro o mostram, com a regra de comissão quando há e a
+ * URL pública da foto (null sem foto: a tela mostra as iniciais).
  * Em listas, carregue regraComissao.faixas antes (escopo paraListagem) para não gerar N+1.
  */
 #[MapName(SnakeCaseMapper::class)]
@@ -25,6 +27,7 @@ final class ProfissionalData extends Data
         public bool $fazAtendimento,
         public bool $ativo,
         public ?RegraComissaoData $comissao,
+        public ?string $fotoUrl,
     ) {}
 
     public static function fromModel(Profissional $profissional): self
@@ -39,6 +42,7 @@ final class ProfissionalData extends Data
             fazAtendimento: $profissional->faz_atendimento,
             ativo: $profissional->ativo,
             comissao: $regra === null ? null : RegraComissaoData::fromModel($regra),
+            fotoUrl: Fotos::url($profissional->foto_path),
         );
     }
 }

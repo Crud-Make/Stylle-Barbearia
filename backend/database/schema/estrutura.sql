@@ -36,6 +36,23 @@ SET default_tablespace = '';
 SET default_table_access_method = heap;
 
 --
+-- Name: agendamento_servicos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.agendamento_servicos (
+    agendamento_id uuid NOT NULL,
+    servico_id uuid NOT NULL
+);
+
+
+--
+-- Name: TABLE agendamento_servicos; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.agendamento_servicos IS 'Serviços pedidos em cada horário marcado; a soma das durações dá o fim.';
+
+
+--
 -- Name: agendamentos; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -48,6 +65,8 @@ CREATE TABLE public.agendamentos (
     status character varying(255) DEFAULT 'agendado'::character varying NOT NULL,
     observacao text,
     criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    chave_idempotencia uuid,
+    estilo_de_corte_id uuid,
     CONSTRAINT agendamentos_fim_depois_do_inicio CHECK ((fim > inicio)),
     CONSTRAINT agendamentos_status_check CHECK (((status)::text = ANY ((ARRAY['agendado'::character varying, 'atendido'::character varying, 'faltou'::character varying, 'cancelado'::character varying])::text[])))
 );
@@ -58,6 +77,20 @@ CREATE TABLE public.agendamentos (
 --
 
 COMMENT ON TABLE public.agendamentos IS 'Horários marcados na agenda de cada profissional.';
+
+
+--
+-- Name: COLUMN agendamentos.chave_idempotencia; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.agendamentos.chave_idempotencia IS 'Gerada pela tela ao abrir o formulário: o segundo envio devolve o mesmo horário.';
+
+
+--
+-- Name: COLUMN agendamentos.estilo_de_corte_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.agendamentos.estilo_de_corte_id IS 'Corte do cardápio escolhido pelo cliente para este horário.';
 
 
 --
@@ -149,6 +182,8 @@ CREATE TABLE public.atendimentos (
     caixinha numeric(10,2) DEFAULT '0'::numeric NOT NULL,
     observacao text,
     criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    chave_idempotencia uuid,
+    estilo_de_corte_id uuid,
     CONSTRAINT atendimentos_caixinha_check CHECK ((caixinha >= (0)::numeric)),
     CONSTRAINT atendimentos_forma_pagamento_check CHECK (((forma_pagamento)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying])::text[]))),
     CONSTRAINT atendimentos_valor_check CHECK ((valor >= (0)::numeric))
@@ -174,6 +209,20 @@ COMMENT ON COLUMN public.atendimentos.valor IS 'Total cobrado pelos serviços.';
 --
 
 COMMENT ON COLUMN public.atendimentos.forma_pagamento IS 'Null quando o corte sai de um plano.';
+
+
+--
+-- Name: COLUMN atendimentos.chave_idempotencia; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.atendimentos.chave_idempotencia IS 'Gerada pela tela ao abrir o formulário: o duplo clique não lança duas vezes.';
+
+
+--
+-- Name: COLUMN atendimentos.estilo_de_corte_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.atendimentos.estilo_de_corte_id IS 'Corte do cardápio feito, escolhido no lançamento do caixa (cliente com ou sem horário).';
 
 
 --
@@ -240,6 +289,54 @@ CREATE TABLE public.cache_locks (
 
 
 --
+-- Name: caixas; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.caixas (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    data date NOT NULL,
+    valor_abertura numeric(10,2) NOT NULL,
+    aberto_por bigint NOT NULL,
+    aberto_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    valor_contado numeric(10,2),
+    observacao_fechamento text,
+    fechado_por bigint,
+    fechado_em timestamp(6) with time zone,
+    CONSTRAINT caixas_fechamento_completo_check CHECK ((((fechado_em IS NULL) = (fechado_por IS NULL)) AND ((fechado_em IS NULL) = (valor_contado IS NULL)))),
+    CONSTRAINT caixas_valor_abertura_check CHECK ((valor_abertura >= (0)::numeric)),
+    CONSTRAINT caixas_valor_contado_check CHECK (((valor_contado IS NULL) OR (valor_contado >= (0)::numeric)))
+);
+
+
+--
+-- Name: TABLE caixas; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.caixas IS 'Abertura e fechamento do caixa de cada dia.';
+
+
+--
+-- Name: COLUMN caixas.data; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.caixas.data IS 'Um caixa por dia: abrir de novo devolve o mesmo.';
+
+
+--
+-- Name: COLUMN caixas.valor_abertura; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.caixas.valor_abertura IS 'Fundo de troco em dinheiro na abertura.';
+
+
+--
+-- Name: COLUMN caixas.valor_contado; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.caixas.valor_contado IS 'Dinheiro contado na gaveta no fechamento.';
+
+
+--
 -- Name: clientes; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -302,6 +399,13 @@ CREATE TABLE public.despesas (
     descricao text,
     descontar_da_comissao boolean DEFAULT false NOT NULL,
     criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    categoria character varying(255) DEFAULT 'outros'::character varying NOT NULL,
+    forma_pagamento character varying(255) DEFAULT 'dinheiro'::character varying NOT NULL,
+    caixa_id uuid,
+    registrado_por bigint,
+    chave_idempotencia uuid,
+    CONSTRAINT despesas_categoria_check CHECK (((categoria)::text = ANY ((ARRAY['contas'::character varying, 'produtos'::character varying, 'vale'::character varying, 'outros'::character varying])::text[]))),
+    CONSTRAINT despesas_forma_pagamento_check CHECK (((forma_pagamento)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying])::text[]))),
     CONSTRAINT despesas_valor_check CHECK ((valor > (0)::numeric))
 );
 
@@ -318,6 +422,52 @@ COMMENT ON TABLE public.despesas IS 'Gastos da barbearia ou de um profissional.'
 --
 
 COMMENT ON COLUMN public.despesas.profissional_id IS 'Null = despesa da barbearia.';
+
+
+--
+-- Name: COLUMN despesas.caixa_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.despesas.caixa_id IS 'Caixa do dia em que a saída foi registrada.';
+
+
+--
+-- Name: COLUMN despesas.chave_idempotencia; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.despesas.chave_idempotencia IS 'Gerada pelo formulário: o duplo envio não duplica a saída.';
+
+
+--
+-- Name: estilos_de_corte; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.estilos_de_corte (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    nome character varying(80) NOT NULL,
+    descricao character varying(300),
+    categoria character varying(255) NOT NULL,
+    servico_id uuid NOT NULL,
+    foto_path character varying(255),
+    ativo boolean DEFAULT true NOT NULL,
+    created_at timestamp(0) with time zone,
+    updated_at timestamp(0) with time zone,
+    CONSTRAINT estilos_de_corte_categoria_check CHECK (((categoria)::text = ANY ((ARRAY['degrade'::character varying, 'social'::character varying, 'moderno'::character varying, 'infantil'::character varying, 'barba'::character varying])::text[])))
+);
+
+
+--
+-- Name: TABLE estilos_de_corte; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.estilos_de_corte IS 'Cardápio de cortes: estilos com foto que o cliente escolhe, cada um ligado a um serviço.';
+
+
+--
+-- Name: COLUMN estilos_de_corte.foto_path; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.estilos_de_corte.foto_path IS 'Caminho da foto no disco de fotos (filesystems.fotos).';
 
 
 --
@@ -524,6 +674,47 @@ ALTER SEQUENCE public.migrations_id_seq OWNED BY public.migrations.id;
 
 
 --
+-- Name: movimentos_expositor; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.movimentos_expositor (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    produto_id uuid NOT NULL,
+    tipo character varying(255) NOT NULL,
+    quantidade integer NOT NULL,
+    venda_id uuid,
+    motivo text,
+    registrado_por bigint,
+    chave_idempotencia uuid,
+    criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT movimentos_expositor_quantidade_check CHECK ((quantidade <> 0)),
+    CONSTRAINT movimentos_expositor_sinal_check CHECK ((((tipo)::text = 'ajuste'::text) OR (quantidade > 0))),
+    CONSTRAINT movimentos_expositor_tipo_check CHECK (((tipo)::text = ANY ((ARRAY['entrada'::character varying, 'saida'::character varying, 'ajuste'::character varying])::text[])))
+);
+
+
+--
+-- Name: TABLE movimentos_expositor; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.movimentos_expositor IS 'Entradas, saídas (vendas) e ajustes de contagem do estoque do expositor.';
+
+
+--
+-- Name: COLUMN movimentos_expositor.quantidade; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.movimentos_expositor.quantidade IS 'Positiva em entrada e saída; com sinal no ajuste.';
+
+
+--
+-- Name: COLUMN movimentos_expositor.chave_idempotencia; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.movimentos_expositor.chave_idempotencia IS 'Gerada pela tela: o duplo clique não movimenta duas vezes.';
+
+
+--
 -- Name: passkeys; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -621,7 +812,12 @@ CREATE TABLE public.produtos (
     preco numeric(10,2) NOT NULL,
     comissao_percentual numeric(5,2),
     ativo boolean DEFAULT true NOT NULL,
+    estoque integer,
+    estoque_minimo integer DEFAULT 3 NOT NULL,
     CONSTRAINT produtos_comissao_percentual_check CHECK (((comissao_percentual >= (0)::numeric) AND (comissao_percentual <= (100)::numeric))),
+    CONSTRAINT produtos_estoque_check CHECK ((estoque >= 0)),
+    CONSTRAINT produtos_estoque_do_expositor_check CHECK ((((tipo)::text = 'expositor'::text) = (estoque IS NOT NULL))),
+    CONSTRAINT produtos_estoque_minimo_check CHECK ((estoque_minimo >= 0)),
     CONSTRAINT produtos_preco_check CHECK ((preco >= (0)::numeric)),
     CONSTRAINT produtos_tipo_check CHECK (((tipo)::text = ANY ((ARRAY['revenda'::character varying, 'expositor'::character varying])::text[])))
 );
@@ -642,6 +838,20 @@ COMMENT ON COLUMN public.produtos.comissao_percentual IS 'Sugestão de comissão
 
 
 --
+-- Name: COLUMN produtos.estoque; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.produtos.estoque IS 'Unidades no expositor. Null nos produtos de revenda.';
+
+
+--
+-- Name: COLUMN produtos.estoque_minimo; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.produtos.estoque_minimo IS 'No mínimo ou abaixo, a bebida aparece para repor.';
+
+
+--
 -- Name: profissionais; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -654,6 +864,7 @@ CREATE TABLE public.profissionais (
     ativo boolean DEFAULT true NOT NULL,
     user_id bigint,
     criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    foto_path text,
     CONSTRAINT profissionais_nivel_check CHECK (((nivel >= 1) AND (nivel <= 3))),
     CONSTRAINT profissionais_papel_check CHECK (((papel)::text = ANY ((ARRAY['dono'::character varying, 'atendente'::character varying, 'barbeiro'::character varying])::text[])))
 );
@@ -678,6 +889,13 @@ COMMENT ON COLUMN public.profissionais.faz_atendimento IS 'Dono e barbeiros aten
 --
 
 COMMENT ON COLUMN public.profissionais.nivel IS 'Nível do barbeiro, de 1 a 3.';
+
+
+--
+-- Name: COLUMN profissionais.foto_path; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.profissionais.foto_path IS 'Foto de perfil no disco de fotos (config filesystems.fotos), em profissionais/<uuid>.<ext>.';
 
 
 --
@@ -1021,6 +1239,22 @@ ALTER TABLE ONLY public.users ALTER COLUMN id SET DEFAULT nextval('public.users_
 
 
 --
+-- Name: agendamento_servicos agendamento_servicos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.agendamento_servicos
+    ADD CONSTRAINT agendamento_servicos_pkey PRIMARY KEY (agendamento_id, servico_id);
+
+
+--
+-- Name: agendamentos agendamentos_chave_idempotencia_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.agendamentos
+    ADD CONSTRAINT agendamentos_chave_idempotencia_unique UNIQUE (chave_idempotencia);
+
+
+--
 -- Name: agendamentos agendamentos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1084,6 +1318,14 @@ ALTER TABLE ONLY public.atendimentos
 
 
 --
+-- Name: atendimentos atendimentos_chave_idempotencia_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.atendimentos
+    ADD CONSTRAINT atendimentos_chave_idempotencia_unique UNIQUE (chave_idempotencia);
+
+
+--
 -- Name: atendimentos atendimentos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1124,6 +1366,22 @@ ALTER TABLE ONLY public.cache
 
 
 --
+-- Name: caixas caixas_data_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.caixas
+    ADD CONSTRAINT caixas_data_unique UNIQUE (data);
+
+
+--
+-- Name: caixas caixas_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.caixas
+    ADD CONSTRAINT caixas_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: clientes clientes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1148,11 +1406,35 @@ ALTER TABLE ONLY public.configuracoes
 
 
 --
+-- Name: despesas despesas_chave_idempotencia_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.despesas
+    ADD CONSTRAINT despesas_chave_idempotencia_unique UNIQUE (chave_idempotencia);
+
+
+--
 -- Name: despesas despesas_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.despesas
     ADD CONSTRAINT despesas_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: estilos_de_corte estilos_de_corte_nome_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.estilos_de_corte
+    ADD CONSTRAINT estilos_de_corte_nome_unique UNIQUE (nome);
+
+
+--
+-- Name: estilos_de_corte estilos_de_corte_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.estilos_de_corte
+    ADD CONSTRAINT estilos_de_corte_pkey PRIMARY KEY (id);
 
 
 --
@@ -1233,6 +1515,22 @@ ALTER TABLE ONLY public.metas
 
 ALTER TABLE ONLY public.migrations
     ADD CONSTRAINT migrations_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: movimentos_expositor movimentos_expositor_chave_idempotencia_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.movimentos_expositor
+    ADD CONSTRAINT movimentos_expositor_chave_idempotencia_unique UNIQUE (chave_idempotencia);
+
+
+--
+-- Name: movimentos_expositor movimentos_expositor_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.movimentos_expositor
+    ADD CONSTRAINT movimentos_expositor_pkey PRIMARY KEY (id);
 
 
 --
@@ -1388,10 +1686,24 @@ ALTER TABLE ONLY public.vendas
 
 
 --
+-- Name: agendamento_servicos_servico_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX agendamento_servicos_servico_idx ON public.agendamento_servicos USING btree (servico_id);
+
+
+--
 -- Name: agendamentos_cliente_idx; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX agendamentos_cliente_idx ON public.agendamentos USING btree (cliente_id);
+
+
+--
+-- Name: agendamentos_estilo_de_corte_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX agendamentos_estilo_de_corte_idx ON public.agendamentos USING btree (estilo_de_corte_id);
 
 
 --
@@ -1458,6 +1770,13 @@ CREATE INDEX atendimentos_data_idx ON public.atendimentos USING btree (data);
 
 
 --
+-- Name: atendimentos_estilo_de_corte_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX atendimentos_estilo_de_corte_idx ON public.atendimentos USING btree (estilo_de_corte_id);
+
+
+--
 -- Name: atendimentos_profissional_data_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1500,6 +1819,20 @@ CREATE INDEX cache_locks_expiration_index ON public.cache_locks USING btree (exp
 
 
 --
+-- Name: caixas_aberto_por_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX caixas_aberto_por_idx ON public.caixas USING btree (aberto_por);
+
+
+--
+-- Name: caixas_fechado_por_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX caixas_fechado_por_idx ON public.caixas USING btree (fechado_por);
+
+
+--
 -- Name: clientes_nome_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1507,10 +1840,38 @@ CREATE INDEX clientes_nome_idx ON public.clientes USING btree (lower(nome));
 
 
 --
+-- Name: despesas_caixa_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX despesas_caixa_id_idx ON public.despesas USING btree (caixa_id);
+
+
+--
 -- Name: despesas_profissional_data_idx; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX despesas_profissional_data_idx ON public.despesas USING btree (profissional_id, data);
+
+
+--
+-- Name: despesas_registrado_por_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX despesas_registrado_por_idx ON public.despesas USING btree (registrado_por);
+
+
+--
+-- Name: estilos_de_corte_servico_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX estilos_de_corte_servico_idx ON public.estilos_de_corte USING btree (servico_id);
+
+
+--
+-- Name: estilos_de_corte_vitrine_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX estilos_de_corte_vitrine_idx ON public.estilos_de_corte USING btree (ativo, categoria, nome);
 
 
 --
@@ -1539,6 +1900,34 @@ CREATE INDEX fiados_cliente_idx ON public.fiados USING btree (cliente_id);
 --
 
 CREATE INDEX jobs_queue_index ON public.jobs USING btree (queue);
+
+
+--
+-- Name: movimentos_expositor_criado_em_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX movimentos_expositor_criado_em_idx ON public.movimentos_expositor USING btree (criado_em);
+
+
+--
+-- Name: movimentos_expositor_produto_criado_em_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX movimentos_expositor_produto_criado_em_idx ON public.movimentos_expositor USING btree (produto_id, criado_em);
+
+
+--
+-- Name: movimentos_expositor_registrado_por_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX movimentos_expositor_registrado_por_idx ON public.movimentos_expositor USING btree (registrado_por);
+
+
+--
+-- Name: movimentos_expositor_venda_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX movimentos_expositor_venda_idx ON public.movimentos_expositor USING btree (venda_id);
 
 
 --
@@ -1648,11 +2037,35 @@ CREATE OR REPLACE VIEW public.v_fiados_abertos AS
 
 
 --
+-- Name: agendamento_servicos agendamento_servicos_agendamento_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.agendamento_servicos
+    ADD CONSTRAINT agendamento_servicos_agendamento_id_foreign FOREIGN KEY (agendamento_id) REFERENCES public.agendamentos(id) ON DELETE CASCADE;
+
+
+--
+-- Name: agendamento_servicos agendamento_servicos_servico_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.agendamento_servicos
+    ADD CONSTRAINT agendamento_servicos_servico_id_foreign FOREIGN KEY (servico_id) REFERENCES public.servicos(id);
+
+
+--
 -- Name: agendamentos agendamentos_cliente_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.agendamentos
     ADD CONSTRAINT agendamentos_cliente_id_foreign FOREIGN KEY (cliente_id) REFERENCES public.clientes(id) ON DELETE SET NULL;
+
+
+--
+-- Name: agendamentos agendamentos_estilo_de_corte_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.agendamentos
+    ADD CONSTRAINT agendamentos_estilo_de_corte_id_foreign FOREIGN KEY (estilo_de_corte_id) REFERENCES public.estilos_de_corte(id) ON DELETE SET NULL;
 
 
 --
@@ -1736,6 +2149,14 @@ ALTER TABLE ONLY public.atendimentos
 
 
 --
+-- Name: atendimentos atendimentos_estilo_de_corte_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.atendimentos
+    ADD CONSTRAINT atendimentos_estilo_de_corte_id_foreign FOREIGN KEY (estilo_de_corte_id) REFERENCES public.estilos_de_corte(id) ON DELETE SET NULL;
+
+
+--
 -- Name: atendimentos atendimentos_profissional_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1768,11 +2189,51 @@ ALTER TABLE ONLY public.bloqueios_agenda
 
 
 --
+-- Name: caixas caixas_aberto_por_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.caixas
+    ADD CONSTRAINT caixas_aberto_por_foreign FOREIGN KEY (aberto_por) REFERENCES public.users(id);
+
+
+--
+-- Name: caixas caixas_fechado_por_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.caixas
+    ADD CONSTRAINT caixas_fechado_por_foreign FOREIGN KEY (fechado_por) REFERENCES public.users(id);
+
+
+--
+-- Name: despesas despesas_caixa_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.despesas
+    ADD CONSTRAINT despesas_caixa_id_foreign FOREIGN KEY (caixa_id) REFERENCES public.caixas(id) ON DELETE SET NULL;
+
+
+--
 -- Name: despesas despesas_profissional_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.despesas
     ADD CONSTRAINT despesas_profissional_id_foreign FOREIGN KEY (profissional_id) REFERENCES public.profissionais(id);
+
+
+--
+-- Name: despesas despesas_registrado_por_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.despesas
+    ADD CONSTRAINT despesas_registrado_por_foreign FOREIGN KEY (registrado_por) REFERENCES public.users(id);
+
+
+--
+-- Name: estilos_de_corte estilos_de_corte_servico_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.estilos_de_corte
+    ADD CONSTRAINT estilos_de_corte_servico_id_foreign FOREIGN KEY (servico_id) REFERENCES public.servicos(id) ON DELETE RESTRICT;
 
 
 --
@@ -1797,6 +2258,30 @@ ALTER TABLE ONLY public.horarios_trabalho
 
 ALTER TABLE ONLY public.metas
     ADD CONSTRAINT metas_profissional_id_foreign FOREIGN KEY (profissional_id) REFERENCES public.profissionais(id) ON DELETE CASCADE;
+
+
+--
+-- Name: movimentos_expositor movimentos_expositor_produto_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.movimentos_expositor
+    ADD CONSTRAINT movimentos_expositor_produto_id_foreign FOREIGN KEY (produto_id) REFERENCES public.produtos(id) ON DELETE RESTRICT;
+
+
+--
+-- Name: movimentos_expositor movimentos_expositor_registrado_por_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.movimentos_expositor
+    ADD CONSTRAINT movimentos_expositor_registrado_por_foreign FOREIGN KEY (registrado_por) REFERENCES public.users(id);
+
+
+--
+-- Name: movimentos_expositor movimentos_expositor_venda_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.movimentos_expositor
+    ADD CONSTRAINT movimentos_expositor_venda_id_foreign FOREIGN KEY (venda_id) REFERENCES public.vendas(id) ON DELETE SET NULL;
 
 
 --

@@ -1,23 +1,29 @@
 import { Head, usePoll } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import AgendaController from '@/actions/App/Http/Controllers/Agenda/AgendaController';
+import BotoesDeMarcar from '@/components/agenda/botoes-de-marcar';
 import DialogoDeMarcacao from '@/components/agenda/dialogo-de-marcacao';
 import type { Vaga } from '@/components/agenda/dialogo-de-marcacao';
 import GradeDaAgenda from '@/components/agenda/grade-da-agenda';
-import NavegacaoDoDia from '@/components/agenda/navegacao-do-dia';
+import SemanaDaAgenda from '@/components/agenda/semana-da-agenda';
 import Heading from '@/components/heading';
-import { Button } from '@/components/ui/button';
+import SeletorDeDia from '@/components/seletor-de-dia';
 import { formatarDataPorExtenso } from '@/lib/formato';
-import type { AgendaDoDiaData, ClienteParaMarcarData } from '@/types';
+import type {
+    AgendaDoDiaData,
+    ClienteParaMarcarData,
+    DiaDaSemanaData,
+} from '@/types';
 
-/** Agenda do dia por barbeiro: marcar numa vaga ou pelo botão; falta e desmarcar no "⋯" do horário. */
+/** Agenda do dia por barbeiro: marcar numa vaga, pelo botão ou no encaixe; arrastar remarca; falta e desmarcar no "⋯". */
 export default function Agenda({
     agenda,
+    semana,
     podeMarcar,
     clientes,
 }: {
     agenda: AgendaDoDiaData;
+    semana: DiaDaSemanaData[];
     podeMarcar: boolean;
     clientes?: ClienteParaMarcarData[];
 }) {
@@ -25,9 +31,8 @@ export default function Agenda({
     const marcados = agenda.horarios.filter(
         (h) => h.status !== 'faltou',
     ).length;
-    const primeiroQueAtende = agenda.barbeiros.find((b) => b.inicio !== null);
 
-    usePoll(60_000, { only: ['agenda'] });
+    usePoll(60_000, { only: ['agenda', 'semana'] });
 
     return (
         <>
@@ -40,21 +45,21 @@ export default function Agenda({
                         description={`${formatarDataPorExtenso(agenda.data)} · ${marcados} ${marcados === 1 ? 'cliente' : 'clientes'}`}
                     />
                     <div className="flex items-center gap-2">
-                        <NavegacaoDoDia data={agenda.data} />
-                        {podeMarcar && primeiroQueAtende && (
-                            <Button
-                                onClick={() =>
-                                    setVaga({
-                                        barbeiroId: primeiroQueAtende.id,
-                                    })
-                                }
-                            >
-                                <Plus />
-                                Marcar horário
-                            </Button>
+                        <SeletorDeDia
+                            data={agenda.data}
+                            url={(iso) =>
+                                AgendaController.index.url({
+                                    query: { data: iso },
+                                })
+                            }
+                        />
+                        {podeMarcar && (
+                            <BotoesDeMarcar agenda={agenda} aoAbrir={setVaga} />
                         )}
                     </div>
                 </div>
+
+                <SemanaDaAgenda semana={semana} data={agenda.data} />
 
                 <GradeDaAgenda
                     agenda={agenda}

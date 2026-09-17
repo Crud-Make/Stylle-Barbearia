@@ -41,11 +41,14 @@ CAMADAS = [
     ("equipe", "Equipe e regras", {
         "profissionais", "horarios_trabalho", "regras_comissao",
         "regras_comissao_faixas", "metas", "regras_bonus"}),
-    ("catalogo", "Catálogo", {"servicos", "produtos", "planos", "plano_servicos"}),
-    ("agenda", "Agenda", {"clientes", "agendamentos", "bloqueios_agenda"}),
+    ("catalogo", "Catálogo", {
+        "servicos", "produtos", "planos", "plano_servicos", "estilos_de_corte"}),
+    ("agenda", "Agenda", {
+        "clientes", "agendamentos", "agendamento_servicos", "bloqueios_agenda"}),
     ("caixa", "Caixa", {
         "atendimentos", "atendimento_servicos", "vendas", "assinaturas",
-        "assinatura_usos", "fiados", "despesas", "avaliacoes"}),
+        "assinatura_usos", "fiados", "despesas", "avaliacoes", "caixas",
+        "movimentos_expositor"}),
     ("config", "Configuração", {"configuracoes"}),
     ("infra", "Infraestrutura do Laravel", {
         "users", "password_reset_tokens", "sessions", "passkeys", "cache", "cache_locks",

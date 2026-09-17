@@ -1,5 +1,6 @@
 import CelulaDaAgenda from '@/components/agenda/celula-da-agenda';
 import HorarioNaGrade from '@/components/agenda/horario-na-grade';
+import type { ArrasteDeHorario } from '@/hooks/use-arraste-de-horario';
 import {
     horariosVisiveis,
     lugarNaGrade,
@@ -10,7 +11,8 @@ import type { BarbeiroNaAgendaData, HorarioMarcadoData } from '@/types';
 
 /**
  * Células de um barbeiro na grade (linha 1 é o cabeçalho): os horários marcados ocupam as faixas
- * que cobrem e o resto vira vaga, almoço ou fora da jornada.
+ * que cobrem e o resto vira vaga, almoço ou fora da jornada. Durante o arraste, as faixas embaixo
+ * do horário arrastado também aparecem, para dar para escorregá-lo por cima dele mesmo.
  */
 export default function ColunaDaAgenda({
     barbeiro,
@@ -19,6 +21,7 @@ export default function ColunaDaAgenda({
     horarios,
     podeMarcar,
     aoMarcar,
+    arraste,
 }: {
     barbeiro: BarbeiroNaAgendaData;
     coluna: number;
@@ -26,15 +29,18 @@ export default function ColunaDaAgenda({
     horarios: HorarioMarcadoData[];
     podeMarcar: boolean;
     aoMarcar: (barbeiro: BarbeiroNaAgendaData, hora: string) => void;
+    arraste: ArrasteDeHorario;
 }) {
     const visiveis = horariosVisiveis(horarios).map((horario) => ({
         horario,
         ...lugarNaGrade(linhas[0], horario),
     }));
     const cobertas = new Set(
-        visiveis.flatMap((v) =>
-            Array.from({ length: v.faixas }, (_, i) => v.linha + i),
-        ),
+        visiveis
+            .filter((v) => v.horario.id !== arraste.arrastando)
+            .flatMap((v) =>
+                Array.from({ length: v.faixas }, (_, i) => v.linha + i),
+            ),
     );
 
     return (
@@ -61,6 +67,11 @@ export default function ColunaDaAgenda({
                                 ? () => aoMarcar(barbeiro, hora)
                                 : undefined
                         }
+                        aoSoltar={
+                            podeMarcar
+                                ? (id) => arraste.soltar(id, barbeiro.id, hora)
+                                : undefined
+                        }
                     />
                 );
             })}
@@ -72,6 +83,7 @@ export default function ColunaDaAgenda({
                     faixas={v.faixas}
                     coluna={coluna}
                     podeMarcar={podeMarcar}
+                    arraste={arraste}
                 />
             ))}
         </>

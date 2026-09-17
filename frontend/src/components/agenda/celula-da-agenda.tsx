@@ -1,8 +1,8 @@
-import { Plus } from 'lucide-react';
+import VagaLivre from '@/components/agenda/vaga-livre';
 import type { SituacaoDaFaixa } from '@/lib/agenda';
 import { cn } from '@/lib/utils';
 
-/** Uma faixa de 30 min sem cliente: fora da jornada, almoço ou vaga livre (clicável para quem marca). */
+/** Uma faixa de 30 min sem cliente: fora da jornada, almoço ou vaga livre (clica para marcar, solta para remarcar). */
 export default function CelulaDaAgenda({
     situacao,
     hora,
@@ -11,6 +11,7 @@ export default function CelulaDaAgenda({
     coluna,
     mostrarRotulo,
     aoMarcar,
+    aoSoltar,
 }: {
     situacao: SituacaoDaFaixa;
     hora: string;
@@ -19,9 +20,13 @@ export default function CelulaDaAgenda({
     coluna: number;
     mostrarRotulo: boolean;
     aoMarcar?: () => void;
+    aoSoltar?: (horarioId: string) => void;
 }) {
     const lugar = { gridRow: linha, gridColumn: coluna };
-    const borda = 'border-b border-l';
+    const borda = cn(
+        'border-b border-l',
+        hora.endsWith(':00') && 'border-b-border/40',
+    );
 
     if (situacao === 'fora') {
         return <div style={lugar} className={cn(borda, 'bg-muted/40')} />;
@@ -46,16 +51,13 @@ export default function CelulaDaAgenda({
     }
 
     return (
-        <div style={lugar} className={cn(borda, 'p-1')}>
-            <button
-                type="button"
-                onClick={aoMarcar}
-                aria-label={`Marcar ${hora} com ${barbeiro}`}
-                className="text-muted-foreground/70 hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus-visible:ring-ring/50 flex size-full items-center gap-1.5 rounded-md border border-transparent px-2 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none"
-            >
-                <Plus className="size-3.5" />
-                Livre
-            </button>
-        </div>
+        <VagaLivre
+            lugar={lugar}
+            borda={borda}
+            hora={hora}
+            barbeiro={barbeiro}
+            aoMarcar={aoMarcar}
+            aoSoltar={aoSoltar}
+        />
     );
 }
