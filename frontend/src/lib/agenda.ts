@@ -16,13 +16,6 @@ export function paraHora(minutos: number): string {
     return `${String(h).padStart(2, '0')}:${String(minutos % 60).padStart(2, '0')}`;
 }
 
-/** Dia de hoje em ISO no fuso da barbearia. */
-export function hojeIso(): string {
-    return new Date().toLocaleDateString('en-CA', {
-        timeZone: 'America/Sao_Paulo',
-    });
-}
-
 /** Do começo mais cedo ao fim mais tarde entre quem trabalha no dia; null se ninguém trabalha. */
 export function faixaDoDia(
     barbeiros: BarbeiroNaAgendaData[],

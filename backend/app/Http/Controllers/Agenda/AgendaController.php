@@ -13,6 +13,7 @@ use App\Http\Requests\Agenda\VerAgendaRequest;
 use App\Models\Agendamento;
 use App\Queries\Agenda\AgendaDoDiaQuery;
 use App\Queries\Agenda\ClientesParaMarcarQuery;
+use App\Queries\Agenda\SemanaDaAgendaQuery;
 use App\Support\Hoje;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -23,10 +24,11 @@ use Inertia\Response;
  */
 class AgendaController extends Controller
 {
-    public function index(VerAgendaRequest $request, AgendaDoDiaQuery $agendaDoDia, ClientesParaMarcarQuery $clientes): Response
+    public function index(VerAgendaRequest $request, AgendaDoDiaQuery $agendaDoDia, SemanaDaAgendaQuery $semana, ClientesParaMarcarQuery $clientes): Response
     {
         return Inertia::render('agenda/index', [
             'agenda' => $agendaDoDia->handle($request->dia()),
+            'semana' => $semana->handle($request->dia()),
             'podeMarcar' => $request->user()?->can('marcar', Agendamento::class) === true,
             'clientes' => Inertia::optional(fn (): array => $clientes->handle()),
         ]);

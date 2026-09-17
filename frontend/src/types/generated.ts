@@ -106,6 +106,11 @@ export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<
     TKey,
     TValue
 >;
+export type DiaDaSemanaData = {
+    data: string;
+    marcados: number;
+    atende: boolean;
+};
 export type DiaDeJornadaData = {
     diaSemana: number;
     trabalha: boolean;

@@ -21,7 +21,10 @@ export default function CelulaDaAgenda({
     aoMarcar?: () => void;
 }) {
     const lugar = { gridRow: linha, gridColumn: coluna };
-    const borda = 'border-b border-l';
+    const borda = cn(
+        'border-b border-l',
+        hora.endsWith(':00') && 'border-b-border/40',
+    );
 
     if (situacao === 'fora') {
         return <div style={lugar} className={cn(borda, 'bg-muted/40')} />;

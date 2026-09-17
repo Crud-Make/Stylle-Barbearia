@@ -1,5 +1,8 @@
 import ColunaDaAgenda from '@/components/agenda/coluna-da-agenda';
-import { faixaDoDia, faixas, paraHora } from '@/lib/agenda';
+import HorasDaGrade from '@/components/agenda/horas-da-grade';
+import LinhaDoAgora from '@/components/agenda/linha-do-agora';
+import { faixaDoDia, faixas } from '@/lib/agenda';
+import { hojeIso } from '@/lib/datas';
 import type { AgendaDoDiaData, BarbeiroNaAgendaData } from '@/types';
 
 /** Grade do dia: horários nas linhas, um barbeiro por coluna; cabeçalho e horas ficam fixos ao rolar. */
@@ -25,7 +28,7 @@ export default function GradeDaAgenda({
     const linhas = faixas(faixa.inicio, faixa.fim);
 
     return (
-        <div className="bg-card max-h-[calc(100svh-13rem)] min-h-80 overflow-auto rounded-xl border">
+        <div className="bg-card max-h-[calc(100svh-18rem)] min-h-80 overflow-auto rounded-xl border">
             <div
                 className="grid min-w-max text-sm"
                 style={{
@@ -52,15 +55,7 @@ export default function GradeDaAgenda({
                     </div>
                 ))}
 
-                {linhas.map((minuto, i) => (
-                    <div
-                        key={minuto}
-                        style={{ gridRow: i + 2, gridColumn: 1 }}
-                        className="bg-card text-muted-foreground sticky left-0 z-10 border-b pt-1 pr-2 text-right text-xs tabular-nums"
-                    >
-                        {paraHora(minuto)}
-                    </div>
-                ))}
+                <HorasDaGrade linhas={linhas} />
 
                 {agenda.barbeiros.map((barbeiro, i) => (
                     <ColunaDaAgenda
@@ -75,6 +70,13 @@ export default function GradeDaAgenda({
                         aoMarcar={aoMarcar}
                     />
                 ))}
+
+                {agenda.data === hojeIso() && (
+                    <LinhaDoAgora
+                        inicioDaGrade={faixa.inicio}
+                        faixas={linhas.length}
+                    />
+                )}
             </div>
         </div>
     );

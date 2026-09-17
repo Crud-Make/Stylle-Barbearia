@@ -5,19 +5,26 @@ import AgendaController from '@/actions/App/Http/Controllers/Agenda/AgendaContro
 import DialogoDeMarcacao from '@/components/agenda/dialogo-de-marcacao';
 import type { Vaga } from '@/components/agenda/dialogo-de-marcacao';
 import GradeDaAgenda from '@/components/agenda/grade-da-agenda';
-import NavegacaoDoDia from '@/components/agenda/navegacao-do-dia';
+import SemanaDaAgenda from '@/components/agenda/semana-da-agenda';
 import Heading from '@/components/heading';
+import SeletorDeDia from '@/components/seletor-de-dia';
 import { Button } from '@/components/ui/button';
 import { formatarDataPorExtenso } from '@/lib/formato';
-import type { AgendaDoDiaData, ClienteParaMarcarData } from '@/types';
+import type {
+    AgendaDoDiaData,
+    ClienteParaMarcarData,
+    DiaDaSemanaData,
+} from '@/types';
 
 /** Agenda do dia por barbeiro: marcar numa vaga ou pelo botão; falta e desmarcar no "⋯" do horário. */
 export default function Agenda({
     agenda,
+    semana,
     podeMarcar,
     clientes,
 }: {
     agenda: AgendaDoDiaData;
+    semana: DiaDaSemanaData[];
     podeMarcar: boolean;
     clientes?: ClienteParaMarcarData[];
 }) {
@@ -27,7 +34,7 @@ export default function Agenda({
     ).length;
     const primeiroQueAtende = agenda.barbeiros.find((b) => b.inicio !== null);
 
-    usePoll(60_000, { only: ['agenda'] });
+    usePoll(60_000, { only: ['agenda', 'semana'] });
 
     return (
         <>
@@ -40,7 +47,14 @@ export default function Agenda({
                         description={`${formatarDataPorExtenso(agenda.data)} · ${marcados} ${marcados === 1 ? 'cliente' : 'clientes'}`}
                     />
                     <div className="flex items-center gap-2">
-                        <NavegacaoDoDia data={agenda.data} />
+                        <SeletorDeDia
+                            data={agenda.data}
+                            url={(iso) =>
+                                AgendaController.index.url({
+                                    query: { data: iso },
+                                })
+                            }
+                        />
                         {podeMarcar && primeiroQueAtende && (
                             <Button
                                 onClick={() =>
@@ -55,6 +69,8 @@ export default function Agenda({
                         )}
                     </div>
                 </div>
+
+                <SemanaDaAgenda semana={semana} data={agenda.data} />
 
                 <GradeDaAgenda
                     agenda={agenda}
