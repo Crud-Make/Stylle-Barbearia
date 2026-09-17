@@ -23,6 +23,7 @@ final readonly class MarcarHorarioData
         public CarbonImmutable $inicio,
         public array $servicoIds,
         public ?string $observacao,
+        public ?string $estiloDeCorteId = null,
         public OrigemAgendamento $origem = OrigemAgendamento::Balcao,
     ) {}
 }

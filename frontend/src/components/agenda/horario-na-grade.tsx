@@ -61,7 +61,7 @@ export default function HorarioNaGrade({
                     faixas={faixas}
                     cliente={cliente}
                 />
-                {podeAlterar && (
+                {podeMarcar && horario.status !== 'faltou' && (
                     <MenuDoHorario horario={horario} cliente={cliente} />
                 )}
             </div>

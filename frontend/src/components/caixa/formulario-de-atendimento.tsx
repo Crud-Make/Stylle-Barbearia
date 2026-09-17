@@ -2,8 +2,8 @@ import { Form } from '@inertiajs/react';
 import { useState } from 'react';
 import AtendimentoController from '@/actions/App/Http/Controllers/Caixa/AtendimentoController';
 import Campo from '@/components/cadastros/campo';
+import CorteEServicos from '@/components/caixa/corte-e-servicos';
 import EscolhaDeCliente from '@/components/caixa/escolha-de-cliente';
-import EscolhaDeServicos from '@/components/caixa/escolha-de-servicos';
 import EscolhaEmBotoes from '@/components/caixa/escolha-em-botoes';
 import ValorDoAtendimento from '@/components/caixa/valor-do-atendimento';
 import { Button } from '@/components/ui/button';
@@ -56,7 +56,7 @@ function BotaoDeRegistrar({
     );
 }
 
-/** Formulário do atendimento: barbeiro, serviços (a soma sugere o valor), pagamento e cliente. */
+/** Formulário do atendimento: barbeiro, corte do cardápio, serviços (a soma sugere o valor), pagamento e cliente. */
 export default function FormularioDeAtendimento({
     caixaId,
     chave,
@@ -105,11 +105,11 @@ export default function FormularioDeAtendimento({
                         }
                         erro={errors.profissional_id}
                     />
-                    <EscolhaDeServicos
-                        servicos={opcoes.servicos}
+                    <CorteEServicos
+                        opcoes={opcoes}
                         escolhidos={servicos}
                         aoMudar={setServicos}
-                        erro={errors.servicos ?? errors['servicos.0']}
+                        erros={errors}
                     />
                     <ValorDoAtendimento
                         tabela={tabela}

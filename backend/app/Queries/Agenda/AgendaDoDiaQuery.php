@@ -13,6 +13,7 @@ use App\Models\Agendamento;
 use App\Models\HorarioTrabalho;
 use App\Models\Profissional;
 use App\Models\Servico;
+use App\Queries\Cardapio\CortesParaEscolherQuery;
 use App\Support\Dinheiro;
 use App\Support\Fotos;
 use App\Support\Hoje;
@@ -27,6 +28,8 @@ use Carbon\CarbonImmutable;
  */
 final class AgendaDoDiaQuery
 {
+    public function __construct(private readonly CortesParaEscolherQuery $cortes) {}
+
     public function handle(CarbonImmutable $dia): AgendaDoDiaData
     {
         return new AgendaDoDiaData(
@@ -34,6 +37,7 @@ final class AgendaDoDiaQuery
             barbeiros: $this->barbeiros($dia),
             horarios: $this->horarios($dia),
             servicos: $this->servicos(),
+            cortes: $this->cortes->handle(),
         );
     }
 

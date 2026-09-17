@@ -16,6 +16,7 @@ final class AtendimentoDoCaixaData extends Data
         public ?string $hora,
         public string $barbeiro,
         public string $servicos,
+        public ?string $corte,
         public string $cliente,
         public ?string $formaPagamento,
         public int $valorCentavos,

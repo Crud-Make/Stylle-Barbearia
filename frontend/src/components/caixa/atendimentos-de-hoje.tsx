@@ -42,7 +42,10 @@ function TabelaDeAtendimentos({
                             {a.hora ?? '—'}
                         </Celula>
                         <Celula>{a.barbeiro}</Celula>
-                        <Celula>{a.servicos}</Celula>
+                        <Celula>
+                            {a.servicos}
+                            {a.corte && ` · 💈 ${a.corte}`}
+                        </Celula>
                         <Celula
                             className={
                                 a.cliente === 'Sem cadastro'

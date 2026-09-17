@@ -36,6 +36,7 @@ class MarcarHorarioRequest extends FormRequest
             'servicos' => ['required', 'array', 'min:1', 'max:10'],
             'servicos.*' => ['uuid', 'distinct', Rule::exists('servicos', 'id')->where('ativo', true)],
             'observacao' => ['nullable', 'string', 'max:500'],
+            'estilo_de_corte_id' => ['nullable', 'uuid', Rule::exists('estilos_de_corte', 'id')->where('ativo', true)],
         ];
     }
 
@@ -62,6 +63,7 @@ class MarcarHorarioRequest extends FormRequest
             inicio: CarbonImmutable::createFromFormat('Y-m-d H:i', $this->string('data').' '.$this->string('hora'), Hoje::FUSO) ?? abort(422),
             servicoIds: $servicos,
             observacao: $observacao === '' ? null : $observacao,
+            estiloDeCorteId: $this->filled('estilo_de_corte_id') ? $this->string('estilo_de_corte_id')->value() : null,
         );
     }
 }

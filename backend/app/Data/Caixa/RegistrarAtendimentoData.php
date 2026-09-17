@@ -24,5 +24,6 @@ final readonly class RegistrarAtendimentoData
         public string $caixinha,
         public ?string $clienteId,
         public ?string $observacao,
+        public ?string $estiloDeCorteId = null,
     ) {}
 }

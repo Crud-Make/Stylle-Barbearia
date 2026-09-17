@@ -3,6 +3,7 @@ export type AgendaDoDiaData = {
     barbeiros: BarbeiroNaAgendaData[];
     horarios: HorarioMarcadoData[];
     servicos: ServicoParaMarcarData[];
+    cortes: OpcaoDeCorteData[];
 };
 export type AgendamentoConfirmadoData = {
     cliente: string;
@@ -16,6 +17,7 @@ export type AtendimentoDoCaixaData = {
     hora: string | null;
     barbeiro: string;
     servicos: string;
+    corte: string | null;
     cliente: string;
     formaPagamento: string | null;
     valorCentavos: number;
@@ -244,6 +246,12 @@ export type OpcaoDeClienteData = {
     nome: string;
     telefone: string | null;
 };
+export type OpcaoDeCorteData = {
+    id: string;
+    nome: string;
+    servicoId: string;
+    fotoUrl: string | null;
+};
 export type OpcaoDeServicoData = {
     id: string;
     nome: string;
@@ -258,6 +266,7 @@ export type OpcoesDeAtendimentoData = {
     barbeiros: OpcaoDeBarbeiroData[];
     servicos: OpcaoDeServicoData[];
     clientes: OpcaoDeClienteData[];
+    cortes: OpcaoDeCorteData[];
 };
 export type OrigemAgendamento = 'balcao' | 'link';
 export type PaginaDeAgendarData = {

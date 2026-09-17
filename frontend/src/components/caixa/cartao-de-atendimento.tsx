@@ -35,7 +35,10 @@ export default function CartaoDeAtendimento({
                     {formatarCentavos(atendimento.valorCentavos)}
                 </span>
             </div>
-            <p className="text-sm">{atendimento.servicos}</p>
+            <p className="text-sm">
+                {atendimento.servicos}
+                {atendimento.corte && ` · 💈 ${atendimento.corte}`}
+            </p>
             <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
                 <FormaDoAtendimento forma={atendimento.formaPagamento} />
                 <span>{atendimento.cliente}</span>
