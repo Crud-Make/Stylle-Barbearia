@@ -9,11 +9,14 @@ use App\Policies\ExpositorPolicy;
 use App\Policies\PainelPolicy;
 use App\Support\DestinoDoBanco;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandStarting;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use RuntimeException;
@@ -46,7 +49,25 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('ver-painel', [PainelPolicy::class, 'ver']);
         Gate::policy(MovimentoExpositor::class, ExpositorPolicy::class);
         $this->configureDefaults();
+        $this->configureRateLimiters();
         $this->preventWritesOutsideLocalDatabases();
+    }
+
+    /**
+     * Link público de agendamento: sem login, então limita quantas marcações saem de um IP e de um
+     * mesmo telefone. Passou do limite, volta ao formulário com o aviso no campo "hora".
+     */
+    protected function configureRateLimiters(): void
+    {
+        RateLimiter::for('agendar-pelo-link', function (Request $request): array {
+            $excesso = fn () => back()->withErrors(['hora' => 'Muitas tentativas de marcar. Tente de novo mais tarde ou chame a barbearia no WhatsApp.']);
+            $telefone = preg_replace('/\D/', '', $request->string('telefone')->value()) ?? '';
+
+            $limites = [Limit::perHour(10)->by('ip:'.$request->ip())->response($excesso)];
+
+            // Sem telefone o envio nem passa da validação; não pode somar num contador comum a todos.
+            return $telefone === '' ? $limites : [...$limites, Limit::perDay(8)->by('telefone:'.$telefone)->response($excesso)];
+        });
     }
 
     /**

@@ -48,6 +48,7 @@ final class MarcarHorario
                     'status' => StatusAgendamento::Agendado,
                     'observacao' => $dados->observacao,
                     'chave_idempotencia' => $dados->chaveIdempotencia,
+                    'origem' => $dados->origem,
                 ]);
                 $agendamento->servicos()->attach($servicos->modelKeys());
 

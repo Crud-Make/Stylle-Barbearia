@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\OrigemAgendamento;
 use App\Enums\StatusAgendamento;
 use Carbon\CarbonImmutable;
 use Database\Factories\AgendamentoFactory;
@@ -25,12 +26,13 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CarbonImmutable $inicio
  * @property CarbonImmutable $fim
  * @property StatusAgendamento $status
+ * @property OrigemAgendamento $origem
  * @property string|null $observacao
  * @property string|null $chave_idempotencia
  * @property CarbonImmutable|null $criado_em
  */
 #[Table('agendamentos')]
-#[Fillable(['profissional_id', 'cliente_id', 'inicio', 'fim', 'status', 'observacao', 'chave_idempotencia'])]
+#[Fillable(['profissional_id', 'cliente_id', 'inicio', 'fim', 'status', 'observacao', 'chave_idempotencia', 'origem'])]
 class Agendamento extends Model
 {
     /** @use HasFactory<AgendamentoFactory> */
@@ -50,6 +52,7 @@ class Agendamento extends Model
             'inicio' => 'datetime',
             'fim' => 'datetime',
             'status' => StatusAgendamento::class,
+            'origem' => OrigemAgendamento::class,
         ];
     }
 

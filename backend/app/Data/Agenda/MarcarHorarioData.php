@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Data\Agenda;
 
+use App\Enums\OrigemAgendamento;
 use Carbon\CarbonImmutable;
 
 /**
- * Entrada de MarcarHorario, já validada. O fim não vem da tela: sai da soma das durações.
+ * Entrada de MarcarHorario, já validada. O fim não vem da tela: sai da soma das durações. A origem
+ * só muda quando é o cliente quem marca pelo link.
  */
 final readonly class MarcarHorarioData
 {
@@ -21,5 +23,6 @@ final readonly class MarcarHorarioData
         public CarbonImmutable $inicio,
         public array $servicoIds,
         public ?string $observacao,
+        public OrigemAgendamento $origem = OrigemAgendamento::Balcao,
     ) {}
 }

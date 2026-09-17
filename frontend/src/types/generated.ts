@@ -4,6 +4,13 @@ export type AgendaDoDiaData = {
     horarios: HorarioMarcadoData[];
     servicos: ServicoParaMarcarData[];
 };
+export type AgendamentoConfirmadoData = {
+    cliente: string;
+    barbeiro: string;
+    data: string;
+    hora: string;
+    servicos: string;
+};
 export type AtendimentoDoCaixaData = {
     id: string;
     hora: string | null;
@@ -31,6 +38,11 @@ export type BarbeiroNaAgendaData = {
     fim: string | null;
     almocoInicio: string | null;
     almocoFim: string | null;
+};
+export type BarbeiroParaAgendarData = {
+    id: string;
+    nome: string;
+    diasDaSemana: number[];
 };
 export type BebidaDoExpositorData = {
     id: string;
@@ -207,6 +219,12 @@ export type OpcoesDeAtendimentoData = {
     barbeiros: OpcaoDeBarbeiroData[];
     servicos: OpcaoDeServicoData[];
     clientes: OpcaoDeClienteData[];
+};
+export type OrigemAgendamento = 'balcao' | 'link';
+export type PaginaDeAgendarData = {
+    barbeiros: BarbeiroParaAgendarData[];
+    servicos: ServicoParaMarcarData[];
+    dias: string[];
 };
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<
     TKey,

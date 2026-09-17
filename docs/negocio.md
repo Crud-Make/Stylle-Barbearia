@@ -75,6 +75,7 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
 
 - **Objetivo:** substituir a planilha. É um sistema interno de **uma barbearia só**, sem pretensão de virar SaaS por enquanto.
 - **O cliente não usa o sistema.** O agendamento continua pelo WhatsApp, e a atendente lança o horário na agenda.
+  - **Atualização 16/09/2026:** além disso, o cliente pode marcar sozinho pelo **link de agendamento** (`/agendar`, sem login). Decisões: o horário entra direto na agenda (origem `link`); o cliente informa nome e WhatsApp, sem código, e é achado pelo telefone (novo é cadastrado); abre de 1 hora antes até 14 dias à frente, de 30 em 30 minutos; o cliente sempre escolhe o barbeiro; tentativas limitadas por IP (10/hora) e por telefone (8/dia). Pagamento na marcação fica para depois.
 - **Usuários e permissões:**
   - **Dono (Luan):** acesso total, incluindo financeiro, comissões, preços, regras e relatórios.
   - **Atendentes (Ariele, Alessandra):** agenda, fechamento de atendimento, vendas, fiado e planos. Não veem o financeiro consolidado **(a confirmar)**.
@@ -113,7 +114,7 @@ Substituir a planilha no dia a dia, usado pelo dono, pelas atendentes e pelos ba
 8. **Avaliações:** contagem por atendente, com data (substitui a aba AVALIACOES).
 9. **Despesas e caixinha:** lançamento por barbeiro, como nos blocos de gastos e caixinha da planilha.
 
-Fora do MVP: agendamento online pelo cliente, lembretes automáticos por WhatsApp e controle de estoque.
+Fora do MVP: lembretes automáticos por WhatsApp e controle de estoque. (O agendamento online pelo cliente saiu desta lista em 16/09/2026: ver §6.)
 
 ## 8. Perguntas em aberto
 
