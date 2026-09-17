@@ -18,7 +18,7 @@ use App\Models\Venda;
 use App\Support\CacheComLock;
 use App\Support\Coluna;
 use App\Support\Dinheiro;
-use App\Support\FotosDaEquipe;
+use App\Support\Fotos;
 use App\Support\PeriodoDaMeta;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -164,7 +164,7 @@ final class ResumoDoDiaQuery
             faturamentoHojeCentavos: $this->somaEmCentavos($hoje->map(fn (array $linha): string => $linha['valor'])),
             produtosVendidosHoje: $this->quantidadeVendida($vendas->where('vendedor_id', $barbeiro['id'])),
             progresso: $this->progresso($meta, $dia, $seus, $barbeiro['dias']),
-            fotoUrl: FotosDaEquipe::url($barbeiro['foto_path']),
+            fotoUrl: Fotos::url($barbeiro['foto_path']),
         );
     }
 

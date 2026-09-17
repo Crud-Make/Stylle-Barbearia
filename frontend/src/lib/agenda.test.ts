@@ -40,6 +40,8 @@ function horario(
         telefone: null,
         servicos: 'Cabelo',
         observacao: null,
+        corte: null,
+        corteFotoUrl: null,
     };
 }
 

@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace App\Actions\Cadastros;
 
-use App\Data\FotoEnviadaData;
+use App\Actions\Fotos\GuardarFoto;
 use App\Data\RegraComissaoData;
 use App\Data\SalvarProfissionalData;
-use App\Exceptions\FotoNaoGravada;
 use App\Models\Profissional;
 use App\Models\RegraComissao;
 use App\Models\RegraComissaoFaixa;
-use App\Support\FotosDaEquipe;
+use App\Support\Fotos;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -28,11 +26,13 @@ use Throwable;
  */
 final class SalvarProfissional
 {
+    public function __construct(private readonly GuardarFoto $guardarFoto) {}
+
     public function handle(SalvarProfissionalData $dados, ?Profissional $profissional = null): Profissional
     {
         $profissional ??= new Profissional;
         $fotoAntiga = $profissional->foto_path;
-        $foto = $dados->foto === null ? ($dados->removerFoto ? null : $fotoAntiga) : $this->guardar($dados->foto);
+        $foto = $dados->foto === null ? ($dados->removerFoto ? null : $fotoAntiga) : $this->guardarFoto->handle($dados->foto, Fotos::EQUIPE);
 
         try {
             DB::transaction(fn () => $this->salvar($dados, $profissional, $foto));
@@ -67,30 +67,12 @@ final class SalvarProfissional
     }
 
     /**
-     * Grava a foto em profissionais/<uuid>.<ext> e devolve o caminho.
-     */
-    private function guardar(FotoEnviadaData $foto): string
-    {
-        $caminho = FotosDaEquipe::disco()->putFileAs(
-            FotosDaEquipe::PASTA,
-            $foto->caminhoTemporario,
-            Str::uuid()->toString().'.'.$foto->extensao,
-        );
-
-        if ($caminho === false) {
-            throw new FotoNaoGravada('Não foi possível guardar a foto. Tente de novo.');
-        }
-
-        return $caminho;
-    }
-
-    /**
      * Apaga do disco o arquivo que deixou de ser usado (quando é outro que o mantido).
      */
     private function apagarSeTrocou(?string $descartada, ?string $mantida): void
     {
         if ($descartada !== null && $descartada !== $mantida) {
-            FotosDaEquipe::disco()->delete($descartada);
+            Fotos::disco()->delete($descartada);
         }
     }
 

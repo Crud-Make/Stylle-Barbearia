@@ -1,0 +1,54 @@
+import { cn } from '@/lib/utils';
+import type { HorarioMarcadoData } from '@/types';
+
+/**
+ * Texto do cliente marcado na grade: hora, nome com a situação e, se couber (mais de uma faixa),
+ * o corte do cardápio escolhido ou os serviços. Numa faixa só, o 💈 avisa que tem corte escolhido.
+ */
+export default function TextoDoHorario({
+    horario,
+    faixas,
+    cliente,
+}: {
+    horario: HorarioMarcadoData;
+    faixas: number;
+    cliente: string;
+}) {
+    return (
+        <div
+            className={cn(
+                'min-w-0 flex-1',
+                faixas === 1
+                    ? 'flex items-baseline gap-1.5'
+                    : 'flex flex-col gap-0.5',
+            )}
+        >
+            <span className="text-muted-foreground shrink-0 tabular-nums">
+                {faixas === 1
+                    ? horario.inicio
+                    : `${horario.inicio}–${horario.fim}`}
+            </span>
+            <span
+                className={cn(
+                    'text-foreground truncate font-medium',
+                    horario.status === 'faltou' &&
+                        'text-muted-foreground line-through',
+                )}
+            >
+                {horario.status === 'atendido' && '✅ '}
+                {horario.status === 'faltou' && '❌ '}
+                {cliente}
+                {horario.corte && faixas === 1 && ' 💈'}
+            </span>
+            {faixas > 1 && (
+                <span className="text-muted-foreground truncate">
+                    {horario.status === 'faltou'
+                        ? 'Faltou'
+                        : horario.corte
+                          ? `💈 ${horario.corte}`
+                          : horario.servicos}
+                </span>
+            )}
+        </div>
+    );
+}

@@ -24,6 +24,7 @@ return [
     'decimal' => 'O campo :attribute deve ter no máximo 2 casas decimais.',
     'email' => 'O campo :attribute deve ser um endereço de e-mail válido.',
     'enum' => 'O valor selecionado para :attribute é inválido.',
+    'exists' => 'O :attribute escolhido não existe ou está inativo.',
     'integer' => 'O campo :attribute deve ser um número inteiro.',
     'max' => [
         'numeric' => 'O campo :attribute não pode ser maior que :max.',
@@ -42,10 +43,12 @@ return [
         'symbols' => 'O campo :attribute deve ter pelo menos um símbolo.',
         'uncompromised' => 'Esta :attribute apareceu num vazamento de dados. Escolha outra.',
     ],
+    'present' => 'O campo :attribute deve ser enviado.',
     'regex' => 'O campo :attribute tem um formato inválido.',
     'required' => 'O campo :attribute é obrigatório.',
     'string' => 'O campo :attribute deve ser um texto.',
     'unique' => 'Este :attribute já está em uso.',
+    'uuid' => 'O campo :attribute é inválido.',
 
     'attributes' => [
         'name' => 'nome',
@@ -60,6 +63,10 @@ return [
         'duracao_min' => 'duração',
         'telefone' => 'telefone',
         'observacao' => 'observação',
+        'descricao' => 'descrição',
+        'servico_id' => 'serviço',
+        'foto' => 'foto',
+        'estilo_de_corte_id' => 'corte',
         'valor_abertura' => 'valor de abertura',
         'valor_contado' => 'dinheiro contado',
         'valor' => 'valor',

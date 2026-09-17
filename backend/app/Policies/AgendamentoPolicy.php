@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Enums\Papel;
+use App\Enums\StatusAgendamento;
 use App\Models\Agendamento;
 use App\Models\User;
 
@@ -26,5 +27,11 @@ final class AgendamentoPolicy
     public function alterar(User $user, Agendamento $agendamento): bool
     {
         return $this->marcar($user) && $agendamento->estaMarcado();
+    }
+
+    /** Escolher o corte do cardápio: quem marca, em horário marcado ou atendido. */
+    public function escolherCorte(User $user, Agendamento $agendamento): bool
+    {
+        return $this->marcar($user) && in_array($agendamento->status, [StatusAgendamento::Agendado, StatusAgendamento::Atendido], true);
     }
 }

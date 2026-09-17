@@ -19,12 +19,13 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Disco das fotos da equipe
+    | Disco das fotos
     |--------------------------------------------------------------------------
     |
-    | Onde ficam as fotos de perfil dos profissionais (profissionais/<uuid>.<ext>). Precisa ser um
-    | disco com URL pública: localmente o "public" (php artisan storage:link); no Laravel Cloud, o
-    | disco do bucket de visibilidade pública (o disco local de lá não sobrevive a um deploy).
+    | Onde ficam as fotos de perfil (profissionais/<uuid>.<ext>) e do cardápio de cortes
+    | (cardapio/<uuid>.<ext>). Precisa ser um disco com URL pública: localmente o "public"
+    | (php artisan storage:link); no Laravel Cloud, o disco do bucket de visibilidade pública (o
+    | disco local de lá não sobrevive a um deploy).
     |
     */
 

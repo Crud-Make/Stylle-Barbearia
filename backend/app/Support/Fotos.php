@@ -9,14 +9,18 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Onde ficam as fotos de perfil da equipe e como virar o caminho gravado numa URL para a tela.
+ * Onde ficam as fotos que as telas mostram (perfil da equipe e cardápio de cortes) e como virar o
+ * caminho gravado numa URL.
  *
  * O disco vem de config('filesystems.fotos'): "public" localmente, o bucket no Laravel Cloud.
  */
-final class FotosDaEquipe
+final class Fotos
 {
-    /** Pasta das fotos dentro do disco. */
-    public const string PASTA = 'profissionais';
+    /** Pasta das fotos de perfil da equipe dentro do disco. */
+    public const string EQUIPE = 'profissionais';
+
+    /** Pasta das fotos dos estilos do cardápio de cortes. */
+    public const string CARDAPIO = 'cardapio';
 
     public static function disco(): Filesystem
     {
@@ -24,7 +28,7 @@ final class FotosDaEquipe
     }
 
     /**
-     * URL pública da foto, ou null quando o profissional não tem foto.
+     * URL pública da foto, ou null quando não há foto.
      */
     public static function url(?string $caminho): ?string
     {

@@ -6,7 +6,7 @@ namespace App\Data;
 
 use App\Enums\Papel;
 use App\Models\Profissional;
-use App\Support\FotosDaEquipe;
+use App\Support\Fotos;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -42,7 +42,7 @@ final class ProfissionalData extends Data
             fazAtendimento: $profissional->faz_atendimento,
             ativo: $profissional->ativo,
             comissao: $regra === null ? null : RegraComissaoData::fromModel($regra),
-            fotoUrl: FotosDaEquipe::url($profissional->foto_path),
+            fotoUrl: Fotos::url($profissional->foto_path),
         );
     }
 }

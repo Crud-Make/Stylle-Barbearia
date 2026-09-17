@@ -59,6 +59,10 @@ export type CaixaDoDiaData = {
     comissoesCentavos: number | null;
     lucroCentavos: number | null;
 };
+export type CardapioData = {
+    estilos: EstiloDeCorteData[];
+    servicos: OpcaoDeServicoDoCardapioData[];
+};
 export type CartaoDoBarbeiroData = {
     id: string;
     nome: string;
@@ -68,6 +72,12 @@ export type CartaoDoBarbeiroData = {
     progresso: ProgressoDaMetaData | null;
     fotoUrl: string | null;
 };
+export type CategoriaDeCorte =
+    | 'degrade'
+    | 'social'
+    | 'moderno'
+    | 'infantil'
+    | 'barba';
 export type CategoriaDespesa = 'contas' | 'produtos' | 'vale' | 'outros';
 export type CategoriaServico = 'comum' | 'extra' | 'combo';
 export type ClienteData = {
@@ -128,6 +138,18 @@ export type EntradaPorFormaData = {
     vendasCentavos: number;
     totalCentavos: number;
 };
+export type EstiloDeCorteData = {
+    id: string;
+    nome: string;
+    descricao: string | null;
+    categoria: CategoriaDeCorte;
+    servicoId: string;
+    servico: string;
+    precoCentavos: number;
+    duracaoMin: number;
+    fotoUrl: string | null;
+    ativo: boolean;
+};
 export type EstoqueBaixoData = {
     nome: string;
     estoque: number;
@@ -138,6 +160,14 @@ export type FaixaComissaoData = {
     percentual: string;
 };
 export type FormaPagamento = 'pix' | 'dinheiro' | 'cartao';
+export type HorarioEscolhendoCorteData = {
+    id: string;
+    data: string;
+    hora: string;
+    cliente: string | null;
+    barbeiro: string;
+    estiloDeCorteId: string | null;
+};
 export type HorarioMarcadoData = {
     id: string;
     profissionalId: string;
@@ -148,6 +178,8 @@ export type HorarioMarcadoData = {
     telefone: string | null;
     servicos: string;
     observacao: string | null;
+    corte: string | null;
+    corteFotoUrl: string | null;
 };
 export type IndicadoresDaBarbeariaData = {
     atendimentos: number;
@@ -204,6 +236,10 @@ export type OpcaoDeServicoData = {
     nome: string;
     categoria: string;
     precoCentavos: number;
+};
+export type OpcaoDeServicoDoCardapioData = {
+    id: string;
+    nome: string;
 };
 export type OpcoesDeAtendimentoData = {
     barbeiros: OpcaoDeBarbeiroData[];
