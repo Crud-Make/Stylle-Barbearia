@@ -31,6 +31,7 @@ export type BarbeiroNaAgendaData = {
     fim: string | null;
     almocoInicio: string | null;
     almocoFim: string | null;
+    fotoUrl: string | null;
 };
 export type BebidaDoExpositorData = {
     id: string;
@@ -65,6 +66,7 @@ export type CartaoDoBarbeiroData = {
     faturamentoHojeCentavos: number;
     produtosVendidosHoje: number;
     progresso: ProgressoDaMetaData | null;
+    fotoUrl: string | null;
 };
 export type CategoriaDespesa = 'contas' | 'produtos' | 'vale' | 'outros';
 export type CategoriaServico = 'comum' | 'extra' | 'combo';
@@ -223,6 +225,7 @@ export type ProfissionalData = {
     faz_atendimento: boolean;
     ativo: boolean;
     comissao: RegraComissaoData | null;
+    foto_url: string | null;
 };
 export type ProfissionalDoValeData = {
     id: string;

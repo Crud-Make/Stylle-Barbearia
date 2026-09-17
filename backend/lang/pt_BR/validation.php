@@ -78,6 +78,7 @@ return [
         'faixas' => 'faixas',
         'faixas.*.a_partir_de' => 'a partir de',
         'faixas.*.percentual' => 'percentual',
+        'remover_foto' => 'remover foto',
         'produto_id' => 'bebida',
         'quantidade' => 'quantidade',
         'itens' => 'itens',

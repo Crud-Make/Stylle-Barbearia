@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Exceptions\FotoNaoGravada;
 use App\Exceptions\HorarioIndisponivel;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -33,4 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Regra de agenda recusada na Action volta ao formulário como erro do campo "hora".
         $exceptions->render(fn (HorarioIndisponivel $erro) => back()->withErrors(['hora' => $erro->getMessage()])->withInput());
+
+        // Disco de fotos fora do ar: o cadastro não é salvo e o erro aparece no campo "foto".
+        $exceptions->render(fn (FotoNaoGravada $erro) => back()->withErrors(['foto' => $erro->getMessage()])->withInput());
     })->create();
