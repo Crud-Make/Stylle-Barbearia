@@ -8,7 +8,7 @@ Postgres limpo. Mudou migration: rode `composer db:schema` em `app/` e depois
 <!-- inicio:mapa-gerado -->
 Gerado por `scripts/mapa_dependencias.py` a partir de `backend/database/schema/estrutura.sql`. Não editar à mão.
 
-**36 tabelas** · **3 views** · **39 dependências** (média de 1.1 por tabela).
+**36 tabelas** · **3 views** · **40 dependências** (média de 1.1 por tabela).
 
 ## 1. Acoplamento entre camadas
 
@@ -26,7 +26,7 @@ flowchart LR
   agenda -->|2| equipe
   agenda -->|2| catalogo
   caixa -->|5| equipe
-  caixa -->|4| catalogo
+  caixa -->|5| catalogo
   caixa -->|6| agenda
   caixa -->|3| infra
 ```
@@ -38,16 +38,16 @@ flowchart LR
 | Equipe e regras | **5** | · | · | · | · | 1 | 1 |
 | Catálogo | · | **3** | · | · | · | · | 0 |
 | Agenda | 2 | 2 | **2** | · | · | · | 4 |
-| Caixa | 5 | 4 | 6 | **5** | · | 3 | 18 |
+| Caixa | 5 | 5 | 6 | **5** | · | 3 | 19 |
 | Configuração | · | · | · | · | **0** | · | 0 |
 | Infraestrutura do Laravel | · | · | · | · | · | **1** | 0 |
 
 | Camada | Tabelas | Interno | Ce | Ca | I |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Equipe e regras | 6 | 5 | 1 | 7 | 0.12 |
-| Catálogo | 5 | 3 | 0 | 6 | 0.00 |
+| Catálogo | 5 | 3 | 0 | 7 | 0.00 |
 | Agenda | 4 | 2 | 4 | 6 | 0.40 |
-| Caixa | 10 | 5 | 18 | 0 | 1.00 |
+| Caixa | 10 | 5 | 19 | 0 | 1.00 |
 | Configuração | 1 | 0 | 0 | 0 | — |
 | Infraestrutura do Laravel | 10 | 1 | 0 | 4 | 0.00 |
 
@@ -117,6 +117,7 @@ flowchart TD
   atendimento_servicos --> servicos
   atendimentos --> agendamentos
   atendimentos --> clientes
+  atendimentos --> estilos_de_corte
   atendimentos --> profissionais
   avaliacoes --> clientes
   avaliacoes --> profissionais
@@ -174,6 +175,7 @@ Cada chave estrangeira do schema: por qual coluna a ligação passa, se ela é o
 | `atendimento_servicos` | `servico_id` | `servicos` | sim | protegida — impede apagar o destino |
 | `atendimentos` | `agendamento_id` | `agendamentos` | não | solta — o registro sobrevive sem ela |
 | `atendimentos` | `cliente_id` | `clientes` | não | solta — o registro sobrevive sem ela |
+| `atendimentos` | `estilo_de_corte_id` | `estilos_de_corte` | não | solta — o registro sobrevive sem ela |
 | `atendimentos` | `profissional_id` | `profissionais` | sim | protegida — impede apagar o destino |
 | `avaliacoes` | `atendente_id` | `profissionais` | sim | protegida — impede apagar o destino |
 | `avaliacoes` | `cliente_id` | `clientes` | não | solta — o registro sobrevive sem ela |
@@ -203,10 +205,10 @@ Cada chave estrangeira do schema: por qual coluna a ligação passa, se ela é o
 | `servicos` | Catálogo | 0 | 4 | 0.00 | 0 | 0 | 7 |
 | `planos` | Catálogo | 0 | 2 | 0.00 | 0 | 0 | 3 |
 | `produtos` | Catálogo | 0 | 2 | 0.00 | 0 | 0 | 2 |
+| `estilos_de_corte` | Catálogo | 1 | 2 | 0.33 | 1 | 1 | 5 |
 | `agendamentos` | Agenda | 3 | 2 | 0.60 | 2 | 5 | 4 |
-| `atendimentos` | Caixa | 3 | 2 | 0.60 | 3 | 6 | 2 |
+| `atendimentos` | Caixa | 4 | 2 | 0.67 | 3 | 6 | 2 |
 | `caixas` | Caixa | 1 | 1 | 0.50 | 1 | 1 | 1 |
-| `estilos_de_corte` | Catálogo | 1 | 1 | 0.50 | 1 | 1 | 5 |
 | `regras_comissao` | Equipe e regras | 1 | 1 | 0.50 | 2 | 2 | 1 |
 | `assinaturas` | Caixa | 3 | 1 | 0.75 | 2 | 4 | 1 |
 | `vendas` | Caixa | 3 | 1 | 0.75 | 2 | 4 | 1 |

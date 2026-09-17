@@ -6,6 +6,7 @@ use App\Actions\Caixa\RegistrarAtendimento;
 use App\Data\Caixa\RegistrarAtendimentoData;
 use App\Enums\FormaPagamento;
 use App\Models\Atendimento;
+use App\Models\EstiloDeCorte;
 use App\Models\Profissional;
 use App\Models\Servico;
 use Carbon\CarbonImmutable;
@@ -55,6 +56,17 @@ it('lança o atendimento de hoje em São Paulo com o preço da tabela congelado'
         ->forma_pagamento->toBe(FormaPagamento::Pix)
         ->observacao->toBe('Cliente novo')
         ->and(precosNoPivot($atendimento))->toEqual(['Corte militar' => '30.00', 'Barba' => '30.00']);
+});
+
+it('guarda o corte do cardápio feito no atendimento', function () {
+    $estilo = EstiloDeCorte::factory()->create();
+    $dados = dadosDeAtendimento([$estilo->servico_id], '35.00');
+
+    $atendimento = app(RegistrarAtendimento::class)->handle(new RegistrarAtendimentoData(
+        $dados->chaveIdempotencia, $dados->profissionalId, $dados->servicoIds, $dados->valor, $dados->formaPagamento, $dados->caixinha, null, null, $estilo->id,
+    ));
+
+    expect($atendimento->refresh()->estilo_de_corte_id)->toBe($estilo->id);
 });
 
 it('distribui o desconto na proporção dos preços com os centavos no último serviço', function (array $tabela, string $cobrado, array $esperado) {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Data\Agenda;
 
+use App\Data\Cardapio\OpcaoDeCorteData;
 use Spatie\LaravelData\Data;
 
 /**
@@ -16,11 +17,13 @@ final class AgendaDoDiaData extends Data
      * @param  array<int, BarbeiroNaAgendaData>  $barbeiros
      * @param  array<int, HorarioMarcadoData>  $horarios
      * @param  array<int, ServicoParaMarcarData>  $servicos
+     * @param  array<int, OpcaoDeCorteData>  $cortes
      */
     public function __construct(
         public string $data,
         public array $barbeiros,
         public array $horarios,
         public array $servicos,
+        public array $cortes,
     ) {}
 }

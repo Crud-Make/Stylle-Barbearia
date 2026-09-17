@@ -213,10 +213,11 @@ final class CaixaDoDiaQuery
         return Atendimento::query()
             ->toBase()
             ->select(['atendimentos.id', 'atendimentos.hora', 'atendimentos.valor', 'atendimentos.caixinha', 'atendimentos.forma_pagamento'])
-            ->selectRaw('profissionais.nome as barbeiro, clientes.nome as cliente')
+            ->selectRaw('profissionais.nome as barbeiro, clientes.nome as cliente, estilos_de_corte.nome as corte')
             ->selectRaw("(select string_agg(servicos.nome, ' + ' order by servicos.categoria, servicos.nome) from atendimento_servicos join servicos on servicos.id = atendimento_servicos.servico_id where atendimento_servicos.atendimento_id = atendimentos.id) as servicos")
             ->join('profissionais', 'profissionais.id', '=', 'atendimentos.profissional_id')
             ->leftJoin('clientes', 'clientes.id', '=', 'atendimentos.cliente_id')
+            ->leftJoin('estilos_de_corte', 'estilos_de_corte.id', '=', 'atendimentos.estilo_de_corte_id')
             ->where('atendimentos.data', $data)
             ->orderByRaw('atendimentos.hora desc nulls last, atendimentos.criado_em desc')
             ->get()
@@ -225,6 +226,7 @@ final class CaixaDoDiaQuery
                 hora: $linha->hora === null ? null : substr(Coluna::texto($linha->hora), 0, 5),
                 barbeiro: Coluna::texto($linha->barbeiro),
                 servicos: Coluna::textoOuNulo($linha->servicos) ?? '—',
+                corte: Coluna::textoOuNulo($linha->corte),
                 cliente: Coluna::textoOuNulo($linha->cliente) ?? 'Sem cadastro',
                 formaPagamento: Coluna::textoOuNulo($linha->forma_pagamento),
                 valorCentavos: Dinheiro::centavos(Coluna::texto($linha->valor)),

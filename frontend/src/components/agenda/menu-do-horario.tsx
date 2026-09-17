@@ -21,7 +21,7 @@ function alterar(id: string, status: 'faltou' | 'cancelado') {
     );
 }
 
-/** Menu "⋯" de um horário marcado: detalhes, corte do cardápio, falta e desmarcar. */
+/** Menu "⋯" de um horário: detalhes e corte do cardápio; falta e desmarcar só enquanto está marcado. */
 export default function MenuDoHorario({
     horario,
     cliente,
@@ -55,17 +55,21 @@ export default function MenuDoHorario({
                             : 'Escolher corte'}
                     </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                    onSelect={() => alterar(horario.id, 'faltou')}
-                >
-                    <UserX /> Cliente faltou
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                    variant="destructive"
-                    onSelect={() => alterar(horario.id, 'cancelado')}
-                >
-                    <Ban /> Desmarcar horário
-                </DropdownMenuItem>
+                {horario.status === 'agendado' && (
+                    <>
+                        <DropdownMenuItem
+                            onSelect={() => alterar(horario.id, 'faltou')}
+                        >
+                            <UserX /> Cliente faltou
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                            variant="destructive"
+                            onSelect={() => alterar(horario.id, 'cancelado')}
+                        >
+                            <Ban /> Desmarcar horário
+                        </DropdownMenuItem>
+                    </>
+                )}
             </DropdownMenuContent>
         </DropdownMenu>
     );

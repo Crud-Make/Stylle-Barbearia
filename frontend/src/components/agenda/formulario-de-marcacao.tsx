@@ -3,14 +3,14 @@ import { useState } from 'react';
 import AgendaController from '@/actions/App/Http/Controllers/Agenda/AgendaController';
 import BarbeiroEHorario from '@/components/agenda/barbeiro-e-horario';
 import EscolhaDeCliente from '@/components/agenda/escolha-de-cliente';
-import EscolhaDeServicos from '@/components/agenda/escolha-de-servicos';
+import CorteEServicos from '@/components/agenda/corte-e-servicos';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { DialogClose, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import type { AgendaDoDiaData, ClienteParaMarcarData } from '@/types';
 
-/** Campos para marcar um horário. A chave de idempotência nasce quando o formulário abre. */
+/** Campos para marcar um horário. A chave de idempotência nasce quando o formulário abre; escolher um corte do cardápio já marca o serviço dele. */
 export default function FormularioDeMarcacao({
     agenda,
     barbeiroInicial,
@@ -55,10 +55,7 @@ export default function FormularioDeMarcacao({
                         clientes={clientes}
                         erro={errors.cliente_id}
                     />
-                    <EscolhaDeServicos
-                        servicos={agenda.servicos}
-                        erro={errors.servicos ?? errors['servicos.0']}
-                    />
+                    <CorteEServicos agenda={agenda} erros={errors} />
                     <Input
                         name="observacao"
                         maxLength={500}

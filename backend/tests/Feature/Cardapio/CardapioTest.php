@@ -5,20 +5,24 @@ declare(strict_types=1);
 use App\Enums\Papel;
 use App\Http\Controllers\Cardapio\CardapioController;
 use App\Http\Controllers\Cardapio\EscolhaDeCorteController;
+use App\Http\Requests\Agenda\MarcarHorarioRequest;
 use App\Http\Requests\Cardapio\EscolherCorteRequest;
 use App\Http\Requests\Cardapio\SalvarEstiloDeCorteRequest;
 use App\Models\Agendamento;
 use App\Models\Cliente;
 use App\Models\EstiloDeCorte;
+use App\Models\HorarioTrabalho;
 use App\Models\Profissional;
 use App\Models\Servico;
 use App\Policies\AgendamentoPolicy;
 use App\Policies\EstiloDeCortePolicy;
 use App\Queries\Agenda\AgendaDoDiaQuery;
 use App\Queries\Cardapio\CardapioQuery;
+use App\Queries\Cardapio\CortesParaEscolherQuery;
 use App\Queries\Cardapio\HorarioEscolhendoCorteQuery;
 use App\Support\Fotos;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
 covers(
@@ -31,6 +35,8 @@ covers(
     CardapioQuery::class,
     HorarioEscolhendoCorteQuery::class,
     AgendaDoDiaQuery::class,
+    CortesParaEscolherQuery::class,
+    MarcarHorarioRequest::class,
 );
 
 beforeEach(function () {
@@ -106,6 +112,34 @@ it('abre a vitrine para um horário, grava o corte escolhido e mostra na agenda'
     $this->actingAs($atendente)->put(route('agenda.corte.update', $horario), ['estilo_de_corte_id' => null])
         ->assertInertiaFlash('toast.message', 'Escolha de corte removida.');
     expect($horario->refresh()->estilo_de_corte_id)->toBeNull();
+});
+
+it('marca o horário já com o corte do cardápio e oferece os cortes ativos na agenda', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-09-16 08:00', 'America/Sao_Paulo'));
+    $barbeiro = Profissional::factory()->create();
+    HorarioTrabalho::factory()->for($barbeiro)->create(['dia_semana' => 3]);
+    $estilo = EstiloDeCorte::factory()->for($this->servico)->create(['nome' => 'Low fade']);
+    EstiloDeCorte::factory()->inativo()->create();
+    $marcacao = ['chave_idempotencia' => (string) Str::uuid(), 'profissional_id' => $barbeiro->id, 'data' => '2026-09-16', 'hora' => '14:00', 'servicos' => [$this->servico->id], 'estilo_de_corte_id' => $estilo->id];
+
+    $this->actingAs(usuarioDaEquipe(Papel::Atendente))->post(route('agenda.marcar'), $marcacao)->assertSessionHasNoErrors();
+
+    expect(Agendamento::query()->sole()->estilo_de_corte_id)->toBe($estilo->id);
+    $this->actingAs(usuarioDaEquipe(Papel::Atendente))->get(route('agenda.index', ['data' => '2026-09-16']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('agenda.horarios.0.corte', 'Low fade')
+            ->has('agenda.cortes', 1)
+            ->where('agenda.cortes.0.servicoId', $this->servico->id));
+});
+
+it('deixa escolher o corte de horário já atendido', function () {
+    $horario = Agendamento::factory()->atendido()->create();
+    $estilo = EstiloDeCorte::factory()->create();
+
+    $this->actingAs(usuarioDaEquipe(Papel::Atendente))->get(route('agenda.corte.edit', $horario))->assertOk();
+    $this->actingAs(usuarioDaEquipe(Papel::Atendente))->put(route('agenda.corte.update', $horario), ['estilo_de_corte_id' => $estilo->id])->assertRedirect();
+
+    expect($horario->refresh()->estilo_de_corte_id)->toBe($estilo->id);
 });
 
 it('barra barbeiro, horário cancelado e corte inativo na escolha', function () {

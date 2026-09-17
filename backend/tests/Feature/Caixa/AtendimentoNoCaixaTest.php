@@ -8,14 +8,18 @@ use App\Http\Requests\Caixa\RegistrarAtendimentoRequest;
 use App\Models\Atendimento;
 use App\Models\Caixa;
 use App\Models\Cliente;
+use App\Models\EstiloDeCorte;
 use App\Models\Profissional;
 use App\Models\Servico;
 use App\Policies\CaixaPolicy;
+use App\Queries\Caixa\CaixaDoDiaQuery;
+use App\Queries\Caixa\OpcoesDeAtendimentoQuery;
+use App\Queries\Cardapio\CortesParaEscolherQuery;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
-covers(AtendimentoController::class, RegistrarAtendimentoRequest::class, CaixaPolicy::class);
+covers(AtendimentoController::class, RegistrarAtendimentoRequest::class, CaixaPolicy::class, CaixaDoDiaQuery::class, OpcoesDeAtendimentoQuery::class, CortesParaEscolherQuery::class);
 
 beforeEach(fn () => $this->travelTo(CarbonImmutable::parse('2026-09-16 15:00:00', 'America/Sao_Paulo')));
 
@@ -61,6 +65,25 @@ it('registra o atendimento no caixa aberto e mostra na lista de hoje', function 
             ->where('caixa.atendimentosDeHoje.1.valorCentavos', 3000)
             ->where('caixa.atendimentosDeHoje.1.formaPagamento', 'pix')
             ->where('caixa.atendimentosDeHoje.1.barbeiro', 'Eduardo'));
+});
+
+it('lança sem horário marcado com o corte do cardápio, oferece os cortes ativos e recusa corte fora da vitrine', function () {
+    $atendente = usuarioDaEquipe(Papel::Atendente);
+    $caixa = Caixa::factory()->create(['data' => '2026-09-16']);
+    $lowFade = EstiloDeCorte::factory()->create(['nome' => 'Low fade', 'servico_id' => servicoDoLancamento('Corte militar', '30.00')]);
+    $inativo = EstiloDeCorte::factory()->inativo()->create(['nome' => 'Moicano']);
+
+    $this->actingAs($atendente)->post(route('caixa.atendimentos.store', $caixa), lancamento(['estilo_de_corte_id' => $lowFade->id]))->assertSessionHasNoErrors();
+    $this->actingAs($atendente)->post(route('caixa.atendimentos.store', $caixa), lancamento(['estilo_de_corte_id' => $inativo->id]))
+        ->assertSessionHasErrors(['estilo_de_corte_id' => 'O corte escolhido não existe ou está inativo.']);
+
+    expect(Atendimento::query()->sole()->estilo_de_corte_id)->toBe($lowFade->id);
+    $this->actingAs($atendente)->get(route('caixa.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('caixa.atendimentosDeHoje.0.corte', 'Low fade')
+            ->has('opcoesDeAtendimento.cortes', 1)
+            ->where('opcoesDeAtendimento.cortes.0.nome', 'Low fade')
+            ->where('opcoesDeAtendimento.cortes.0.servicoId', $lowFade->servico_id));
 });
 
 it('só deixa dono e atendente lançarem no caixa de hoje ainda aberto', function () {

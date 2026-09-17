@@ -12,17 +12,21 @@ use App\Enums\Papel;
 use App\Models\Cliente;
 use App\Models\Profissional;
 use App\Models\Servico;
+use App\Queries\Cardapio\CortesParaEscolherQuery;
 use App\Support\Dinheiro;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Opções do formulário de atendimento do caixa: quem atende (barbeiros ativos e quem mais faz
  * atendimento, como o dono), serviços ativos com preço e os 200 clientes cadastrados mais
- * recentes, em ordem de nome (a busca acontece na tela). Três consultas, sem gravar nada.
+ * recentes, em ordem de nome (a busca acontece na tela), e os cortes do cardápio. Quatro consultas,
+ * sem gravar nada.
  */
 final class OpcoesDeAtendimentoQuery
 {
     public const int LIMITE_DE_CLIENTES = 200;
+
+    public function __construct(private readonly CortesParaEscolherQuery $cortes) {}
 
     public function handle(): OpcoesDeAtendimentoData
     {
@@ -47,6 +51,7 @@ final class OpcoesDeAtendimentoQuery
                 ->get()
                 ->map(fn (Cliente $cliente): OpcaoDeClienteData => new OpcaoDeClienteData($cliente->id, $cliente->nome, $cliente->telefone))
                 ->all(),
+            cortes: $this->cortes->handle(),
         );
     }
 }

@@ -183,6 +183,7 @@ CREATE TABLE public.atendimentos (
     observacao text,
     criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     chave_idempotencia uuid,
+    estilo_de_corte_id uuid,
     CONSTRAINT atendimentos_caixinha_check CHECK ((caixinha >= (0)::numeric)),
     CONSTRAINT atendimentos_forma_pagamento_check CHECK (((forma_pagamento)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying])::text[]))),
     CONSTRAINT atendimentos_valor_check CHECK ((valor >= (0)::numeric))
@@ -215,6 +216,13 @@ COMMENT ON COLUMN public.atendimentos.forma_pagamento IS 'Null quando o corte sa
 --
 
 COMMENT ON COLUMN public.atendimentos.chave_idempotencia IS 'Gerada pela tela ao abrir o formulário: o duplo clique não lança duas vezes.';
+
+
+--
+-- Name: COLUMN atendimentos.estilo_de_corte_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.atendimentos.estilo_de_corte_id IS 'Corte do cardápio feito, escolhido no lançamento do caixa (cliente com ou sem horário).';
 
 
 --
@@ -1762,6 +1770,13 @@ CREATE INDEX atendimentos_data_idx ON public.atendimentos USING btree (data);
 
 
 --
+-- Name: atendimentos_estilo_de_corte_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX atendimentos_estilo_de_corte_idx ON public.atendimentos USING btree (estilo_de_corte_id);
+
+
+--
 -- Name: atendimentos_profissional_data_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -2131,6 +2146,14 @@ ALTER TABLE ONLY public.atendimentos
 
 ALTER TABLE ONLY public.atendimentos
     ADD CONSTRAINT atendimentos_cliente_id_foreign FOREIGN KEY (cliente_id) REFERENCES public.clientes(id) ON DELETE SET NULL;
+
+
+--
+-- Name: atendimentos atendimentos_estilo_de_corte_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.atendimentos
+    ADD CONSTRAINT atendimentos_estilo_de_corte_id_foreign FOREIGN KEY (estilo_de_corte_id) REFERENCES public.estilos_de_corte(id) ON DELETE SET NULL;
 
 
 --
