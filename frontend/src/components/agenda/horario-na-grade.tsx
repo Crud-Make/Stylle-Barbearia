@@ -2,18 +2,17 @@ import MenuDoHorario from '@/components/agenda/menu-do-horario';
 import TextoDoHorario from '@/components/agenda/texto-do-horario';
 import type { ArrasteDeHorario } from '@/hooks/use-arraste-de-horario';
 import { TIPO_DO_ARRASTE } from '@/lib/agenda';
+import { corDoBarbeiro } from '@/lib/cores';
 import { cn } from '@/lib/utils';
 import type { HorarioMarcadoData, StatusAgendamento } from '@/types';
 
-const cores: Record<StatusAgendamento, string> = {
-    agendado: 'border-l-primary bg-primary/10',
-    atendido:
-        'border-l-emerald-600 bg-emerald-500/10 dark:border-l-emerald-400',
+/** Falta e desmarcado ficam apagados; agendado e atendido levam a cor do barbeiro (o ✅ diz quem já foi). */
+const coresDaSituacao: Partial<Record<StatusAgendamento, string>> = {
     faltou: 'border-l-destructive bg-destructive/5 text-muted-foreground',
     cancelado: 'border-l-muted-foreground bg-muted',
 };
 
-/** Cliente marcado na grade: arrasta para remarcar; o menu "⋯" dá falta ou desmarca. */
+/** Cliente marcado na grade, na cor do barbeiro: arrasta para remarcar; o menu "⋯" dá falta ou desmarca. */
 export default function HorarioNaGrade({
     horario,
     linha,
@@ -53,7 +52,9 @@ export default function HorarioNaGrade({
             <div
                 className={cn(
                     'flex h-full items-start gap-1 overflow-hidden rounded-md border border-l-4 py-1 pr-1 pl-2 text-xs',
-                    cores[horario.status],
+                    coresDaSituacao[horario.status] ??
+                        corDoBarbeiro(coluna - 2).bloco,
+                    horario.status === 'atendido' && 'opacity-70',
                 )}
             >
                 <TextoDoHorario

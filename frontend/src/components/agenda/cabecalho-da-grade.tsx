@@ -1,7 +1,9 @@
 import FotoDoProfissional from '@/components/cadastros/foto-do-profissional';
+import { corDoBarbeiro } from '@/lib/cores';
+import { cn } from '@/lib/utils';
 import type { BarbeiroNaAgendaData } from '@/types';
 
-/** Primeira linha da grade, fixa ao rolar: foto, nome e jornada de cada barbeiro. */
+/** Primeira linha da grade, fixa ao rolar: foto, nome, a cor dos horários e a jornada de cada barbeiro. */
 export default function CabecalhoDaGrade({
     barbeiros,
 }: {
@@ -27,6 +29,13 @@ export default function CabecalhoDaGrade({
                             classeDasIniciais="text-[0.625rem]"
                         />
                         {barbeiro.nome}
+                        <span
+                            aria-hidden
+                            className={cn(
+                                'size-2.5 rounded-full',
+                                corDoBarbeiro(i).ponto,
+                            )}
+                        />
                     </span>
                     <span className="text-muted-foreground text-xs tabular-nums">
                         {barbeiro.inicio
