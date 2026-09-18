@@ -1,11 +1,12 @@
 import { Link } from '@inertiajs/react';
+import AlternarTema from '@/components/alternar-tema';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
-/** Barra do topo: menu e trilha à esquerda, brasão centralizado levando ao painel. */
+/** Barra do topo: menu e trilha à esquerda, brasão centralizado levando ao painel e o tema à direita. */
 export function AppSidebarHeader({
     breadcrumbs = [],
 }: {
@@ -24,6 +25,9 @@ export function AppSidebarHeader({
             >
                 <AppLogoIcon className="h-16 w-auto" />
             </Link>
+            <div className="ml-auto">
+                <AlternarTema />
+            </div>
         </header>
     );
 }
