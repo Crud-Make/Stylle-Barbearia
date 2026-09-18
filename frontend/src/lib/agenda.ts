@@ -1,6 +1,6 @@
 import type { BarbeiroNaAgendaData, HorarioMarcadoData } from '@/types';
 
-export const PASSO_MIN = 30;
+export const PASSO_MIN = 15;
 
 /** Tipo do dado no arraste de um horário pela grade (leva o id do horário). */
 export const TIPO_DO_ARRASTE = 'application/x-stally-horario';
@@ -35,7 +35,7 @@ export function faixaDoDia(
     };
 }
 
-/** Começo de cada faixa de 30 min entre início e fim: [540, 570, ...]. */
+/** Começo de cada faixa de 15 min entre início e fim: [540, 555, ...]. */
 export function faixas(inicio: number, fim: number): number[] {
     const lista: number[] = [];
 
@@ -162,7 +162,7 @@ export function primeiraVaga(
     );
 }
 
-/** Começo da próxima faixa de 30 min a partir de um minuto: 845 (14:05) → 870 (14:30). */
+/** Começo da próxima faixa de 15 min a partir de um minuto: 845 (14:05) → 855 (14:15). */
 export function proximaFaixa(minuto: number): number {
     return Math.ceil(minuto / PASSO_MIN) * PASSO_MIN;
 }

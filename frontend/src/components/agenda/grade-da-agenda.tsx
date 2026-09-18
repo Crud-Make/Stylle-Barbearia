@@ -39,7 +39,7 @@ export default function GradeDaAgenda({
                 className="grid min-w-max text-sm"
                 style={{
                     gridTemplateColumns: `3.5rem repeat(${agenda.barbeiros.length}, minmax(9.5rem, 1fr))`,
-                    gridTemplateRows: `auto repeat(${linhas.length}, 2.5rem)`,
+                    gridTemplateRows: `auto repeat(${linhas.length}, 2rem)`,
                 }}
             >
                 <CabecalhoDaGrade barbeiros={agenda.barbeiros} />

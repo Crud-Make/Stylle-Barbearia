@@ -52,7 +52,7 @@ describe('agenda', () => {
         expect(paraHora(570)).toBe('09:30');
         expect(faixaDoDia([neto, folga])).toEqual({ inicio: 540, fim: 720 });
         expect(faixaDoDia([folga])).toBeNull();
-        expect(faixas(540, 630)).toEqual([540, 570, 600]);
+        expect(faixas(540, 630)).toEqual([540, 555, 570, 585, 600, 615]);
     });
 
     it('tells shift, lunch and free slots apart', () => {
@@ -70,9 +70,13 @@ describe('agenda', () => {
         ];
 
         expect(vagasLivres(neto, marcados).map(paraHora)).toEqual([
+            '09:45',
             '10:30',
+            '10:45',
             '11:00',
+            '11:15',
             '11:30',
+            '11:45',
         ]);
         expect(vagasLivres(folga, marcados)).toEqual([]);
     });
@@ -80,10 +84,10 @@ describe('agenda', () => {
     it('places appointments on grid rows and hides a no-show under a new booking', () => {
         expect(lugarNaGrade(540, horario('09:00', '09:45'))).toEqual({
             linha: 0,
-            faixas: 2,
+            faixas: 3,
         });
         expect(lugarNaGrade(540, horario('10:15', '10:30'))).toEqual({
-            linha: 2,
+            linha: 5,
             faixas: 1,
         });
 
@@ -126,7 +130,7 @@ describe('agenda', () => {
             hora: '09:30',
         });
         expect(primeiraVaga([neto, eduardo, folga], marcados, 720)).toBeNull();
-        expect(proximaFaixa(845)).toBe(870);
+        expect(proximaFaixa(845)).toBe(855);
         expect(proximaFaixa(870)).toBe(870);
     });
 });

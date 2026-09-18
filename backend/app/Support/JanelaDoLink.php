@@ -8,7 +8,7 @@ use Carbon\CarbonImmutable;
 
 /**
  * Até quando e com que antecedência o cliente marca sozinho pelo link: de 1 hora antes até o 14º
- * dia contando hoje. Os horários oferecidos andam de 30 em 30 minutos a partir do início da jornada.
+ * dia contando hoje. Os horários oferecidos andam de 15 em 15 minutos a partir do início da jornada.
  */
 final class JanelaDoLink
 {
@@ -16,7 +16,7 @@ final class JanelaDoLink
 
     public const int ANTECEDENCIA_MIN = 60;
 
-    public const int PASSO_MIN = 30;
+    public const int PASSO_MIN = 15;
 
     /** O horário mais cedo que ainda dá para marcar agora. */
     public static function primeiroInicio(): CarbonImmutable

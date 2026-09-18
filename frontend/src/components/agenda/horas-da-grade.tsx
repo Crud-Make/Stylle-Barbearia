@@ -1,7 +1,7 @@
 import { paraHora } from '@/lib/agenda';
 import { cn } from '@/lib/utils';
 
-/** Coluna fixa das horas da grade: hora cheia em destaque, meia hora mais apagada. */
+/** Coluna fixa das horas da grade: hora cheia em destaque, as outras faixas de 15 min mais apagadas. */
 export default function HorasDaGrade({ linhas }: { linhas: number[] }) {
     return (
         <>
