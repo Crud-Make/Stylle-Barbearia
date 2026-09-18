@@ -1119,6 +1119,7 @@ CREATE TABLE public.vendas (
     forma_pagamento character varying(255),
     observacao text,
     criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    carrinho_id uuid,
     CONSTRAINT vendas_comissao_valor_check CHECK ((comissao_valor >= (0)::numeric)),
     CONSTRAINT vendas_forma_pagamento_check CHECK (((forma_pagamento)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying])::text[]))),
     CONSTRAINT vendas_quantidade_check CHECK ((quantidade > 0)),
@@ -1138,6 +1139,13 @@ COMMENT ON TABLE public.vendas IS 'Vendas de produto (com vendedor) e do exposit
 --
 
 COMMENT ON COLUMN public.vendas.vendedor_id IS 'Null no expositor.';
+
+
+--
+-- Name: COLUMN vendas.carrinho_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.vendas.carrinho_id IS 'Carrinho da loja que gerou a venda (chave gerada na tela): agrupa os itens vendidos juntos e impede lançar o mesmo carrinho duas vezes.';
 
 
 --
@@ -1700,6 +1708,14 @@ ALTER TABLE ONLY public.users
 
 ALTER TABLE ONLY public.users
     ADD CONSTRAINT users_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: vendas vendas_carrinho_produto_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.vendas
+    ADD CONSTRAINT vendas_carrinho_produto_unique UNIQUE (carrinho_id, produto_id);
 
 
 --

@@ -2,28 +2,32 @@ import RegistrarAtendimento from '@/components/caixa/registrar-atendimento';
 import RegistrarSaida from '@/components/caixa/registrar-saida';
 import VenderBebida from '@/components/expositor/vender-bebida';
 import Heading from '@/components/heading';
+import VenderProduto from '@/components/loja/vender-produto';
 import { Badge } from '@/components/ui/badge';
 import { formatarDataPorExtenso } from '@/lib/formato';
 import type {
     BebidaDoExpositorData,
     CaixaDoDiaData,
+    OpcoesDaLojaData,
     OpcoesDeAtendimentoData,
     ProfissionalDoValeData,
 } from '@/types';
 
-/** Título com a data, situação do caixa e, com o caixa aberto, os botões de lançar atendimento, bebida e saída. */
+/** Título com a data, situação do caixa e, com o caixa aberto, os botões de lançar atendimento, bebida, produto da loja e saída. */
 export default function CabecalhoDoCaixa({
     caixa,
     podeOperar,
     profissionais,
     opcoesDeAtendimento,
     bebidas,
+    loja,
 }: {
     caixa: CaixaDoDiaData;
     podeOperar: boolean;
     profissionais: ProfissionalDoValeData[];
     opcoesDeAtendimento: OpcoesDeAtendimentoData | null;
     bebidas: BebidaDoExpositorData[] | null;
+    loja: OpcoesDaLojaData | null;
 }) {
     const situacao = caixa.caixa;
 
@@ -60,6 +64,15 @@ export default function CabecalhoDoCaixa({
                             <VenderBebida
                                 caixaId={situacao.id}
                                 bebidas={bebidas}
+                            />
+                        )}
+                    {!situacao.fechado &&
+                        loja !== null &&
+                        loja.produtos.length > 0 && (
+                            <VenderProduto
+                                caixaId={situacao.id}
+                                loja={loja}
+                                clientes={opcoesDeAtendimento?.clientes ?? []}
                             />
                         )}
                     {!situacao.fechado && podeOperar && (

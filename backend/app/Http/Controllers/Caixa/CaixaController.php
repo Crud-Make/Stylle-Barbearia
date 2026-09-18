@@ -16,6 +16,7 @@ use App\Models\Profissional;
 use App\Queries\Caixa\CaixaDoDiaQuery;
 use App\Queries\Caixa\OpcoesDeAtendimentoQuery;
 use App\Queries\Expositor\BebidasDoExpositorQuery;
+use App\Queries\Loja\OpcoesDaLojaQuery;
 use App\Support\Hoje;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,7 +28,7 @@ use Inertia\Response;
  */
 class CaixaController extends Controller
 {
-    public function index(Request $request, CaixaDoDiaQuery $caixaDoDia, OpcoesDeAtendimentoQuery $opcoesDeAtendimento, BebidasDoExpositorQuery $bebidasDoExpositor): Response
+    public function index(Request $request, CaixaDoDiaQuery $caixaDoDia, OpcoesDeAtendimentoQuery $opcoesDeAtendimento, BebidasDoExpositorQuery $bebidasDoExpositor, OpcoesDaLojaQuery $opcoesDaLoja): Response
     {
         $caixa = $caixaDoDia->handle(Hoje::data());
         $podeOperar = $request->user()?->can('abrir', Caixa::class) === true;
@@ -40,6 +41,7 @@ class CaixaController extends Controller
             'profissionais' => $podeOperar ? ProfissionalDoValeData::collect(Profissional::paraVale()->get()) : [],
             'opcoesDeAtendimento' => $podeLancar ? $opcoesDeAtendimento->handle() : null,
             'bebidas' => $podeLancar ? $bebidasDoExpositor->handle() : null,
+            'loja' => $podeLancar ? $opcoesDaLoja->handle() : null,
         ]);
     }
 

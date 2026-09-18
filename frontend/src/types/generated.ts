@@ -274,6 +274,10 @@ export type OpcaoDeServicoDoCardapioData = {
     id: string;
     nome: string;
 };
+export type OpcoesDaLojaData = {
+    produtos: ProdutoDaLojaData[];
+    vendedores: VendedorDaLojaData[];
+};
 export type OpcoesDeAtendimentoData = {
     barbeiros: OpcaoDeBarbeiroData[];
     servicos: OpcaoDeServicoData[];
@@ -303,6 +307,15 @@ export type PedidosDeAcessoData = {
     sem_conta: ProfissionalSemContaData[];
 };
 export type Periodo = 'semanal' | 'mensal';
+export type ProdutoDaLojaData = {
+    id: string;
+    nome: string;
+    precoCentavos: number;
+    comissaoPercentual: string | null;
+    ativo: boolean;
+    vendidosNoMes: number;
+    vendidoNoMesCentavos: number;
+};
 export type ProfissionalData = {
     id: string;
     nome: string;
@@ -402,4 +415,8 @@ export type UserData = {
     name: string;
     email: string;
     email_verified_at: string | null;
+};
+export type VendedorDaLojaData = {
+    id: string;
+    nome: string;
 };

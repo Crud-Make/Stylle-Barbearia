@@ -17,4 +17,5 @@ require __DIR__.'/agendar.php';
 require __DIR__.'/cardapio.php';
 require __DIR__.'/caixa.php';
 require __DIR__.'/expositor.php';
+require __DIR__.'/loja.php';
 require __DIR__.'/settings.php';

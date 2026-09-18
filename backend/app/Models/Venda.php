@@ -28,9 +28,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property FormaPagamento|null $forma_pagamento
  * @property string|null $observacao
  * @property CarbonImmutable|null $criado_em
+ * @property string|null $carrinho_id
  */
 #[Table('vendas')]
-#[Fillable(['produto_id', 'vendedor_id', 'cliente_id', 'data', 'quantidade', 'valor_total', 'comissao_valor', 'forma_pagamento', 'observacao'])]
+#[Fillable(['produto_id', 'vendedor_id', 'cliente_id', 'data', 'quantidade', 'valor_total', 'comissao_valor', 'forma_pagamento', 'observacao', 'carrinho_id'])]
 class Venda extends Model
 {
     /** @use HasFactory<VendaFactory> */

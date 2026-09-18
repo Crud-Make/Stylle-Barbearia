@@ -59,6 +59,28 @@ class Produto extends Model
     }
 
     /**
+     * Produtos da loja (revenda) para a tela da loja: ativos primeiro, por nome.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function daLoja(Builder $query): void
+    {
+        $query->where('tipo', TipoProduto::Revenda)->orderByDesc('ativo')->orderBy('nome');
+    }
+
+    /**
+     * Produtos da loja que dá para vender agora (ativos), por nome.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function aVendaNaLoja(Builder $query): void
+    {
+        $query->where('tipo', TipoProduto::Revenda)->where('ativo', true)->orderBy('nome');
+    }
+
+    /**
      * @return HasMany<Venda, $this>
      */
     public function vendas(): HasMany

@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Data\Loja;
+
+use App\Enums\FormaPagamento;
+
+/**
+ * Entrada de VenderDaLoja, já validada: o carrinho inteiro, de um vendedor e uma forma de
+ * pagamento. carrinhoId é a chave gerada na tela (idempotência).
+ */
+final readonly class VenderDaLojaData
+{
+    /**
+     * @param  list<ItemDoCarrinhoData>  $itens
+     */
+    public function __construct(
+        public string $carrinhoId,
+        public string $vendedorId,
+        public FormaPagamento $formaPagamento,
+        public array $itens,
+        public ?string $clienteId,
+        public ?string $clienteNovo,
+    ) {}
+}

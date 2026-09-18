@@ -4,6 +4,7 @@ import {
     CupSoda,
     LayoutGrid,
     Scissors,
+    ShoppingBag,
     UserCog,
     Users,
     Wallet,
@@ -15,6 +16,7 @@ import ClienteController from '@/actions/App/Http/Controllers/Cadastros/ClienteC
 import ProfissionalController from '@/actions/App/Http/Controllers/Cadastros/ProfissionalController';
 import ServicoController from '@/actions/App/Http/Controllers/Cadastros/ServicoController';
 import ExpositorController from '@/actions/App/Http/Controllers/Expositor/ExpositorController';
+import LojaController from '@/actions/App/Http/Controllers/Loja/LojaController';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
@@ -44,6 +46,11 @@ export const mainNavItems: NavItem[] = [
         title: 'Expositor',
         href: ExpositorController.index(),
         icon: CupSoda,
+    },
+    {
+        title: 'Loja',
+        href: LojaController.index(),
+        icon: ShoppingBag,
     },
     {
         title: 'Clientes',
