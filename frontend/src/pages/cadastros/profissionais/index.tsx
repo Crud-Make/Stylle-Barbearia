@@ -2,21 +2,25 @@ import { Head } from '@inertiajs/react';
 import ProfissionalController from '@/actions/App/Http/Controllers/Cadastros/ProfissionalController';
 import CabecalhoDaLista from '@/components/cadastros/cabecalho-da-lista';
 import LinhaDeProfissional from '@/components/cadastros/linha-de-profissional';
+import PedidosDeAcesso from '@/components/cadastros/pedidos-de-acesso';
 import { Cabecalho, Tabela, Vazia } from '@/components/cadastros/tabela';
-import type { ProfissionalData } from '@/types';
+import type { PedidosDeAcessoData, ProfissionalData } from '@/types';
 
 export default function Profissionais({
     profissionais,
     podeGerenciar,
+    acesso,
 }: {
     profissionais: ProfissionalData[];
     podeGerenciar: boolean;
+    acesso: PedidosDeAcessoData | null;
 }) {
     const colunas = [
         'Nome',
         'Papel',
         'Atende',
         'Comissão de serviço',
+        ...(podeGerenciar ? ['Acesso'] : []),
         'Situação',
         ...(podeGerenciar ? [''] : []),
     ];
@@ -38,6 +42,8 @@ export default function Profissionais({
                             : null
                     }
                 />
+
+                {acesso !== null && <PedidosDeAcesso acesso={acesso} />}
 
                 <Tabela>
                     <Cabecalho colunas={colunas} />

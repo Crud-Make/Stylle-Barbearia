@@ -51,6 +51,13 @@ export default function LinhaDeProfissional({
                     </>
                 )}
             </Celula>
+            {podeGerenciar && (
+                <Celula className="text-sm">
+                    {profissional.acesso ?? (
+                        <span className="text-muted-foreground">sem conta</span>
+                    )}
+                </Celula>
+            )}
             <Celula>
                 <Situacao ativo={profissional.ativo} />
             </Celula>

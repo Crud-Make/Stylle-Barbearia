@@ -56,14 +56,28 @@ class Profissional extends Model
     }
 
     /**
-     * Tela da equipe: ativos primeiro, por nome, com a regra de comissão e as faixas já carregadas.
+     * Tela da equipe: ativos primeiro, por nome, com a regra de comissão, as faixas e o e-mail do login
+     * já carregados.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function paraListagem(Builder $query): void
     {
-        $query->with('regraComissao.faixas')->orderByDesc('ativo')->orderBy('nome');
+        $query->with(['regraComissao.faixas', 'user:id,email'])->orderByDesc('ativo')->orderBy('nome');
+    }
+
+    /**
+     * Quem pode receber uma conta na liberação de acesso: ativos, ainda sem login, por nome.
+     *
+     * Índice usado: profissionais (user_id) unique; a lista é da equipe, poucas linhas.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function semConta(Builder $query): void
+    {
+        $query->select(['id', 'nome', 'papel'])->where('ativo', true)->whereNull('user_id')->orderBy('nome');
     }
 
     /**

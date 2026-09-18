@@ -99,6 +99,10 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
   - A comissão de produto é um percentual sugerido no cadastro do produto e pode ser ajustada na venda.
 - **App de clientes (futuro):** o dono quer um app mobile para os clientes agendarem. Não está no MVP, mas as regras ficam no servidor (Actions) para uma API reaproveitar.
 
+### Decisões de 18/09/2026
+
+- **Liberação de acesso.** Qualquer pessoa pode criar conta, mas só entra depois que o dono a liga a um profissional ativo da equipe. Até lá, vê a tela "Aguardando liberação". Na Equipe, o dono vê os pedidos (com contador no menu) e escolhe **Liberar**, que diz quem a conta é na equipe (o papel vem do profissional), ou **Recusar**, que apaga a conta pendente. Só o dono libera ou recusa. Para tirar o acesso de quem já foi liberado, desativa-se o profissional.
+
 ## 7. Proposta de MVP
 
 Substituir a planilha no dia a dia, usado pelo dono, pelas atendentes e pelos barbeiros:

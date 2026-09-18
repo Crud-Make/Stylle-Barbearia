@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Cadastros\SalvarProfissionalRequest;
 use App\Models\Profissional;
 use App\Queries\Cadastros\JornadaDoProfissionalQuery;
+use App\Queries\Cadastros\PedidosDeAcessoQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -20,13 +21,16 @@ use Inertia\Response;
  */
 class ProfissionalController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, PedidosDeAcessoQuery $pedidosDeAcesso): Response
     {
         $profissionais = Profissional::paraListagem()->get();
+        $podeGerenciar = $request->user()?->can('create', Profissional::class) === true;
 
         return Inertia::render('cadastros/profissionais/index', [
             'profissionais' => ProfissionalData::collect($profissionais),
-            'podeGerenciar' => $request->user()?->can('create', Profissional::class) === true,
+            'podeGerenciar' => $podeGerenciar,
+            // Pedidos de acesso: só o dono libera, então só ele recebe.
+            'acesso' => $podeGerenciar ? $pedidosDeAcesso->handle() : null,
         ]);
     }
 

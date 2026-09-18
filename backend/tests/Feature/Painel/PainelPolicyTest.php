@@ -20,22 +20,22 @@ use Inertia\Testing\AssertableInertia as Assert;
 */
 
 // PD-14
-it('barra quem não é da equipe: redirect ao login sem sessão e 403 sem profissional vinculado', function () {
+it('barra quem não é da equipe: redirect ao login sem sessão e espera sem profissional vinculado', function () {
     $this->get(route('dashboard'))->assertRedirect(route('login'));
 
     $this->actingAs(User::factory()->create())
         ->get(route('dashboard'))
-        ->assertForbidden();
+        ->assertRedirect(route('acesso.aguardando'));
 });
 
 // PD-14
-it('nega o painel a profissional desativado', function () {
+it('manda para a espera o profissional desativado', function () {
     $user = User::factory()->create();
     Profissional::factory()->for($user)->inativo()->create(['papel' => Papel::Barbeiro]);
 
     $this->actingAs($user)
         ->get(route('dashboard'))
-        ->assertForbidden();
+        ->assertRedirect(route('acesso.aguardando'));
 });
 
 // PD-11, PD-12, PD-13

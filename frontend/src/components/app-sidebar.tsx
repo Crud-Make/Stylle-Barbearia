@@ -1,4 +1,5 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
+import ProfissionalController from '@/actions/App/Http/Controllers/Cadastros/ProfissionalController';
 import AppLogo from '@/components/app-logo';
 import { mainNavItems } from '@/components/header/nav-items';
 import { NavMain } from '@/components/nav-main';
@@ -15,6 +16,14 @@ import {
 import { dashboard } from '@/routes';
 
 export function AppSidebar() {
+    const { pedidosDeAcesso } = usePage().props;
+    const equipe = ProfissionalController.index().url;
+    const itens = mainNavItems.map((item) =>
+        typeof item.href !== 'string' && item.href.url === equipe
+            ? { ...item, contador: pedidosDeAcesso }
+            : item,
+    );
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -30,7 +39,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={itens} />
             </SidebarContent>
 
             <SidebarFooter>

@@ -18,5 +18,7 @@ final class SharedPropsData extends Data
         public string $name,
         public AuthData $auth,
         public bool $sidebarOpen,
+        /** Contas esperando liberação, para o contador da Equipe no menu (0 para quem não é dono). */
+        public int $pedidosDeAcesso = 0,
     ) {}
 }

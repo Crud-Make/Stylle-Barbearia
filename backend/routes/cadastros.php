@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Cadastros\AguardandoLiberacaoController;
 use App\Http\Controllers\Cadastros\ClienteController;
 use App\Http\Controllers\Cadastros\JornadaController;
+use App\Http\Controllers\Cadastros\PedidoDeAcessoController;
 use App\Http\Controllers\Cadastros\ProfissionalController;
 use App\Http\Controllers\Cadastros\ServicoController;
 use App\Models\Cliente;
@@ -13,7 +15,8 @@ use Illuminate\Support\Facades\Route;
 
 /*
 | Cadastros base. Leitura: qualquer integrante ativo da equipe (can nas rotas GET). Escrita: só
-| o dono, conferido pelo authorize() de cada Form Request. Nada é apagado, por isso não há DELETE.
+| o dono, conferido pelo authorize() de cada Form Request. Nada é apagado, por isso não há DELETE;
+| a exceção é recusar um pedido de acesso, que apaga a conta que ninguém liberou.
 */
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -35,4 +38,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('equipe/{profissional}/editar', [ProfissionalController::class, 'edit'])->name('profissionais.edit')->can('update', 'profissional');
     Route::put('equipe/{profissional}', [ProfissionalController::class, 'update'])->name('profissionais.update');
     Route::put('equipe/{profissional}/jornada', [JornadaController::class, 'update'])->name('profissionais.jornada');
+
+    Route::post('equipe/acessos/{conta}/liberar', [PedidoDeAcessoController::class, 'store'])->name('acesso.liberar');
+    Route::delete('equipe/acessos/{conta}', [PedidoDeAcessoController::class, 'destroy'])->name('acesso.recusar');
 });
+
+// Sem "verified": é a primeira tela depois do cadastro.
+Route::get('aguardando-liberacao', AguardandoLiberacaoController::class)->middleware('auth')->name('acesso.aguardando');

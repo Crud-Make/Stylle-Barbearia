@@ -9,6 +9,8 @@ use App\Enums\Papel;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -53,6 +55,18 @@ class User extends Authenticatable implements PasskeyUser
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Contas criadas pelo cadastro que ainda não foram ligadas a ninguém da equipe, as mais antigas
+     * primeiro: são os pedidos de acesso que o dono libera ou recusa.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function aguardandoAcesso(Builder $query): void
+    {
+        $query->whereDoesntHave('profissional')->oldest();
     }
 
     /**

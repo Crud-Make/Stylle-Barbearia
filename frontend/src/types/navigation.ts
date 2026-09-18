@@ -11,4 +11,6 @@ export type NavItem = {
     href: NonNullable<InertiaLinkProps['href']>;
     icon?: LucideIcon | null;
     isActive?: boolean;
+    /** Número em destaque ao lado do item (ex.: pedidos de acesso na Equipe). */
+    contador?: number;
 };

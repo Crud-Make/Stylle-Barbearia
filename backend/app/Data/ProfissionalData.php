@@ -13,8 +13,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
  * Integrante da equipe como as telas de cadastro o mostram, com a regra de comissão quando há e a
- * URL pública da foto (null sem foto: a tela mostra as iniciais).
- * Em listas, carregue regraComissao.faixas antes (escopo paraListagem) para não gerar N+1.
+ * URL pública da foto (null sem foto: a tela mostra as iniciais) e o e-mail do login (null sem conta).
+ * Em listas, carregue regraComissao.faixas e user antes (escopo paraListagem) para não gerar N+1.
  */
 #[MapName(SnakeCaseMapper::class)]
 final class ProfissionalData extends Data
@@ -28,11 +28,12 @@ final class ProfissionalData extends Data
         public bool $ativo,
         public ?RegraComissaoData $comissao,
         public ?string $fotoUrl,
+        public ?string $acesso = null,
     ) {}
 
     public static function fromModel(Profissional $profissional): self
     {
-        $regra = $profissional->loadMissing('regraComissao.faixas')->regraComissao;
+        $regra = $profissional->loadMissing(['regraComissao.faixas', 'user:id,email'])->regraComissao;
 
         return new self(
             id: $profissional->id,
@@ -43,6 +44,7 @@ final class ProfissionalData extends Data
             ativo: $profissional->ativo,
             comissao: $regra === null ? null : RegraComissaoData::fromModel($regra),
             fotoUrl: Fotos::url($profissional->foto_path),
+            acesso: $profissional->user?->email,
         );
     }
 }

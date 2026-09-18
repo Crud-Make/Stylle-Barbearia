@@ -285,6 +285,17 @@ export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<
     TValue
 >;
 export type Papel = 'dono' | 'atendente' | 'barbeiro';
+export type PedidoDeAcessoData = {
+    id: number;
+    nome: string;
+    email: string;
+    criado_em: string;
+    sugestao_id: string | null;
+};
+export type PedidosDeAcessoData = {
+    pedidos: PedidoDeAcessoData[];
+    sem_conta: ProfissionalSemContaData[];
+};
 export type Periodo = 'semanal' | 'mensal';
 export type ProfissionalData = {
     id: string;
@@ -295,10 +306,16 @@ export type ProfissionalData = {
     ativo: boolean;
     comissao: RegraComissaoData | null;
     foto_url: string | null;
+    acesso: string | null;
 };
 export type ProfissionalDoValeData = {
     id: string;
     nome: string;
+};
+export type ProfissionalSemContaData = {
+    id: string;
+    nome: string;
+    papel: Papel;
 };
 export type ProgressoDaMetaData = {
     periodo: string;
@@ -348,6 +365,7 @@ export type SharedPropsData = {
     name: string;
     auth: AuthData;
     sidebarOpen: boolean;
+    pedidosDeAcesso: number;
 };
 export type SituacaoDoCaixaData = {
     id: string;
