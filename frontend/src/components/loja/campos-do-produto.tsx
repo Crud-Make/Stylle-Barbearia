@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { textoDeCentavos } from '@/lib/reais-digitados';
 import type { ProdutoDaLojaData } from '@/types';
 
-/** Dados do produto da loja: nome, preço, comissão de quem vende e situação. */
+/** Dados do produto da loja: nome, preço, comissão de quem vende, estoque mínimo e situação. */
 export default function CamposDoProduto({
     produto,
     erros,
@@ -56,6 +56,23 @@ export default function CamposDoProduto({
                     />
                 </Campo>
             </div>
+
+            <Campo
+                id="estoque_minimo"
+                rotulo="Estoque mínimo"
+                dica="No mínimo ou abaixo, o produto aparece como acabando."
+                erro={erros.estoque_minimo}
+            >
+                <Input
+                    id="estoque_minimo"
+                    name="estoque_minimo"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    defaultValue={produto?.estoqueMinimo ?? 3}
+                    className="w-32 tabular-nums"
+                />
+            </Campo>
 
             <CaixaDeMarcacao
                 id="ativo"

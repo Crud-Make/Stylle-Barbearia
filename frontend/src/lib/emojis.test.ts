@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emojiDaBebida } from '@/lib/emojis';
+import { emojiDaBebida, emojiDoProduto } from '@/lib/emojis';
 
 describe('emojiDaBebida', () => {
     it.each([
@@ -19,5 +19,15 @@ describe('emojiDaBebida', () => {
 
     it('usa o gelo quando não reconhece a bebida', () => {
         expect(emojiDaBebida('Kombucha')).toBe('🧊');
+    });
+});
+
+describe('emojiDoProduto', () => {
+    it('picks an emoji from the product name, with a bag as fallback', () => {
+        expect(emojiDoProduto('Pomada grande')).toBe('🫙');
+        expect(emojiDoProduto('Minoxidil')).toBe('💊');
+        expect(emojiDoProduto('Óleo para barba')).toBe('🧴');
+        expect(emojiDoProduto('Kit')).toBe('🎁');
+        expect(emojiDoProduto('Boné')).toBe('🛍️');
     });
 });

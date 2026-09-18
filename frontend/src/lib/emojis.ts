@@ -54,3 +54,21 @@ export function emojiDaBebida(nome: string): string {
 
     return emojisDeBebida.find(([padrao]) => padrao.test(texto))?.[1] ?? '🧊';
 }
+
+const emojisDeProduto: [RegExp, string][] = [
+    [/kit/, '🎁'],
+    [/minoxid/, '💊'],
+    [/pomada|cera/, '🫙'],
+    [/[oó]leo|balm|leave|shampoo|condicionador/, '🧴'],
+    [/pente|escova/, '🪮'],
+    [/bucha|esponja/, '🧽'],
+    [/derma|roller/, '🌀'],
+    [/gola/, '🧣'],
+];
+
+/** Emoji de um produto da loja pelo nome: "Pomada grande" → 🫙, "Minoxidil" → 💊; sem palavra conhecida, 🛍️. */
+export function emojiDoProduto(nome: string): string {
+    const texto = nome.toLowerCase();
+
+    return emojisDeProduto.find(([padrao]) => padrao.test(texto))?.[1] ?? '🛍️';
+}

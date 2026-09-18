@@ -15,11 +15,20 @@ function comissaoDoCadastro(produto: ProdutoDaLojaData): string {
         : Number(produto.comissaoPercentual).toLocaleString('pt-BR');
 }
 
-/** Põe o produto no carrinho, ou soma mais uma unidade se ele já está lá. */
+/** Quantas unidades dá para pôr no carrinho: o estoque contado, ou até 99 sem contagem. */
+export function limiteDoProduto(produto: ProdutoDaLojaData): number {
+    return produto.estoque === null ? 99 : Math.min(99, produto.estoque);
+}
+
+/** Põe o produto no carrinho, ou soma mais uma unidade se ele já está lá; esgotado não entra. */
 export function adicionar(
     itens: ItemNoCarrinho[],
     produto: ProdutoDaLojaData,
 ): ItemNoCarrinho[] {
+    if (limiteDoProduto(produto) === 0) {
+        return itens;
+    }
+
     return itens.some((i) => i.produto.id === produto.id)
         ? mudarQuantidade(itens, produto.id, 1)
         : [
@@ -28,7 +37,7 @@ export function adicionar(
           ];
 }
 
-/** Soma ou tira unidades; chegando a zero, o produto sai do carrinho. */
+/** Soma ou tira unidades, sem passar do estoque; chegando a zero, o produto sai do carrinho. */
 export function mudarQuantidade(
     itens: ItemNoCarrinho[],
     produtoId: string,
@@ -37,7 +46,13 @@ export function mudarQuantidade(
     return itens
         .map((i) =>
             i.produto.id === produtoId
-                ? { ...i, quantidade: Math.min(99, i.quantidade + delta) }
+                ? {
+                      ...i,
+                      quantidade: Math.min(
+                          limiteDoProduto(i.produto),
+                          i.quantidade + delta,
+                      ),
+                  }
                 : i,
         )
         .filter((i) => i.quantidade > 0);

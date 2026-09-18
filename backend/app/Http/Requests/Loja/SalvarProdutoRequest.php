@@ -39,6 +39,7 @@ class SalvarProdutoRequest extends FormRequest
             'preco' => ['required', 'decimal:0,2', 'min:0', 'max:99999.99'],
             'comissao_percentual' => ['nullable', 'decimal:0,2', 'min:0', 'max:100'],
             'ativo' => ['boolean'],
+            'estoque_minimo' => ['nullable', 'integer', 'min:0', 'max:999'],
         ];
     }
 
@@ -61,6 +62,7 @@ class SalvarProdutoRequest extends FormRequest
             preco: $this->string('preco')->value(),
             comissaoPercentual: $this->filled('comissao_percentual') ? $this->string('comissao_percentual')->value() : null,
             ativo: $this->boolean('ativo'),
+            estoqueMinimo: $this->filled('estoque_minimo') ? $this->integer('estoque_minimo') : 3,
         );
     }
 

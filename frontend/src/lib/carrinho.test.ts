@@ -15,6 +15,8 @@ const minoxidil: ProdutoDaLojaData = {
     ativo: true,
     vendidosNoMes: 0,
     vendidoNoMesCentavos: 0,
+    estoque: null,
+    estoqueMinimo: 3,
 };
 const pomada = {
     ...minoxidil,
@@ -49,5 +51,15 @@ describe('carrinho', () => {
 
         expect(totais(itens).comissao).toBe(800);
         expect(mudarQuantidade(itens, 'm', -1)).toEqual([]);
+    });
+
+    it('never goes past the counted stock and ignores sold-out products', () => {
+        const ultimas = { ...pomada, id: 'u', estoque: 2 };
+        let itens = adicionar([], ultimas);
+        itens = adicionar(itens, ultimas);
+        itens = adicionar(itens, ultimas);
+
+        expect(itens[0].quantidade).toBe(2);
+        expect(adicionar([], { ...pomada, estoque: 0 })).toEqual([]);
     });
 });

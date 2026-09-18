@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Loja\SalvarProdutoRequest;
 use App\Models\Produto;
 use App\Queries\Loja\LojaQuery;
+use App\Queries\Loja\MovimentosDaLojaQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -19,10 +20,11 @@ use Inertia\Response;
  */
 class LojaController extends Controller
 {
-    public function index(Request $request, LojaQuery $loja): Response
+    public function index(Request $request, LojaQuery $loja, MovimentosDaLojaQuery $movimentos): Response
     {
         return Inertia::render('loja/index', [
             'produtos' => $loja->handle(),
+            'movimentos' => $movimentos->handle(),
             'podeGerenciar' => $request->user()?->can('create', Produto::class) === true,
         ]);
     }

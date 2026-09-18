@@ -6,13 +6,16 @@ use App\Actions\Loja\VenderDaLoja;
 use App\Data\Loja\ItemDoCarrinhoData;
 use App\Data\Loja\VenderDaLojaData;
 use App\Enums\FormaPagamento;
+use App\Enums\TipoMovimentoLoja;
 use App\Enums\TipoProduto;
+use App\Models\MovimentoLoja;
 use App\Models\Produto;
 use App\Models\Profissional;
 use App\Models\Venda;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 covers(VenderDaLoja::class, VenderDaLojaData::class, ItemDoCarrinhoData::class);
 
@@ -65,4 +68,30 @@ it('quando a unique do carrinho dispara, devolve o que ficou gravado com a chave
     $vendas = app(VenderDaLoja::class)->handle(carrinho([new ItemDoCarrinhoData($pomada->id, 1, '0')]));
 
     expect($vendas)->toBeEmpty()->and(Venda::query()->count())->toBe(0);
+});
+
+it('baixa o estoque contado e registra o movimento da venda; sem contagem, vende sem baixar', function () {
+    $pomada = Produto::factory()->create(['tipo' => TipoProduto::Revenda, 'preco' => '25.00', 'estoque' => 5]);
+    $kit = Produto::factory()->create(['tipo' => TipoProduto::Revenda, 'preco' => '110.00', 'estoque' => null]);
+
+    app(VenderDaLoja::class)->handle(carrinho([
+        new ItemDoCarrinhoData($pomada->id, 2, '0'),
+        new ItemDoCarrinhoData($kit->id, 1, '0'),
+    ]));
+
+    expect($pomada->refresh()->estoque)->toBe(3)
+        ->and($kit->refresh()->estoque)->toBeNull()
+        ->and(MovimentoLoja::query()->where('tipo', TipoMovimentoLoja::Venda)->sole()->quantidade)->toBe(2);
+});
+
+it('recusa o carrinho inteiro quando falta unidade de um produto', function () {
+    $pomada = Produto::factory()->create(['tipo' => TipoProduto::Revenda, 'nome' => 'Pomada', 'estoque' => 1]);
+    $oleo = Produto::factory()->create(['tipo' => TipoProduto::Revenda, 'estoque' => 5]);
+
+    expect(fn () => app(VenderDaLoja::class)->handle(carrinho([
+        new ItemDoCarrinhoData($oleo->id, 1, '0'),
+        new ItemDoCarrinhoData($pomada->id, 2, '0'),
+    ])))->toThrow(ValidationException::class, 'Só há 1 de Pomada no estoque.');
+
+    expect(Venda::query()->count())->toBe(0)->and($oleo->refresh()->estoque)->toBe(5);
 });

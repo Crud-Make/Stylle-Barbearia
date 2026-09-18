@@ -89,6 +89,14 @@ class Produto extends Model
     }
 
     /**
+     * @return HasMany<MovimentoLoja, $this>
+     */
+    public function movimentosLoja(): HasMany
+    {
+        return $this->hasMany(MovimentoLoja::class);
+    }
+
+    /**
      * @return HasMany<MovimentoExpositor, $this>
      */
     public function movimentosExpositor(): HasMany

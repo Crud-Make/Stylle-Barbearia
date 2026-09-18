@@ -740,6 +740,46 @@ COMMENT ON COLUMN public.movimentos_expositor.chave_idempotencia IS 'Gerada pela
 
 
 --
+-- Name: movimentos_loja; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.movimentos_loja (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    produto_id uuid NOT NULL,
+    tipo character varying(255) NOT NULL,
+    quantidade integer NOT NULL,
+    venda_id uuid,
+    motivo text,
+    registrado_por bigint,
+    chave_idempotencia uuid,
+    criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT movimentos_loja_quantidade_check CHECK ((quantidade > 0)),
+    CONSTRAINT movimentos_loja_tipo_check CHECK (((tipo)::text = ANY ((ARRAY['entrada'::character varying, 'saida'::character varying, 'venda'::character varying])::text[])))
+);
+
+
+--
+-- Name: TABLE movimentos_loja; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.movimentos_loja IS 'Entradas, saídas e vendas do estoque da loja (Stally''s Shop).';
+
+
+--
+-- Name: COLUMN movimentos_loja.quantidade; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.movimentos_loja.quantidade IS 'Sempre positiva: o tipo diz se soma (entrada) ou tira (saída, venda).';
+
+
+--
+-- Name: COLUMN movimentos_loja.chave_idempotencia; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.movimentos_loja.chave_idempotencia IS 'Gerada pela tela: o duplo clique não movimenta duas vezes.';
+
+
+--
 -- Name: passkeys; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -841,7 +881,7 @@ CREATE TABLE public.produtos (
     estoque_minimo integer DEFAULT 3 NOT NULL,
     CONSTRAINT produtos_comissao_percentual_check CHECK (((comissao_percentual >= (0)::numeric) AND (comissao_percentual <= (100)::numeric))),
     CONSTRAINT produtos_estoque_check CHECK ((estoque >= 0)),
-    CONSTRAINT produtos_estoque_do_expositor_check CHECK ((((tipo)::text = 'expositor'::text) = (estoque IS NOT NULL))),
+    CONSTRAINT produtos_estoque_do_expositor_check CHECK ((((tipo)::text <> 'expositor'::text) OR (estoque IS NOT NULL))),
     CONSTRAINT produtos_estoque_minimo_check CHECK ((estoque_minimo >= 0)),
     CONSTRAINT produtos_preco_check CHECK ((preco >= (0)::numeric)),
     CONSTRAINT produtos_tipo_check CHECK (((tipo)::text = ANY ((ARRAY['revenda'::character varying, 'expositor'::character varying])::text[])))
@@ -1567,6 +1607,22 @@ ALTER TABLE ONLY public.movimentos_expositor
 
 
 --
+-- Name: movimentos_loja movimentos_loja_chave_idempotencia_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.movimentos_loja
+    ADD CONSTRAINT movimentos_loja_chave_idempotencia_unique UNIQUE (chave_idempotencia);
+
+
+--
+-- Name: movimentos_loja movimentos_loja_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.movimentos_loja
+    ADD CONSTRAINT movimentos_loja_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: passkeys passkeys_credential_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1979,6 +2035,34 @@ CREATE INDEX movimentos_expositor_venda_idx ON public.movimentos_expositor USING
 
 
 --
+-- Name: movimentos_loja_criado_em_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX movimentos_loja_criado_em_idx ON public.movimentos_loja USING btree (criado_em);
+
+
+--
+-- Name: movimentos_loja_produto_criado_em_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX movimentos_loja_produto_criado_em_idx ON public.movimentos_loja USING btree (produto_id, criado_em);
+
+
+--
+-- Name: movimentos_loja_registrado_por_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX movimentos_loja_registrado_por_idx ON public.movimentos_loja USING btree (registrado_por);
+
+
+--
+-- Name: movimentos_loja_venda_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX movimentos_loja_venda_idx ON public.movimentos_loja USING btree (venda_id);
+
+
+--
 -- Name: passkeys_user_id_index; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -2338,6 +2422,30 @@ ALTER TABLE ONLY public.movimentos_expositor
 
 ALTER TABLE ONLY public.movimentos_expositor
     ADD CONSTRAINT movimentos_expositor_venda_id_foreign FOREIGN KEY (venda_id) REFERENCES public.vendas(id) ON DELETE SET NULL;
+
+
+--
+-- Name: movimentos_loja movimentos_loja_produto_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.movimentos_loja
+    ADD CONSTRAINT movimentos_loja_produto_id_foreign FOREIGN KEY (produto_id) REFERENCES public.produtos(id) ON DELETE RESTRICT;
+
+
+--
+-- Name: movimentos_loja movimentos_loja_registrado_por_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.movimentos_loja
+    ADD CONSTRAINT movimentos_loja_registrado_por_foreign FOREIGN KEY (registrado_por) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: movimentos_loja movimentos_loja_venda_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.movimentos_loja
+    ADD CONSTRAINT movimentos_loja_venda_id_foreign FOREIGN KEY (venda_id) REFERENCES public.vendas(id) ON DELETE SET NULL;
 
 
 --

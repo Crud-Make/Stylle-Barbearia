@@ -241,6 +241,15 @@ export type LengthAwarePaginatorInterface<TKey, TValue> = LengthAwarePaginator<
     TKey,
     TValue
 >;
+export type MovimentoDaLojaData = {
+    id: string;
+    quando: string;
+    produto: string;
+    tipo: TipoMovimentoLoja;
+    quantidade: number;
+    motivo: string | null;
+    registradoPor: string | null;
+};
 export type MovimentoDoExpositorData = {
     id: string;
     quando: string;
@@ -315,6 +324,8 @@ export type ProdutoDaLojaData = {
     ativo: boolean;
     vendidosNoMes: number;
     vendidoNoMesCentavos: number;
+    estoque: number | null;
+    estoqueMinimo: number;
 };
 export type ProfissionalData = {
     id: string;
@@ -409,6 +420,7 @@ export type StatusAgendamento =
     | 'faltou'
     | 'cancelado';
 export type TipoMovimentoExpositor = 'entrada' | 'saida' | 'ajuste';
+export type TipoMovimentoLoja = 'entrada' | 'saida' | 'venda';
 export type TipoProduto = 'revenda' | 'expositor';
 export type UserData = {
     id: number;

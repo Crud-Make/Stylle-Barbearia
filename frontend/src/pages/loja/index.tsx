@@ -1,52 +1,50 @@
 import { Head } from '@inertiajs/react';
 import LojaController from '@/actions/App/Http/Controllers/Loja/LojaController';
-import { Cabecalho, Tabela, Vazia } from '@/components/cadastros/tabela';
-import CabecalhoDaLoja from '@/components/loja/cabecalho-da-loja';
-import LinhaDeProduto from '@/components/loja/linha-de-produto';
-import type { ProdutoDaLojaData } from '@/types';
+import CartaoDeProduto from '@/components/loja/cartao-de-produto';
+import MovimentosDaLoja from '@/components/loja/movimentos-da-loja';
+import NumerosDaLoja from '@/components/loja/numeros-da-loja';
+import VitrineDaLoja from '@/components/loja/vitrine-da-loja';
+import type { MovimentoDaLojaData, ProdutoDaLojaData } from '@/types';
 
-/** Stally's Shop: produtos da loja, com o que cada um vendeu no mês. Vender é no caixa. */
+/** Stally's Shop: a vitrine dos produtos, com o que cada um vendeu no mês. Vender é no caixa. */
 export default function Loja({
     produtos,
+    movimentos,
     podeGerenciar,
 }: {
     produtos: ProdutoDaLojaData[];
+    movimentos: MovimentoDaLojaData[];
     podeGerenciar: boolean;
 }) {
-    const colunas = [
-        'Produto',
-        'Preço',
-        'Comissão',
-        'Vendidos no mês',
-        'Situação',
-        ...(podeGerenciar ? [''] : []),
-    ];
+    const maisVendido = Math.max(0, ...produtos.map((p) => p.vendidosNoMes));
 
     return (
         <>
             <Head title="Stally's Shop" />
 
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-6">
-                <CabecalhoDaLoja podeGerenciar={podeGerenciar} />
+                <VitrineDaLoja podeGerenciar={podeGerenciar} />
 
-                <Tabela>
-                    <Cabecalho colunas={colunas} />
-                    <tbody>
-                        {produtos.length === 0 && (
-                            <Vazia
-                                colunas={colunas.length}
-                                texto="Nenhum produto na loja."
-                            />
-                        )}
-                        {produtos.map((produto) => (
-                            <LinhaDeProduto
-                                key={produto.id}
-                                produto={produto}
-                                podeGerenciar={podeGerenciar}
-                            />
-                        ))}
-                    </tbody>
-                </Tabela>
+                {produtos.length === 0 ? (
+                    <p className="text-muted-foreground rounded-xl border border-dashed p-10 text-center text-sm">
+                        Nenhum produto na loja ainda.
+                    </p>
+                ) : (
+                    <>
+                        <NumerosDaLoja produtos={produtos} />
+                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                            {produtos.map((produto) => (
+                                <CartaoDeProduto
+                                    key={produto.id}
+                                    produto={produto}
+                                    maisVendido={maisVendido}
+                                    podeGerenciar={podeGerenciar}
+                                />
+                            ))}
+                        </div>
+                        <MovimentosDaLoja movimentos={movimentos} />
+                    </>
+                )}
             </div>
         </>
     );

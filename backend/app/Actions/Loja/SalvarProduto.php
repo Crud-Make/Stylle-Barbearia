@@ -10,7 +10,8 @@ use App\Models\Produto;
 
 /**
  * Cadastra um produto da loja ou altera um existente. Produto não é apagado: sai de venda com
- * ativo = false, para não quebrar o histórico de vendas. A loja não controla estoque.
+ * ativo = false, para não quebrar o histórico de vendas. O estoque não muda por aqui: só pela
+ * entrada, saída e venda (MovimentarEstoque, VenderDaLoja).
  */
 final class SalvarProduto
 {
@@ -23,6 +24,7 @@ final class SalvarProduto
             'preco' => $dados->preco,
             'comissao_percentual' => $dados->comissaoPercentual,
             'ativo' => $dados->ativo,
+            'estoque_minimo' => $dados->estoqueMinimo,
         ])->save();
 
         return $produto;

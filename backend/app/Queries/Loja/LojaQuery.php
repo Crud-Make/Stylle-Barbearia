@@ -47,6 +47,8 @@ final class LojaQuery
             ativo: $produto->ativo,
             vendidosNoMes: is_numeric($vendidos) ? (int) $vendidos : 0,
             vendidoNoMesCentavos: is_numeric($valor) ? Dinheiro::centavos((string) $valor) : 0,
+            estoque: $produto->estoque,
+            estoqueMinimo: $produto->estoque_minimo,
         );
     }
 }
