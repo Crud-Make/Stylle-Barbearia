@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Vende o carrinho da loja no caixa de hoje: uma venda por produto, todas com o mesmo vendedor,
+ * Vende o carrinho da loja no caixa do dia (hoje, ou o dia passado que o dono abriu): uma venda por produto, todas com o mesmo vendedor,
  * forma de pagamento, cliente e carrinho. O preço é o do cadastro na hora; a comissão é o
  * percentual combinado no carrinho sobre o valor do item, arredondada ao centavo.
  *
@@ -71,7 +71,7 @@ final class VenderDaLoja
                 'produto_id' => $produto->id,
                 'vendedor_id' => $dados->vendedorId,
                 'cliente_id' => $clienteId,
-                'data' => Hoje::data()->toDateString(),
+                'data' => $dados->data ?? Hoje::data()->toDateString(),
                 'quantidade' => $item->quantidade,
                 'valor_total' => number_format($valor / 100, 2, '.', ''),
                 'comissao_valor' => number_format(round($valor * (float) $item->comissaoPercentual / 100) / 100, 2, '.', ''),

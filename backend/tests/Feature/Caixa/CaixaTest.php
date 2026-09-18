@@ -134,11 +134,12 @@ it('recusa saída de barbeiro, de caixa fechado e vale sem profissional', functi
     $this->actingAs(usuarioDaEquipe(Papel::Dono))->post(route('caixa.saidas.store', Caixa::factory()->fechado()->create(['data' => '2026-09-15'])), $saida)->assertForbidden();
 });
 
-it('recusa saída no caixa de ontem ainda aberto e no caixa de hoje já fechado', function () {
+it('recusa saída da atendente no caixa de ontem, do dono no mês passado e no caixa de hoje já fechado', function () {
     $dono = usuarioDaEquipe(Papel::Dono);
     $saida = ['chave_idempotencia' => '6f1c1f0e-8a0e-4f3e-9d53-2d8d4f5f3a04', 'descricao' => 'Luz', 'valor' => '120', 'categoria' => 'contas', 'forma_pagamento' => 'dinheiro'];
 
-    $this->actingAs($dono)->post(route('caixa.saidas.store', Caixa::factory()->create(['data' => '2026-09-15'])), $saida)->assertForbidden();
+    $this->actingAs(usuarioDaEquipe(Papel::Atendente))->post(route('caixa.saidas.store', Caixa::factory()->create(['data' => '2026-09-15'])), $saida)->assertForbidden();
+    $this->actingAs($dono)->post(route('caixa.saidas.store', Caixa::factory()->create(['data' => '2026-08-31'])), $saida)->assertForbidden();
     $this->actingAs($dono)->post(route('caixa.saidas.store', Caixa::factory()->fechado()->create()), $saida)->assertForbidden();
 
     expect(Despesa::query()->count())->toBe(0);

@@ -32,7 +32,7 @@ export default function TabelaDeSaidas({
                 {saidas.length === 0 && (
                     <Vazia
                         colunas={colunas.length}
-                        texto="Nenhuma saída hoje. 🙌"
+                        texto="Nenhuma saída no dia. 🙌"
                     />
                 )}
                 {saidas.map((saida) => (

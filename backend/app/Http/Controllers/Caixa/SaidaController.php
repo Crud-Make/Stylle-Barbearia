@@ -12,7 +12,8 @@ use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 
 /**
- * Saídas de dinheiro do caixa de hoje. A permissão vem da CaixaPolicy (registrarSaida).
+ * Saídas de dinheiro do caixa do dia (hoje, ou dia passado aberto pelo dono). A permissão vem da
+ * CaixaPolicy (registrarSaida).
  */
 class SaidaController extends Controller
 {
@@ -23,6 +24,6 @@ class SaidaController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Saída registrada.']);
 
-        return to_route('caixa.index');
+        return to_route('caixa.index', $caixa->parametrosDaTela());
     }
 }

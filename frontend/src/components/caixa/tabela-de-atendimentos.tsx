@@ -25,7 +25,7 @@ const colunas = [
     'Valor',
 ];
 export const VAZIO =
-    'Nenhum atendimento lançado hoje. Use "Registrar atendimento" a cada cliente atendido.';
+    'Nenhum atendimento lançado no dia. Use "Registrar atendimento" a cada cliente atendido.';
 
 /** Atendimentos de hoje em tabela, para o desktop; com a canetinha na última coluna. */
 export default function TabelaDeAtendimentos({

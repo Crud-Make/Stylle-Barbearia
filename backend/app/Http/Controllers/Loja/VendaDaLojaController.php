@@ -13,7 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 
 /**
- * Carrinho da loja vendido no caixa de hoje. A permissão vem da CaixaPolicy (lancar).
+ * Carrinho da loja vendido no caixa do dia. A permissão vem da CaixaPolicy (lancar).
  */
 class VendaDaLojaController extends Controller
 {
@@ -24,6 +24,6 @@ class VendaDaLojaController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Venda registrada: R$ '.number_format($total / 100, 2, ',', '.').'.']);
 
-        return to_route('caixa.index');
+        return to_route('caixa.index', $caixa->parametrosDaTela());
     }
 }

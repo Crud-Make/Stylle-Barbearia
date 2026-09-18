@@ -54,3 +54,11 @@ export function formatarDiaCurto(iso: string): string {
         month: 'short',
     });
 }
+
+/** "2026-09-17" → "17/09". */
+export function formatarDiaMes(iso: string): string {
+    return paraData(iso).toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+    });
+}

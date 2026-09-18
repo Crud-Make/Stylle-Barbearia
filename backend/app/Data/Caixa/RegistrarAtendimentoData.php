@@ -9,6 +9,7 @@ use App\Enums\FormaPagamento;
 /**
  * Entrada de RegistrarAtendimento, já validada: valores em decimal ("30.00") e os serviços na
  * ordem em que foram escolhidos. clienteNovo é o nome digitado de quem ainda não tem cadastro.
+ * data é o dia do caixa ("2026-09-17"); sem ela, hoje.
  */
 final readonly class RegistrarAtendimentoData
 {
@@ -26,5 +27,6 @@ final readonly class RegistrarAtendimentoData
         public ?string $observacao,
         public ?string $estiloDeCorteId = null,
         public ?string $clienteNovo = null,
+        public ?string $data = null,
     ) {}
 }

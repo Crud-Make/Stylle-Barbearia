@@ -2,9 +2,9 @@ import { Head } from '@inertiajs/react';
 import CaixaController from '@/actions/App/Http/Controllers/Caixa/CaixaController';
 import AbrirCaixa from '@/components/caixa/abrir-caixa';
 import CabecalhoDoCaixa from '@/components/caixa/cabecalho-do-caixa';
-import ConferenciaDoDinheiro from '@/components/caixa/conferencia-do-dinheiro';
+import DiaDoCaixa from '@/components/caixa/dia-do-caixa';
 import EntradasDoDia from '@/components/caixa/entradas-do-dia';
-import FecharCaixa from '@/components/caixa/fechar-caixa';
+import FechamentoDoCaixa from '@/components/caixa/fechamento-do-caixa';
 import ResumoDoDia from '@/components/caixa/resumo-do-dia';
 import SaidasDoDia from '@/components/caixa/saidas-do-dia';
 import AtendimentosDeHoje from '@/components/caixa/atendimentos-de-hoje';
@@ -16,7 +16,7 @@ import type {
     ProfissionalDoValeData,
 } from '@/types';
 
-/** Caixa de hoje: abertura com fundo de troco, entradas e saídas do dia e fechamento com conferência. */
+/** Caixa do dia (hoje; o dono escolhe um dia passado do mês): abertura com fundo de troco, entradas e saídas do dia e fechamento com conferência. */
 export default function Caixa({
     caixa,
     podeOperar,
@@ -24,6 +24,8 @@ export default function Caixa({
     opcoesDeAtendimento,
     bebidas,
     loja,
+    ehHoje,
+    podeEscolherDia,
 }: {
     caixa: CaixaDoDiaData;
     podeOperar: boolean;
@@ -31,6 +33,8 @@ export default function Caixa({
     opcoesDeAtendimento: OpcoesDeAtendimentoData | null;
     bebidas: BebidaDoExpositorData[] | null;
     loja: OpcoesDaLojaData | null;
+    ehHoje: boolean;
+    podeEscolherDia: boolean;
 }) {
     const situacao = caixa.caixa;
 
@@ -39,6 +43,9 @@ export default function Caixa({
             <Head title="Caixa" />
 
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-6">
+                {podeEscolherDia && (
+                    <DiaDoCaixa data={caixa.data} ehHoje={ehHoje} />
+                )}
                 <CabecalhoDoCaixa
                     caixa={caixa}
                     podeOperar={podeOperar}
@@ -49,7 +56,11 @@ export default function Caixa({
                 />
 
                 {situacao === null ? (
-                    <AbrirCaixa podeOperar={podeOperar} />
+                    <AbrirCaixa
+                        podeOperar={podeOperar}
+                        data={caixa.data}
+                        ehHoje={ehHoje}
+                    />
                 ) : (
                     <>
                         <ResumoDoDia caixa={caixa} />
@@ -68,26 +79,11 @@ export default function Caixa({
                         />
                         <EntradasDoDia caixa={caixa} />
                         <SaidasDoDia caixa={caixa} />
-                        <div className="grid gap-4 lg:grid-cols-2">
-                            <ConferenciaDoDinheiro
-                                caixa={caixa}
-                                situacao={situacao}
-                            />
-                            {!situacao.fechado && podeOperar && (
-                                <FecharCaixa caixaId={situacao.id} />
-                            )}
-                            {situacao.fechado &&
-                                situacao.observacaoFechamento !== null && (
-                                    <div className="bg-card rounded-xl border p-6 text-sm shadow-sm">
-                                        <h3 className="mb-2 font-semibold">
-                                            Observação do fechamento
-                                        </h3>
-                                        <p className="text-muted-foreground">
-                                            {situacao.observacaoFechamento}
-                                        </p>
-                                    </div>
-                                )}
-                        </div>
+                        <FechamentoDoCaixa
+                            caixa={caixa}
+                            situacao={situacao}
+                            podeOperar={podeOperar}
+                        />
                     </>
                 )}
             </div>

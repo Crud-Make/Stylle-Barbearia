@@ -58,7 +58,7 @@ export default function EntradasDoDia({ caixa }: { caixa: CaixaDoDiaData }) {
     return (
         <div className="flex flex-col gap-3">
             <div className="flex items-baseline justify-between gap-4">
-                <h3 className="font-semibold">💵 Entradas de hoje</h3>
+                <h3 className="font-semibold">💵 Entradas do dia</h3>
                 <span className="text-muted-foreground text-sm">
                     {caixa.atendimentos} atendimentos
                     {caixa.atendimentosDePlano > 0 &&

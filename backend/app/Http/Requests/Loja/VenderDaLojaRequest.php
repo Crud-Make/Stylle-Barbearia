@@ -70,6 +70,8 @@ class VenderDaLojaRequest extends FormRequest
             );
         }
 
+        $caixa = $this->route('caixa');
+
         return new VenderDaLojaData(
             carrinhoId: $this->string('carrinho_id')->value(),
             vendedorId: $this->string('vendedor_id')->value(),
@@ -77,6 +79,7 @@ class VenderDaLojaRequest extends FormRequest
             itens: $itens,
             clienteId: $this->filled('cliente_id') ? $this->string('cliente_id')->value() : null,
             clienteNovo: $this->filled('cliente_novo') ? $this->string('cliente_novo')->trim()->value() : null,
+            data: $caixa instanceof Caixa ? $caixa->data->toDateString() : null,
         );
     }
 

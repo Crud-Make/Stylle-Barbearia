@@ -28,6 +28,13 @@ class RegistrarAtendimentoRequest extends FormRequest
         return $caixa instanceof Caixa && $this->user()?->can('lancar', $caixa) === true;
     }
 
+    private function caixa(): Caixa
+    {
+        $caixa = $this->route('caixa');
+
+        return $caixa instanceof Caixa ? $caixa : abort(404);
+    }
+
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -53,6 +60,7 @@ class RegistrarAtendimentoRequest extends FormRequest
             observacao: $this->textoOpcional('observacao'),
             estiloDeCorteId: $this->textoOpcional('estilo_de_corte_id'),
             clienteNovo: $this->textoOpcional('cliente_novo'),
+            data: $this->caixa()->data->toDateString(),
         );
     }
 }

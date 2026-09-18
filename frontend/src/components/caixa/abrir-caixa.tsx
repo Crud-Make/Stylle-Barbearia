@@ -2,14 +2,25 @@ import { Form } from '@inertiajs/react';
 import CaixaController from '@/actions/App/Http/Controllers/Caixa/CaixaController';
 import CampoDeDinheiro from '@/components/caixa/campo-de-dinheiro';
 import { Button } from '@/components/ui/button';
+import { formatarDiaMes } from '@/lib/datas';
 
-/** Caixa de hoje ainda fechado: quem opera informa o fundo de troco e abre. */
-export default function AbrirCaixa({ podeOperar }: { podeOperar: boolean }) {
+/** Caixa do dia ainda não aberto: quem opera informa o fundo de troco e abre (num dia passado, o dono). */
+export default function AbrirCaixa({
+    podeOperar,
+    data,
+    ehHoje,
+}: {
+    podeOperar: boolean;
+    data: string;
+    ehHoje: boolean;
+}) {
+    const dia = ehHoje ? 'de hoje' : `de ${formatarDiaMes(data)}`;
+
     return (
         <div className="bg-card mx-auto flex w-full max-w-xl flex-col gap-4 rounded-xl border p-6 shadow-sm">
             <div className="flex flex-col gap-1">
                 <h3 className="font-semibold">
-                    🔓 O caixa de hoje ainda não foi aberto
+                    🔓 O caixa {dia} ainda não foi aberto
                 </h3>
                 <p className="text-muted-foreground text-sm">
                     {podeOperar
@@ -34,6 +45,9 @@ export default function AbrirCaixa({ podeOperar }: { podeOperar: boolean }) {
                 >
                     {({ processing, errors }) => (
                         <>
+                            {!ehHoje && (
+                                <input type="hidden" name="data" value={data} />
+                            )}
                             <CampoDeDinheiro
                                 id="valor_abertura"
                                 rotulo="Fundo de troco"
@@ -42,7 +56,7 @@ export default function AbrirCaixa({ podeOperar }: { podeOperar: boolean }) {
                             />
                             <div>
                                 <Button disabled={processing}>
-                                    Abrir caixa
+                                    Abrir caixa {ehHoje ? '' : dia}
                                 </Button>
                             </div>
                         </>

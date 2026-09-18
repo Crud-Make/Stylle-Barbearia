@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Hoje;
 use Carbon\CarbonImmutable;
 use Database\Factories\CaixaFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -52,6 +53,22 @@ class Caixa extends Model
     public function estaFechado(): bool
     {
         return $this->fechado_em !== null;
+    }
+
+    public function ehDeHoje(): bool
+    {
+        return $this->data->toDateString() === Hoje::data()->toDateString();
+    }
+
+    /**
+     * Parâmetros da rota caixa.index para voltar a este caixa: nada para o de hoje, ?data= para o
+     * de um dia passado.
+     *
+     * @return array<string, string>
+     */
+    public function parametrosDaTela(): array
+    {
+        return $this->ehDeHoje() ? [] : ['data' => $this->data->toDateString()];
     }
 
     /**

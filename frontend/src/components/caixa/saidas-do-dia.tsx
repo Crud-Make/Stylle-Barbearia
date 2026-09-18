@@ -11,7 +11,7 @@ export default function SaidasDoDia({ caixa }: { caixa: CaixaDoDiaData }) {
     return (
         <div className="flex flex-col gap-3">
             <div className="flex items-baseline justify-between gap-4">
-                <h3 className="font-semibold">💸 Saídas de hoje</h3>
+                <h3 className="font-semibold">💸 Saídas do dia</h3>
                 <span className="text-muted-foreground text-sm">
                     {quantidade} {quantidade === 1 ? 'saída' : 'saídas'} ·{' '}
                     <span

@@ -26,7 +26,7 @@ class AtendimentoController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Atendimento registrado.']);
 
-        return to_route('caixa.index');
+        return to_route('caixa.index', $caixa->parametrosDaTela());
     }
 
     public function update(AlterarAtendimentoRequest $request, Caixa $caixa, Atendimento $atendimento, AlterarAtendimento $alterarAtendimento): RedirectResponse
@@ -35,6 +35,6 @@ class AtendimentoController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Atendimento alterado.']);
 
-        return to_route('caixa.index');
+        return to_route('caixa.index', $caixa->parametrosDaTela());
     }
 }

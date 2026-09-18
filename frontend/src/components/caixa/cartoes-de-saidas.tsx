@@ -17,7 +17,7 @@ export default function CartoesDeSaidas({
     if (saidas.length === 0) {
         return (
             <div className="bg-card text-muted-foreground rounded-xl border p-6 text-center text-sm shadow-sm">
-                Nenhuma saída hoje. 🙌
+                Nenhuma saída no dia. 🙌
             </div>
         );
     }

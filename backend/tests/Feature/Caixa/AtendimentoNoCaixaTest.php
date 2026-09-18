@@ -86,12 +86,13 @@ it('lança sem horário marcado com o corte do cardápio, oferece os cortes ativ
             ->where('opcoesDeAtendimento.cortes.0.servicoId', $lowFade->servico_id));
 });
 
-it('só deixa dono e atendente lançarem no caixa de hoje ainda aberto', function () {
+it('só deixa dono e atendente lançarem no caixa de hoje aberto; dia passado do mês, só o dono', function () {
     $hoje = Caixa::factory()->create(['data' => '2026-09-16']);
 
     $this->actingAs(usuarioDaEquipe(Papel::Barbeiro))->post(route('caixa.atendimentos.store', $hoje), lancamento())->assertForbidden();
     $this->actingAs(usuarioDaEquipe(Papel::Barbeiro))->get(route('caixa.index'))->assertInertia(fn (Assert $page) => $page->where('opcoesDeAtendimento', null));
-    $this->actingAs(usuarioDaEquipe(Papel::Dono))->post(route('caixa.atendimentos.store', Caixa::factory()->create(['data' => '2026-09-15'])), lancamento())->assertForbidden();
+    $this->actingAs(usuarioDaEquipe(Papel::Atendente))->post(route('caixa.atendimentos.store', Caixa::factory()->create(['data' => '2026-09-15'])), lancamento())->assertForbidden();
+    $this->actingAs(usuarioDaEquipe(Papel::Dono))->post(route('caixa.atendimentos.store', Caixa::factory()->create(['data' => '2026-08-31'])), lancamento())->assertForbidden();
     $this->actingAs(usuarioDaEquipe(Papel::Dono))->post(route('caixa.atendimentos.store', Caixa::factory()->fechado()->create(['data' => '2026-09-14'])), lancamento())->assertForbidden();
 
     expect(Atendimento::query()->count())->toBe(0);

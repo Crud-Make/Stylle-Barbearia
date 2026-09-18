@@ -8,6 +8,7 @@ import {
     partesDoDia,
     somarDias,
 } from '@/lib/datas';
+import { formatarDiaMes } from '@/lib/datas';
 
 describe('datas no fuso da barbearia', () => {
     it('hoje e o minuto do dia seguem Brasília, não o UTC do aparelho', () => {
@@ -30,5 +31,11 @@ describe('datas no fuso da barbearia', () => {
     it('formata o dia para a faixa da semana e o botão do calendário', () => {
         expect(partesDoDia('2026-09-16')).toEqual({ semana: 'qua', dia: '16' });
         expect(formatarDiaCurto('2026-09-16')).toBe('16 de set.');
+    });
+});
+
+describe('formatarDiaMes', () => {
+    it('shows day and month with two digits', () => {
+        expect(formatarDiaMes('2026-09-07')).toBe('07/09');
     });
 });

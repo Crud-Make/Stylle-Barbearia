@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Lança um atendimento no caixa de hoje com os serviços feitos. O preço de cada serviço fica
  * congelado no lançamento (CongelarPrecosDosServicos). Nome de cliente sem cadastro vira cadastro
- * novo (GarantirCliente).
+ * novo (GarantirCliente). A data é a do caixa; no caixa de um dia passado, sem hora.
  *
  * Idempotente pela chave gerada na tela: a mesma chave devolve o atendimento já lançado.
  */
@@ -48,8 +48,9 @@ final class RegistrarAtendimento
             'chave_idempotencia' => $dados->chaveIdempotencia,
             'profissional_id' => $dados->profissionalId,
             'cliente_id' => $this->garantirCliente->handle($dados->clienteId, $dados->clienteNovo),
-            'data' => Hoje::data()->toDateString(),
-            'hora' => CarbonImmutable::now(Hoje::FUSO)->format('H:i:s'),
+            'data' => $this->dia($dados),
+            // Lançado depois, num caixa de dia passado, não se sabe a hora: fica em branco.
+            'hora' => $this->dia($dados) === Hoje::data()->toDateString() ? CarbonImmutable::now(Hoje::FUSO)->format('H:i:s') : null,
             'valor' => $dados->valor,
             'forma_pagamento' => $dados->formaPagamento,
             'caixinha' => $dados->caixinha,
@@ -60,5 +61,10 @@ final class RegistrarAtendimento
         $atendimento->servicos()->attach($this->congelarPrecos->handle($dados->servicoIds, Dinheiro::centavos($dados->valor)));
 
         return $atendimento;
+    }
+
+    private function dia(RegistrarAtendimentoData $dados): string
+    {
+        return $dados->data ?? Hoje::data()->toDateString();
     }
 }

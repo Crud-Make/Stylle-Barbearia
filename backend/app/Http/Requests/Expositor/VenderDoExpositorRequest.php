@@ -22,7 +22,8 @@ class VenderDoExpositorRequest extends FormRequest
     {
         $caixa = $this->route('caixa');
 
-        return $caixa instanceof Caixa && $this->user()?->can('lancar', $caixa) === true;
+        // Bebida só no caixa de hoje: o estoque do expositor é o de agora.
+        return $caixa instanceof Caixa && $caixa->ehDeHoje() && $this->user()?->can('lancar', $caixa) === true;
     }
 
     /**
