@@ -1,7 +1,10 @@
 import { Form } from '@inertiajs/react';
 import { useState } from 'react';
 import AtendimentoController from '@/actions/App/Http/Controllers/Caixa/AtendimentoController';
-import Campo from '@/components/cadastros/campo';
+import {
+    CampoDeObservacao,
+    formasDePagamento,
+} from '@/components/caixa/campos-do-atendimento';
 import CorteEServicos from '@/components/caixa/corte-e-servicos';
 import EscolhaDeCliente from '@/components/caixa/escolha-de-cliente';
 import EscolhaEmBotoes from '@/components/caixa/escolha-em-botoes';
@@ -9,27 +12,9 @@ import ValorDoAtendimento from '@/components/caixa/valor-do-atendimento';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
-import { formatarCentavos, nomesDeFormaPagamento } from '@/lib/formato';
+import { formatarCentavos } from '@/lib/formato';
 import { centavosDoTexto, textoDeCentavos } from '@/lib/reais-digitados';
 import type { OpcoesDeAtendimentoData } from '@/types';
-
-const formas = Object.entries(nomesDeFormaPagamento).map(([valor, rotulo]) => ({
-    valor,
-    rotulo,
-}));
-
-function CampoDeObservacao({ erro }: { erro?: string }) {
-    return (
-        <Campo id="observacao" rotulo="Observação (opcional)" erro={erro}>
-            <textarea
-                id="observacao"
-                name="observacao"
-                rows={2}
-                className="border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-xs outline-none focus-visible:ring-[3px] md:text-sm"
-            />
-        </Campo>
-    );
-}
 
 function BotaoDeRegistrar({
     processando,
@@ -120,7 +105,7 @@ export default function FormularioDeAtendimento({
                     <EscolhaEmBotoes
                         nome="forma_pagamento"
                         rotulo="Forma de pagamento"
-                        opcoes={formas}
+                        opcoes={formasDePagamento}
                         erro={errors.forma_pagamento}
                     />
                     <EscolhaDeCliente

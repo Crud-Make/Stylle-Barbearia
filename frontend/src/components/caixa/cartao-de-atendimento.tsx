@@ -1,3 +1,5 @@
+import AlterarAtendimento from '@/components/caixa/alterar-atendimento';
+import type { EdicaoDoCaixa } from '@/components/caixa/alterar-atendimento';
 import { Badge } from '@/components/ui/badge';
 import { corDeEntrada } from '@/lib/cores';
 import { emojiDaForma } from '@/lib/emojis';
@@ -16,11 +18,33 @@ export function FormaDoAtendimento({ forma }: { forma: string | null }) {
     );
 }
 
-/** Atendimento de hoje em cartão, para a lista no celular. */
-export default function CartaoDeAtendimento({
+/** "✏️ alterado por Ariele às 10:40", quando o lançamento foi corrigido. */
+export function QuemAlterou({
     atendimento,
 }: {
     atendimento: AtendimentoDoCaixaData;
+}) {
+    if (atendimento.alteradoEm === null) {
+        return null;
+    }
+
+    return (
+        <span className="text-muted-foreground text-xs">
+            ✏️ alterado
+            {atendimento.alteradoPor &&
+                ` por ${atendimento.alteradoPor}`} às{' '}
+            {atendimento.alteradoEm}
+        </span>
+    );
+}
+
+/** Atendimento de hoje em cartão, para a lista no celular; com o caixa aberto, a canetinha corrige. */
+export default function CartaoDeAtendimento({
+    atendimento,
+    edicao,
+}: {
+    atendimento: AtendimentoDoCaixaData;
+    edicao: EdicaoDoCaixa | null;
 }) {
     return (
         <li className="bg-card flex flex-col gap-2 rounded-xl border p-4 shadow-sm">
@@ -31,8 +55,18 @@ export default function CartaoDeAtendimento({
                     </span>{' '}
                     · {atendimento.barbeiro}
                 </span>
-                <span className={`font-semibold tabular-nums ${corDeEntrada}`}>
-                    {formatarCentavos(atendimento.valorCentavos)}
+                <span className="flex items-center gap-1">
+                    <span
+                        className={`font-semibold tabular-nums ${corDeEntrada}`}
+                    >
+                        {formatarCentavos(atendimento.valorCentavos)}
+                    </span>
+                    {edicao !== null && atendimento.formaPagamento !== null && (
+                        <AlterarAtendimento
+                            atendimento={atendimento}
+                            edicao={edicao}
+                        />
+                    )}
                 </span>
             </div>
             <p className="text-sm">
@@ -49,6 +83,7 @@ export default function CartaoDeAtendimento({
                     </span>
                 )}
             </div>
+            <QuemAlterou atendimento={atendimento} />
         </li>
     );
 }

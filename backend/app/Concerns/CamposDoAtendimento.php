@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Concerns;
+
+use App\Enums\FormaPagamento;
+use App\Enums\Papel;
+use App\Support\Coluna;
+use App\Support\Dinheiro;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+/**
+ * Campos que o lançamento e a alteração de atendimento no caixa têm em comum: regras, mensagens e
+ * o dinheiro como é digitado ("30", "30,00").
+ *
+ * @phpstan-require-extends FormRequest
+ */
+trait CamposDoAtendimento
+{
+    /**
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    protected function regrasDoAtendimento(): array
+    {
+        return [
+            'profissional_id' => ['required', 'uuid', Rule::exists('profissionais', 'id')->where(fn (Builder $query) => $query
+                ->where('ativo', true)
+                ->where(fn (Builder $query) => $query->where('papel', Papel::Barbeiro->value)->orWhere('faz_atendimento', true)))],
+            'servicos' => ['required', 'array', 'min:1', 'max:10'],
+            'servicos.*' => ['required', 'uuid', 'distinct', Rule::exists('servicos', 'id')->where('ativo', true)],
+            'valor' => ['required', 'decimal:0,2', 'min:0', 'max:99999.99'],
+            'forma_pagamento' => ['required', Rule::enum(FormaPagamento::class)],
+            'caixinha' => ['nullable', 'decimal:0,2', 'min:0', 'max:99999.99'],
+            'cliente_id' => ['nullable', 'uuid', Rule::exists('clientes', 'id')],
+            'cliente_novo' => ['nullable', 'string', 'max:255'],
+            'observacao' => ['nullable', 'string', 'max:1000'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'valor.decimal' => 'Informe o valor em reais, como 30,00.',
+            'caixinha.decimal' => 'Informe a caixinha em reais, como 5,00.',
+            'servicos.required' => 'Escolha pelo menos um serviço.',
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function servicoIds(): array
+    {
+        return array_values($this->collect('servicos')->map(fn (mixed $id): string => Coluna::texto($id))->all());
+    }
+
+    protected function textoOpcional(string $campo): ?string
+    {
+        return $this->filled($campo) ? $this->string($campo)->trim()->value() : null;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        foreach (['valor', 'caixinha'] as $campo) {
+            $texto = $this->input($campo);
+
+            if (is_string($texto) && trim($texto) !== '') {
+                $this->merge([$campo => Dinheiro::doTexto($texto)]);
+            }
+        }
+    }
+}

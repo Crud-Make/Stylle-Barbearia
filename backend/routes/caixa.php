@@ -19,4 +19,5 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('caixa/{caixa}/saidas', [SaidaController::class, 'store'])->name('caixa.saidas.store');
     Route::put('caixa/{caixa}/fechar', [CaixaController::class, 'update'])->name('caixa.fechar');
     Route::post('caixa/{caixa}/atendimentos', [AtendimentoController::class, 'store'])->name('caixa.atendimentos.store');
+    Route::put('caixa/{caixa}/atendimentos/{atendimento}', [AtendimentoController::class, 'update'])->name('caixa.atendimentos.update');
 });

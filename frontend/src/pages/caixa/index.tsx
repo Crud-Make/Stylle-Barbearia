@@ -51,6 +51,16 @@ export default function Caixa({
                         <ResumoDoDia caixa={caixa} />
                         <AtendimentosDeHoje
                             atendimentos={caixa.atendimentosDeHoje}
+                            edicao={
+                                podeOperar &&
+                                !situacao.fechado &&
+                                opcoesDeAtendimento !== null
+                                    ? {
+                                          caixaId: situacao.id,
+                                          opcoes: opcoesDeAtendimento,
+                                      }
+                                    : null
+                            }
                         />
                         <EntradasDoDia caixa={caixa} />
                         <SaidasDoDia caixa={caixa} />

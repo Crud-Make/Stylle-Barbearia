@@ -67,7 +67,9 @@ CREATE TABLE public.agendamentos (
     criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     chave_idempotencia uuid,
     estilo_de_corte_id uuid,
+    origem character varying(255) DEFAULT 'balcao'::character varying NOT NULL,
     CONSTRAINT agendamentos_fim_depois_do_inicio CHECK ((fim > inicio)),
+    CONSTRAINT agendamentos_origem_check CHECK (((origem)::text = ANY ((ARRAY['balcao'::character varying, 'link'::character varying])::text[]))),
     CONSTRAINT agendamentos_status_check CHECK (((status)::text = ANY ((ARRAY['agendado'::character varying, 'atendido'::character varying, 'faltou'::character varying, 'cancelado'::character varying])::text[])))
 );
 
@@ -91,6 +93,13 @@ COMMENT ON COLUMN public.agendamentos.chave_idempotencia IS 'Gerada pela tela ao
 --
 
 COMMENT ON COLUMN public.agendamentos.estilo_de_corte_id IS 'Corte do cardápio escolhido pelo cliente para este horário.';
+
+
+--
+-- Name: COLUMN agendamentos.origem; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.agendamentos.origem IS 'Quem marcou: a equipe na agenda (balcao) ou o próprio cliente pelo link de agendamento.';
 
 
 --
@@ -184,6 +193,8 @@ CREATE TABLE public.atendimentos (
     criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     chave_idempotencia uuid,
     estilo_de_corte_id uuid,
+    alterado_por bigint,
+    alterado_em timestamp(0) without time zone,
     CONSTRAINT atendimentos_caixinha_check CHECK ((caixinha >= (0)::numeric)),
     CONSTRAINT atendimentos_forma_pagamento_check CHECK (((forma_pagamento)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying])::text[]))),
     CONSTRAINT atendimentos_valor_check CHECK ((valor >= (0)::numeric))
@@ -223,6 +234,20 @@ COMMENT ON COLUMN public.atendimentos.chave_idempotencia IS 'Gerada pela tela ao
 --
 
 COMMENT ON COLUMN public.atendimentos.estilo_de_corte_id IS 'Corte do cardápio feito, escolhido no lançamento do caixa (cliente com ou sem horário).';
+
+
+--
+-- Name: COLUMN atendimentos.alterado_por; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.atendimentos.alterado_por IS 'Quem alterou o lançamento por último (canetinha do caixa, só com o caixa do dia aberto).';
+
+
+--
+-- Name: COLUMN atendimentos.alterado_em; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.atendimentos.alterado_em IS 'Quando foi a última alteração do lançamento.';
 
 
 --
@@ -1756,6 +1781,13 @@ CREATE INDEX atendimento_servicos_servico_idx ON public.atendimento_servicos USI
 
 
 --
+-- Name: atendimentos_alterado_por_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX atendimentos_alterado_por_idx ON public.atendimentos USING btree (alterado_por);
+
+
+--
 -- Name: atendimentos_cliente_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -2138,6 +2170,14 @@ ALTER TABLE ONLY public.atendimento_servicos
 
 ALTER TABLE ONLY public.atendimentos
     ADD CONSTRAINT atendimentos_agendamento_id_foreign FOREIGN KEY (agendamento_id) REFERENCES public.agendamentos(id) ON DELETE SET NULL;
+
+
+--
+-- Name: atendimentos atendimentos_alterado_por_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.atendimentos
+    ADD CONSTRAINT atendimentos_alterado_por_foreign FOREIGN KEY (alterado_por) REFERENCES public.users(id) ON DELETE SET NULL;
 
 
 --

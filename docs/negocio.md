@@ -102,6 +102,8 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
 ### Decisões de 18/09/2026
 
 - **Liberação de acesso.** Qualquer pessoa pode criar conta, mas só entra depois que o dono a liga a um profissional ativo da equipe. Até lá, vê a tela "Aguardando liberação". Na Equipe, o dono vê os pedidos (com contador no menu) e escolhe **Liberar**, que diz quem a conta é na equipe (o papel vem do profissional), ou **Recusar**, que apaga a conta pendente. Só o dono libera ou recusa. Para tirar o acesso de quem já foi liberado, desativa-se o profissional.
+- **Correção de atendimento no caixa (canetinha).** Dono e atendente corrigem um atendimento lançado (barbeiro, serviços, valor, forma de pagamento, caixinha, cliente, observação) **só enquanto o caixa do dia está aberto**; depois de fechado, não muda mais. Corte de plano não se altera por aqui. O caixa recalcula na hora e o lançamento mostra quem alterou por último e quando.
+- **Cliente sem cadastro no caixa.** Ao lançar ou corrigir, dá para digitar o nome de quem ainda não tem cadastro: o cliente é criado com esse nome (sem telefone) e, se já existe um com o mesmo nome, é reaproveitado.
 
 ## 7. Proposta de MVP
 

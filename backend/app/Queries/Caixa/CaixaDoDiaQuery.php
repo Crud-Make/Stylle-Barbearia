@@ -212,12 +212,14 @@ final class CaixaDoDiaQuery
     {
         return Atendimento::query()
             ->toBase()
-            ->select(['atendimentos.id', 'atendimentos.hora', 'atendimentos.valor', 'atendimentos.caixinha', 'atendimentos.forma_pagamento'])
-            ->selectRaw('profissionais.nome as barbeiro, clientes.nome as cliente, estilos_de_corte.nome as corte')
+            ->select(['atendimentos.id', 'atendimentos.hora', 'atendimentos.valor', 'atendimentos.caixinha', 'atendimentos.forma_pagamento', 'atendimentos.profissional_id', 'atendimentos.cliente_id', 'atendimentos.observacao', 'atendimentos.alterado_em'])
+            ->selectRaw('profissionais.nome as barbeiro, clientes.nome as cliente, estilos_de_corte.nome as corte, alterou.name as alterado_por')
+            ->selectRaw("(select string_agg(atendimento_servicos.servico_id::text, ',') from atendimento_servicos where atendimento_servicos.atendimento_id = atendimentos.id) as servico_ids")
             ->selectRaw("(select string_agg(servicos.nome, ' + ' order by servicos.categoria, servicos.nome) from atendimento_servicos join servicos on servicos.id = atendimento_servicos.servico_id where atendimento_servicos.atendimento_id = atendimentos.id) as servicos")
             ->join('profissionais', 'profissionais.id', '=', 'atendimentos.profissional_id')
             ->leftJoin('clientes', 'clientes.id', '=', 'atendimentos.cliente_id')
             ->leftJoin('estilos_de_corte', 'estilos_de_corte.id', '=', 'atendimentos.estilo_de_corte_id')
+            ->leftJoin('users as alterou', 'alterou.id', '=', 'atendimentos.alterado_por')
             ->where('atendimentos.data', $data)
             ->orderByRaw('atendimentos.hora desc nulls last, atendimentos.criado_em desc')
             ->get()
@@ -231,7 +233,29 @@ final class CaixaDoDiaQuery
                 formaPagamento: Coluna::textoOuNulo($linha->forma_pagamento),
                 valorCentavos: Dinheiro::centavos(Coluna::texto($linha->valor)),
                 caixinhaCentavos: Dinheiro::centavos(Coluna::texto($linha->caixinha)),
+                profissionalId: Coluna::texto($linha->profissional_id),
+                servicoIds: self::ids(Coluna::textoOuNulo($linha->servico_ids)),
+                clienteId: Coluna::textoOuNulo($linha->cliente_id),
+                observacao: Coluna::textoOuNulo($linha->observacao),
+                alteradoPor: Coluna::textoOuNulo($linha->alterado_por),
+                alteradoEm: self::horaDe(Coluna::textoOuNulo($linha->alterado_em)),
             ))
             ->all();
+    }
+
+    /**
+     * "a,b" → ["a", "b"]; sem serviço, lista vazia.
+     *
+     * @return list<string>
+     */
+    private static function ids(?string $juntos): array
+    {
+        return $juntos === null ? [] : explode(',', $juntos);
+    }
+
+    /** Hora da alteração no fuso da barbearia ("10:40"). */
+    private static function horaDe(?string $momento): ?string
+    {
+        return $momento === null ? null : CarbonImmutable::parse($momento)->setTimezone(Hoje::FUSO)->format('H:i');
     }
 }

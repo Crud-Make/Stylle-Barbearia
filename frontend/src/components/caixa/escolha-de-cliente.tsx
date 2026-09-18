@@ -1,14 +1,49 @@
 import { Search, UserRound, X } from 'lucide-react';
 import { useState } from 'react';
+import ClientesDoCaixa from '@/components/caixa/clientes-do-caixa';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { formatarTelefone } from '@/lib/formato';
 import { normalizarBusca } from '@/lib/reais-digitados';
 import type { OpcaoDeClienteData } from '@/types';
 
 const LIMITE = 5;
+
+/** O cliente escolhido na busca ou só o nome digitado de quem ainda não tem cadastro. */
+type Escolha = { cliente: OpcaoDeClienteData } | { novo: string };
+
+function ClienteMarcado({
+    escolha,
+    aoTrocar,
+}: {
+    escolha: Escolha;
+    aoTrocar: () => void;
+}) {
+    return (
+        <div className="bg-muted/50 flex h-11 items-center gap-2 rounded-md border px-3">
+            <UserRound className="text-muted-foreground size-4" />
+            <span className="flex-1 truncate font-medium">
+                {'cliente' in escolha ? escolha.cliente.nome : escolha.novo}
+                {'novo' in escolha && (
+                    <span className="text-muted-foreground font-normal">
+                        {' '}
+                        · cliente novo
+                    </span>
+                )}
+            </span>
+            <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={aoTrocar}
+                aria-label="Trocar cliente"
+            >
+                <X />
+            </Button>
+        </div>
+    );
+}
 
 function combina(cliente: OpcaoDeClienteData, termo: string): boolean {
     const digitos = termo.replace(/\D/g, '');
@@ -19,76 +54,57 @@ function combina(cliente: OpcaoDeClienteData, termo: string): boolean {
     );
 }
 
-function ClientesAchados({
-    achados,
-    aoEscolher,
-}: {
-    achados: OpcaoDeClienteData[];
-    aoEscolher: (cliente: OpcaoDeClienteData) => void;
-}) {
-    return (
-        <ul className="divide-y rounded-md border">
-            {achados.length === 0 && (
-                <li className="text-muted-foreground px-3 py-2 text-sm">
-                    Nenhum cliente encontrado. O atendimento fica sem cadastro.
-                </li>
-            )}
-            {achados.map((c) => (
-                <li key={c.id}>
-                    <button
-                        type="button"
-                        onClick={() => aoEscolher(c)}
-                        className="hover:bg-accent flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm"
-                    >
-                        <span className="truncate font-medium">{c.nome}</span>
-                        {c.telefone !== null && (
-                            <span className="text-muted-foreground shrink-0 tabular-nums">
-                                {formatarTelefone(c.telefone)}
-                            </span>
-                        )}
-                    </button>
-                </li>
-            ))}
-        </ul>
-    );
-}
-
-/** Cliente opcional: busca por nome ou telefone entre os cadastrados; sem escolha, "Sem cadastro". */
+/**
+ * Cliente opcional: busca por nome ou telefone entre os cadastrados, ou cadastra o nome digitado
+ * (o servidor cria o cliente ao salvar). Sem escolha, "Sem cadastro".
+ */
 export default function EscolhaDeCliente({
     clientes,
     erro,
+    inicial = null,
 }: {
     clientes: OpcaoDeClienteData[];
     erro?: string;
+    inicial?: OpcaoDeClienteData | null;
 }) {
     const [busca, setBusca] = useState('');
-    const [cliente, setCliente] = useState<OpcaoDeClienteData | null>(null);
+    const [escolha, setEscolha] = useState<Escolha | null>(
+        inicial === null ? null : { cliente: inicial },
+    );
     const termo = busca.trim();
     const achados =
         termo === ''
             ? []
             : clientes.filter((c) => combina(c, termo)).slice(0, LIMITE);
+    const escolher = (nova: Escolha) => {
+        setEscolha(nova);
+        setBusca('');
+    };
 
     return (
         <div className="grid gap-2">
             <Label htmlFor="busca_cliente">Cliente (opcional)</Label>
-            <input type="hidden" name="cliente_id" value={cliente?.id ?? ''} />
-            {cliente !== null ? (
-                <div className="bg-muted/50 flex h-11 items-center gap-2 rounded-md border px-3">
-                    <UserRound className="text-muted-foreground size-4" />
-                    <span className="flex-1 truncate font-medium">
-                        {cliente.nome}
-                    </span>
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => setCliente(null)}
-                        aria-label="Trocar cliente"
-                    >
-                        <X />
-                    </Button>
-                </div>
+            <input
+                type="hidden"
+                name="cliente_id"
+                value={
+                    escolha !== null && 'cliente' in escolha
+                        ? escolha.cliente.id
+                        : ''
+                }
+            />
+            <input
+                type="hidden"
+                name="cliente_novo"
+                value={
+                    escolha !== null && 'novo' in escolha ? escolha.novo : ''
+                }
+            />
+            {escolha !== null ? (
+                <ClienteMarcado
+                    escolha={escolha}
+                    aoTrocar={() => setEscolha(null)}
+                />
             ) : (
                 <div className="relative">
                     <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
@@ -97,30 +113,26 @@ export default function EscolhaDeCliente({
                         value={busca}
                         onChange={(e) => setBusca(e.target.value)}
                         onKeyDown={(e) => {
-                            if (e.key !== 'Enter') {
-                                return;
-                            }
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
 
-                            e.preventDefault();
-
-                            if (achados.length === 1) {
-                                setCliente(achados[0]);
-                                setBusca('');
+                                if (achados.length === 1) {
+                                    escolher({ cliente: achados[0] });
+                                }
                             }
                         }}
-                        placeholder="Sem cadastro — busque por nome ou telefone"
+                        placeholder="Busque por nome ou telefone, ou digite um nome novo"
                         autoComplete="off"
                         className="h-11 pl-9 text-base"
                     />
                 </div>
             )}
-            {cliente === null && termo !== '' && (
-                <ClientesAchados
+            {escolha === null && termo !== '' && (
+                <ClientesDoCaixa
                     achados={achados}
-                    aoEscolher={(c) => {
-                        setCliente(c);
-                        setBusca('');
-                    }}
+                    termo={termo}
+                    aoEscolher={(cliente) => escolher({ cliente })}
+                    aoCadastrar={(novo) => escolher({ novo })}
                 />
             )}
             <InputError message={erro} />

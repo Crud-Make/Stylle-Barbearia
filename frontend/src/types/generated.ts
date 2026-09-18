@@ -22,6 +22,12 @@ export type AtendimentoDoCaixaData = {
     formaPagamento: string | null;
     valorCentavos: number;
     caixinhaCentavos: number;
+    profissionalId: string;
+    servicoIds: string[];
+    clienteId: string | null;
+    observacao: string | null;
+    alteradoPor: string | null;
+    alteradoEm: string | null;
 };
 export type AtendimentoDoDiaData = {
     hora: string | null;

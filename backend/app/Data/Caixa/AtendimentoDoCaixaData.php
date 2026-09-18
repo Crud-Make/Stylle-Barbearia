@@ -7,7 +7,8 @@ namespace App\Data\Caixa;
 use Spatie\LaravelData\Data;
 
 /**
- * Um atendimento lançado hoje, como aparece na lista do caixa. Valores em centavos.
+ * Um atendimento lançado hoje, como aparece na lista do caixa, com o que a canetinha precisa para
+ * abrir o formulário preenchido e quem o alterou por último. Valores em centavos.
  */
 final class AtendimentoDoCaixaData extends Data
 {
@@ -21,5 +22,12 @@ final class AtendimentoDoCaixaData extends Data
         public ?string $formaPagamento,
         public int $valorCentavos,
         public int $caixinhaCentavos,
+        public string $profissionalId = '',
+        /** @var list<string> */
+        public array $servicoIds = [],
+        public ?string $clienteId = null,
+        public ?string $observacao = null,
+        public ?string $alteradoPor = null,
+        public ?string $alteradoEm = null,
     ) {}
 }

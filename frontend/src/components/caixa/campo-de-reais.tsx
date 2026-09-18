@@ -9,6 +9,7 @@ export default function CampoDeReais({
     dica,
     erro,
     valor,
+    valorInicial,
     aoMudar,
     obrigatorio = false,
 }: {
@@ -17,6 +18,8 @@ export default function CampoDeReais({
     dica?: string;
     erro?: string;
     valor?: string;
+    /** Valor de partida quando o campo não é controlado (ex.: caixinha na alteração). */
+    valorInicial?: string;
     aoMudar?: (valor: string) => void;
     obrigatorio?: boolean;
 }) {
@@ -35,6 +38,9 @@ export default function CampoDeReais({
                     className="h-11 pl-9 text-base tabular-nums"
                     required={obrigatorio}
                     value={valor}
+                    defaultValue={
+                        valor === undefined ? valorInicial : undefined
+                    }
                     onChange={
                         aoMudar === undefined
                             ? undefined

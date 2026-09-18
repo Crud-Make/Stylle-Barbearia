@@ -23,10 +23,12 @@ export default function ValorDoAtendimento({
     valor,
     aoMudar,
     erros,
+    caixinhaInicial,
 }: {
     tabela: number;
     valor: string;
     aoMudar: (valor: string) => void;
+    caixinhaInicial?: string;
     erros: Record<string, string | undefined>;
 }) {
     return (
@@ -43,6 +45,7 @@ export default function ValorDoAtendimento({
             <CampoDeReais
                 id="caixinha"
                 rotulo="Caixinha (opcional)"
+                valorInicial={caixinhaInicial}
                 erro={erros.caixinha}
             />
         </div>
