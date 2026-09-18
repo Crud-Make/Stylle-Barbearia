@@ -64,7 +64,9 @@ export default function LiberarAcesso({
                                     id="profissional_id"
                                     rotulo="Essa conta é de"
                                     dica="Ela vai ver o que esse profissional vê, pelo papel dele na equipe."
-                                    erro={errors.profissional_id}
+                                    erro={
+                                        errors.profissional_id ?? errors.acesso
+                                    }
                                     opcoes={semConta.map((p) => p.id)}
                                     nomes={nomes}
                                     valorInicial={inicial}

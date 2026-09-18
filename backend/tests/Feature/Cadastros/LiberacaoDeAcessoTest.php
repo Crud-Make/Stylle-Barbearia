@@ -7,6 +7,7 @@ use App\Http\Controllers\Cadastros\AguardandoLiberacaoController;
 use App\Http\Controllers\Cadastros\PedidoDeAcessoController;
 use App\Http\Requests\Cadastros\LiberarAcessoRequest;
 use App\Http\Requests\Cadastros\RecusarAcessoRequest;
+use App\Models\Caixa;
 use App\Models\Profissional;
 use App\Models\User;
 use App\Policies\UserPolicy;
@@ -114,6 +115,17 @@ it('recusa o pedido apagando a conta pendente', function () {
         ->assertInertiaFlash('toast.message', 'Pedido de Desconhecido recusado.');
 
     expect(User::query()->find($conta->id))->toBeNull();
+});
+
+it('volta à Equipe com o motivo quando a conta recusada já tem movimentos', function () {
+    $conta = User::factory()->create();
+    Caixa::factory()->create(['aberto_por' => $conta->id]);
+
+    $this->actingAs(usuarioDaEquipe())
+        ->from(route('profissionais.index'))
+        ->delete(route('acesso.recusar', $conta))
+        ->assertRedirect(route('profissionais.index'))
+        ->assertSessionHasErrors(['acesso' => 'Essa conta já registrou movimentos no sistema e não pode ser apagada.']);
 });
 
 it('só o dono libera ou recusa, e só conta pendente', function () {

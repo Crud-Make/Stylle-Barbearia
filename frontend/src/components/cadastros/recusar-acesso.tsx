@@ -1,6 +1,7 @@
 import { Form } from '@inertiajs/react';
 import { useState } from 'react';
 import PedidoDeAcessoController from '@/actions/App/Http/Controllers/Cadastros/PedidoDeAcessoController';
+import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -47,18 +48,24 @@ export default function RecusarAcesso({
                     options={{ preserveScroll: true }}
                     onSuccess={() => setAberto(false)}
                 >
-                    {({ processing }) => (
-                        <DialogFooter>
-                            <DialogClose asChild>
-                                <Button type="button" variant="outline">
-                                    Cancelar
+                    {({ processing, errors }) => (
+                        <div className="grid gap-4">
+                            <InputError message={errors.acesso} />
+                            <DialogFooter>
+                                <DialogClose asChild>
+                                    <Button type="button" variant="outline">
+                                        Cancelar
+                                    </Button>
+                                </DialogClose>
+                                <Button
+                                    variant="destructive"
+                                    disabled={processing}
+                                >
+                                    {processing && <Spinner />}
+                                    Recusar e apagar conta
                                 </Button>
-                            </DialogClose>
-                            <Button variant="destructive" disabled={processing}>
-                                {processing && <Spinner />}
-                                Recusar e apagar conta
-                            </Button>
-                        </DialogFooter>
+                            </DialogFooter>
+                        </div>
                     )}
                 </Form>
             </DialogContent>
