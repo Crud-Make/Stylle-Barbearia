@@ -112,6 +112,12 @@ export type ClienteData = {
     atendimentos: number;
     fidelidade: FidelidadeData;
 };
+export type ClienteDoBarbeiroData = {
+    id: string;
+    nome: string;
+    vezes: number;
+    ultimaVisita: string;
+};
 export type ClienteParaMarcarData = {
     id: string;
     nome: string;
@@ -132,6 +138,12 @@ export type ComboDoClienteData = {
     total: number;
     servicoIds: string[];
     sobrancelhaDisponivel: boolean;
+};
+export type CortesDoBarbeiroData = {
+    mes: string;
+    cortes: number;
+    semCadastro: number;
+    clientes: ClienteDoBarbeiroData[];
 };
 export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<
     TKey,

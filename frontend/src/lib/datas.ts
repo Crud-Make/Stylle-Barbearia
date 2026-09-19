@@ -62,3 +62,21 @@ export function formatarDiaMes(iso: string): string {
         month: '2-digit',
     });
 }
+
+/** "2026-09" + 1 → "2026-10", atravessando o ano. */
+export function somarMeses(mes: string, meses: number): string {
+    const [ano, m] = mes.split('-').map(Number);
+    const data = new Date(Date.UTC(ano, m - 1 + meses, 1));
+
+    return data.toISOString().slice(0, 7);
+}
+
+/** "2026-09" → "Setembro de 2026". */
+export function formatarMes(mes: string): string {
+    const texto = paraData(`${mes}-01`).toLocaleDateString('pt-BR', {
+        month: 'long',
+        year: 'numeric',
+    });
+
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+}

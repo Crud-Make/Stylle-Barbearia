@@ -8,7 +8,7 @@ import {
     partesDoDia,
     somarDias,
 } from '@/lib/datas';
-import { formatarDiaMes } from '@/lib/datas';
+import { formatarDiaMes, formatarMes, somarMeses } from '@/lib/datas';
 
 describe('datas no fuso da barbearia', () => {
     it('hoje e o minuto do dia seguem Brasília, não o UTC do aparelho', () => {
@@ -37,5 +37,19 @@ describe('datas no fuso da barbearia', () => {
 describe('formatarDiaMes', () => {
     it('shows day and month with two digits', () => {
         expect(formatarDiaMes('2026-09-07')).toBe('07/09');
+    });
+});
+
+describe('somarMeses', () => {
+    it('walks months across the year', () => {
+        expect(somarMeses('2026-09', 1)).toBe('2026-10');
+        expect(somarMeses('2026-12', 1)).toBe('2027-01');
+        expect(somarMeses('2026-01', -1)).toBe('2025-12');
+    });
+});
+
+describe('formatarMes', () => {
+    it('writes the month in full, capitalized', () => {
+        expect(formatarMes('2026-09')).toBe('Setembro de 2026');
     });
 });

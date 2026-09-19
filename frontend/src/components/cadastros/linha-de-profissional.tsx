@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import ProfissionalController from '@/actions/App/Http/Controllers/Cadastros/ProfissionalController';
 import FotoDoProfissional from '@/components/cadastros/foto-do-profissional';
 import LinkDeEditar from '@/components/cadastros/link-de-editar';
@@ -8,7 +9,7 @@ import { emojiDoPapel } from '@/lib/emojis';
 import { nomesDePapel } from '@/lib/formato';
 import type { ProfissionalData } from '@/types';
 
-/** Um integrante da equipe na lista, com foto, papel, nível e regra de comissão. */
+/** Um integrante da equipe na lista, com foto, papel, nível e regra de comissão; o nome abre a tela dele. */
 export default function LinhaDeProfissional({
     profissional,
     podeGerenciar,
@@ -21,7 +22,10 @@ export default function LinhaDeProfissional({
     return (
         <Linha inativa={!profissional.ativo}>
             <Celula className="font-medium">
-                <div className="flex items-center gap-3">
+                <Link
+                    href={ProfissionalController.show(profissional.id)}
+                    className="flex items-center gap-3 hover:underline"
+                >
                     <FotoDoProfissional
                         nome={profissional.nome}
                         fotoUrl={profissional.foto_url}
@@ -29,7 +33,7 @@ export default function LinhaDeProfissional({
                         classeDasIniciais="text-xs font-semibold"
                     />
                     {profissional.nome}
-                </div>
+                </Link>
             </Celula>
             <Celula className="whitespace-nowrap">
                 {emojiDoPapel[profissional.papel]}{' '}
