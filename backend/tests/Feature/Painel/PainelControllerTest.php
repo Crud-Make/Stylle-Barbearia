@@ -27,6 +27,19 @@ use Inertia\Testing\AssertableInertia as Assert;
 */
 
 /**
+ * Quem abre o painel. O profissional do login não atende, senão entraria nos cartões junto com a
+ * equipe do dia; o dono que corta tem teste próprio na Query (PD-06).
+ */
+function quemAbreOPainel(Papel $papel): User
+{
+    $user = User::factory()->create();
+
+    Profissional::factory()->for($user)->create(['papel' => $papel, 'faz_atendimento' => false]);
+
+    return $user;
+}
+
+/**
  * Equipe e movimento de 16/09/2026. O usuário do Neto fica disponível para o teste do barbeiro.
  *
  * @return array{eduardo: Profissional, neto: Profissional, usuarioDoNeto: User}
@@ -55,7 +68,7 @@ it('abre o painel do dia pedido em /dashboard com as props tipadas', function ()
 
     expect(route('dashboard', absolute: false))->toBe('/dashboard');
 
-    $this->actingAs(usuarioDaEquipe(Papel::Dono))
+    $this->actingAs(quemAbreOPainel(Papel::Dono))
         ->get(route('dashboard', ['data' => '2026-09-16']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
@@ -73,7 +86,7 @@ it('cai em hoje no fuso de São Paulo quando a data falta ou é inválida', func
     $this->travelTo(CarbonImmutable::parse('2026-09-17 01:30:00', 'UTC'));
     movimentoDoDia();
 
-    $this->actingAs(usuarioDaEquipe(Papel::Dono))
+    $this->actingAs(quemAbreOPainel(Papel::Dono))
         ->get(route('dashboard', $data === null ? [] : ['data' => $data]))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
@@ -92,7 +105,7 @@ it('cai em hoje no fuso de São Paulo quando a data falta ou é inválida', func
 it('entrega ao dono a barbearia completa, todos os barbeiros e a lista com valores', function () {
     ['eduardo' => $eduardo, 'neto' => $neto] = movimentoDoDia();
 
-    $this->actingAs(usuarioDaEquipe(Papel::Dono))
+    $this->actingAs(quemAbreOPainel(Papel::Dono))
         ->get(route('dashboard', ['data' => '2026-09-16']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
@@ -132,7 +145,7 @@ it('entrega ao dono a barbearia completa, todos os barbeiros e a lista com valor
 it('omite da atendente os campos em centavos, sem zerá-los', function () {
     movimentoDoDia();
 
-    $this->actingAs(usuarioDaEquipe(Papel::Atendente))
+    $this->actingAs(quemAbreOPainel(Papel::Atendente))
         ->get(route('dashboard', ['data' => '2026-09-16']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
