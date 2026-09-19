@@ -47,6 +47,7 @@ export type BarbeiroDoMesData = {
     cortes: number;
     clientes: number;
     faturadoCentavos: number | null;
+    agenda: NumerosDaAgendaData;
 };
 export type BarbeiroNaAgendaData = {
     id: string;
@@ -149,6 +150,14 @@ export type ComboDoClienteData = {
     servicoIds: string[];
     sobrancelhaDisponivel: boolean;
 };
+export type CorteFeitoData = {
+    id: string;
+    data: string;
+    hora: string | null;
+    cliente: string | null;
+    servicos: string;
+    corte: string | null;
+};
 export type CortesDoBarbeiroData = {
     mes: string;
     cortes: number;
@@ -227,6 +236,13 @@ export type FidelidadeData = {
     ganhouCorte: boolean;
 };
 export type FormaPagamento = 'pix' | 'dinheiro' | 'cartao';
+export type HorarioDoBarbeiroData = {
+    id: string;
+    data: string;
+    inicio: string;
+    cliente: string | null;
+    servicos: string;
+};
 export type HorarioEscolhendoCorteData = {
     id: string;
     data: string;
@@ -300,6 +316,12 @@ export type MovimentoDoExpositorData = {
     tipo: TipoMovimentoExpositor;
     quantidade: number;
     quem: string | null;
+};
+export type NumerosDaAgendaData = {
+    marcados: number;
+    atendidos: number;
+    faltas: number;
+    desmarcados: number;
 };
 export type OpcaoDeBarbeiroData = {
     id: string;

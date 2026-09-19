@@ -78,6 +78,16 @@ class Atendimento extends Model
     }
 
     /**
+     * Corte do cardápio feito, quando foi escolhido no lançamento.
+     *
+     * @return BelongsTo<EstiloDeCorte, $this>
+     */
+    public function estiloDeCorte(): BelongsTo
+    {
+        return $this->belongsTo(EstiloDeCorte::class);
+    }
+
+    /**
      * @return BelongsTo<Cliente, $this>
      */
     public function cliente(): BelongsTo

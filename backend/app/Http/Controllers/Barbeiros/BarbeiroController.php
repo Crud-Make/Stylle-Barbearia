@@ -5,18 +5,23 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Barbeiros;
 
 use App\Data\Cadastros\BarbeiroDoMesData;
+use App\Data\Cadastros\NumerosDaAgendaData;
 use App\Data\ProfissionalData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Barbeiros\VerMesDosBarbeirosRequest;
 use App\Models\Profissional;
 use App\Queries\Cadastros\BarbeirosDoMesQuery;
 use App\Queries\Cadastros\CortesDoBarbeiroQuery;
+use App\Queries\Cadastros\CortesFeitosQuery;
+use App\Queries\Cadastros\NumerosDaAgendaQuery;
+use App\Queries\Cadastros\ProximosHorariosQuery;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
  * Barbeiros no mês (menu "Barbeiros"): quantos cortes cada um fechou, para quantos clientes e quanto
- * faturou; a tela de cada um lista os clientes. O valor em R$ passa pela ProfissionalPolicy.
+ * faturou, com os números da agenda; a tela de cada um lista os próximos horários, cada corte e os
+ * clientes. O valor em R$ passa pela ProfissionalPolicy.
  */
 class BarbeiroController extends Controller
 {
@@ -33,13 +38,17 @@ class BarbeiroController extends Controller
         ]);
     }
 
-    public function show(VerMesDosBarbeirosRequest $request, Profissional $profissional, CortesDoBarbeiroQuery $cortes): Response
+    public function show(VerMesDosBarbeirosRequest $request, Profissional $profissional, CortesDoBarbeiroQuery $cortes, NumerosDaAgendaQuery $agenda, ProximosHorariosQuery $proximos, CortesFeitosQuery $cortesFeitos): Response
     {
-        $doMes = $cortes->handle($profissional, $request->mes());
+        $mes = $request->mes();
+        $doMes = $cortes->handle($profissional, $mes);
 
         return Inertia::render('barbeiros/show', [
             'profissional' => ProfissionalData::fromModel($profissional),
             'cortes' => $request->user()?->can('verFaturamento', [Profissional::class, $profissional->id]) === true ? $doMes : $doMes->semFaturamento(),
+            'agenda' => $agenda->handle($mes, $profissional->id)[$profissional->id] ?? NumerosDaAgendaData::vazia(),
+            'proximos' => $proximos->handle($profissional),
+            'cortesFeitos' => $cortesFeitos->handle($profissional, $mes),
         ]);
     }
 }
