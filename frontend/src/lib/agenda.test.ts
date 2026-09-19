@@ -38,6 +38,7 @@ function horario(
         status,
         cliente: 'Rikelme',
         telefone: null,
+        aniversarioNaSemana: false,
         servicos: 'Cabelo',
         observacao: null,
         corte: null,

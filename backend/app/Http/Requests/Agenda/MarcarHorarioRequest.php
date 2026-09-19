@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Agenda;
 
+use App\Concerns\CamposDoCliente;
 use App\Data\Agenda\MarcarHorarioData;
+use App\Data\SalvarClienteData;
 use App\Models\Agendamento;
 use App\Support\Hoje;
 use Carbon\CarbonImmutable;
@@ -14,9 +16,12 @@ use Illuminate\Validation\Rule;
 
 /**
  * Marcação de horário (rota agenda.marcar). Se o horário cabe na agenda, quem decide é a Action.
+ * Sem cliente escolhido, vem o cliente novo (nome obrigatório; aniversário e WhatsApp opcionais).
  */
 class MarcarHorarioRequest extends FormRequest
 {
+    use CamposDoCliente;
+
     public function authorize(): bool
     {
         return $this->user()?->can('marcar', Agendamento::class) === true;
@@ -31,6 +36,9 @@ class MarcarHorarioRequest extends FormRequest
             'chave_idempotencia' => ['required', 'uuid'],
             'profissional_id' => ['required', 'uuid', Rule::exists('profissionais', 'id')->where('ativo', true)->where('faz_atendimento', true)],
             'cliente_id' => ['nullable', 'uuid', Rule::exists('clientes', 'id')],
+            'cliente_novo' => ['nullable', 'array:nome,aniversario,telefone'],
+            'cliente_novo.nome' => ['required_with:cliente_novo', 'nullable', 'string', 'max:255'],
+            ...$this->regrasDoCliente('cliente_novo.'),
             'data' => ['required', 'date_format:Y-m-d'],
             'hora' => ['required', 'date_format:H:i'],
             'servicos' => ['required', 'array', 'min:1', 'max:10'],
@@ -47,6 +55,8 @@ class MarcarHorarioRequest extends FormRequest
     {
         return [
             'servicos.required' => 'Escolha ao menos um serviço.',
+            'cliente_novo.nome.required_with' => 'Escreva o nome do cliente novo.',
+            ...$this->mensagensDoCliente('cliente_novo.'),
         ];
     }
 
@@ -64,6 +74,12 @@ class MarcarHorarioRequest extends FormRequest
             servicoIds: $servicos,
             observacao: $observacao === '' ? null : $observacao,
             estiloDeCorteId: $this->filled('estilo_de_corte_id') ? $this->string('estilo_de_corte_id')->value() : null,
+            clienteNovo: $this->filled('cliente_id') || ! $this->filled('cliente_novo.nome') ? null : new SalvarClienteData(...$this->camposDoCliente('cliente_novo.')),
         );
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->normalizarTelefone('cliente_novo.');
     }
 }

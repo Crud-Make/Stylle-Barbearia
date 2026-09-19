@@ -393,7 +393,11 @@ CREATE TABLE public.clientes (
     nome text NOT NULL,
     telefone text,
     observacao text,
-    criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+    criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    aniversario character(5),
+    ano_nascimento smallint,
+    CONSTRAINT clientes_aniversario_check CHECK ((aniversario ~ '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'::text)),
+    CONSTRAINT clientes_ano_nascimento_check CHECK (((ano_nascimento IS NULL) OR ((aniversario IS NOT NULL) AND ((ano_nascimento >= 1900) AND (ano_nascimento <= 2100)))))
 );
 
 
@@ -416,6 +420,20 @@ COMMENT ON COLUMN public.clientes.nome IS 'Não é único: pode haver dois "Dani
 --
 
 COMMENT ON COLUMN public.clientes.telefone IS 'E.164 (+5561999998888); opcional, mas não repete entre clientes.';
+
+
+--
+-- Name: COLUMN clientes.aniversario; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.clientes.aniversario IS 'Dia do aniversário como MM-DD (09-22): ordena e compara sem precisar do ano.';
+
+
+--
+-- Name: COLUMN clientes.ano_nascimento; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.clientes.ano_nascimento IS 'Ano de nascimento, opcional; só existe junto com o aniversário.';
 
 
 --

@@ -106,6 +106,7 @@ export type ClienteData = {
     nome: string;
     telefone: string | null;
     observacao: string | null;
+    aniversario: string | null;
     ultimaVisita: string | null;
     diasSemVisita: number | null;
     atendimentos: number;
@@ -115,6 +116,7 @@ export type ClienteParaMarcarData = {
     id: string;
     nome: string;
     telefone: string | null;
+    aniversario: string | null;
 };
 export type ComboData = {
     id: string;
@@ -219,6 +221,7 @@ export type HorarioMarcadoData = {
     origem: OrigemAgendamento;
     cliente: string | null;
     telefone: string | null;
+    aniversarioNaSemana: boolean;
     servicos: string;
     observacao: string | null;
     corte: string | null;

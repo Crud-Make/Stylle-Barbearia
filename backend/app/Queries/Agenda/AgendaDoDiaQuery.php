@@ -14,6 +14,7 @@ use App\Models\HorarioTrabalho;
 use App\Models\Profissional;
 use App\Models\Servico;
 use App\Queries\Cardapio\CortesParaEscolherQuery;
+use App\Support\Aniversario;
 use App\Support\Dinheiro;
 use App\Support\Fotos;
 use App\Support\Hoje;
@@ -80,7 +81,7 @@ final class AgendaDoDiaQuery
             ->where('inicio', '>=', $comeco->utc())
             ->where('inicio', '<', $comeco->addDay()->utc())
             ->where('status', '!=', StatusAgendamento::Cancelado)
-            ->with(['cliente:id,nome,telefone', 'servicos:id,nome', 'estiloDeCorte:id,nome,foto_path'])
+            ->with(['cliente:id,nome,telefone,aniversario', 'servicos:id,nome', 'estiloDeCorte:id,nome,foto_path'])
             ->orderBy('inicio')
             ->get()
             ->map(fn (Agendamento $horario): HorarioMarcadoData => new HorarioMarcadoData(
@@ -92,6 +93,7 @@ final class AgendaDoDiaQuery
                 origem: $horario->origem,
                 cliente: $horario->cliente?->nome,
                 telefone: $horario->cliente?->telefone,
+                aniversarioNaSemana: Aniversario::naSemana($horario->cliente?->aniversario, $dia),
                 servicos: $horario->servicos->pluck('nome')->implode(' + '),
                 observacao: $horario->observacao,
                 corte: $horario->estiloDeCorte?->nome,

@@ -7,7 +7,7 @@ namespace App\Data\Agenda;
 use Spatie\LaravelData\Data;
 
 /**
- * Cliente na busca do formulário de marcar horário.
+ * Cliente na busca do formulário de marcar horário; o aniversário vem como a tela mostra ("22/09").
  */
 final class ClienteParaMarcarData extends Data
 {
@@ -15,5 +15,6 @@ final class ClienteParaMarcarData extends Data
         public string $id,
         public string $nome,
         public ?string $telefone,
+        public ?string $aniversario,
     ) {}
 }

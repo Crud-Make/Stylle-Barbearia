@@ -32,3 +32,20 @@ describe('clienteSchema', () => {
         });
     });
 });
+
+describe('clienteSchema: aniversário', () => {
+    it('aceita dia e mês, com ou sem ano, e em branco', () => {
+        expect(errorsFor({ nome: 'Rafa', aniversario: '22/09' })).toEqual({});
+        expect(errorsFor({ nome: 'Rafa', aniversario: '22/09/1995' })).toEqual(
+            {},
+        );
+        expect(errorsFor({ nome: 'Rafa', aniversario: '' })).toEqual({});
+    });
+
+    it('recusa o formato errado com a mensagem do servidor e deixa a data para ele', () => {
+        expect(errorsFor({ nome: 'Rafa', aniversario: '22' })).toEqual({
+            aniversario: 'Informe o aniversário como 22/09 ou 22/09/1995.',
+        });
+        expect(errorsFor({ nome: 'Rafa', aniversario: '31/04' })).toEqual({});
+    });
+});

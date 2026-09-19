@@ -54,6 +54,11 @@ export default function FormularioDeMarcacao({
                     <EscolhaDeCliente
                         clientes={clientes}
                         erro={errors.cliente_id}
+                        errosDoNovo={{
+                            nome: errors['cliente_novo.nome'],
+                            aniversario: errors['cliente_novo.aniversario'],
+                            telefone: errors['cliente_novo.telefone'],
+                        }}
                     />
                     <CorteEServicos agenda={agenda} erros={errors} />
                     <Input

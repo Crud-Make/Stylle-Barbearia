@@ -1,15 +1,18 @@
 import Campo from '@/components/cadastros/campo';
+import CampoDeAniversario from '@/components/clientes/campo-de-aniversario';
 import { Input } from '@/components/ui/input';
 import { formatarTelefone } from '@/lib/formato';
 import type { ClienteData } from '@/types';
 
-/** Nome, telefone (com dica) e observação do formulário de cliente. */
+/** Nome, telefone (com dica), aniversário e observação do formulário de cliente. */
 export default function CamposDoCliente({
     cliente,
     erros,
 }: {
     cliente: ClienteData | null;
-    erros: Partial<Record<'nome' | 'telefone' | 'observacao', string>>;
+    erros: Partial<
+        Record<'nome' | 'telefone' | 'aniversario' | 'observacao', string>
+    >;
 }) {
     return (
         <>
@@ -46,6 +49,13 @@ export default function CamposDoCliente({
                     }
                 />
             </Campo>
+
+            <CampoDeAniversario
+                id="aniversario"
+                name="aniversario"
+                inicial={cliente?.aniversario}
+                erro={erros.aniversario}
+            />
 
             <Campo
                 id="observacao"

@@ -4,7 +4,7 @@ import type { HorarioMarcadoData } from '@/types';
 /**
  * Texto do cliente marcado na grade: hora, nome com a situação e, se couber (mais de uma faixa),
  * o corte do cardápio escolhido ou os serviços. Numa faixa só, o 💈 avisa que tem corte escolhido.
- * O 🔗 marca quem se agendou sozinho pelo link.
+ * O 🔗 marca quem se agendou sozinho pelo link e o 🎂, aniversário do cliente na semana.
  */
 export default function TextoDoHorario({
     horario,
@@ -39,6 +39,9 @@ export default function TextoDoHorario({
                 {horario.status === 'atendido' && '✅ '}
                 {horario.status === 'faltou' && '❌ '}
                 {cliente}
+                {horario.aniversarioNaSemana && (
+                    <span title="Aniversário nesta semana"> 🎂</span>
+                )}
                 {horario.origem === 'link' && (
                     <span title="Marcado pelo cliente no link"> 🔗</span>
                 )}

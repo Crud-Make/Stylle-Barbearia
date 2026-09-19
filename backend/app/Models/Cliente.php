@@ -23,13 +23,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $nome
  * @property string|null $telefone
  * @property string|null $observacao
+ * @property string|null $aniversario MM-DD (09-22).
+ * @property int|null $ano_nascimento
  * @property CarbonImmutable|null $criado_em
  * @property-read int|null $atendimentos_count Só com withCount('atendimentos') (escopo paraListagem).
  * @property-read int|null $atendimentos_no_mes_count Atendimentos do mês corrente (fidelidade), só no escopo paraListagem.
  * @property-read string|null $atendimentos_max_data Data da última visita, só com withMax (escopo paraListagem).
  */
 #[Table('clientes')]
-#[Fillable(['nome', 'telefone', 'observacao'])]
+#[Fillable(['nome', 'telefone', 'observacao', 'aniversario', 'ano_nascimento'])]
 class Cliente extends Model
 {
     /** @use HasFactory<ClienteFactory> */

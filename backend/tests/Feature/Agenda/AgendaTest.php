@@ -170,3 +170,46 @@ it('deixa barbeiro só ver, barra quem não é da equipe e valida a entrada', fu
     $this->actingAs(usuarioDaEquipe(Papel::Atendente))->post(route('agenda.marcar'), ['hora' => '25:00', 'servicos' => []])
         ->assertSessionHasErrors(['chave_idempotencia', 'profissional_id', 'data', 'hora', 'servicos' => 'Escolha ao menos um serviço.']);
 });
+
+it('cadastra o cliente novo ao marcar e mostra o nome com o aniversário da semana na grade', function () {
+    $atendente = usuarioDaEquipe(Papel::Atendente);
+
+    $this->actingAs($atendente)->post(route('agenda.marcar'), [
+        'chave_idempotencia' => (string) Str::uuid(),
+        'profissional_id' => $this->barbeiro->id,
+        'data' => '2026-09-16',
+        'hora' => '14:00',
+        'servicos' => [$this->servico->id],
+        'cliente_novo' => ['nome' => '  Rafa   Mendes ', 'aniversario' => '18/09', 'telefone' => '(61) 99812-3344'],
+    ])->assertSessionHasNoErrors();
+
+    expect(Cliente::query()->sole())
+        ->nome->toBe('Rafa Mendes')
+        ->aniversario->toBe('09-18')
+        ->telefone->toBe('+5561998123344');
+
+    $this->actingAs($atendente)->get(route('agenda.index', ['data' => '2026-09-16']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('agenda.horarios.0.cliente', 'Rafa Mendes')
+            ->where('agenda.horarios.0.aniversarioNaSemana', true)
+            ->reloadOnly('clientes', fn (Assert $recarga) => $recarga->where('clientes.0.aniversario', '18/09')));
+});
+
+it('valida o cliente novo da marcação com as mensagens da tela', function () {
+    Cliente::factory()->create(['telefone' => '+5561998123344']);
+
+    $this->actingAs(usuarioDaEquipe(Papel::Atendente))->post(route('agenda.marcar'), [
+        'chave_idempotencia' => (string) Str::uuid(),
+        'profissional_id' => $this->barbeiro->id,
+        'data' => '2026-09-16',
+        'hora' => '14:00',
+        'servicos' => [$this->servico->id],
+        'cliente_novo' => ['nome' => ' ', 'aniversario' => '30/02', 'telefone' => '61 99812 3344'],
+    ])->assertSessionHasErrors([
+        'cliente_novo.nome' => 'Escreva o nome do cliente novo.',
+        'cliente_novo.aniversario' => 'Informe o aniversário como 22/09 ou 22/09/1995.',
+        'cliente_novo.telefone' => 'Este telefone já é de outro cliente.',
+    ]);
+
+    expect(Agendamento::query()->count())->toBe(0);
+});

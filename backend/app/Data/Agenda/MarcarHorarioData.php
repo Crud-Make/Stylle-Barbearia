@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Data\Agenda;
 
+use App\Data\SalvarClienteData;
 use App\Enums\OrigemAgendamento;
 use Carbon\CarbonImmutable;
 
 /**
  * Entrada de MarcarHorario, já validada. O fim não vem da tela: sai da soma das durações. A origem
- * só muda quando é o cliente quem marca pelo link.
+ * só muda quando é o cliente quem marca pelo link. Sem cliente escolhido, o cliente novo (se veio) é
+ * cadastrado junto com o horário.
  */
 final readonly class MarcarHorarioData
 {
@@ -25,5 +27,6 @@ final readonly class MarcarHorarioData
         public ?string $observacao,
         public ?string $estiloDeCorteId = null,
         public OrigemAgendamento $origem = OrigemAgendamento::Balcao,
+        public ?SalvarClienteData $clienteNovo = null,
     ) {}
 }

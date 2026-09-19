@@ -168,3 +168,28 @@ it('rejects a phone that cannot be recognized, on the server only', function () 
         ->post(route('clientes.store'), ['nome' => 'Rikelme', 'telefone' => '9999-8888'])
         ->assertSessionHasErrors(['telefone' => 'Informe o telefone com DDD, como (61) 99999-8888.']);
 });
+
+it('saves the birthday with or without the year and shows it back as typed', function () {
+    $dono = usuarioDaEquipe();
+
+    $this->actingAs($dono)
+        ->post(route('clientes.store'), ['nome' => 'Rafa', 'aniversario' => '22/09/1995'])
+        ->assertSessionHasNoErrors();
+    $cliente = Cliente::query()->sole();
+
+    expect($cliente)->aniversario->toBe('09-22')->ano_nascimento->toBe(1995);
+
+    $this->actingAs($dono)
+        ->put(route('clientes.update', $cliente), ['nome' => 'Rafa', 'aniversario' => '5/3'])
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($dono)
+        ->get(route('clientes.edit', $cliente))
+        ->assertInertia(fn (Assert $page) => $page->where('cliente.aniversario', '05/03'));
+});
+
+it('rejects a birthday that does not exist', function () {
+    $this->actingAs(usuarioDaEquipe())
+        ->post(route('clientes.store'), ['nome' => 'Rafa', 'aniversario' => '31/04'])
+        ->assertSessionHasErrors(['aniversario' => 'Informe o aniversário como 22/09 ou 22/09/1995.']);
+});

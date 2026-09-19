@@ -48,7 +48,7 @@ CAMADAS = [
     ("caixa", "Caixa", {
         "atendimentos", "atendimento_servicos", "vendas", "assinaturas",
         "assinatura_usos", "fiados", "despesas", "avaliacoes", "caixas",
-        "movimentos_expositor"}),
+        "movimentos_expositor", "movimentos_loja"}),
     ("config", "Configuração", {"configuracoes"}),
     ("infra", "Infraestrutura do Laravel", {
         "users", "password_reset_tokens", "sessions", "passkeys", "cache", "cache_locks",

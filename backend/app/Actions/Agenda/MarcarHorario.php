@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Agenda;
 
+use App\Actions\Cadastros\SalvarCliente;
 use App\Data\Agenda\MarcarHorarioData;
 use App\Enums\StatusAgendamento;
 use App\Exceptions\HorarioIndisponivel;
@@ -15,11 +16,15 @@ use Illuminate\Support\Facades\DB;
 /**
  * Marca um horário para um barbeiro. O fim é o início mais a soma das durações dos serviços.
  * Recusa fora da jornada, no almoço, em bloqueio ou em cima de outro cliente. Idempotente pela
- * chave gerada na tela: o segundo envio devolve o horário já marcado.
+ * chave gerada na tela: o segundo envio devolve o horário já marcado (e não cadastra o cliente novo
+ * duas vezes, porque o cadastro vai na mesma transação).
  */
 final class MarcarHorario
 {
-    public function __construct(private readonly GarantirVagaNaAgenda $garantirVaga) {}
+    public function __construct(
+        private readonly GarantirVagaNaAgenda $garantirVaga,
+        private readonly SalvarCliente $salvarCliente,
+    ) {}
 
     /** Violação da exclusão agendamentos_sem_conflito (dois envios ao mesmo tempo). */
     private const string SOBREPOSICAO = '23P01';
@@ -42,7 +47,7 @@ final class MarcarHorario
             return DB::transaction(function () use ($dados, $inicio, $fim, $servicos): Agendamento {
                 $agendamento = Agendamento::query()->create([
                     'profissional_id' => $dados->profissionalId,
-                    'cliente_id' => $dados->clienteId,
+                    'cliente_id' => $this->clienteId($dados),
                     'inicio' => $inicio,
                     'fim' => $fim,
                     'status' => StatusAgendamento::Agendado,
@@ -58,5 +63,14 @@ final class MarcarHorario
         } catch (QueryException $erro) {
             throw $erro->getCode() === self::SOBREPOSICAO ? new HorarioIndisponivel('Já tem cliente marcado neste horário.') : $erro;
         }
+    }
+
+    private function clienteId(MarcarHorarioData $dados): ?string
+    {
+        if ($dados->clienteId !== null || $dados->clienteNovo === null) {
+            return $dados->clienteId;
+        }
+
+        return $this->salvarCliente->handle($dados->clienteNovo)->id;
     }
 }

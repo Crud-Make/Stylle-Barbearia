@@ -10,7 +10,7 @@ use Spatie\LaravelData\Data;
 
 /**
  * Um horário na grade: barbeiro, começo e fim em "HH:MM" no fuso da barbearia, cliente, serviços e se
- * foi o próprio cliente quem marcou pelo link.
+ * foi o próprio cliente quem marcou pelo link. aniversarioNaSemana liga o 🎂 da grade.
  */
 final class HorarioMarcadoData extends Data
 {
@@ -23,6 +23,7 @@ final class HorarioMarcadoData extends Data
         public OrigemAgendamento $origem,
         public ?string $cliente,
         public ?string $telefone,
+        public bool $aniversarioNaSemana,
         public string $servicos,
         public ?string $observacao,
         public ?string $corte,

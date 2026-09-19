@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import ClienteEscolhido from '@/components/agenda/cliente-escolhido';
+import ClienteNovo from '@/components/agenda/cliente-novo';
+import type { ErrosDoClienteNovo } from '@/components/agenda/cliente-novo';
 import ClientesAchados from '@/components/agenda/clientes-achados';
 import InputError from '@/components/input-error';
 import { Input } from '@/components/ui/input';
@@ -7,18 +9,24 @@ import { Label } from '@/components/ui/label';
 import { filtrarClientes } from '@/lib/busca';
 import type { ClienteParaMarcarData } from '@/types';
 
-/** Busca de cliente cadastrado por nome ou telefone. Vazio = cliente sem cadastro. */
+/**
+ * Cliente do horário: busca por nome ou telefone entre os cadastrados ou, se não aparece,
+ * cadastro na hora (nome, aniversário e WhatsApp), feito junto com o horário.
+ */
 export default function EscolhaDeCliente({
     clientes,
     erro,
+    errosDoNovo,
 }: {
     clientes: ClienteParaMarcarData[] | undefined;
     erro?: string;
+    errosDoNovo: ErrosDoClienteNovo;
 }) {
     const [termo, setTermo] = useState('');
     const [escolhido, setEscolhido] = useState<ClienteParaMarcarData | null>(
         null,
     );
+    const [novo, setNovo] = useState(false);
 
     return (
         <div className="grid gap-2">
@@ -29,12 +37,20 @@ export default function EscolhaDeCliente({
                 value={escolhido?.id ?? ''}
             />
 
-            {escolhido ? (
+            {escolhido && (
                 <ClienteEscolhido
                     cliente={escolhido}
                     aoTrocar={() => setEscolhido(null)}
                 />
-            ) : (
+            )}
+            {novo && (
+                <ClienteNovo
+                    nome={termo.trim()}
+                    erros={errosDoNovo}
+                    aoDesistir={() => setNovo(false)}
+                />
+            )}
+            {!escolhido && !novo && (
                 <>
                     <Input
                         id="busca-cliente"
@@ -42,7 +58,7 @@ export default function EscolhaDeCliente({
                         onChange={(e) => setTermo(e.target.value)}
                         placeholder={
                             clientes
-                                ? 'Nome ou telefone'
+                                ? 'Digite o nome ou o telefone'
                                 : 'Carregando clientes…'
                         }
                         disabled={!clientes}
@@ -50,12 +66,10 @@ export default function EscolhaDeCliente({
                     />
                     <ClientesAchados
                         clientes={filtrarClientes(clientes ?? [], termo)}
+                        termo={termo}
                         aoEscolher={setEscolhido}
+                        aoCadastrar={() => setNovo(true)}
                     />
-                    <p className="text-muted-foreground text-xs">
-                        Sem cadastro? Deixe em branco e escreva o nome na
-                        observação.
-                    </p>
                 </>
             )}
             <InputError message={erro} />

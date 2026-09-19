@@ -20,6 +20,8 @@ final class SalvarCliente
             'nome' => $dados->nome,
             'telefone' => $dados->telefone,
             'observacao' => $dados->observacao,
+            'aniversario' => $dados->aniversario,
+            'ano_nascimento' => $dados->anoNascimento,
         ])->save();
 
         return $cliente;
