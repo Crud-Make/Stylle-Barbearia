@@ -22,4 +22,5 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('caixa/{caixa}/atendimentos', [AtendimentoController::class, 'store'])->name('caixa.atendimentos.store');
     Route::post('caixa/{caixa}/combos', [VendaDeComboController::class, 'store'])->name('caixa.combos.store');
     Route::put('caixa/{caixa}/atendimentos/{atendimento}', [AtendimentoController::class, 'update'])->name('caixa.atendimentos.update');
+    Route::delete('caixa/{caixa}/atendimentos/{atendimento}', [AtendimentoController::class, 'destroy'])->name('caixa.atendimentos.destroy');
 });
