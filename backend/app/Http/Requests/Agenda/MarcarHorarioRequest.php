@@ -16,7 +16,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Marcação de horário (rota agenda.marcar). Se o horário cabe na agenda, quem decide é a Action.
- * Sem cliente escolhido, vem o cliente novo (nome obrigatório; aniversário e WhatsApp opcionais).
+ * Sem cliente escolhido, vem o cliente novo (nome e aniversário obrigatórios; WhatsApp opcional).
  */
 class MarcarHorarioRequest extends FormRequest
 {
@@ -38,7 +38,7 @@ class MarcarHorarioRequest extends FormRequest
             'cliente_id' => ['nullable', 'uuid', Rule::exists('clientes', 'id')],
             'cliente_novo' => ['nullable', 'array:nome,aniversario,telefone'],
             'cliente_novo.nome' => ['required_with:cliente_novo', 'nullable', 'string', 'max:255'],
-            ...$this->regrasDoCliente('cliente_novo.'),
+            ...$this->regrasDoCliente('cliente_novo.', 'required_with:cliente_novo'),
             'data' => ['required', 'date_format:Y-m-d'],
             'hora' => ['required', 'date_format:H:i'],
             'servicos' => ['required', 'array', 'min:1', 'max:10'],

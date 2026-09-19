@@ -22,13 +22,16 @@ use Illuminate\Validation\Rule;
 trait CamposDoCliente
 {
     /**
+     * O aniversário é obrigatório ao cadastrar ("required" ou "required_with:cliente_novo") e opcional
+     * ao editar ("nullable"), para não travar a alteração de quem veio da planilha sem ele.
+     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-    protected function regrasDoCliente(string $prefixo, ?string $ignorarId = null): array
+    protected function regrasDoCliente(string $prefixo, string $presencaDoAniversario, ?string $ignorarId = null): array
     {
         return [
             $prefixo.'telefone' => ['nullable', 'string', 'regex:/^\+[1-9]\d{7,14}$/', Rule::unique(Cliente::class, 'telefone')->ignore($ignorarId)],
-            $prefixo.'aniversario' => ['nullable', 'string', new AniversarioValido],
+            $prefixo.'aniversario' => [$presencaDoAniversario, 'nullable', 'string', new AniversarioValido],
         ];
     }
 
@@ -40,6 +43,8 @@ trait CamposDoCliente
         return [
             $prefixo.'telefone.regex' => 'Informe o telefone com DDD, como (61) 99999-8888.',
             $prefixo.'telefone.unique' => 'Este telefone já é de outro cliente.',
+            $prefixo.'aniversario.required' => 'Informe o aniversário do cliente.',
+            $prefixo.'aniversario.required_with' => 'Informe o aniversário do cliente.',
         ];
     }
 

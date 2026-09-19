@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { formatarTelefone } from '@/lib/formato';
 import type { ClienteData } from '@/types';
 
-/** Nome, telefone (com dica), aniversário e observação do formulário de cliente. */
+/** Nome, aniversário, telefone (com dica) e observação do formulário de cliente. */
 export default function CamposDoCliente({
     cliente,
     erros,
@@ -28,6 +28,14 @@ export default function CamposDoCliente({
                 />
             </Campo>
 
+            <CampoDeAniversario
+                id="aniversario"
+                name="aniversario"
+                inicial={cliente?.aniversario}
+                obrigatorio={cliente === null}
+                erro={erros.aniversario}
+            />
+
             <Campo
                 id="telefone"
                 rotulo="Telefone (opcional)"
@@ -49,13 +57,6 @@ export default function CamposDoCliente({
                     }
                 />
             </Campo>
-
-            <CampoDeAniversario
-                id="aniversario"
-                name="aniversario"
-                inicial={cliente?.aniversario}
-                erro={erros.aniversario}
-            />
 
             <Campo
                 id="observacao"

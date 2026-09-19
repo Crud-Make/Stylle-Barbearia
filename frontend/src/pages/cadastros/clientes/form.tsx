@@ -4,7 +4,7 @@ import CamposDoCliente from '@/components/clientes/campos-do-cliente';
 import { Button } from '@/components/ui/button';
 import { useSchemaValidation } from '@/hooks/use-schema-validation';
 import type { ClienteForm } from '@/schemas/cadastros/cliente';
-import { clienteSchema } from '@/schemas/cadastros/cliente';
+import { clienteSchema, novoClienteSchema } from '@/schemas/cadastros/cliente';
 import type { ClienteData } from '@/types';
 
 export default function FormularioDeCliente({
@@ -12,7 +12,9 @@ export default function FormularioDeCliente({
 }: {
     cliente: ClienteData | null;
 }) {
-    const validacao = useSchemaValidation(clienteSchema);
+    const validacao = useSchemaValidation(
+        cliente === null ? novoClienteSchema : clienteSchema,
+    );
     const titulo = cliente === null ? 'Novo cliente' : 'Editar cliente';
 
     return (
@@ -26,7 +28,7 @@ export default function FormularioDeCliente({
                     </h2>
                     <p className="text-muted-foreground text-sm">
                         {cliente === null
-                            ? 'Só o nome é obrigatório. O resto dá para completar depois.'
+                            ? 'Nome e aniversário são obrigatórios. O resto dá para completar depois.'
                             : cliente.nome}
                     </p>
                 </div>

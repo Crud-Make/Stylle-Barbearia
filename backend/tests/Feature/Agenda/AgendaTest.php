@@ -211,5 +211,14 @@ it('valida o cliente novo da marcação com as mensagens da tela', function () {
         'cliente_novo.telefone' => 'Este telefone já é de outro cliente.',
     ]);
 
+    $this->actingAs(usuarioDaEquipe(Papel::Atendente))->post(route('agenda.marcar'), [
+        'chave_idempotencia' => (string) Str::uuid(),
+        'profissional_id' => $this->barbeiro->id,
+        'data' => '2026-09-16',
+        'hora' => '14:00',
+        'servicos' => [$this->servico->id],
+        'cliente_novo' => ['nome' => 'Rafa', 'aniversario' => ''],
+    ])->assertSessionHasErrors(['cliente_novo.aniversario' => 'Informe o aniversário do cliente.']);
+
     expect(Agendamento::query()->count())->toBe(0);
 });

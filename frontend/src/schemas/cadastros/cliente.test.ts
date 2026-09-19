@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { schemaErrors } from '@/lib/form-validation';
-import { clienteSchema } from '@/schemas/cadastros/cliente';
+import { clienteSchema, novoClienteSchema } from '@/schemas/cadastros/cliente';
 
 function errorsFor(input: unknown): Record<string, string> {
     const result = clienteSchema.safeParse(input);
@@ -47,5 +47,23 @@ describe('clienteSchema: aniversário', () => {
             aniversario: 'Informe o aniversário como 22/09 ou 22/09/1995.',
         });
         expect(errorsFor({ nome: 'Rafa', aniversario: '31/04' })).toEqual({});
+    });
+});
+
+describe('novoClienteSchema', () => {
+    it('exige o aniversário ao cadastrar, com a mensagem do servidor', () => {
+        const erros = (input: unknown) => {
+            const r = novoClienteSchema.safeParse(input);
+
+            return r.success ? {} : schemaErrors(r.error);
+        };
+
+        expect(erros({ nome: 'Rafa' })).toEqual({
+            aniversario: 'Informe o aniversário do cliente.',
+        });
+        expect(erros({ nome: 'Rafa', aniversario: '' })).toEqual({
+            aniversario: 'Informe o aniversário do cliente.',
+        });
+        expect(erros({ nome: 'Rafa', aniversario: '22/09' })).toEqual({});
     });
 });

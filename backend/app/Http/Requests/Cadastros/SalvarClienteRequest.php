@@ -35,7 +35,7 @@ class SalvarClienteRequest extends FormRequest
         return [
             'nome' => ['required', 'string', 'max:255'],
             'observacao' => ['nullable', 'string', 'max:1000'],
-            ...$this->regrasDoCliente('', $this->cliente()?->id),
+            ...$this->regrasDoCliente('', $this->cliente() === null ? 'required' : 'nullable', $this->cliente()?->id),
         ];
     }
 

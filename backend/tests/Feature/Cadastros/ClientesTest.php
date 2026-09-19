@@ -91,7 +91,7 @@ it('creates a client normalizing the phone to E.164', function () {
             ->where('cliente', null));
 
     $this->actingAs($dono)
-        ->post(route('clientes.store'), ['nome' => ' Rikelme ', 'telefone' => '(61) 99999-8888', 'observacao' => ''])
+        ->post(route('clientes.store'), ['nome' => ' Rikelme ', 'telefone' => '(61) 99999-8888', 'aniversario' => '22/09', 'observacao' => ''])
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('clientes.index'));
 
@@ -150,9 +150,9 @@ it('rejects invalid clients with the messages mirrored by the front-end schema',
         ->assertSessionHasErrors($erros)
         ->assertRedirect(route('clientes.create'));
 })->with([
-    'blank name' => [
-        ['nome' => '   '],
-        ['nome' => 'O campo nome é obrigatório.'],
+    'blank name and birthday' => [
+        ['nome' => '   ', 'aniversario' => ''],
+        ['nome' => 'O campo nome é obrigatório.', 'aniversario' => 'Informe o aniversário do cliente.'],
     ],
     'too long' => [
         ['nome' => str_repeat('a', 256), 'observacao' => str_repeat('a', 1001)],
@@ -167,6 +167,16 @@ it('rejects a phone that cannot be recognized, on the server only', function () 
     $this->actingAs(usuarioDaEquipe())
         ->post(route('clientes.store'), ['nome' => 'Rikelme', 'telefone' => '9999-8888'])
         ->assertSessionHasErrors(['telefone' => 'Informe o telefone com DDD, como (61) 99999-8888.']);
+});
+
+it('requires the birthday to create a client but not to edit one that came without it', function () {
+    $antigo = Cliente::factory()->create(['nome' => 'Da planilha', 'telefone' => null]);
+
+    $this->actingAs(usuarioDaEquipe())
+        ->put(route('clientes.update', $antigo), ['nome' => 'Da planilha', 'telefone' => '(61) 97777-6666'])
+        ->assertSessionHasNoErrors();
+
+    expect($antigo->refresh())->telefone->toBe('+5561977776666')->aniversario->toBeNull();
 });
 
 it('saves the birthday with or without the year and shows it back as typed', function () {

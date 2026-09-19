@@ -8,7 +8,7 @@ export type ErrosDoClienteNovo = Partial<
     Record<'nome' | 'aniversario' | 'telefone', string>
 >;
 
-/** Cliente cadastrado junto com o horário: nome (vem da busca), aniversário e WhatsApp. */
+/** Cliente cadastrado junto com o horário: nome (vem da busca), aniversário (obrigatório) e WhatsApp. */
 export default function ClienteNovo({
     nome,
     erros,
@@ -46,6 +46,7 @@ export default function ClienteNovo({
             <CampoDeAniversario
                 id="cliente-novo-aniversario"
                 name="cliente_novo[aniversario]"
+                obrigatorio
                 erro={erros.aniversario}
             />
             <Campo
