@@ -36,6 +36,7 @@ function horario(
         inicio,
         fim,
         status,
+        clienteId: '1',
         cliente: 'Rikelme',
         telefone: null,
         aniversarioNaSemana: false,

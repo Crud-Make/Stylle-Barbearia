@@ -91,6 +91,7 @@ final class AgendaDoDiaQuery
                 fim: $horario->fim->setTimezone(Hoje::FUSO)->format('H:i'),
                 status: $horario->status,
                 origem: $horario->origem,
+                clienteId: $horario->cliente_id,
                 cliente: $horario->cliente?->nome,
                 telefone: $horario->cliente?->telefone,
                 aniversarioNaSemana: Aniversario::naSemana($horario->cliente?->aniversario, $dia),

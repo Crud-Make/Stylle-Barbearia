@@ -13,8 +13,8 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Campos do cliente que o cadastro e a marcação de horário (cliente novo) têm em comum. O prefixo
- * é "" no cadastro e "cliente_novo." na agenda. O telefone é validado já em E.164, para a
+ * Campos do cliente que o cadastro e a agenda (cliente novo ao marcar ou trocar) têm em comum. O
+ * prefixo é "" no cadastro e "cliente_novo." na agenda. O telefone é validado já em E.164, para a
  * unicidade valer entre "(61) 99999-8888" e "61999998888".
  *
  * @phpstan-require-extends FormRequest
@@ -33,6 +33,29 @@ trait CamposDoCliente
             $prefixo.'telefone' => ['nullable', 'string', 'regex:/^\+[1-9]\d{7,14}$/', Rule::unique(Cliente::class, 'telefone')->ignore($ignorarId)],
             $prefixo.'aniversario' => [$presencaDoAniversario, 'nullable', 'string', new AniversarioValido],
         ];
+    }
+
+    /**
+     * Cliente do horário na agenda: um cadastrado (cliente_id) ou um novo, cadastrado junto.
+     *
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    protected function regrasDaEscolhaDeCliente(): array
+    {
+        return [
+            'cliente_id' => ['nullable', 'uuid', Rule::exists('clientes', 'id')],
+            'cliente_novo' => ['nullable', 'array:nome,aniversario,telefone'],
+            'cliente_novo.nome' => ['required_with:cliente_novo', 'nullable', 'string', 'max:255'],
+            ...$this->regrasDoCliente('cliente_novo.', 'required_with:cliente_novo'),
+        ];
+    }
+
+    /**
+     * Se veio um cliente novo para cadastrar junto (e não um cadastrado escolhido).
+     */
+    protected function temClienteNovo(): bool
+    {
+        return ! $this->filled('cliente_id') && $this->filled('cliente_novo.nome');
     }
 
     /**

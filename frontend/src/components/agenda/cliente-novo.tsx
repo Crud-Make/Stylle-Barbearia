@@ -1,12 +1,9 @@
 import { X } from 'lucide-react';
-import Campo from '@/components/cadastros/campo';
-import CampoDeAniversario from '@/components/clientes/campo-de-aniversario';
+import CamposRapidosDoCliente from '@/components/clientes/campos-rapidos-do-cliente';
+import type { ErrosRapidosDoCliente } from '@/components/clientes/campos-rapidos-do-cliente';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 
-export type ErrosDoClienteNovo = Partial<
-    Record<'nome' | 'aniversario' | 'telefone', string>
->;
+export type ErrosDoClienteNovo = ErrosRapidosDoCliente;
 
 /** Cliente cadastrado junto com o horário: nome (vem da busca), aniversário (obrigatório) e WhatsApp. */
 export default function ClienteNovo({
@@ -33,36 +30,13 @@ export default function ClienteNovo({
                     <X />
                 </Button>
             </div>
-            <Campo id="cliente-novo-nome" rotulo="Nome" erro={erros.nome}>
-                <Input
-                    id="cliente-novo-nome"
-                    name="cliente_novo[nome]"
-                    defaultValue={nome}
-                    autoComplete="off"
-                    required
-                    autoFocus
-                />
-            </Campo>
-            <CampoDeAniversario
-                id="cliente-novo-aniversario"
-                name="cliente_novo[aniversario]"
+            <CamposRapidosDoCliente
+                id="cliente-novo"
+                nomeDoCampo={(campo) => `cliente_novo[${campo}]`}
+                inicial={{ nome }}
                 obrigatorio
-                erro={erros.aniversario}
+                erros={erros}
             />
-            <Campo
-                id="cliente-novo-telefone"
-                rotulo="WhatsApp (opcional)"
-                erro={erros.telefone}
-            >
-                <Input
-                    id="cliente-novo-telefone"
-                    name="cliente_novo[telefone]"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="off"
-                    placeholder="(61) 99999-8888"
-                />
-            </Campo>
         </div>
     );
 }

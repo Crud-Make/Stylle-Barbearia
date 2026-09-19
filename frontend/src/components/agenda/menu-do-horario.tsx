@@ -1,6 +1,14 @@
 import { Link, router } from '@inertiajs/react';
-import { Ban, BookOpen, MoreHorizontal, UserX } from 'lucide-react';
+import {
+    Ban,
+    BookOpen,
+    MoreHorizontal,
+    Pencil,
+    UserRoundPen,
+    UserX,
+} from 'lucide-react';
 import AgendaController from '@/actions/App/Http/Controllers/Agenda/AgendaController';
+import { useAcoesDaAgenda } from '@/components/agenda/acoes-da-agenda';
 import EscolhaDeCorteController from '@/actions/App/Http/Controllers/Cardapio/EscolhaDeCorteController';
 import {
     DropdownMenu,
@@ -21,7 +29,10 @@ function alterar(id: string, status: 'faltou' | 'cancelado') {
     );
 }
 
-/** Menu "⋯" de um horário: detalhes e corte do cardápio; falta e desmarcar só enquanto está marcado. */
+/**
+ * Menu "⋯" de um horário: detalhes, corte do cardápio e editar o cliente; trocar o cliente, falta e
+ * desmarcar só enquanto está marcado.
+ */
 export default function MenuDoHorario({
     horario,
     cliente,
@@ -29,6 +40,9 @@ export default function MenuDoHorario({
     horario: HorarioMarcadoData;
     cliente: string;
 }) {
+    const { trocarCliente, editarCliente } = useAcoesDaAgenda();
+    const clienteId = horario.clienteId;
+
     return (
         <DropdownMenu>
             <DropdownMenuTrigger
@@ -55,8 +69,18 @@ export default function MenuDoHorario({
                             : 'Escolher corte'}
                     </Link>
                 </DropdownMenuItem>
+                {clienteId && (
+                    <DropdownMenuItem onSelect={() => editarCliente(clienteId)}>
+                        <Pencil /> Editar cliente
+                    </DropdownMenuItem>
+                )}
                 {horario.status === 'agendado' && (
                     <>
+                        <DropdownMenuItem
+                            onSelect={() => trocarCliente(horario)}
+                        >
+                            <UserRoundPen /> Trocar cliente
+                        </DropdownMenuItem>
                         <DropdownMenuItem
                             onSelect={() => alterar(horario.id, 'faltou')}
                         >

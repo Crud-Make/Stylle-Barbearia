@@ -219,6 +219,7 @@ export type HorarioMarcadoData = {
     fim: string;
     status: StatusAgendamento;
     origem: OrigemAgendamento;
+    clienteId: string | null;
     cliente: string | null;
     telefone: string | null;
     aniversarioNaSemana: boolean;

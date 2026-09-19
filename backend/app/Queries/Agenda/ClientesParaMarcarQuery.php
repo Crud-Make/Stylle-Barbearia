@@ -9,8 +9,8 @@ use App\Models\Cliente;
 use App\Support\Aniversario;
 
 /**
- * Clientes para a busca do formulário de marcar horário, em ordem de nome. Só é carregada quando
- * o formulário abre (prop opcional do Inertia).
+ * Clientes para a busca do formulário de marcar horário e para a correção rápida pela agenda, em
+ * ordem de nome. Só é carregada quando um dos dois abre (prop opcional do Inertia).
  */
 final class ClientesParaMarcarQuery
 {
@@ -21,12 +21,12 @@ final class ClientesParaMarcarQuery
     {
         return Cliente::query()
             ->orderBy('nome')
-            ->get(['id', 'nome', 'telefone', 'aniversario'])
+            ->get(['id', 'nome', 'telefone', 'aniversario', 'ano_nascimento'])
             ->map(fn (Cliente $cliente): ClienteParaMarcarData => new ClienteParaMarcarData(
                 id: $cliente->id,
                 nome: $cliente->nome,
                 telefone: $cliente->telefone,
-                aniversario: Aniversario::paraTela($cliente->aniversario, null),
+                aniversario: Aniversario::paraTela($cliente->aniversario, $cliente->ano_nascimento),
             ))
             ->all();
     }

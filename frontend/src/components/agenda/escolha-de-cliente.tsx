@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAcoesDaAgenda } from '@/components/agenda/acoes-da-agenda';
 import ClienteEscolhido from '@/components/agenda/cliente-escolhido';
 import ClienteNovo from '@/components/agenda/cliente-novo';
 import type { ErrosDoClienteNovo } from '@/components/agenda/cliente-novo';
@@ -13,7 +14,8 @@ import type { ClienteParaMarcarData } from '@/types';
 /**
  * Cliente do horário: "Já é cliente" busca por nome ou telefone entre os cadastrados; "Cliente
  * novo" cadastra na hora (nome, aniversário e WhatsApp), junto com o horário. Quem não aparece na
- * busca também pode ser cadastrado direto pela lista.
+ * busca também pode ser cadastrado direto pela lista. O escolhido é lido da lista pelo id, para
+ * aparecer já corrigido depois de editado.
  */
 export default function EscolhaDeCliente({
     clientes,
@@ -25,10 +27,10 @@ export default function EscolhaDeCliente({
     errosDoNovo: ErrosDoClienteNovo;
 }) {
     const [termo, setTermo] = useState('');
-    const [escolhido, setEscolhido] = useState<ClienteParaMarcarData | null>(
-        null,
-    );
+    const [escolhidoId, setEscolhidoId] = useState<string | null>(null);
     const [novo, setNovo] = useState(false);
+    const { editarCliente } = useAcoesDaAgenda();
+    const escolhido = clientes?.find((c) => c.id === escolhidoId) ?? null;
 
     return (
         <div className="grid gap-2">
@@ -37,7 +39,7 @@ export default function EscolhaDeCliente({
                 novo={novo}
                 aoMudar={(eNovo) => {
                     setNovo(eNovo);
-                    setEscolhido(null);
+                    setEscolhidoId(null);
                 }}
             />
             <input
@@ -49,7 +51,8 @@ export default function EscolhaDeCliente({
             {escolhido && (
                 <ClienteEscolhido
                     cliente={escolhido}
-                    aoTrocar={() => setEscolhido(null)}
+                    aoTrocar={() => setEscolhidoId(null)}
+                    aoEditar={() => editarCliente(escolhido.id)}
                 />
             )}
             {novo && (
@@ -76,7 +79,7 @@ export default function EscolhaDeCliente({
                     <ClientesAchados
                         clientes={filtrarClientes(clientes ?? [], termo)}
                         termo={termo}
-                        aoEscolher={setEscolhido}
+                        aoEscolher={(cliente) => setEscolhidoId(cliente.id)}
                         aoCadastrar={() => setNovo(true)}
                     />
                 </>

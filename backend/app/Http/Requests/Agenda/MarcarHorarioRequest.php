@@ -35,10 +35,7 @@ class MarcarHorarioRequest extends FormRequest
         return [
             'chave_idempotencia' => ['required', 'uuid'],
             'profissional_id' => ['required', 'uuid', Rule::exists('profissionais', 'id')->where('ativo', true)->where('faz_atendimento', true)],
-            'cliente_id' => ['nullable', 'uuid', Rule::exists('clientes', 'id')],
-            'cliente_novo' => ['nullable', 'array:nome,aniversario,telefone'],
-            'cliente_novo.nome' => ['required_with:cliente_novo', 'nullable', 'string', 'max:255'],
-            ...$this->regrasDoCliente('cliente_novo.', 'required_with:cliente_novo'),
+            ...$this->regrasDaEscolhaDeCliente(),
             'data' => ['required', 'date_format:Y-m-d'],
             'hora' => ['required', 'date_format:H:i'],
             'servicos' => ['required', 'array', 'min:1', 'max:10'],
@@ -74,7 +71,7 @@ class MarcarHorarioRequest extends FormRequest
             servicoIds: $servicos,
             observacao: $observacao === '' ? null : $observacao,
             estiloDeCorteId: $this->filled('estilo_de_corte_id') ? $this->string('estilo_de_corte_id')->value() : null,
-            clienteNovo: $this->filled('cliente_id') || ! $this->filled('cliente_novo.nome') ? null : new SalvarClienteData(...$this->camposDoCliente('cliente_novo.')),
+            clienteNovo: $this->temClienteNovo() ? new SalvarClienteData(...$this->camposDoCliente('cliente_novo.')) : null,
         );
     }
 

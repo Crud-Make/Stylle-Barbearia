@@ -1,9 +1,12 @@
 import { Head, usePoll } from '@inertiajs/react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import AgendaController from '@/actions/App/Http/Controllers/Agenda/AgendaController';
+import { AcoesDaAgendaContext } from '@/components/agenda/acoes-da-agenda';
 import BotoesDeMarcar from '@/components/agenda/botoes-de-marcar';
 import DialogoDeMarcacao from '@/components/agenda/dialogo-de-marcacao';
 import type { Vaga } from '@/components/agenda/dialogo-de-marcacao';
+import DialogoDeEditarCliente from '@/components/agenda/dialogo-de-editar-cliente';
+import DialogoDeTrocarCliente from '@/components/agenda/dialogo-de-trocar-cliente';
 import GradeDaAgenda from '@/components/agenda/grade-da-agenda';
 import SemanaDaAgenda from '@/components/agenda/semana-da-agenda';
 import Heading from '@/components/heading';
@@ -13,9 +16,10 @@ import type {
     AgendaDoDiaData,
     ClienteParaMarcarData,
     DiaDaSemanaData,
+    HorarioMarcadoData,
 } from '@/types';
 
-/** Agenda do dia por barbeiro: marcar numa vaga, pelo botão ou no encaixe; arrastar remarca; falta e desmarcar no "⋯". */
+/** Agenda do dia por barbeiro: marcar numa vaga, pelo botão ou no encaixe; arrastar remarca; trocar e editar o cliente, falta e desmarcar no "⋯". */
 export default function Agenda({
     agenda,
     semana,
@@ -28,6 +32,12 @@ export default function Agenda({
     clientes?: ClienteParaMarcarData[];
 }) {
     const [vaga, setVaga] = useState<Vaga | null>(null);
+    const [trocando, setTrocando] = useState<HorarioMarcadoData | null>(null);
+    const [editando, setEditando] = useState<string | null>(null);
+    const acoes = useMemo(
+        () => ({ trocarCliente: setTrocando, editarCliente: setEditando }),
+        [],
+    );
     const marcados = agenda.horarios.filter(
         (h) => h.status !== 'faltou',
     ).length;
@@ -35,7 +45,7 @@ export default function Agenda({
     usePoll(60_000, { only: ['agenda', 'semana'] });
 
     return (
-        <>
+        <AcoesDaAgendaContext value={acoes}>
             <Head title="🗓️ Agenda" />
 
             <div className="flex flex-col gap-4 p-4">
@@ -76,7 +86,17 @@ export default function Agenda({
                 clientes={clientes}
                 aoFechar={() => setVaga(null)}
             />
-        </>
+            <DialogoDeTrocarCliente
+                horario={trocando}
+                clientes={clientes}
+                aoFechar={() => setTrocando(null)}
+            />
+            <DialogoDeEditarCliente
+                clienteId={editando}
+                clientes={clientes}
+                aoFechar={() => setEditando(null)}
+            />
+        </AcoesDaAgendaContext>
     );
 }
 

@@ -21,6 +21,7 @@ final class HorarioMarcadoData extends Data
         public string $fim,
         public StatusAgendamento $status,
         public OrigemAgendamento $origem,
+        public ?string $clienteId,
         public ?string $cliente,
         public ?string $telefone,
         public bool $aniversarioNaSemana,

@@ -5,7 +5,7 @@ import type { ClienteParaMarcarData } from '@/types';
 function detalhe(cliente: ClienteParaMarcarData): string {
     return [
         cliente.telefone ? formatarTelefone(cliente.telefone) : null,
-        cliente.aniversario ? `🎂 ${cliente.aniversario}` : null,
+        cliente.aniversario ? `🎂 ${cliente.aniversario.slice(0, 5)}` : null,
     ]
         .filter((parte) => parte !== null)
         .join(' · ');
