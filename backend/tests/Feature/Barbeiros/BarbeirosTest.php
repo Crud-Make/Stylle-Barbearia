@@ -30,7 +30,8 @@ it('lista os barbeiros do mês com cortes, atendimentos com cadastro e faturado 
             ->where('barbeiros.0.nome', 'Eduardo')
             ->where('barbeiros.0.cortes', 1)
             ->where('barbeiros.0.comCadastro', 1)
-            ->where('barbeiros.0.faturadoCentavos', 3500));
+            ->where('barbeiros.0.faturadoCentavos', 3500)
+            ->where('barbeiros.0.agenda.marcados', 0));
 });
 
 it('esconde o faturado do atendente e, do barbeiro, mostra só o próprio', function () {
@@ -52,7 +53,10 @@ it('abre a tela do barbeiro no mês de hoje com os clientes que ele atendeu', fu
             ->where('cortes.mes', '2026-09')
             ->where('cortes.cortes', 1)
             ->where('cortes.faturadoCentavos', 3500)
-            ->where('cortes.clientes.0.nome', 'Rafa'));
+            ->where('cortes.clientes.0.nome', 'Rafa')
+            ->where('agenda.marcados', 0)
+            ->where('proximos', [])
+            ->where('cortesFeitos.0.cliente', 'Rafa'));
 });
 
 it('mostra o mês pedido e recusa mês inválido ou quem não é da equipe', function () {
