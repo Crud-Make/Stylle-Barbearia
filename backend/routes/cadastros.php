@@ -35,7 +35,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('equipe', [ProfissionalController::class, 'index'])->name('profissionais.index')->can('viewAny', Profissional::class);
     Route::get('equipe/novo', [ProfissionalController::class, 'create'])->name('profissionais.create')->can('create', Profissional::class);
     Route::post('equipe', [ProfissionalController::class, 'store'])->name('profissionais.store');
-    Route::get('equipe/{profissional}', [ProfissionalController::class, 'show'])->name('profissionais.show')->whereUuid('profissional')->can('viewAny', Profissional::class);
     Route::get('equipe/{profissional}/editar', [ProfissionalController::class, 'edit'])->name('profissionais.edit')->can('update', 'profissional');
     Route::put('equipe/{profissional}', [ProfissionalController::class, 'update'])->name('profissionais.update');
     Route::put('equipe/{profissional}/jornada', [JornadaController::class, 'update'])->name('profissionais.jornada');

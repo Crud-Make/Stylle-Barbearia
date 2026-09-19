@@ -40,6 +40,14 @@ export type AtendimentoDoDiaData = {
 export type AuthData = {
     user: UserData | null;
 };
+export type BarbeiroDoMesData = {
+    id: string;
+    nome: string;
+    fotoUrl: string | null;
+    cortes: number;
+    clientes: number;
+    faturadoCentavos: number | null;
+};
 export type BarbeiroNaAgendaData = {
     id: string;
     nome: string;
@@ -146,6 +154,7 @@ export type CortesDoBarbeiroData = {
     cortes: number;
     semCadastro: number;
     clientes: ClienteDoBarbeiroData[];
+    faturadoCentavos: number | null;
 };
 export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<
     TKey,

@@ -8,9 +8,7 @@ use App\Actions\Cadastros\SalvarProfissional;
 use App\Data\ProfissionalData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Cadastros\SalvarProfissionalRequest;
-use App\Http\Requests\Cadastros\VerProfissionalRequest;
 use App\Models\Profissional;
-use App\Queries\Cadastros\CortesDoBarbeiroQuery;
 use App\Queries\Cadastros\JornadaDoProfissionalQuery;
 use App\Queries\Cadastros\PedidosDeAcessoQuery;
 use Illuminate\Http\RedirectResponse;
@@ -19,8 +17,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Equipe e regras de comissão de serviço; a tela de cada um mostra os clientes atendidos no mês.
- * A permissão vem da ProfissionalPolicy.
+ * Equipe e regras de comissão de serviço. A permissão vem da ProfissionalPolicy.
  */
 class ProfissionalController extends Controller
 {
@@ -49,14 +46,6 @@ class ProfissionalController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Profissional cadastrado.']);
 
         return to_route('profissionais.index');
-    }
-
-    public function show(VerProfissionalRequest $request, Profissional $profissional, CortesDoBarbeiroQuery $cortes): Response
-    {
-        return Inertia::render('cadastros/profissionais/show', [
-            'profissional' => ProfissionalData::fromModel($profissional),
-            'cortes' => $cortes->handle($profissional, $request->mes()),
-        ]);
     }
 
     public function edit(Profissional $profissional, JornadaDoProfissionalQuery $jornada): Response

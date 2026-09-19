@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Enums\Papel;
+use App\Http\Controllers\Barbeiros\BarbeiroController;
+use App\Http\Requests\Barbeiros\VerMesDosBarbeirosRequest;
+use App\Models\Atendimento;
+use App\Models\Cliente;
+use App\Models\Profissional;
+use App\Models\User;
+use App\Policies\ProfissionalPolicy;
+use Carbon\CarbonImmutable;
+use Inertia\Testing\AssertableInertia as Assert;
+
+covers(BarbeiroController::class, VerMesDosBarbeirosRequest::class, ProfissionalPolicy::class);
+
+beforeEach(function () {
+    $this->travelTo(CarbonImmutable::parse('2026-09-19 10:00', 'America/Sao_Paulo'));
+    $this->eduardo = Profissional::factory()->create(['nome' => 'Eduardo']);
+    Atendimento::factory()->for($this->eduardo)->for(Cliente::factory()->state(['nome' => 'Rafa']))->create(['data' => '2026-09-18', 'valor' => '35.00']);
+    Atendimento::factory()->for($this->eduardo)->for(Cliente::factory()->state(['nome' => 'Bruno']))->create(['data' => '2026-08-05', 'valor' => '50.00']);
+});
+
+it('lista os barbeiros do mês com cortes, clientes e faturado para o dono', function () {
+    $this->actingAs(usuarioDaEquipe(Papel::Dono))->get(route('barbeiros.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('barbeiros/index')
+            ->where('mes', '2026-09')
+            ->where('barbeiros.0.nome', 'Eduardo')
+            ->where('barbeiros.0.cortes', 1)
+            ->where('barbeiros.0.clientes', 1)
+            ->where('barbeiros.0.faturadoCentavos', 3500));
+});
+
+it('esconde o faturado do atendente e, do barbeiro, mostra só o próprio', function () {
+    $this->actingAs(usuarioDaEquipe(Papel::Atendente))->get(route('barbeiros.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('barbeiros.0.faturadoCentavos', null));
+
+    $barbeiro = usuarioDaEquipe(Papel::Barbeiro);
+    $this->actingAs($barbeiro)->get(route('barbeiros.show', $this->eduardo))
+        ->assertInertia(fn (Assert $page) => $page->where('cortes.faturadoCentavos', null));
+    $this->actingAs($barbeiro)->get(route('barbeiros.show', $barbeiro->profissional))
+        ->assertInertia(fn (Assert $page) => $page->where('cortes.faturadoCentavos', 0));
+});
+
+it('abre a tela do barbeiro no mês de hoje com os clientes que ele atendeu', function () {
+    $this->actingAs(usuarioDaEquipe(Papel::Dono))->get(route('barbeiros.show', $this->eduardo))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('barbeiros/show')
+            ->where('profissional.nome', 'Eduardo')
+            ->where('cortes.mes', '2026-09')
+            ->where('cortes.cortes', 1)
+            ->where('cortes.faturadoCentavos', 3500)
+            ->where('cortes.clientes.0.nome', 'Rafa'));
+});
+
+it('mostra o mês pedido e recusa mês inválido ou quem não é da equipe', function () {
+    $this->actingAs(usuarioDaEquipe(Papel::Dono))->get(route('barbeiros.show', [$this->eduardo, 'mes' => '2026-08']))
+        ->assertInertia(fn (Assert $page) => $page->where('cortes.mes', '2026-08')->where('cortes.clientes.0.nome', 'Bruno'));
+
+    $this->actingAs(usuarioDaEquipe(Papel::Dono))->get(route('barbeiros.index', ['mes' => '2026-13']))
+        ->assertSessionHasErrors('mes');
+    $this->actingAs(User::factory()->create())->get(route('barbeiros.index'))
+        ->assertForbidden();
+});

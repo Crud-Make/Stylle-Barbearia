@@ -1,14 +1,14 @@
 import { Head } from '@inertiajs/react';
-import ProfissionalController from '@/actions/App/Http/Controllers/Cadastros/ProfissionalController';
-import ClientesDoBarbeiro from '@/components/cadastros/clientes-do-barbeiro';
+import BarbeiroController from '@/actions/App/Http/Controllers/Barbeiros/BarbeiroController';
+import ClientesDoBarbeiro from '@/components/barbeiros/clientes-do-barbeiro';
 import FotoDoProfissional from '@/components/cadastros/foto-do-profissional';
 import CartaoDeIndicador from '@/components/painel/cartao-de-indicador';
 import SeletorDeMes from '@/components/seletor-de-mes';
 import { emojiDoPapel } from '@/lib/emojis';
-import { nomesDePapel } from '@/lib/formato';
+import { formatarCentavos, nomesDePapel } from '@/lib/formato';
 import type { CortesDoBarbeiroData, ProfissionalData } from '@/types';
 
-/** Tela do barbeiro na Equipe: quantos cortes fechou no mês e para quais clientes. */
+/** Tela de um barbeiro: cortes do mês, faturado (para quem pode ver) e os clientes atendidos. */
 export default function Profissional({
     profissional,
     cortes,
@@ -42,20 +42,27 @@ export default function Profissional({
                     <SeletorDeMes
                         mes={cortes.mes}
                         url={(mes) =>
-                            ProfissionalController.show.url(profissional.id, {
+                            BarbeiroController.show.url(profissional.id, {
                                 query: { mes },
                             })
                         }
                     />
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <CartaoDeIndicador
                         rotulo="✂️ Cortes no mês"
                         valor={cortes.cortes}
                         detalhe="Fechados no caixa"
                         destaque
                     />
+                    {cortes.faturadoCentavos !== null && (
+                        <CartaoDeIndicador
+                            rotulo="💰 Faturado no mês"
+                            valor={formatarCentavos(cortes.faturadoCentavos)}
+                            detalhe="Serviços, sem a caixinha"
+                        />
+                    )}
                     <CartaoDeIndicador
                         rotulo="👥 Clientes diferentes"
                         valor={cortes.clientes.length}
@@ -78,5 +85,5 @@ export default function Profissional({
 }
 
 Profissional.layout = {
-    breadcrumbs: [{ title: 'Equipe', href: ProfissionalController.index() }],
+    breadcrumbs: [{ title: 'Barbeiros', href: BarbeiroController.index() }],
 };

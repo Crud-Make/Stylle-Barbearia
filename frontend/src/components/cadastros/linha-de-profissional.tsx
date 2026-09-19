@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import BarbeiroController from '@/actions/App/Http/Controllers/Barbeiros/BarbeiroController';
 import ProfissionalController from '@/actions/App/Http/Controllers/Cadastros/ProfissionalController';
 import FotoDoProfissional from '@/components/cadastros/foto-do-profissional';
 import LinkDeEditar from '@/components/cadastros/link-de-editar';
@@ -23,7 +24,7 @@ export default function LinhaDeProfissional({
         <Linha inativa={!profissional.ativo}>
             <Celula className="font-medium">
                 <Link
-                    href={ProfissionalController.show(profissional.id)}
+                    href={BarbeiroController.show(profissional.id)}
                     className="flex items-center gap-3 hover:underline"
                 >
                     <FotoDoProfissional

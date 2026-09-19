@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests\Cadastros;
+namespace App\Http\Requests\Barbeiros;
 
 use App\Models\Profissional;
 use App\Support\Hoje;
@@ -11,9 +11,10 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Tela do barbeiro na Equipe (rota profissionais.show), com o mês opcional na query string (?mes=AAAA-MM).
+ * Telas dos barbeiros (rotas barbeiros.index e barbeiros.show), com o mês opcional na query string
+ * (?mes=AAAA-MM). A equipe toda vê; o valor em R$ segue ProfissionalPolicy::verFaturamento.
  */
-class VerProfissionalRequest extends FormRequest
+class VerMesDosBarbeirosRequest extends FormRequest
 {
     public function authorize(): bool
     {

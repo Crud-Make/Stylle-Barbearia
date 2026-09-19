@@ -36,4 +36,17 @@ final class ProfissionalPolicy
     {
         return $user->papel() === Papel::Dono;
     }
+
+    /**
+     * Valor faturado de um barbeiro: o dono vê o de todos; o barbeiro, só o próprio; atendente não vê
+     * valores, como no Painel.
+     */
+    public function verFaturamento(User $user, string $profissionalId): bool
+    {
+        return match ($user->papel()) {
+            Papel::Dono => true,
+            Papel::Barbeiro => $user->profissional?->id === $profissionalId,
+            default => false,
+        };
+    }
 }
