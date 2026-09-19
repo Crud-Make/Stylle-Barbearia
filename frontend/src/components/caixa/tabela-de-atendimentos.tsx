@@ -1,4 +1,5 @@
 import AlterarAtendimento from '@/components/caixa/alterar-atendimento';
+import ApagarAtendimento from '@/components/caixa/apagar-atendimento';
 import type { EdicaoDoCaixa } from '@/components/caixa/alterar-atendimento';
 import {
     FormaDoAtendimento,
@@ -88,10 +89,16 @@ export default function TabelaDeAtendimentos({
                             {edicao !== null &&
                                 a.formaPagamento !== null &&
                                 !a.doCombo && (
-                                    <AlterarAtendimento
-                                        atendimento={a}
-                                        edicao={edicao}
-                                    />
+                                    <>
+                                        <AlterarAtendimento
+                                            atendimento={a}
+                                            edicao={edicao}
+                                        />
+                                        <ApagarAtendimento
+                                            caixaId={edicao.caixaId}
+                                            atendimento={a}
+                                        />
+                                    </>
                                 )}
                         </Celula>
                     </Linha>

@@ -1,6 +1,5 @@
 import { Pencil } from 'lucide-react';
 import { useState } from 'react';
-import ApagarAtendimento from '@/components/caixa/apagar-atendimento';
 import FormularioDeAlteracao from '@/components/caixa/formulario-de-alteracao';
 import { Button } from '@/components/ui/button';
 import {
@@ -51,19 +50,12 @@ export default function AlterarAtendimento({
                     </DialogDescription>
                 </DialogHeader>
                 {aberto && (
-                    <>
-                        <FormularioDeAlteracao
-                            caixaId={edicao.caixaId}
-                            atendimento={atendimento}
-                            opcoes={edicao.opcoes}
-                            aoSalvar={() => setAberto(false)}
-                        />
-                        <ApagarAtendimento
-                            caixaId={edicao.caixaId}
-                            atendimento={atendimento}
-                            aoApagar={() => setAberto(false)}
-                        />
-                    </>
+                    <FormularioDeAlteracao
+                        caixaId={edicao.caixaId}
+                        atendimento={atendimento}
+                        opcoes={edicao.opcoes}
+                        aoSalvar={() => setAberto(false)}
+                    />
                 )}
             </DialogContent>
         </Dialog>

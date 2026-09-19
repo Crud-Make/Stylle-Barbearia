@@ -1,4 +1,5 @@
 import AlterarAtendimento from '@/components/caixa/alterar-atendimento';
+import ApagarAtendimento from '@/components/caixa/apagar-atendimento';
 import type { EdicaoDoCaixa } from '@/components/caixa/alterar-atendimento';
 import { Badge } from '@/components/ui/badge';
 import { corDeEntrada } from '@/lib/cores';
@@ -75,10 +76,16 @@ export default function CartaoDeAtendimento({
                     {edicao !== null &&
                         atendimento.formaPagamento !== null &&
                         !atendimento.doCombo && (
-                            <AlterarAtendimento
-                                atendimento={atendimento}
-                                edicao={edicao}
-                            />
+                            <>
+                                <AlterarAtendimento
+                                    atendimento={atendimento}
+                                    edicao={edicao}
+                                />
+                                <ApagarAtendimento
+                                    caixaId={edicao.caixaId}
+                                    atendimento={atendimento}
+                                />
+                            </>
                         )}
                 </span>
             </div>

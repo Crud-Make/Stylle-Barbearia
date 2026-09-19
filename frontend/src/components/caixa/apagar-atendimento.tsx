@@ -3,69 +3,75 @@ import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import AtendimentoController from '@/actions/App/Http/Controllers/Caixa/AtendimentoController';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
+import { formatarCentavos } from '@/lib/formato';
 import type { AtendimentoDoCaixaData } from '@/types';
 
-/**
- * Lixeira do lançamento, dentro da canetinha: o primeiro toque pergunta, o segundo apaga. O caixa
- * do dia recalcula sozinho, porque soma os atendimentos que sobraram.
- */
+/** Lixeira do atendimento, ao lado da canetinha: apaga o lançamento que entrou errado. */
 export default function ApagarAtendimento({
     caixaId,
     atendimento,
-    aoApagar,
 }: {
     caixaId: string;
     atendimento: AtendimentoDoCaixaData;
-    aoApagar: () => void;
 }) {
-    const [confirmando, setConfirmando] = useState(false);
-
-    if (!confirmando) {
-        return (
-            <div className="border-t pt-4">
-                <Button
-                    type="button"
-                    variant="ghost"
-                    className="text-red-600 hover:text-red-700 dark:text-red-400"
-                    onClick={() => setConfirmando(true)}
-                >
-                    <Trash2 className="size-4" />
-                    Apagar lançamento
-                </Button>
-            </div>
-        );
-    }
+    const [aberto, setAberto] = useState(false);
 
     return (
-        <Form
-            {...AtendimentoController.destroy.form([caixaId, atendimento.id])}
-            options={{ preserveScroll: true }}
-            onSuccess={aoApagar}
-            className="grid gap-3 border-t pt-4"
-        >
-            {({ processing }) => (
-                <>
-                    <p className="text-muted-foreground text-sm">
-                        Apagar o lançamento de {atendimento.hora ?? 'sem hora'}{' '}
-                        com {atendimento.barbeiro}? Ele sai do caixa do dia e
-                        não volta.
-                    </p>
-                    <div className="flex justify-end gap-2">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => setConfirmando(false)}
-                        >
-                            Voltar
-                        </Button>
-                        <Button variant="destructive" disabled={processing}>
-                            {processing && <Spinner />}
-                            Apagar lançamento
-                        </Button>
-                    </div>
-                </>
-            )}
-        </Form>
+        <Dialog open={aberto} onOpenChange={setAberto}>
+            <DialogTrigger asChild>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-8 text-red-600 hover:text-red-700 dark:text-red-400"
+                    aria-label={`Apagar atendimento de ${atendimento.hora ?? ''} com ${atendimento.barbeiro}`}
+                >
+                    <Trash2 className="size-4" />
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Apagar lançamento?</DialogTitle>
+                    <DialogDescription>
+                        {atendimento.hora ?? 'Sem hora'} ·{' '}
+                        {atendimento.barbeiro} · {atendimento.cliente} ·{' '}
+                        {formatarCentavos(atendimento.valorCentavos)}. Ele sai
+                        do caixa do dia e não volta.
+                    </DialogDescription>
+                </DialogHeader>
+                <Form
+                    {...AtendimentoController.destroy.form([
+                        caixaId,
+                        atendimento.id,
+                    ])}
+                    options={{ preserveScroll: true }}
+                    onSuccess={() => setAberto(false)}
+                >
+                    {({ processing }) => (
+                        <DialogFooter>
+                            <DialogClose asChild>
+                                <Button type="button" variant="outline">
+                                    Cancelar
+                                </Button>
+                            </DialogClose>
+                            <Button variant="destructive" disabled={processing}>
+                                {processing && <Spinner />}
+                                Apagar lançamento
+                            </Button>
+                        </DialogFooter>
+                    )}
+                </Form>
+            </DialogContent>
+        </Dialog>
     );
 }
