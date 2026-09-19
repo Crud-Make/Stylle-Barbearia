@@ -269,16 +269,26 @@ it('nunca divide por zero: no último dia útil, ou fora do expediente, restam 1
 ]);
 
 // PD-06
-it('lista só barbeiros ativos com papel barbeiro, em ordem alfabética', function () {
+it('lista só quem atende e está ativo, com o dono que corta, em ordem alfabética', function () {
     barbeiroChamado('Neto');
     barbeiroChamado('Eduardo');
     Profissional::factory()->inativo()->create(['nome' => 'Alan', 'papel' => Papel::Barbeiro]);
     Profissional::factory()->dono()->create(['nome' => 'Luan']);
+    Profissional::factory()->dono()->create(['nome' => 'Bia', 'faz_atendimento' => false]);
     Profissional::factory()->atendente()->create(['nome' => 'Ariele']);
 
     $nomes = array_map(fn ($cartao) => $cartao->nome, resumoDoDia()->barbeiros);
 
-    expect($nomes)->toBe(['Eduardo', 'Neto']);
+    expect($nomes)->toBe(['Eduardo', 'Luan', 'Neto']);
+});
+
+it('mostra a meta semanal do dono que corta no cartão dele', function () {
+    $luan = Profissional::factory()->dono()->create(['nome' => 'Luan']);
+    Meta::factory()->for($luan, 'profissional')->create(['periodo' => Periodo::Semanal, 'atendimentos' => 55]);
+
+    $cartao = collect(resumoDoDia()->barbeiros)->firstWhere('nome', 'Luan');
+
+    expect($cartao?->progresso?->meta)->toBe(55);
 });
 
 // PD-13 (lado da Query: o filtro por barbeiro alimenta a visão do papel barbeiro)
