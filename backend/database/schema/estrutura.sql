@@ -131,11 +131,13 @@ CREATE TABLE public.assinaturas (
     cliente_id uuid NOT NULL,
     vendedor_id uuid,
     inicio date NOT NULL,
-    fim date NOT NULL,
+    fim date,
     valor_pago numeric(10,2) NOT NULL,
     forma_pagamento character varying(255),
     observacao text,
     criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    chave_idempotencia uuid,
+    sobrancelha_atendimento_id uuid,
     CONSTRAINT assinaturas_fim_depois_do_inicio CHECK ((fim >= inicio)),
     CONSTRAINT assinaturas_forma_pagamento_check CHECK (((forma_pagamento)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying])::text[]))),
     CONSTRAINT assinaturas_valor_pago_check CHECK ((valor_pago >= (0)::numeric))
@@ -147,6 +149,27 @@ CREATE TABLE public.assinaturas (
 --
 
 COMMENT ON TABLE public.assinaturas IS 'Plano vendido a um cliente, com validade.';
+
+
+--
+-- Name: COLUMN assinaturas.fim; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.assinaturas.fim IS 'Último dia de uso; null = sem validade.';
+
+
+--
+-- Name: COLUMN assinaturas.chave_idempotencia; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.assinaturas.chave_idempotencia IS 'Gerada pela tela: o duplo clique não vende o combo duas vezes.';
+
+
+--
+-- Name: COLUMN assinaturas.sobrancelha_atendimento_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.assinaturas.sobrancelha_atendimento_id IS 'Atendimento em que a sobrancelha grátis do combo foi usada.';
 
 
 --
@@ -851,7 +874,7 @@ CREATE TABLE public.planos (
     nome text NOT NULL,
     preco numeric(10,2) NOT NULL,
     quantidade_usos integer NOT NULL,
-    validade_dias integer NOT NULL,
+    validade_dias integer,
     ativo boolean DEFAULT true NOT NULL,
     CONSTRAINT planos_preco_check CHECK ((preco >= (0)::numeric)),
     CONSTRAINT planos_quantidade_usos_check CHECK ((quantidade_usos > 0)),
@@ -864,6 +887,13 @@ CREATE TABLE public.planos (
 --
 
 COMMENT ON TABLE public.planos IS 'Planos de assinatura: quantidade de usos dentro da validade.';
+
+
+--
+-- Name: COLUMN planos.validade_dias; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.planos.validade_dias IS 'Dias de validade depois da compra; null = vale até usar tudo.';
 
 
 --
@@ -1367,6 +1397,14 @@ ALTER TABLE ONLY public.assinatura_usos
 
 
 --
+-- Name: assinaturas assinaturas_chave_idempotencia_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.assinaturas
+    ADD CONSTRAINT assinaturas_chave_idempotencia_unique UNIQUE (chave_idempotencia);
+
+
+--
 -- Name: assinaturas assinaturas_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1839,6 +1877,13 @@ CREATE INDEX assinaturas_plano_idx ON public.assinaturas USING btree (plano_id);
 
 
 --
+-- Name: assinaturas_sobrancelha_atendimento_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX assinaturas_sobrancelha_atendimento_idx ON public.assinaturas USING btree (sobrancelha_atendimento_id);
+
+
+--
 -- Name: assinaturas_vendedor_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -2238,6 +2283,14 @@ ALTER TABLE ONLY public.assinaturas
 
 ALTER TABLE ONLY public.assinaturas
     ADD CONSTRAINT assinaturas_plano_id_foreign FOREIGN KEY (plano_id) REFERENCES public.planos(id);
+
+
+--
+-- Name: assinaturas assinaturas_sobrancelha_atendimento_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.assinaturas
+    ADD CONSTRAINT assinaturas_sobrancelha_atendimento_id_foreign FOREIGN KEY (sobrancelha_atendimento_id) REFERENCES public.atendimentos(id) ON DELETE SET NULL;
 
 
 --

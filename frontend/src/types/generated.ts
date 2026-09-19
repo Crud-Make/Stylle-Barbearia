@@ -28,6 +28,7 @@ export type AtendimentoDoCaixaData = {
     observacao: string | null;
     alteradoPor: string | null;
     alteradoEm: string | null;
+    doCombo: boolean;
 };
 export type AtendimentoDoDiaData = {
     hora: string | null;
@@ -114,6 +115,21 @@ export type ClienteParaMarcarData = {
     id: string;
     nome: string;
     telefone: string | null;
+};
+export type ComboData = {
+    id: string;
+    nome: string;
+    precoCentavos: number;
+    usos: number;
+    servico: string;
+};
+export type ComboDoClienteData = {
+    assinaturaId: string;
+    plano: string;
+    restam: number;
+    total: number;
+    servicoIds: string[];
+    sobrancelhaDisponivel: boolean;
 };
 export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<
     TKey,
@@ -266,6 +282,7 @@ export type OpcaoDeClienteData = {
     id: string;
     nome: string;
     telefone: string | null;
+    combo: ComboDoClienteData | null;
 };
 export type OpcaoDeCorteData = {
     id: string;

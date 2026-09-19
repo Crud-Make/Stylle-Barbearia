@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Data\Caixa;
 
+use App\Data\Combos\ComboDoClienteData;
 use Spatie\LaravelData\Data;
 
 /**
@@ -15,5 +16,6 @@ final class OpcaoDeClienteData extends Data
         public string $id,
         public string $nome,
         public ?string $telefone,
+        public ?ComboDoClienteData $combo = null,
     ) {}
 }

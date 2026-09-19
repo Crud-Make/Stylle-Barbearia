@@ -1,13 +1,13 @@
 import RegistrarAtendimento from '@/components/caixa/registrar-atendimento';
 import RegistrarSaida from '@/components/caixa/registrar-saida';
-import VenderBebida from '@/components/expositor/vender-bebida';
+import VendasDoCaixa from '@/components/caixa/vendas-do-caixa';
 import Heading from '@/components/heading';
-import VenderProduto from '@/components/loja/vender-produto';
 import { Badge } from '@/components/ui/badge';
 import { formatarDataPorExtenso } from '@/lib/formato';
 import type {
     BebidaDoExpositorData,
     CaixaDoDiaData,
+    ComboData,
     OpcoesDaLojaData,
     OpcoesDeAtendimentoData,
     ProfissionalDoValeData,
@@ -21,6 +21,7 @@ export default function CabecalhoDoCaixa({
     opcoesDeAtendimento,
     bebidas,
     loja,
+    combos,
 }: {
     caixa: CaixaDoDiaData;
     podeOperar: boolean;
@@ -28,6 +29,7 @@ export default function CabecalhoDoCaixa({
     opcoesDeAtendimento: OpcoesDeAtendimentoData | null;
     bebidas: BebidaDoExpositorData[] | null;
     loja: OpcoesDaLojaData | null;
+    combos: ComboData[] | null;
 }) {
     const situacao = caixa.caixa;
 
@@ -58,23 +60,15 @@ export default function CabecalhoDoCaixa({
                             opcoes={opcoesDeAtendimento}
                         />
                     )}
-                    {!situacao.fechado &&
-                        bebidas !== null &&
-                        bebidas.length > 0 && (
-                            <VenderBebida
-                                caixaId={situacao.id}
-                                bebidas={bebidas}
-                            />
-                        )}
-                    {!situacao.fechado &&
-                        loja !== null &&
-                        loja.produtos.length > 0 && (
-                            <VenderProduto
-                                caixaId={situacao.id}
-                                loja={loja}
-                                clientes={opcoesDeAtendimento?.clientes ?? []}
-                            />
-                        )}
+                    {!situacao.fechado && (
+                        <VendasDoCaixa
+                            caixaId={situacao.id}
+                            bebidas={bebidas}
+                            loja={loja}
+                            combos={combos}
+                            clientes={opcoesDeAtendimento?.clientes ?? []}
+                        />
+                    )}
                     {!situacao.fechado && podeOperar && (
                         <RegistrarSaida
                             caixaId={situacao.id}

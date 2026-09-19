@@ -6,15 +6,26 @@ import { emojiDaForma } from '@/lib/emojis';
 import { formatarCentavos, nomesDeFormaPagamento } from '@/lib/formato';
 import type { AtendimentoDoCaixaData, FormaPagamento } from '@/types';
 
-/** Nome da forma de pagamento; atendimento sem forma é corte de plano. */
-export function FormaDoAtendimento({ forma }: { forma: string | null }) {
-    return forma === null ? (
-        <Badge variant="outline">🎟️ Plano</Badge>
-    ) : (
-        <Badge variant="secondary">
-            {emojiDaForma[forma as FormaPagamento]}{' '}
-            {nomesDeFormaPagamento[forma as FormaPagamento] ?? forma}
-        </Badge>
+/** Nome da forma de pagamento; atendimento sem forma é corte de combo. Com combo e resto pago, as duas. */
+export function FormaDoAtendimento({
+    forma,
+    doCombo = false,
+}: {
+    forma: string | null;
+    doCombo?: boolean;
+}) {
+    if (forma === null) {
+        return <Badge variant="outline">🎟️ Combo</Badge>;
+    }
+
+    return (
+        <span className="inline-flex gap-1">
+            {doCombo && <Badge variant="outline">🎟️ Combo</Badge>}
+            <Badge variant="secondary">
+                {emojiDaForma[forma as FormaPagamento]}{' '}
+                {nomesDeFormaPagamento[forma as FormaPagamento] ?? forma}
+            </Badge>
+        </span>
     );
 }
 
@@ -61,12 +72,14 @@ export default function CartaoDeAtendimento({
                     >
                         {formatarCentavos(atendimento.valorCentavos)}
                     </span>
-                    {edicao !== null && atendimento.formaPagamento !== null && (
-                        <AlterarAtendimento
-                            atendimento={atendimento}
-                            edicao={edicao}
-                        />
-                    )}
+                    {edicao !== null &&
+                        atendimento.formaPagamento !== null &&
+                        !atendimento.doCombo && (
+                            <AlterarAtendimento
+                                atendimento={atendimento}
+                                edicao={edicao}
+                            />
+                        )}
                 </span>
             </div>
             <p className="text-sm">
@@ -74,7 +87,10 @@ export default function CartaoDeAtendimento({
                 {atendimento.corte && ` · 💈 ${atendimento.corte}`}
             </p>
             <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
-                <FormaDoAtendimento forma={atendimento.formaPagamento} />
+                <FormaDoAtendimento
+                    forma={atendimento.formaPagamento}
+                    doCombo={atendimento.doCombo}
+                />
                 <span>{atendimento.cliente}</span>
                 {atendimento.caixinhaCentavos > 0 && (
                     <span className="tabular-nums">

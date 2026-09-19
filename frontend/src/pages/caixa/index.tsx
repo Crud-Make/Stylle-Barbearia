@@ -11,6 +11,7 @@ import AtendimentosDeHoje from '@/components/caixa/atendimentos-de-hoje';
 import type {
     BebidaDoExpositorData,
     CaixaDoDiaData,
+    ComboData,
     OpcoesDaLojaData,
     OpcoesDeAtendimentoData,
     ProfissionalDoValeData,
@@ -26,6 +27,7 @@ export default function Caixa({
     loja,
     ehHoje,
     podeEscolherDia,
+    combos,
 }: {
     caixa: CaixaDoDiaData;
     podeOperar: boolean;
@@ -35,6 +37,7 @@ export default function Caixa({
     loja: OpcoesDaLojaData | null;
     ehHoje: boolean;
     podeEscolherDia: boolean;
+    combos: ComboData[] | null;
 }) {
     const situacao = caixa.caixa;
 
@@ -53,6 +56,7 @@ export default function Caixa({
                     opcoesDeAtendimento={opcoesDeAtendimento}
                     bebidas={bebidas}
                     loja={loja}
+                    combos={combos}
                 />
 
                 {situacao === null ? (

@@ -16,6 +16,7 @@ use App\Models\Caixa;
 use App\Models\Profissional;
 use App\Queries\Caixa\CaixaDoDiaQuery;
 use App\Queries\Caixa\OpcoesDeAtendimentoQuery;
+use App\Queries\Combos\CombosAVendaQuery;
 use App\Queries\Expositor\BebidasDoExpositorQuery;
 use App\Queries\Loja\OpcoesDaLojaQuery;
 use App\Support\Hoje;
@@ -29,7 +30,7 @@ use Inertia\Response;
  */
 class CaixaController extends Controller
 {
-    public function index(VerCaixaRequest $request, CaixaDoDiaQuery $caixaDoDia, OpcoesDeAtendimentoQuery $opcoesDeAtendimento, BebidasDoExpositorQuery $bebidasDoExpositor, OpcoesDaLojaQuery $opcoesDaLoja): Response
+    public function index(VerCaixaRequest $request, CaixaDoDiaQuery $caixaDoDia, OpcoesDeAtendimentoQuery $opcoesDeAtendimento, BebidasDoExpositorQuery $bebidasDoExpositor, OpcoesDaLojaQuery $opcoesDaLoja, CombosAVendaQuery $combos): Response
     {
         $user = $request->user() ?? abort(401);
         $dia = $request->dia();
@@ -49,6 +50,7 @@ class CaixaController extends Controller
             // Bebida só no caixa de hoje: o estoque do expositor é o de agora.
             'bebidas' => $podeLancar && $ehHoje ? $bebidasDoExpositor->handle() : null,
             'loja' => $podeLancar ? $opcoesDaLoja->handle() : null,
+            'combos' => $podeLancar ? $combos->handle() : null,
         ]);
     }
 

@@ -67,7 +67,10 @@ export default function TabelaDeAtendimentos({
                             {a.cliente}
                         </Celula>
                         <Celula>
-                            <FormaDoAtendimento forma={a.formaPagamento} />
+                            <FormaDoAtendimento
+                                forma={a.formaPagamento}
+                                doCombo={a.doCombo}
+                            />
                         </Celula>
                         <Celula
                             className={`tabular-nums ${a.caixinhaCentavos > 0 ? corDeEntrada : 'text-muted-foreground'}`}
@@ -82,12 +85,14 @@ export default function TabelaDeAtendimentos({
                             >
                                 {formatarCentavos(a.valorCentavos)}
                             </span>
-                            {edicao !== null && a.formaPagamento !== null && (
-                                <AlterarAtendimento
-                                    atendimento={a}
-                                    edicao={edicao}
-                                />
-                            )}
+                            {edicao !== null &&
+                                a.formaPagamento !== null &&
+                                !a.doCombo && (
+                                    <AlterarAtendimento
+                                        atendimento={a}
+                                        edicao={edicao}
+                                    />
+                                )}
                         </Celula>
                     </Linha>
                 ))}

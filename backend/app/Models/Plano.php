@@ -6,7 +6,9 @@ namespace App\Models;
 
 use Database\Factories\PlanoFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -20,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $nome
  * @property string $preco
  * @property int $quantidade_usos
- * @property int $validade_dias
+ * @property int|null $validade_dias
  * @property bool $ativo
  */
 #[Table('planos', timestamps: false)]
@@ -39,6 +41,17 @@ class Plano extends Model
             'preco' => 'decimal:2',
             'ativo' => 'boolean',
         ];
+    }
+
+    /**
+     * Combos à venda: ativos, do mais barato ao mais caro, com os serviços que cobrem.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function aVenda(Builder $query): void
+    {
+        $query->with('servicos:id,nome')->where('ativo', true)->orderBy('preco')->orderBy('nome');
     }
 
     /**

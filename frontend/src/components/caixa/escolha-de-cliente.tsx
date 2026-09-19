@@ -45,6 +45,30 @@ function ClienteMarcado({
     );
 }
 
+/** O que vai para o servidor: o id do cliente escolhido ou o nome de quem ainda não tem cadastro. */
+function CamposDaEscolha({ escolha }: { escolha: Escolha | null }) {
+    return (
+        <>
+            <input
+                type="hidden"
+                name="cliente_id"
+                value={
+                    escolha !== null && 'cliente' in escolha
+                        ? escolha.cliente.id
+                        : ''
+                }
+            />
+            <input
+                type="hidden"
+                name="cliente_novo"
+                value={
+                    escolha !== null && 'novo' in escolha ? escolha.novo : ''
+                }
+            />
+        </>
+    );
+}
+
 function combina(cliente: OpcaoDeClienteData, termo: string): boolean {
     const digitos = termo.replace(/\D/g, '');
 
@@ -62,10 +86,15 @@ export default function EscolhaDeCliente({
     clientes,
     erro,
     inicial = null,
+    aoMudar,
+    rotulo = 'Cliente (opcional)',
 }: {
     clientes: OpcaoDeClienteData[];
     erro?: string;
     inicial?: OpcaoDeClienteData | null;
+    /** Avisa o cliente cadastrado escolhido (null sem cliente ou com nome novo). */
+    aoMudar?: (cliente: OpcaoDeClienteData | null) => void;
+    rotulo?: string;
 }) {
     const [busca, setBusca] = useState('');
     const [escolha, setEscolha] = useState<Escolha | null>(
@@ -76,34 +105,20 @@ export default function EscolhaDeCliente({
         termo === ''
             ? []
             : clientes.filter((c) => combina(c, termo)).slice(0, LIMITE);
-    const escolher = (nova: Escolha) => {
+    const escolher = (nova: Escolha | null) => {
         setEscolha(nova);
         setBusca('');
+        aoMudar?.(nova !== null && 'cliente' in nova ? nova.cliente : null);
     };
 
     return (
         <div className="grid gap-2">
-            <Label htmlFor="busca_cliente">Cliente (opcional)</Label>
-            <input
-                type="hidden"
-                name="cliente_id"
-                value={
-                    escolha !== null && 'cliente' in escolha
-                        ? escolha.cliente.id
-                        : ''
-                }
-            />
-            <input
-                type="hidden"
-                name="cliente_novo"
-                value={
-                    escolha !== null && 'novo' in escolha ? escolha.novo : ''
-                }
-            />
+            <Label htmlFor="busca_cliente">{rotulo}</Label>
+            <CamposDaEscolha escolha={escolha} />
             {escolha !== null ? (
                 <ClienteMarcado
                     escolha={escolha}
-                    aoTrocar={() => setEscolha(null)}
+                    aoTrocar={() => escolher(null)}
                 />
             ) : (
                 <div className="relative">

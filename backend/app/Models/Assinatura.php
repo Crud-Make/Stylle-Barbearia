@@ -16,21 +16,24 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Plano vendido a um cliente, com validade.
+ * Plano (combo) vendido a um cliente. Sem fim, vale até usar todos os cortes; a sobrancelha grátis
+ * do combo é usada uma vez (sobrancelha_atendimento_id).
  *
  * @property string $id
  * @property string $plano_id
  * @property string $cliente_id
  * @property string|null $vendedor_id
  * @property CarbonImmutable $inicio
- * @property CarbonImmutable $fim
+ * @property CarbonImmutable|null $fim
  * @property string $valor_pago
  * @property FormaPagamento|null $forma_pagamento
  * @property string|null $observacao
  * @property CarbonImmutable|null $criado_em
+ * @property string|null $chave_idempotencia
+ * @property string|null $sobrancelha_atendimento_id
  */
 #[Table('assinaturas')]
-#[Fillable(['plano_id', 'cliente_id', 'vendedor_id', 'inicio', 'fim', 'valor_pago', 'forma_pagamento', 'observacao'])]
+#[Fillable(['plano_id', 'cliente_id', 'vendedor_id', 'inicio', 'fim', 'valor_pago', 'forma_pagamento', 'observacao', 'chave_idempotencia', 'sobrancelha_atendimento_id'])]
 class Assinatura extends Model
 {
     /** @use HasFactory<AssinaturaFactory> */

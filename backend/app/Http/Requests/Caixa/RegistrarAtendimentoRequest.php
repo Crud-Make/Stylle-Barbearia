@@ -43,6 +43,9 @@ class RegistrarAtendimentoRequest extends FormRequest
         return [
             'chave_idempotencia' => ['required', 'uuid'],
             ...$this->regrasDoAtendimento(),
+            // Com combo, a forma só é pedida se sobrar valor a pagar (conferido em RegistrarAtendimento).
+            'forma_pagamento' => ['nullable', 'required_without:assinatura_id', Rule::enum(FormaPagamento::class)],
+            'assinatura_id' => ['nullable', 'uuid', Rule::exists('assinaturas', 'id')],
             'estilo_de_corte_id' => ['nullable', 'uuid', Rule::exists('estilos_de_corte', 'id')->where('ativo', true)],
         ];
     }
@@ -54,13 +57,14 @@ class RegistrarAtendimentoRequest extends FormRequest
             profissionalId: $this->string('profissional_id')->value(),
             servicoIds: $this->servicoIds(),
             valor: $this->string('valor')->value(),
-            formaPagamento: FormaPagamento::from($this->string('forma_pagamento')->value()),
+            formaPagamento: $this->filled('forma_pagamento') ? FormaPagamento::from($this->string('forma_pagamento')->value()) : null,
             caixinha: $this->filled('caixinha') ? $this->string('caixinha')->value() : '0.00',
             clienteId: $this->textoOpcional('cliente_id'),
             observacao: $this->textoOpcional('observacao'),
             estiloDeCorteId: $this->textoOpcional('estilo_de_corte_id'),
             clienteNovo: $this->textoOpcional('cliente_novo'),
             data: $this->caixa()->data->toDateString(),
+            assinaturaId: $this->textoOpcional('assinatura_id'),
         );
     }
 }

@@ -1,27 +1,25 @@
 import { Form } from '@inertiajs/react';
-import { useState } from 'react';
 import AtendimentoController from '@/actions/App/Http/Controllers/Caixa/AtendimentoController';
-import {
-    CampoDeObservacao,
-    formasDePagamento,
-} from '@/components/caixa/campos-do-atendimento';
+import { CampoDeObservacao } from '@/components/caixa/campos-do-atendimento';
 import CorteEServicos from '@/components/caixa/corte-e-servicos';
-import EscolhaDeCliente from '@/components/caixa/escolha-de-cliente';
 import EscolhaEmBotoes from '@/components/caixa/escolha-em-botoes';
-import ValorDoAtendimento from '@/components/caixa/valor-do-atendimento';
+import PagamentoDoAtendimento from '@/components/caixa/pagamento-do-atendimento';
+import ClienteECombo from '@/components/combos/cliente-e-combo';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
+import { useAtendimentoComCombo } from '@/hooks/use-atendimento-com-combo';
 import { formatarCentavos } from '@/lib/formato';
-import { centavosDoTexto, textoDeCentavos } from '@/lib/reais-digitados';
 import type { OpcoesDeAtendimentoData } from '@/types';
 
 function BotaoDeRegistrar({
     processando,
     cobrado,
+    comCombo,
 }: {
     processando: boolean;
     cobrado: number | null;
+    comCombo: boolean;
 }) {
     return (
         <DialogFooter>
@@ -36,12 +34,16 @@ function BotaoDeRegistrar({
                 {cobrado !== null && cobrado > 0
                     ? ` ${formatarCentavos(cobrado)}`
                     : ''}
+                {comCombo && ' · usa 1 do combo'}
             </Button>
         </DialogFooter>
     );
 }
 
-/** Formulário do atendimento: barbeiro, corte do cardápio, serviços (a soma sugere o valor), pagamento e cliente. */
+/**
+ * Formulário do atendimento: barbeiro, cliente (e o combo dele), corte do cardápio, serviços (a
+ * soma sugere o valor), valor e pagamento.
+ */
 export default function FormularioDeAtendimento({
     caixaId,
     chave,
@@ -53,13 +55,11 @@ export default function FormularioDeAtendimento({
     opcoes: OpcoesDeAtendimentoData;
     aoRegistrar: () => void;
 }) {
-    const [servicos, setServicos] = useState<string[]>([]);
-    const [valorDigitado, setValorDigitado] = useState<string | null>(null);
-    const tabela = opcoes.servicos
-        .filter((s) => servicos.includes(s.id))
-        .reduce((soma, s) => soma + s.precoCentavos, 0);
-    const valor = valorDigitado ?? textoDeCentavos(tabela);
-    const cobrado = centavosDoTexto(valor);
+    const estado = useAtendimentoComCombo(opcoes);
+    const barbeiros = opcoes.barbeiros.map((b) => ({
+        valor: b.id,
+        rotulo: b.nome,
+    }));
 
     return (
         <Form
@@ -79,43 +79,32 @@ export default function FormularioDeAtendimento({
                     <EscolhaEmBotoes
                         nome="profissional_id"
                         rotulo="Barbeiro"
-                        opcoes={opcoes.barbeiros.map((b) => ({
-                            valor: b.id,
-                            rotulo: b.nome,
-                        }))}
+                        opcoes={barbeiros}
                         valorInicial={
-                            opcoes.barbeiros.length === 1
-                                ? opcoes.barbeiros[0].id
-                                : ''
+                            barbeiros.length === 1 ? barbeiros[0].valor : ''
                         }
                         erro={errors.profissional_id}
                     />
+                    <ClienteECombo
+                        clientes={opcoes.clientes}
+                        estado={estado}
+                        erro={errors.cliente_id ?? errors.cliente_novo}
+                    />
                     <CorteEServicos
                         opcoes={opcoes}
-                        escolhidos={servicos}
-                        aoMudar={setServicos}
-                        erros={errors}
+                        escolhidos={estado.servicos}
+                        aoMudar={estado.setServicos}
+                        erros={{
+                            ...errors,
+                            servicos: errors.servicos ?? errors.assinatura_id,
+                        }}
                     />
-                    <ValorDoAtendimento
-                        tabela={tabela}
-                        valor={valor}
-                        aoMudar={setValorDigitado}
-                        erros={errors}
-                    />
-                    <EscolhaEmBotoes
-                        nome="forma_pagamento"
-                        rotulo="Forma de pagamento"
-                        opcoes={formasDePagamento}
-                        erro={errors.forma_pagamento}
-                    />
-                    <EscolhaDeCliente
-                        clientes={opcoes.clientes}
-                        erro={errors.cliente_id}
-                    />
+                    <PagamentoDoAtendimento estado={estado} erros={errors} />
                     <CampoDeObservacao erro={errors.observacao} />
                     <BotaoDeRegistrar
                         processando={processing}
-                        cobrado={cobrado}
+                        cobrado={estado.cobrado}
+                        comCombo={estado.emUso !== null}
                     />
                 </>
             )}

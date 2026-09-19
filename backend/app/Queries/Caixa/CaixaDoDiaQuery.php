@@ -10,6 +10,7 @@ use App\Data\Caixa\EntradaPorFormaData;
 use App\Data\Caixa\SaidaDoCaixaData;
 use App\Data\Caixa\SituacaoDoCaixaData;
 use App\Enums\FormaPagamento;
+use App\Models\Assinatura;
 use App\Models\Atendimento;
 use App\Models\Caixa;
 use App\Models\Despesa;
@@ -40,7 +41,10 @@ final class CaixaDoDiaQuery
             ->withAggregate('fechadoPor as fechado_por_nome', 'name')
             ->first();
         $atendimentos = $this->somasPorForma(Atendimento::query()->toBase()->where('data', $data)->selectRaw('coalesce(sum(valor), 0) as valor, coalesce(sum(caixinha), 0) as caixinha'));
-        $vendas = $this->somasPorForma(Venda::query()->toBase()->where('data', $data)->selectRaw('coalesce(sum(valor_total), 0) as valor, 0 as caixinha'));
+        // Vendas da loja e do expositor e os combos do Clube de Vantagens vendidos no dia.
+        $vendidos = Venda::query()->toBase()->where('data', $data)->select(['forma_pagamento', 'valor_total as valor'])
+            ->unionAll(Assinatura::query()->toBase()->where('inicio', $data)->whereNotNull('chave_idempotencia')->select(['forma_pagamento', 'valor_pago as valor']));
+        $vendas = $this->somasPorForma(DB::query()->fromSub($vendidos, 'vendidos')->selectRaw('coalesce(sum(valor), 0) as valor, 0 as caixinha'));
         $saidas = $caixa === null ? [] : $this->saidas($caixa);
 
         $entradas = array_map(fn (FormaPagamento $forma): EntradaPorFormaData => $this->entrada($forma, $atendimentos, $vendas), FormaPagamento::cases());
@@ -212,7 +216,8 @@ final class CaixaDoDiaQuery
     {
         return Atendimento::query()
             ->toBase()
-            ->select(['atendimentos.id', 'atendimentos.hora', 'atendimentos.valor', 'atendimentos.caixinha', 'atendimentos.forma_pagamento', 'atendimentos.profissional_id', 'atendimentos.cliente_id', 'atendimentos.observacao', 'atendimentos.alterado_em'])
+            ->selectRaw('exists (select 1 from assinatura_usos u where u.atendimento_id = atendimentos.id) as do_combo')
+            ->addSelect(['atendimentos.id', 'atendimentos.hora', 'atendimentos.valor', 'atendimentos.caixinha', 'atendimentos.forma_pagamento', 'atendimentos.profissional_id', 'atendimentos.cliente_id', 'atendimentos.observacao', 'atendimentos.alterado_em'])
             ->selectRaw('profissionais.nome as barbeiro, clientes.nome as cliente, estilos_de_corte.nome as corte, alterou.name as alterado_por')
             ->selectRaw("(select string_agg(atendimento_servicos.servico_id::text, ',') from atendimento_servicos where atendimento_servicos.atendimento_id = atendimentos.id) as servico_ids")
             ->selectRaw("(select string_agg(servicos.nome, ' + ' order by servicos.categoria, servicos.nome) from atendimento_servicos join servicos on servicos.id = atendimento_servicos.servico_id where atendimento_servicos.atendimento_id = atendimentos.id) as servicos")
@@ -239,6 +244,7 @@ final class CaixaDoDiaQuery
                 observacao: Coluna::textoOuNulo($linha->observacao),
                 alteradoPor: Coluna::textoOuNulo($linha->alterado_por),
                 alteradoEm: self::horaDe(Coluna::textoOuNulo($linha->alterado_em)),
+                doCombo: (bool) $linha->do_combo,
             ))
             ->all();
     }

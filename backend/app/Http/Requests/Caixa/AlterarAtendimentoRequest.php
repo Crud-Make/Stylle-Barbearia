@@ -15,7 +15,7 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * Alteração de um atendimento lançado (rota caixa.atendimentos.update, a canetinha). Só enquanto o
  * caixa do dia está aberto (CaixaPolicy, lancar), só atendimento daquele dia e nunca corte de plano,
- * que não tem forma de pagamento e é baixa de assinatura.
+ * que não tem forma de pagamento e é baixa de assinatura, nem atendimento que usou combo.
  */
 class AlterarAtendimentoRequest extends FormRequest
 {
@@ -29,6 +29,7 @@ class AlterarAtendimentoRequest extends FormRequest
         return $caixa instanceof Caixa
             && $atendimento instanceof Atendimento
             && $atendimento->forma_pagamento !== null
+            && ! $atendimento->assinaturaUso()->exists()
             && $atendimento->data->toDateString() === $caixa->data->toDateString()
             && $this->user()?->can('lancar', $caixa) === true;
     }

@@ -92,3 +92,23 @@ it('devolve o atendimento já lançado quando a chave se repete (duplo clique)',
     expect($segundo->id)->toBe($primeiro->id)
         ->and(Atendimento::query()->count())->toBe(1);
 });
+
+it('sem combo, um atendimento de R$ 0 (cortesia) mantém a forma escolhida', function () {
+    $corte = Servico::factory()->create(['preco' => '30.00']);
+
+    $atendimento = app(RegistrarAtendimento::class)->handle(dadosDeAtendimento([$corte->id], '0.00'));
+
+    expect($atendimento->refresh()->forma_pagamento)->toBe(FormaPagamento::Pix)
+        ->and($atendimento->valor)->toBe('0.00');
+});
+
+it('lançado depois, no caixa de um dia passado, fica sem hora', function () {
+    $corte = Servico::factory()->create(['preco' => '30.00']);
+    $base = dadosDeAtendimento([$corte->id], '30.00');
+    $dados = new RegistrarAtendimentoData(...[...get_object_vars($base), 'data' => '2026-09-15']);
+
+    $atendimento = app(RegistrarAtendimento::class)->handle($dados);
+
+    expect($atendimento->refresh()->hora)->toBeNull()
+        ->and($atendimento->data->toDateString())->toBe('2026-09-15');
+});
