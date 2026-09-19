@@ -17,5 +17,6 @@ final class ClienteParaMarcarData extends Data
         public string $nome,
         public ?string $telefone,
         public ?string $aniversario,
+        public ?string $cidade,
     ) {}
 }

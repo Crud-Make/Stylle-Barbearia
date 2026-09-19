@@ -57,6 +57,7 @@ export default function DialogoDeTrocarCliente({
                                             errors['cliente_novo.aniversario'],
                                         telefone:
                                             errors['cliente_novo.telefone'],
+                                        cidade: errors['cliente_novo.cidade'],
                                     }}
                                 />
                                 <DialogFooter>

@@ -32,6 +32,7 @@ trait CamposDoCliente
         return [
             $prefixo.'telefone' => ['nullable', 'string', 'regex:/^\+[1-9]\d{7,14}$/', Rule::unique(Cliente::class, 'telefone')->ignore($ignorarId)],
             $prefixo.'aniversario' => [$presencaDoAniversario, 'nullable', 'string', new AniversarioValido],
+            $prefixo.'cidade' => ['nullable', 'string', 'max:100'],
         ];
     }
 
@@ -44,7 +45,7 @@ trait CamposDoCliente
     {
         return [
             'cliente_id' => ['nullable', 'uuid', Rule::exists('clientes', 'id')],
-            'cliente_novo' => ['nullable', 'array:nome,aniversario,telefone'],
+            'cliente_novo' => ['nullable', 'array:nome,aniversario,telefone,cidade'],
             'cliente_novo.nome' => ['required_with:cliente_novo', 'nullable', 'string', 'max:255'],
             ...$this->regrasDoCliente('cliente_novo.', 'required_with:cliente_novo'),
         ];
@@ -74,7 +75,7 @@ trait CamposDoCliente
     /**
      * Os campos já validados, prontos para o SalvarClienteData.
      *
-     * @return array{nome: string, telefone: string|null, observacao: string|null, aniversario: string|null, anoNascimento: int|null}
+     * @return array{nome: string, telefone: string|null, observacao: string|null, aniversario: string|null, anoNascimento: int|null, cidade: string|null}
      */
     protected function camposDoCliente(string $prefixo): array
     {
@@ -86,6 +87,7 @@ trait CamposDoCliente
             'observacao' => $this->filled($prefixo.'observacao') ? $this->string($prefixo.'observacao')->trim()->value() : null,
             'aniversario' => $aniversario['aniversario'] ?? null,
             'anoNascimento' => $aniversario['ano'] ?? null,
+            'cidade' => $this->filled($prefixo.'cidade') ? $this->string($prefixo.'cidade')->squish()->value() : null,
         ];
     }
 

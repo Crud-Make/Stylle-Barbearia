@@ -74,7 +74,7 @@ it('corrige nome, aniversário e WhatsApp pela agenda sem mexer na observação'
     $cliente = Cliente::factory()->create(['nome' => 'Joao', 'observacao' => 'Alergia a pomada', 'telefone' => null]);
 
     $this->actingAs(usuarioDaEquipe(Papel::Atendente))->from(route('agenda.index'))
-        ->put(route('agenda.corrigir-cliente', $cliente), ['nome' => ' João  Silva ', 'aniversario' => '22/09/1990', 'telefone' => '61 99812 3344'])
+        ->put(route('agenda.corrigir-cliente', $cliente), ['nome' => ' João  Silva ', 'aniversario' => '22/09/1990', 'telefone' => '61 99812 3344', 'cidade' => 'Sobradinho'])
         ->assertRedirect(route('agenda.index'))
         ->assertInertiaFlash('toast.message', 'Cliente atualizado.');
 
@@ -83,10 +83,11 @@ it('corrige nome, aniversário e WhatsApp pela agenda sem mexer na observação'
         ->aniversario->toBe('09-22')
         ->ano_nascimento->toBe(1990)
         ->telefone->toBe('+5561998123344')
+        ->cidade->toBe('Sobradinho')
         ->observacao->toBe('Alergia a pomada');
 
     $naBusca = collect(app(ClientesParaMarcarQuery::class)->handle())->firstWhere('id', $cliente->id);
-    expect($naBusca?->aniversario)->toBe('22/09/1990');
+    expect($naBusca)->aniversario->toBe('22/09/1990')->cidade->toBe('Sobradinho');
 });
 
 it('valida a correção e deixa só quem marca corrigir pela agenda', function () {

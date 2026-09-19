@@ -107,6 +107,7 @@ export type ClienteData = {
     telefone: string | null;
     observacao: string | null;
     aniversario: string | null;
+    cidade: string | null;
     ultimaVisita: string | null;
     diasSemVisita: number | null;
     atendimentos: number;
@@ -123,6 +124,7 @@ export type ClienteParaMarcarData = {
     nome: string;
     telefone: string | null;
     aniversario: string | null;
+    cidade: string | null;
 };
 export type ComboData = {
     id: string;

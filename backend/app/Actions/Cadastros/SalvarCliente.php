@@ -22,6 +22,7 @@ final class SalvarCliente
             'observacao' => $dados->observacao,
             'aniversario' => $dados->aniversario,
             'ano_nascimento' => $dados->anoNascimento,
+            'cidade' => $dados->cidade,
         ])->save();
 
         return $cliente;

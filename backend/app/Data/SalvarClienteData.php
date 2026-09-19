@@ -15,5 +15,6 @@ final readonly class SalvarClienteData
         public ?string $observacao,
         public ?string $aniversario = null,
         public ?int $anoNascimento = null,
+        public ?string $cidade = null,
     ) {}
 }

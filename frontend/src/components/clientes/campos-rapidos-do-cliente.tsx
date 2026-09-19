@@ -4,11 +4,11 @@ import { Input } from '@/components/ui/input';
 import { formatarTelefone } from '@/lib/formato';
 
 export type ErrosRapidosDoCliente = Partial<
-    Record<'nome' | 'aniversario' | 'telefone', string>
+    Record<'nome' | 'aniversario' | 'telefone' | 'cidade', string>
 >;
 
 /**
- * Nome, aniversário e WhatsApp do cliente na agenda: no cliente novo (nomes "cliente_novo[...]")
+ * Nome, aniversário, WhatsApp e cidade do cliente na agenda: no cliente novo (nomes "cliente_novo[...]")
  * e na correção rápida (nomes soltos). `inicial` preenche quem já existe.
  */
 export default function CamposRapidosDoCliente({
@@ -19,11 +19,14 @@ export default function CamposRapidosDoCliente({
     erros,
 }: {
     id: string;
-    nomeDoCampo: (campo: 'nome' | 'aniversario' | 'telefone') => string;
+    nomeDoCampo: (
+        campo: 'nome' | 'aniversario' | 'telefone' | 'cidade',
+    ) => string;
     inicial: {
         nome: string;
         aniversario?: string | null;
         telefone?: string | null;
+        cidade?: string | null;
     };
     obrigatorio: boolean;
     erros: ErrosRapidosDoCliente;
@@ -64,6 +67,19 @@ export default function CamposRapidosDoCliente({
                             ? formatarTelefone(inicial.telefone)
                             : ''
                     }
+                />
+            </Campo>
+            <Campo
+                id={`${id}-cidade`}
+                rotulo="Cidade (opcional)"
+                erro={erros.cidade}
+            >
+                <Input
+                    id={`${id}-cidade`}
+                    name={nomeDoCampo('cidade')}
+                    maxLength={100}
+                    autoComplete="off"
+                    defaultValue={inicial.cidade ?? ''}
                 />
             </Campo>
         </>

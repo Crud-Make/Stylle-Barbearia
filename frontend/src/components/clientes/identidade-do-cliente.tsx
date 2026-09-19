@@ -2,7 +2,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useInitials } from '@/hooks/use-initials';
 import type { ClienteData } from '@/types';
 
-/** Avatar de iniciais, nome em destaque e, embaixo, o aniversário e a observação curta. */
+/** Avatar de iniciais, nome em destaque e, embaixo, o aniversário, a cidade e a observação curta. */
 export default function IdentidadeDoCliente({
     cliente,
 }: {
@@ -19,9 +19,14 @@ export default function IdentidadeDoCliente({
             </Avatar>
             <div className="flex min-w-0 flex-col">
                 <span className="truncate font-medium">{cliente.nome}</span>
-                {cliente.aniversario !== null && (
+                {(cliente.aniversario !== null || cliente.cidade !== null) && (
                     <span className="text-muted-foreground text-sm">
-                        🎂 {cliente.aniversario}
+                        {[
+                            cliente.aniversario && `🎂 ${cliente.aniversario}`,
+                            cliente.cidade && `📍 ${cliente.cidade}`,
+                        ]
+                            .filter(Boolean)
+                            .join(' · ')}
                     </span>
                 )}
                 {cliente.observacao !== null && (

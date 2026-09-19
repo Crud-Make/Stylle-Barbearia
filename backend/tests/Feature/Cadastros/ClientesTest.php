@@ -91,13 +91,14 @@ it('creates a client normalizing the phone to E.164', function () {
             ->where('cliente', null));
 
     $this->actingAs($dono)
-        ->post(route('clientes.store'), ['nome' => ' Rikelme ', 'telefone' => '(61) 99999-8888', 'aniversario' => '22/09', 'observacao' => ''])
+        ->post(route('clientes.store'), ['nome' => ' Rikelme ', 'telefone' => '(61) 99999-8888', 'aniversario' => '22/09', 'cidade' => '  Planaltina   de Goiás ', 'observacao' => ''])
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('clientes.index'));
 
     expect(Cliente::query()->sole())
         ->nome->toBe('Rikelme')
         ->telefone->toBe('+5561999998888')
+        ->cidade->toBe('Planaltina de Goiás')
         ->observacao->toBeNull();
 });
 

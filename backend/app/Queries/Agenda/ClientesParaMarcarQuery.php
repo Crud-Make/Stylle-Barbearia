@@ -21,12 +21,13 @@ final class ClientesParaMarcarQuery
     {
         return Cliente::query()
             ->orderBy('nome')
-            ->get(['id', 'nome', 'telefone', 'aniversario', 'ano_nascimento'])
+            ->get(['id', 'nome', 'telefone', 'aniversario', 'ano_nascimento', 'cidade'])
             ->map(fn (Cliente $cliente): ClienteParaMarcarData => new ClienteParaMarcarData(
                 id: $cliente->id,
                 nome: $cliente->nome,
                 telefone: $cliente->telefone,
                 aniversario: Aniversario::paraTela($cliente->aniversario, $cliente->ano_nascimento),
+                cidade: $cliente->cidade,
             ))
             ->all();
     }

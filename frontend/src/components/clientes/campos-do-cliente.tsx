@@ -4,14 +4,17 @@ import { Input } from '@/components/ui/input';
 import { formatarTelefone } from '@/lib/formato';
 import type { ClienteData } from '@/types';
 
-/** Nome, aniversário, telefone (com dica) e observação do formulário de cliente. */
+/** Nome, aniversário, telefone (com dica), cidade e observação do formulário de cliente. */
 export default function CamposDoCliente({
     cliente,
     erros,
 }: {
     cliente: ClienteData | null;
     erros: Partial<
-        Record<'nome' | 'telefone' | 'aniversario' | 'observacao', string>
+        Record<
+            'nome' | 'telefone' | 'aniversario' | 'cidade' | 'observacao',
+            string
+        >
     >;
 }) {
     return (
@@ -55,6 +58,16 @@ export default function CamposDoCliente({
                             ? ''
                             : formatarTelefone(cliente.telefone)
                     }
+                />
+            </Campo>
+
+            <Campo id="cidade" rotulo="Cidade (opcional)" erro={erros.cidade}>
+                <Input
+                    id="cidade"
+                    name="cidade"
+                    maxLength={100}
+                    defaultValue={cliente?.cidade ?? ''}
+                    className="h-11 md:h-9"
                 />
             </Campo>
 

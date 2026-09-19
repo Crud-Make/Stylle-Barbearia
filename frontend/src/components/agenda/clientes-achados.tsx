@@ -6,6 +6,7 @@ function detalhe(cliente: ClienteParaMarcarData): string {
     return [
         cliente.telefone ? formatarTelefone(cliente.telefone) : null,
         cliente.aniversario ? `🎂 ${cliente.aniversario.slice(0, 5)}` : null,
+        cliente.cidade ? `📍 ${cliente.cidade}` : null,
     ]
         .filter((parte) => parte !== null)
         .join(' · ');

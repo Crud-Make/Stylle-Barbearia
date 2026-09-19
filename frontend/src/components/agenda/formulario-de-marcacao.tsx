@@ -58,6 +58,7 @@ export default function FormularioDeMarcacao({
                             nome: errors['cliente_novo.nome'],
                             aniversario: errors['cliente_novo.aniversario'],
                             telefone: errors['cliente_novo.telefone'],
+                            cidade: errors['cliente_novo.cidade'],
                         }}
                     />
                     <CorteEServicos agenda={agenda} erros={errors} />

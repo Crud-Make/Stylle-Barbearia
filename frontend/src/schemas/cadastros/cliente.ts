@@ -30,6 +30,7 @@ export const clienteSchema = z.object({
     nome: textoObrigatorio('nome'),
     telefone: z.string().optional(),
     aniversario: aniversarioOpcional,
+    cidade: textoOpcional('cidade', 100),
     observacao: textoOpcional('observação', 1000),
 });
 

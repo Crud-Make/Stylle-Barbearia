@@ -180,13 +180,14 @@ it('cadastra o cliente novo ao marcar e mostra o nome com o aniversário da sema
         'data' => '2026-09-16',
         'hora' => '14:00',
         'servicos' => [$this->servico->id],
-        'cliente_novo' => ['nome' => '  Rafa   Mendes ', 'aniversario' => '18/09', 'telefone' => '(61) 99812-3344'],
+        'cliente_novo' => ['nome' => '  Rafa   Mendes ', 'aniversario' => '18/09', 'telefone' => '(61) 99812-3344', 'cidade' => 'Planaltina'],
     ])->assertSessionHasNoErrors();
 
     expect(Cliente::query()->sole())
         ->nome->toBe('Rafa Mendes')
         ->aniversario->toBe('09-18')
-        ->telefone->toBe('+5561998123344');
+        ->telefone->toBe('+5561998123344')
+        ->cidade->toBe('Planaltina');
 
     $this->actingAs($atendente)->get(route('agenda.index', ['data' => '2026-09-16']))
         ->assertInertia(fn (Assert $page) => $page
