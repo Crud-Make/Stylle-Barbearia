@@ -78,7 +78,8 @@ final class ResumoDoDiaQuery
     }
 
     /**
-     * Barbeiros ativos em ordem alfabética, cada um com os dias da semana em que trabalha.
+     * Quem atende (barbeiro ou faz_atendimento, como o dono), ativo, em ordem alfabética, cada um com os
+     * dias da semana em que trabalha.
      *
      * @return Collection<int, Barbeiro>
      */
@@ -88,7 +89,7 @@ final class ResumoDoDiaQuery
             ->toBase()
             ->select(['id', 'nome', 'foto_path'])
             ->selectRaw("(select string_agg(dia_semana::text, ',') from horarios_trabalho h where h.profissional_id = profissionais.id) as dias")
-            ->where('papel', Papel::Barbeiro->value)
+            ->where(fn ($query) => $query->where('papel', Papel::Barbeiro->value)->orWhere('faz_atendimento', true))
             ->where('ativo', true)
             ->when($profissionalId !== null, fn ($query) => $query->where('id', $profissionalId))
             ->orderBy('nome')

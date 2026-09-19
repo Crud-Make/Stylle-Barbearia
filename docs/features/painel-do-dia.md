@@ -41,7 +41,7 @@ Cada critério vira ao menos um teste Pest (feature/unit) ou Vitest antes da imp
 - **PD-03** `progresso` = `{periodo, inicio, fim, meta, realizados, faltam, metaDeHoje, diasUteisRestantes}`. Período semanal começa na segunda; mensal no dia 1. Realizados contam do início do período até o dia pedido, inclusive.
 - **PD-04** Barbeiro sem meta cadastrada: `progresso` nulo, cartão mostra "sem meta". Barbearia sem meta: idem.
 - **PD-05** `metaDeHoje` = teto(faltam ÷ dias úteis restantes); zero quando a meta já foi batida; `diasUteisRestantes` nunca é zero no cálculo (último dia útil ⇒ 1).
-- **PD-06** Só barbeiros **ativos** com papel `barbeiro` aparecem em `barbeiros[]`; ordem alfabética.
+- **PD-06** Só profissionais **ativos** que atendem aparecem em `barbeiros[]` (papel `barbeiro` ou `faz_atendimento`, como o dono que corta); ordem alfabética.
 - **PD-07** A Query faz no máximo 4 consultas SQL para qualquer volume (agregados por `group by`, sem N+1). Teste com `expectsDatabaseQueryCount`/`DB::listen`.
 - **PD-08** A Query não grava nada (`assertDatabaseCount` inalterado) e não dispara evento.
 - **PD-09** Resultado vem do cache por 30 s; duas chamadas seguidas fazem uma ida ao banco (`Cache::spy`).
