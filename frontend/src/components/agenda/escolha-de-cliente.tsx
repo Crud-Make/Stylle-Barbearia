@@ -3,6 +3,7 @@ import ClienteEscolhido from '@/components/agenda/cliente-escolhido';
 import ClienteNovo from '@/components/agenda/cliente-novo';
 import type { ErrosDoClienteNovo } from '@/components/agenda/cliente-novo';
 import ClientesAchados from '@/components/agenda/clientes-achados';
+import TipoDeCliente from '@/components/agenda/tipo-de-cliente';
 import InputError from '@/components/input-error';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,8 +11,9 @@ import { filtrarClientes } from '@/lib/busca';
 import type { ClienteParaMarcarData } from '@/types';
 
 /**
- * Cliente do horário: busca por nome ou telefone entre os cadastrados ou, se não aparece,
- * cadastro na hora (nome, aniversário e WhatsApp), feito junto com o horário.
+ * Cliente do horário: "Já é cliente" busca por nome ou telefone entre os cadastrados; "Cliente
+ * novo" cadastra na hora (nome, aniversário e WhatsApp), junto com o horário. Quem não aparece na
+ * busca também pode ser cadastrado direto pela lista.
  */
 export default function EscolhaDeCliente({
     clientes,
@@ -31,6 +33,13 @@ export default function EscolhaDeCliente({
     return (
         <div className="grid gap-2">
             <Label htmlFor="busca-cliente">Cliente</Label>
+            <TipoDeCliente
+                novo={novo}
+                aoMudar={(eNovo) => {
+                    setNovo(eNovo);
+                    setEscolhido(null);
+                }}
+            />
             <input
                 type="hidden"
                 name="cliente_id"
