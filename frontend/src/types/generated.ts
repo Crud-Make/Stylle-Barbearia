@@ -193,6 +193,11 @@ export type DiaDeJornadaData = {
     almocoInicio: string | null;
     almocoFim: string | null;
 };
+export type DiaDoGraficoData = {
+    data: string;
+    atendimentos: number;
+    faturamentoCentavos: number;
+};
 export type EntradaPorFormaData = {
     forma: string;
     servicosCentavos: number;
@@ -221,12 +226,27 @@ export type FaixaComissaoData = {
     a_partir_de: number;
     percentual: string;
 };
+export type FaixaDeHorarioData = {
+    diaSemana: number;
+    hora: number;
+    atendimentos: number;
+};
+export type FatiaDePagamentoData = {
+    forma: string;
+    atendimentos: number;
+    valorCentavos: number;
+};
 export type FidelidadeData = {
     atendimentosNoMes: number;
     atendimentosPorCorte: number;
     ganhouCorte: boolean;
 };
 export type FormaPagamento = 'pix' | 'dinheiro' | 'cartao';
+export type GraficosDoPainelData = {
+    porDia: DiaDoGraficoData[];
+    formasDePagamento: FatiaDePagamentoData[];
+    horarios: FaixaDeHorarioData[];
+};
 export type HorarioEscolhendoCorteData = {
     id: string;
     data: string;

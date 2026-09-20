@@ -58,6 +58,13 @@ Cada critério vira ao menos um teste Pest (feature/unit) ou Vitest antes da imp
 - **PD-24** Cada um tem **uma** meta: trocar o período apaga a do período antigo. Salvar a mesma meta duas vezes dá o mesmo resultado.
 - **PD-25** Meta salva invalida o painel em cache (`PainelEmCache`): a próxima abertura já mostra o número novo, sem esperar os 30 s do PD-09.
 
+### Gráficos
+
+- **PD-26** `GraficosDoPainelQuery` devolve `porDia[]` (14 dias, do mais antigo ao dia pedido, dia parado zerado), `formasDePagamento[]` (do dia, da que mais rendeu para a que menos; corte de combo entra como `combo` com valor zero) e `horarios[]` (dia da semana ISO × faixa de 2 h, últimos 30 dias; atendimento sem hora fica de fora).
+- **PD-27** Três consultas agregadas para qualquer volume, nada gravado, resultado em cache como o resumo.
+- **PD-28** Dono vê os valores em R$; atendente recebe os mesmos gráficos **sem** os campos em centavos (omitidos, não zerados); barbeiro vê só os próprios cortes.
+- **PD-29** Na tela, quatro gráficos: cortes por dia (hoje destacado), como pagaram hoje (barra repartida + lista com nome e número), cortes por barbeiro (barra com a marca da meta, todos na mesma régua) e horários mais cheios (mapa de calor). Cada um tem estado vazio próprio; cor nunca carrega sentido sozinha.
+
 ### Tela (só depois do desenho aprovado)
 
 - **PD-16** Página `frontend/src/pages/painel/index.tsx` ≤ 150 linhas, composta por `components/painel/`: `seletor-de-data`, `cartao-de-indicador`, `progresso-da-meta`, `cartao-do-barbeiro`, `lista-do-dia`, `estado-vazio`. Cada componente ≤ 80 linhas de função.
