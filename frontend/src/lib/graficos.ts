@@ -86,7 +86,12 @@ export const diasDaSemana = [
 /** Faixas de duas horas mostradas no mapa, das 8h às 20h. */
 export const faixasDoMapa = [8, 10, 12, 14, 16, 18, 20] as const;
 
-/** "8" → "8h". */
+/** "8" → "8h", para o cabeçalho estreito da coluna. */
 export function rotuloDaFaixa(hora: number): string {
     return `${hora}h`;
+}
+
+/** "8" → "8h às 10h": a faixa inteira, para o balão não deixar dúvida do que está contando. */
+export function faixaPorExtenso(hora: number): string {
+    return `${hora}h às ${hora + 2}h`;
 }

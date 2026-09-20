@@ -1,5 +1,6 @@
 import {
     diasDaSemana,
+    faixaPorExtenso,
     faixasDoMapa,
     rotuloDaFaixa,
     tomDoMapa,
@@ -24,7 +25,7 @@ function Celula({
 
     return (
         <span
-            title={`${dia}, ${rotuloDaFaixa(hora)}: ${cortes} cortes`}
+            title={`${dia}, ${faixaPorExtenso(hora)}: ${cortes} cortes`}
             className="flex h-6 items-center justify-center rounded text-[10px] tabular-nums"
             style={{
                 background: tonsDoMapa[tom],

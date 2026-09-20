@@ -3,6 +3,7 @@ import {
     alturaDaBarra,
     corDaForma,
     diaEMes,
+    faixaPorExtenso,
     larguraDaParte,
     rotuloDaFaixa,
     tomDoMapa,
@@ -56,6 +57,11 @@ describe('rótulos', () => {
     it('mostra a faixa pela hora em que começa', () => {
         expect(rotuloDaFaixa(8)).toBe('8h');
         expect(rotuloDaFaixa(18)).toBe('18h');
+    });
+
+    it('diz a faixa inteira no balão, para ninguém achar que é só uma hora', () => {
+        expect(faixaPorExtenso(8)).toBe('8h às 10h');
+        expect(faixaPorExtenso(18)).toBe('18h às 20h');
     });
 });
 

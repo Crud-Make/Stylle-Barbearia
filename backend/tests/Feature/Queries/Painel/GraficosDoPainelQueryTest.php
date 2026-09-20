@@ -94,6 +94,7 @@ it('mostra o corte do combo como "combo", sem dinheiro', function () {
 
 it('junta os horários em faixas de duas horas por dia da semana', function () {
     // 16/09 é uma quarta (ISO 3); 19/09 é uma sexta (ISO 5).
+    // A faixa das 8h vai até 9h59: o corte das 10:30 já cai na faixa das 10h.
     corteEm('2026-09-16', '09:10');
     corteEm('2026-09-16', '09:50');
     corteEm('2026-09-16', '10:30');
@@ -101,13 +102,13 @@ it('junta os horários em faixas de duas horas por dia da semana', function () {
     corteEm('2026-09-19', '19:30');
 
     $horarios = collect(graficos()->horarios);
-    $quartaDeManha = $horarios->firstWhere(fn ($faixa) => $faixa->diaSemana === 3 && $faixa->hora === 8);
-    $quartaDeTarde = $horarios->firstWhere(fn ($faixa) => $faixa->diaSemana === 3 && $faixa->hora === 14);
-    $sextaDeNoite = $horarios->firstWhere(fn ($faixa) => $faixa->diaSemana === 5 && $faixa->hora === 18);
+    $faixa = fn (int $dia, int $hora) => $horarios->firstWhere(fn ($linha) => $linha->diaSemana === $dia && $linha->hora === $hora);
 
-    expect($quartaDeManha?->atendimentos)->toBe(3)
-        ->and($quartaDeTarde?->atendimentos)->toBe(1)
-        ->and($sextaDeNoite?->atendimentos)->toBe(1);
+    expect($faixa(3, 8)?->atendimentos)->toBe(2)
+        ->and($faixa(3, 10)?->atendimentos)->toBe(1)
+        ->and($faixa(3, 14)?->atendimentos)->toBe(1)
+        ->and($faixa(5, 18)?->atendimentos)->toBe(1)
+        ->and($faixa(3, 12))->toBeNull();
 });
 
 it('ignora no mapa de horários o atendimento lançado sem hora', function () {
