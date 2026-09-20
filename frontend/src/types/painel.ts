@@ -1,6 +1,9 @@
 import type {
     AtendimentoDoDiaData,
     CartaoDoBarbeiroData,
+    DiaDoGraficoData,
+    FatiaDePagamentoData,
+    GraficosDoPainelData,
     IndicadoresDaBarbeariaData,
     ResumoDoDiaData,
 } from './generated';
@@ -20,6 +23,17 @@ export type AtendimentoNaTela = SemValores<
     AtendimentoDoDiaData,
     'valorCentavos'
 >;
+
+export type DiaNaTela = SemValores<DiaDoGraficoData, 'faturamentoCentavos'>;
+export type FatiaNaTela = SemValores<FatiaDePagamentoData, 'valorCentavos'>;
+
+export type GraficosNaTela = Omit<
+    GraficosDoPainelData,
+    'porDia' | 'formasDePagamento'
+> & {
+    porDia: DiaNaTela[];
+    formasDePagamento: FatiaNaTela[];
+};
 
 export type ResumoNaTela = Omit<
     ResumoDoDiaData,

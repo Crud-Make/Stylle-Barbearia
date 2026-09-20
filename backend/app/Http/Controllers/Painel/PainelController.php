@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Meta;
 use App\Models\MovimentoExpositor;
 use App\Queries\Expositor\EstoqueBaixoDoExpositorQuery;
+use App\Queries\Painel\GraficosDoPainelQuery;
 use App\Queries\Painel\ResumoDoDiaQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ use Inertia\Response;
  */
 class PainelController extends Controller
 {
-    public function __invoke(Request $request, ResumoDoDiaQuery $resumoDoDia, EstoqueBaixoDoExpositorQuery $estoqueBaixo): Response|RedirectResponse
+    public function __invoke(Request $request, ResumoDoDiaQuery $resumoDoDia, GraficosDoPainelQuery $graficosDoPainel, EstoqueBaixoDoExpositorQuery $estoqueBaixo): Response|RedirectResponse
     {
         $user = $request->user() ?? abort(401);
 
@@ -40,6 +41,8 @@ class PainelController extends Controller
         return Inertia::render('painel/index', [
             'data' => $filtro->data->toDateString(),
             'resumo' => $resumo->paraPapel($papel),
+            // Fora do polling da tela, que pede só 'resumo' de minuto em minuto.
+            'graficos' => $graficosDoPainel->handle($filtro)->paraPapel($papel),
             // O lápis da meta, no cartão de cada barbeiro e no da barbearia: só o dono.
             'podeEditarMeta' => $user->can('salvar', Meta::class),
             // Aviso de reposição do expositor: só para quem repõe (dono e atendente).
