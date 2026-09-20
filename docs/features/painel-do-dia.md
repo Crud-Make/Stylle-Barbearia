@@ -54,6 +54,9 @@ Cada critério vira ao menos um teste Pest (feature/unit) ou Vitest antes da imp
 - **PD-13** Barbeiro recebe `barbeiros` só com ele mesmo, lista só dele, `barbearia` só com contagem e progresso.
 - **PD-14** Usuário autenticado sem profissional vinculado recebe 403. Não autenticado, redirect para login.
 - **PD-15** Controller tem um método (`__invoke`), chama `authorize`, a Query e `Inertia::render`. Sem consulta, sem regra.
+- **PD-23** `PUT /metas/{profissional?}` salva a meta de cortes: com profissional, a dele; sem, a da barbearia. Número de 1 a 999 e período (`semanal` ou `mensal`) validados no Form Request. Só o dono (MetaPolicy); barbeiro e atendente recebem 403, e a prop `podeEditarMeta` diz à tela se o lápis aparece.
+- **PD-24** Cada um tem **uma** meta: trocar o período apaga a do período antigo. Salvar a mesma meta duas vezes dá o mesmo resultado.
+- **PD-25** Meta salva invalida o painel em cache (`PainelEmCache`): a próxima abertura já mostra o número novo, sem esperar os 30 s do PD-09.
 
 ### Tela (só depois do desenho aprovado)
 

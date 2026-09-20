@@ -420,6 +420,11 @@ export type SaidaDoCaixaData = {
     valorCentavos: number;
     profissional: string | null;
 };
+export type SalvarMetaData = {
+    profissionalId: string | null;
+    periodo: Periodo;
+    atendimentos: number;
+};
 export type ServicoData = {
     id: string;
     nome: string;
