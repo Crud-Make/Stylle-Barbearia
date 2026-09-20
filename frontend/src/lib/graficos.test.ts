@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vite-plus/test';
 import {
     alturaDaBarra,
+    azul,
     corDaForma,
+    corDoDia,
+    desempenho,
     diaEMes,
     diasDoBarbeiro,
     faixaPorExtenso,
     larguraDaParte,
+    noRitmo,
     rotuloDaFaixa,
     tomDoMapa,
     tonsDoMapa,
@@ -64,6 +68,45 @@ describe('rótulos', () => {
     it('diz a faixa inteira no balão, para ninguém achar que é só uma hora', () => {
         expect(faixaPorExtenso(8)).toBe('8h às 10h');
         expect(faixaPorExtenso(18)).toBe('18h às 20h');
+    });
+});
+
+describe('corDoDia', () => {
+    it('pinta de verde o dia que bateu a meta diária e de vermelho o que ficou abaixo', () => {
+        expect(corDoDia(12, 11)).toBe(desempenho.bateu);
+        expect(corDoDia(11, 11)).toBe(desempenho.bateu);
+        expect(corDoDia(10, 11)).toBe(desempenho.abaixo);
+    });
+
+    it('deixa cinza o dia sem movimento, que não é fracasso: é dia fechado', () => {
+        expect(corDoDia(0, 11)).toBe(desempenho.parado);
+    });
+
+    it('volta para o azul quando não há meta cadastrada para comparar', () => {
+        expect(corDoDia(9, null)).toBe(azul.claro);
+        expect(corDoDia(9, null, true)).toBe(azul.forte);
+        expect(corDoDia(9, 0)).toBe(azul.claro);
+    });
+});
+
+describe('noRitmo', () => {
+    it('está no ritmo quando o que falta por dia cabe no ritmo combinado', () => {
+        expect(noRitmo({ faltam: 20, metaDeHoje: 10, metaPorDia: 11 })).toBe(
+            true,
+        );
+        expect(noRitmo({ faltam: 20, metaDeHoje: 12, metaPorDia: 11 })).toBe(
+            false,
+        );
+    });
+
+    it('quem já bateu a meta está sempre no ritmo', () => {
+        expect(noRitmo({ faltam: 0, metaDeHoje: 0, metaPorDia: 11 })).toBe(
+            true,
+        );
+    });
+
+    it('sem meta não há o que cobrar', () => {
+        expect(noRitmo(null)).toBe(true);
     });
 });
 

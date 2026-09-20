@@ -11,6 +11,55 @@ export const azul = {
     vazio: '#e6e4de',
 } as const;
 
+/**
+ * Verde para o dia que bateu a meta, vermelho para o que ficou abaixo, cinza para o dia sem
+ * movimento (domingo, feriado). Os tons são os de status, que se separam do fundo nos dois modos;
+ * como verde e vermelho somem para quem tem daltonismo, todo gráfico que usa estas cores mostra o
+ * número em cima da barra e diz a régua no rodapé.
+ */
+export const desempenho = {
+    bateu: '#0ca30c',
+    abaixo: '#d03b3b',
+    parado: '#e6e4de',
+} as const;
+
+/**
+ * Está no ritmo de bater a meta? Sim quando já bateu, ou quando o que falta por dia ainda cabe no
+ * ritmo combinado. Sem meta, não há o que cobrar: conta como no ritmo.
+ */
+export function noRitmo(
+    progresso: {
+        faltam: number;
+        metaDeHoje: number;
+        metaPorDia: number;
+    } | null,
+): boolean {
+    if (progresso === null) {
+        return true;
+    }
+
+    return (
+        progresso.faltam === 0 || progresso.metaDeHoje <= progresso.metaPorDia
+    );
+}
+
+/** A cor de um dia contra a meta diária. Sem meta cadastrada, volta para o azul de sempre. */
+export function corDoDia(
+    valor: number,
+    metaPorDia: number | null,
+    ehOUltimo = false,
+): string {
+    if (valor <= 0) {
+        return desempenho.parado;
+    }
+
+    if (metaPorDia === null || metaPorDia <= 0) {
+        return ehOUltimo ? azul.forte : azul.claro;
+    }
+
+    return valor >= metaPorDia ? desempenho.bateu : desempenho.abaixo;
+}
+
 /** Uma cor por forma de pagamento, na ordem validada. "combo" é corte do clube, sem dinheiro. */
 export const corDaForma: Record<string, string> = {
     pix: '#2a78d6',

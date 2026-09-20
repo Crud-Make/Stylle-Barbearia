@@ -1,18 +1,20 @@
-import { alturaDaBarra, azul, diaEMes } from '@/lib/graficos';
+import { alturaDaBarra, corDoDia, diaEMes } from '@/lib/graficos';
 
 /**
- * Gráfico pequeno de barras, para caber dentro de um cartão: o último dia em azul forte, os
- * anteriores em azul claro. Serve tanto para contagem quanto para dinheiro — quem chama diz o
- * texto do balão.
+ * Gráfico pequeno de barras, para caber dentro de um cartão. Com `metaPorDia`, cada barra fica
+ * verde (bateu) ou vermelha (ficou abaixo); sem meta, fica no azul de sempre. Serve para contagem
+ * e para dinheiro — quem chama diz o texto do balão.
  */
 export default function MiniBarras({
     pontos,
     altura = 40,
     rodape,
+    metaPorDia = null,
 }: {
     pontos: { data: string; valor: number; balao: string }[];
     altura?: number;
     rodape?: string;
+    metaPorDia?: number | null;
 }) {
     const maior = Math.max(...pontos.map((p) => p.valor), 0);
 
@@ -30,12 +32,11 @@ export default function MiniBarras({
                         className="flex-1 rounded-t"
                         style={{
                             height: alturaDaBarra(ponto.valor, maior, altura),
-                            background:
-                                indice === pontos.length - 1
-                                    ? azul.forte
-                                    : ponto.valor === 0
-                                      ? azul.vazio
-                                      : azul.claro,
+                            background: corDoDia(
+                                ponto.valor,
+                                metaPorDia,
+                                indice === pontos.length - 1,
+                            ),
                         }}
                     />
                 ))}

@@ -33,7 +33,11 @@ export default function IndicadoresDoDia({
                 destaque
                 detalhe="atendimentos fechados"
                 grafico={
-                    <MiniBarras pontos={cortes} rodape="últimos 14 dias" />
+                    <MiniBarras
+                        pontos={cortes}
+                        rodape="últimos 14 dias · verde bateu a meta do dia"
+                        metaPorDia={barbearia.progresso?.metaPorDia ?? null}
+                    />
                 }
             />
             {mostrarValores ? (

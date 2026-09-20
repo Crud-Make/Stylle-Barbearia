@@ -194,6 +194,7 @@ final class ResumoDoDiaQuery
             faltam: $faltam,
             metaDeHoje: PeriodoDaMeta::metaDeHoje($faltam, $diasRestantes),
             diasUteisRestantes: $diasRestantes,
+            metaPorDia: PeriodoDaMeta::metaPorDia($meta->atendimentos, $inicio, $fim, $diasUteis),
         );
     }
 

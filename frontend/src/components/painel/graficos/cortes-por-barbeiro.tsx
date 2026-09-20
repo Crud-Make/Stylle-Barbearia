@@ -1,4 +1,4 @@
-import { azul, larguraDaParte } from '@/lib/graficos';
+import { desempenho, larguraDaParte, noRitmo } from '@/lib/graficos';
 import type { CartaoNaTela } from '@/types/painel';
 
 /**
@@ -23,7 +23,7 @@ export default function CortesPorBarbeiro({
             <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="font-semibold">Cortes por barbeiro</h3>
                 <span className="text-muted-foreground text-xs">
-                    no período da meta · marca preta = meta
+                    marca preta = meta · verde no ritmo, vermelho atrasado
                 </span>
             </div>
 
@@ -59,7 +59,9 @@ export default function CortesPorBarbeiro({
                                             barbeiro.progresso?.realizados ?? 0,
                                             regua,
                                         ),
-                                        background: azul.forte,
+                                        background: noRitmo(barbeiro.progresso)
+                                            ? desempenho.bateu
+                                            : desempenho.abaixo,
                                     }}
                                 />
                                 <span

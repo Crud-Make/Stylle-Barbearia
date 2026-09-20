@@ -11,15 +11,20 @@ import type { CartaoNaTela, GraficosNaTela } from '@/types/painel';
 export default function GraficosDoPainel({
     graficos,
     barbeiros,
+    metaPorDia = null,
 }: {
     graficos: GraficosNaTela;
     barbeiros: CartaoNaTela[];
+    metaPorDia?: number | null;
 }) {
     return (
         <div className="flex flex-col gap-4">
             <div className="grid gap-4 lg:grid-cols-3">
                 <div className="lg:col-span-2">
-                    <CortesPorDia dias={graficos.porDia} />
+                    <CortesPorDia
+                        dias={graficos.porDia}
+                        metaPorDia={metaPorDia}
+                    />
                 </div>
                 <FormasDePagamento formas={graficos.formasDePagamento} />
             </div>
