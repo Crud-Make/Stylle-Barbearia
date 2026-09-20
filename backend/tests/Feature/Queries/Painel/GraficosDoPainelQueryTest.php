@@ -1,7 +1,4 @@
-| Gráficos do painel: cortes por dia, pagamentos, horários cheios e a semana de cada barbeiro
-|--------------------------------------------------------------------------
-|
-| O dia de referência é sempre 19/09/2026, um sábado (ISO 6).<?php
+<?php
 
 declare(strict_types=1);
 
