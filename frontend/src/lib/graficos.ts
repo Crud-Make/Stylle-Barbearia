@@ -72,6 +72,43 @@ export function diaEMes(data: string): string {
     return `${dia}/${mes}`;
 }
 
+/**
+ * Os últimos `quantos` dias terminando em `ate` ("2026-09-19"), do mais antigo ao mais novo.
+ * Meio-dia em UTC para o fuso não empurrar a data para o dia anterior.
+ */
+export function ultimosDias(ate: string, quantos: number): string[] {
+    const fim = new Date(`${ate}T12:00:00Z`);
+
+    return Array.from({ length: quantos }, (_, passo) => {
+        const dia = new Date(fim);
+        dia.setUTCDate(fim.getUTCDate() - (quantos - 1 - passo));
+
+        return dia.toISOString().slice(0, 10);
+    });
+}
+
+/**
+ * A série de um barbeiro nos últimos dias, completando com zero o dia em que ele não atendeu (o
+ * banco só manda os dias com corte).
+ */
+export function diasDoBarbeiro(
+    pontos: { profissionalId: string; data: string; atendimentos: number }[],
+    profissionalId: string,
+    ate: string,
+    quantos = 7,
+): { data: string; valor: number }[] {
+    const dele = new Map(
+        pontos
+            .filter((ponto) => ponto.profissionalId === profissionalId)
+            .map((ponto) => [ponto.data, ponto.atendimentos]),
+    );
+
+    return ultimosDias(ate, quantos).map((data) => ({
+        data,
+        valor: dele.get(data) ?? 0,
+    }));
+}
+
 /** Dias da semana do Postgres (1 = segunda) na ordem em que a barbearia abre. */
 export const diasDaSemana = [
     { iso: 1, nome: 'seg' },

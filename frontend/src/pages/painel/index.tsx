@@ -45,7 +45,10 @@ export default function Painel({
                     />
                 </div>
 
-                <IndicadoresDoDia barbearia={resumo.barbearia} />
+                <IndicadoresDoDia
+                    barbearia={resumo.barbearia}
+                    porDia={graficos.porDia}
+                />
 
                 <MetaDaBarbearia
                     progresso={resumo.barbearia.progresso}
@@ -69,6 +72,8 @@ export default function Painel({
                                 key={cartao.id}
                                 cartao={cartao}
                                 podeEditarMeta={podeEditarMeta}
+                                porBarbeiroPorDia={graficos.porBarbeiroPorDia}
+                                data={data}
                             />
                         ))}
                     </div>
