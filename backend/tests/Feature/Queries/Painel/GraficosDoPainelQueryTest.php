@@ -1,4 +1,7 @@
-<?php
+| Gráficos do painel: cortes por dia, pagamentos, horários cheios e a semana de cada barbeiro
+|--------------------------------------------------------------------------
+|
+| O dia de referência é sempre 19/09/2026, um sábado (ISO 6).<?php
 
 declare(strict_types=1);
 
@@ -16,10 +19,10 @@ covers(GraficosDoPainelQuery::class);
 
 /*
 |--------------------------------------------------------------------------
-| Gráficos do painel: cortes por dia, formas de pagamento e horários cheios
+| Gráficos do painel: cortes por dia, pagamentos, horários e a semana de cada barbeiro
 |--------------------------------------------------------------------------
 |
-| O dia de referência é sempre 19/09/2026 (uma quinta-feira).
+| O dia de referência é sempre 19/09/2026, um sábado (ISO 6).
 |
 */
 
@@ -93,7 +96,6 @@ it('mostra o corte do combo como "combo", sem dinheiro', function () {
 });
 
 it('junta os horários em faixas de duas horas por dia da semana', function () {
-    // 16/09 é uma quarta (ISO 3); 19/09 é uma sexta (ISO 5).
     // 16/09/2026 é quarta (ISO 3) e 19/09 é sábado (ISO 6).
     // A faixa das 8h vai até 9h59: o corte das 10:30 já cai na faixa das 10h.
     corteEm('2026-09-16', '09:10');
@@ -130,7 +132,28 @@ it('entrega ao barbeiro só os cortes dele', function () {
         ->and(collect($doNeto->formasDePagamento)->sum('atendimentos'))->toBe(1);
 });
 
-it('monta os três gráficos em três consultas, para qualquer volume', function () {
+it('dá a série de 7 dias de cada barbeiro, só com os dias em que atendeu', function () {
+    $luan = Profissional::factory()->dono()->create(['nome' => 'Luan']);
+    $neto = Profissional::factory()->create(['nome' => 'Neto', 'papel' => Papel::Barbeiro]);
+
+    corteEm('2026-09-18', '10:00', ['profissional_id' => $luan->id]);
+    corteEm('2026-09-19', '10:00', ['profissional_id' => $luan->id]);
+    corteEm('2026-09-19', '11:00', ['profissional_id' => $luan->id]);
+    corteEm('2026-09-19', '15:00', ['profissional_id' => $neto->id]);
+    // 12/09 fica fora da janela de 7 dias, que começa em 13/09.
+    corteEm('2026-09-12', '10:00', ['profissional_id' => $luan->id]);
+
+    $serie = collect(graficos()->porBarbeiroPorDia);
+    $doLuan = $serie->where('profissionalId', $luan->id);
+
+    expect($doLuan)->toHaveCount(2)
+        ->and($doLuan->firstWhere('data', '2026-09-19')?->atendimentos)->toBe(2)
+        ->and($doLuan->firstWhere('data', '2026-09-18')?->atendimentos)->toBe(1)
+        ->and($doLuan->firstWhere('data', '2026-09-12'))->toBeNull()
+        ->and($serie->where('profissionalId', $neto->id))->toHaveCount(1);
+});
+
+it('monta os gráficos em quatro consultas, para qualquer volume', function () {
     Atendimento::factory()->count(30)->create(['data' => '2026-09-19', 'hora' => '10:00', 'forma_pagamento' => FormaPagamento::Pix]);
 
     DB::flushQueryLog();
@@ -139,7 +162,7 @@ it('monta os três gráficos em três consultas, para qualquer volume', function
     $consultas = DB::getQueryLog();
     DB::disableQueryLog();
 
-    expect($consultas)->toHaveCount(3);
+    expect($consultas)->toHaveCount(4);
 });
 
 it('não grava nada', function () {

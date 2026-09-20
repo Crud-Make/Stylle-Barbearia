@@ -3,11 +3,13 @@ import {
     alturaDaBarra,
     corDaForma,
     diaEMes,
+    diasDoBarbeiro,
     faixaPorExtenso,
     larguraDaParte,
     rotuloDaFaixa,
     tomDoMapa,
     tonsDoMapa,
+    ultimosDias,
 } from '@/lib/graficos';
 
 describe('alturaDaBarra', () => {
@@ -62,6 +64,53 @@ describe('rótulos', () => {
     it('diz a faixa inteira no balão, para ninguém achar que é só uma hora', () => {
         expect(faixaPorExtenso(8)).toBe('8h às 10h');
         expect(faixaPorExtenso(18)).toBe('18h às 20h');
+    });
+});
+
+describe('ultimosDias', () => {
+    it('anda para trás a partir do dia pedido, do mais antigo ao mais novo', () => {
+        expect(ultimosDias('2026-09-19', 3)).toEqual([
+            '2026-09-17',
+            '2026-09-18',
+            '2026-09-19',
+        ]);
+    });
+
+    it('atravessa a virada do mês', () => {
+        expect(ultimosDias('2026-10-02', 3)).toEqual([
+            '2026-09-30',
+            '2026-10-01',
+            '2026-10-02',
+        ]);
+    });
+});
+
+describe('diasDoBarbeiro', () => {
+    const pontos = [
+        { profissionalId: 'luan', data: '2026-09-18', atendimentos: 7 },
+        { profissionalId: 'luan', data: '2026-09-19', atendimentos: 4 },
+        { profissionalId: 'neto', data: '2026-09-19', atendimentos: 2 },
+    ];
+
+    it('completa com zero o dia em que o barbeiro não atendeu', () => {
+        expect(diasDoBarbeiro(pontos, 'luan', '2026-09-19', 3)).toEqual([
+            { data: '2026-09-17', valor: 0 },
+            { data: '2026-09-18', valor: 7 },
+            { data: '2026-09-19', valor: 4 },
+        ]);
+    });
+
+    it('não mistura os cortes de um barbeiro com os do outro', () => {
+        expect(diasDoBarbeiro(pontos, 'neto', '2026-09-19', 2)).toEqual([
+            { data: '2026-09-18', valor: 0 },
+            { data: '2026-09-19', valor: 2 },
+        ]);
+    });
+
+    it('devolve tudo zerado para quem não aparece na lista', () => {
+        const serie = diasDoBarbeiro(pontos, 'ariele', '2026-09-19', 2);
+
+        expect(serie.every((dia) => dia.valor === 0)).toBe(true);
     });
 });
 

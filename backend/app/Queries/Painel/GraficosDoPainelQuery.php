@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Queries\Painel;
 
+use App\Data\Painel\DiaDoBarbeiroData;
 use App\Data\Painel\DiaDoGraficoData;
 use App\Data\Painel\FaixaDeHorarioData;
 use App\Data\Painel\FatiaDePagamentoData;
@@ -20,8 +21,9 @@ use Illuminate\Support\Collection;
 use stdClass;
 
 /**
- * Os três gráficos do painel, em três consultas agregadas (group by, sem N+1): cortes por dia nos
- * últimos 14 dias, formas de pagamento do dia e horários mais cheios dos últimos 30 dias. Só
+ * Os gráficos do painel, em quatro consultas agregadas (group by, sem N+1): cortes por dia nos
+ * últimos 14 dias, formas de pagamento do dia, horários mais cheios dos últimos 30 dias e os cortes
+ * de cada barbeiro nos últimos 7 dias, para o mini-gráfico do cartão. Só
  * leitura, em cache como o resumo. Barbeiro vê só os próprios números (o filtro já vem com o id).
  *
  * Índices usados: atendimentos_data_idx (faixa de dias) e atendimentos_profissional_data_idx
@@ -34,6 +36,9 @@ final class GraficosDoPainelQuery
     private const int DIAS_NA_BARRA = 14;
 
     private const int DIAS_DE_HORARIO = 30;
+
+    /** Dias no mini-gráfico do cartão do barbeiro. */
+    private const int DIAS_NO_CARTAO = 7;
 
     /** Tamanho da faixa de horário, em horas. */
     private const int HORAS_NA_FAIXA = 2;
@@ -54,7 +59,29 @@ final class GraficosDoPainelQuery
             porDia: $this->porDia($dia, $profissionalId),
             formasDePagamento: $this->formasDePagamento($dia, $profissionalId),
             horarios: $this->horarios($dia, $profissionalId),
+            porBarbeiroPorDia: $this->porBarbeiroPorDia($dia, $profissionalId),
         );
+    }
+
+    /**
+     * Cortes de cada barbeiro nos últimos 7 dias, para o mini-gráfico do cartão. Dia sem corte não
+     * vem: a tela completa com zero, que é mais barato do que trazer a grade inteira.
+     *
+     * @return array<int, DiaDoBarbeiroData>
+     */
+    private function porBarbeiroPorDia(CarbonImmutable $dia, ?string $profissionalId): array
+    {
+        return $this->atendimentosEntre($dia->subDays(self::DIAS_NO_CARTAO - 1), $dia, $profissionalId)
+            ->selectRaw('profissional_id, data, count(*) as atendimentos')
+            ->groupByRaw('1, 2')
+            ->orderByRaw('1, 2')
+            ->get()
+            ->map(fn (stdClass $linha): DiaDoBarbeiroData => new DiaDoBarbeiroData(
+                profissionalId: Coluna::texto($linha->profissional_id),
+                data: substr(Coluna::texto($linha->data), 0, 10),
+                atendimentos: Coluna::inteiro($linha->atendimentos),
+            ))
+            ->all();
     }
 
     /**

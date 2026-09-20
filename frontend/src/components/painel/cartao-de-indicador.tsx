@@ -7,11 +7,13 @@ export default function CartaoDeIndicador({
     valor,
     detalhe,
     destaque = false,
+    grafico,
 }: {
     rotulo: string;
     valor: ReactNode;
     detalhe?: ReactNode;
     destaque?: boolean;
+    grafico?: ReactNode;
 }) {
     return (
         <div className="bg-card flex flex-col gap-2 rounded-xl border p-6 shadow-sm">
@@ -29,6 +31,7 @@ export default function CartaoDeIndicador({
             {detalhe !== undefined && (
                 <span className="text-muted-foreground text-sm">{detalhe}</span>
             )}
+            {grafico !== undefined && <div className="mt-1">{grafico}</div>}
         </div>
     );
 }

@@ -17,11 +17,13 @@ final class GraficosDoPainelData extends Data
      * @param  array<int, DiaDoGraficoData>  $porDia
      * @param  array<int, FatiaDePagamentoData>  $formasDePagamento
      * @param  array<int, FaixaDeHorarioData>  $horarios
+     * @param  array<int, DiaDoBarbeiroData>  $porBarbeiroPorDia
      */
     public function __construct(
         public array $porDia,
         public array $formasDePagamento,
         public array $horarios,
+        public array $porBarbeiroPorDia,
     ) {}
 
     /**
@@ -46,6 +48,7 @@ final class GraficosDoPainelData extends Data
                 $this->formasDePagamento,
             ),
             'horarios' => array_map(fn (FaixaDeHorarioData $faixa): array => $faixa->toArray(), $this->horarios),
+            'porBarbeiroPorDia' => array_map(fn (DiaDoBarbeiroData $dia): array => $dia->toArray(), $this->porBarbeiroPorDia),
         ];
     }
 }

@@ -193,6 +193,11 @@ export type DiaDeJornadaData = {
     almocoInicio: string | null;
     almocoFim: string | null;
 };
+export type DiaDoBarbeiroData = {
+    profissionalId: string;
+    data: string;
+    atendimentos: number;
+};
 export type DiaDoGraficoData = {
     data: string;
     atendimentos: number;
@@ -246,6 +251,7 @@ export type GraficosDoPainelData = {
     porDia: DiaDoGraficoData[];
     formasDePagamento: FatiaDePagamentoData[];
     horarios: FaixaDeHorarioData[];
+    porBarbeiroPorDia: DiaDoBarbeiroData[];
 };
 export type HorarioEscolhendoCorteData = {
     id: string;
