@@ -63,6 +63,8 @@ Cada critério vira ao menos um teste Pest (feature/unit) ou Vitest antes da imp
 - **PD-26** `GraficosDoPainelQuery` devolve `porDia[]` (14 dias, do mais antigo ao dia pedido, dia parado zerado), `formasDePagamento[]` (do dia, da que mais rendeu para a que menos; corte de combo entra como `combo` com valor zero) e `horarios[]` (dia da semana ISO × faixa de 2 h, últimos 30 dias; atendimento sem hora fica de fora).
 - **PD-27** Três consultas agregadas para qualquer volume, nada gravado, resultado em cache como o resumo.
 - **PD-28** Dono vê os valores em R$; atendente recebe os mesmos gráficos **sem** os campos em centavos (omitidos, não zerados); barbeiro vê só os próprios cortes.
+- **PD-30** `progresso.metaPorDia` = teto(meta ÷ dias úteis do período **inteiro**) — a régua fixa do ritmo combinado, diferente de `metaDeHoje`, que muda com o que ainda falta. É ela que decide a cor de um dia passado.
+- **PD-31** Cor por desempenho, não por enfeite: dia que bateu `metaPorDia` fica **verde**, dia abaixo fica **vermelho**, dia sem movimento fica **cinza** (é dia fechado, não fracasso). Sem meta cadastrada, as barras voltam ao azul. Como verde e vermelho somem no daltonismo, todo gráfico que os usa mostra o número na barra e a legenda diz a régua.
 - **PD-29** Na tela, quatro gráficos: cortes por dia (hoje destacado), como pagaram hoje (barra repartida + lista com nome e número), cortes por barbeiro (barra com a marca da meta, todos na mesma régua) e horários mais cheios (mapa de calor). Cada um tem estado vazio próprio; cor nunca carrega sentido sozinha.
 
 ### Tela (só depois do desenho aprovado)

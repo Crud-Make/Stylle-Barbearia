@@ -426,6 +426,7 @@ export type ProgressoDaMetaData = {
     faltam: number;
     metaDeHoje: number;
     diasUteisRestantes: number;
+    metaPorDia: number;
 };
 export type RegraComissaoData = {
     periodo: Periodo;

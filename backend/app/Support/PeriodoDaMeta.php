@@ -51,6 +51,18 @@ final class PeriodoDaMeta
     }
 
     /**
+     * O ritmo combinado do período: teto(meta ÷ dias úteis que o período inteiro tem). É a régua
+     * fixa que diz se um dia já passado foi bom ou fraco — diferente de metaDeHoje, que muda
+     * conforme o que ainda falta.
+     *
+     * @param  non-empty-list<int>  $diasUteis  dias da semana como extract(dow): 0 = domingo
+     */
+    public static function metaPorDia(int $meta, CarbonImmutable $inicio, CarbonImmutable $fim, array $diasUteis): int
+    {
+        return (int) ceil($meta / self::diasUteisRestantes($inicio, $fim, $diasUteis));
+    }
+
+    /**
      * Quanto precisa fazer hoje para fechar a meta no ritmo: teto(faltam ÷ dias úteis restantes).
      */
     public static function metaDeHoje(int $faltam, int $diasUteisRestantes): int

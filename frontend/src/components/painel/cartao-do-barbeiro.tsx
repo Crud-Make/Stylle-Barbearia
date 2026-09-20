@@ -114,6 +114,7 @@ export default function CartaoDoBarbeiro({
                 pontos={semana}
                 altura={36}
                 rodape="cortes nos últimos 7 dias"
+                metaPorDia={cartao.progresso?.metaPorDia ?? null}
             />
 
             <ProgressoDaMeta

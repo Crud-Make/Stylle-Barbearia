@@ -63,6 +63,7 @@ export default function Painel({
                 <GraficosDoPainel
                     graficos={graficos}
                     barbeiros={resumo.barbeiros}
+                    metaPorDia={resumo.barbearia.progresso?.metaPorDia ?? null}
                 />
 
                 {resumo.barbeiros.length > 0 && (
