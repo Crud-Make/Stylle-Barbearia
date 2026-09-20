@@ -94,6 +94,7 @@ it('mostra o corte do combo como "combo", sem dinheiro', function () {
 
 it('junta os horários em faixas de duas horas por dia da semana', function () {
     // 16/09 é uma quarta (ISO 3); 19/09 é uma sexta (ISO 5).
+    // 16/09/2026 é quarta (ISO 3) e 19/09 é sábado (ISO 6).
     // A faixa das 8h vai até 9h59: o corte das 10:30 já cai na faixa das 10h.
     corteEm('2026-09-16', '09:10');
     corteEm('2026-09-16', '09:50');
@@ -107,7 +108,7 @@ it('junta os horários em faixas de duas horas por dia da semana', function () {
     expect($faixa(3, 8)?->atendimentos)->toBe(2)
         ->and($faixa(3, 10)?->atendimentos)->toBe(1)
         ->and($faixa(3, 14)?->atendimentos)->toBe(1)
-        ->and($faixa(5, 18)?->atendimentos)->toBe(1)
+        ->and($faixa(6, 18)?->atendimentos)->toBe(1)
         ->and($faixa(3, 12))->toBeNull();
 });
 
