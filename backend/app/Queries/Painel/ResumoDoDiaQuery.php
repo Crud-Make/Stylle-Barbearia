@@ -19,6 +19,7 @@ use App\Support\CacheComLock;
 use App\Support\Coluna;
 use App\Support\Dinheiro;
 use App\Support\Fotos;
+use App\Support\PainelEmCache;
 use App\Support\PeriodoDaMeta;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -41,7 +42,7 @@ final class ResumoDoDiaQuery
     public function handle(FiltroDoPainelData $filtro): ResumoDoDiaData
     {
         $dia = $filtro->data->startOfDay();
-        $chave = "painel:{$dia->toDateString()}:".($filtro->profissionalId ?? 'todos');
+        $chave = PainelEmCache::chave($dia->toDateString(), $filtro->profissionalId);
 
         $resumo = CacheComLock::lembrar($chave, self::SEGUNDOS_EM_CACHE, fn (): ResumoDoDiaData => $this->montar($dia, $filtro->profissionalId));
 

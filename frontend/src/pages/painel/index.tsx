@@ -15,10 +15,12 @@ export default function Painel({
     data,
     resumo,
     expositor,
+    podeEditarMeta,
 }: {
     data: string;
     resumo: ResumoNaTela;
     expositor: EstoqueBaixoData[] | null;
+    podeEditarMeta: boolean;
 }) {
     usePoll(60_000, { only: ['resumo'] });
 
@@ -44,6 +46,7 @@ export default function Painel({
                 <MetaDaBarbearia
                     progresso={resumo.barbearia.progresso}
                     data={data}
+                    podeEditar={podeEditarMeta}
                 />
 
                 {expositor !== null && (
@@ -53,7 +56,11 @@ export default function Painel({
                 {resumo.barbeiros.length > 0 && (
                     <div className="grid gap-4 md:grid-cols-2">
                         {resumo.barbeiros.map((cartao) => (
-                            <CartaoDoBarbeiro key={cartao.id} cartao={cartao} />
+                            <CartaoDoBarbeiro
+                                key={cartao.id}
+                                cartao={cartao}
+                                podeEditarMeta={podeEditarMeta}
+                            />
                         ))}
                     </div>
                 )}

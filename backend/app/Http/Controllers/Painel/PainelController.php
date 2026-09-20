@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Painel;
 
 use App\Data\Painel\FiltroDoPainelData;
 use App\Http\Controllers\Controller;
+use App\Models\Meta;
 use App\Models\MovimentoExpositor;
 use App\Queries\Expositor\EstoqueBaixoDoExpositorQuery;
 use App\Queries\Painel\ResumoDoDiaQuery;
@@ -39,6 +40,8 @@ class PainelController extends Controller
         return Inertia::render('painel/index', [
             'data' => $filtro->data->toDateString(),
             'resumo' => $resumo->paraPapel($papel),
+            // O lápis da meta, no cartão de cada barbeiro e no da barbearia: só o dono.
+            'podeEditarMeta' => $user->can('salvar', Meta::class),
             // Aviso de reposição do expositor: só para quem repõe (dono e atendente).
             'expositor' => $user->can('repor', MovimentoExpositor::class) ? $estoqueBaixo->handle() : null,
         ]);

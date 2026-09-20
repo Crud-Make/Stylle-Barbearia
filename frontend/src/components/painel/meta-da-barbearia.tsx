@@ -1,13 +1,16 @@
+import EditarMeta from '@/components/painel/editar-meta';
 import ProgressoDaMeta from '@/components/painel/progresso-da-meta';
 import type { ProgressoDaMetaData } from '@/types';
 
-/** Cartão da meta de atendimentos da barbearia inteira no período. */
+/** Cartão da meta de atendimentos da barbearia inteira no período; o dono edita pelo lápis. */
 export default function MetaDaBarbearia({
     progresso,
     data,
+    podeEditar = false,
 }: {
     progresso: ProgressoDaMetaData | null;
     data: string;
+    podeEditar?: boolean;
 }) {
     const nomeDoMes = new Date(`${data}T12:00:00`).toLocaleDateString('pt-BR', {
         month: 'long',
@@ -27,11 +30,16 @@ export default function MetaDaBarbearia({
                         </span>
                     )}
                 </div>
-                {progresso !== null && (
-                    <span className="text-sm font-medium">
-                        {progresso.realizados} de {progresso.meta}
-                    </span>
-                )}
+                <span className="flex items-center gap-1">
+                    {progresso !== null && (
+                        <span className="text-sm font-medium">
+                            {progresso.realizados} de {progresso.meta}
+                        </span>
+                    )}
+                    {podeEditar && (
+                        <EditarMeta de="barbearia" progresso={progresso} />
+                    )}
+                </span>
             </div>
             <ProgressoDaMeta
                 progresso={progresso}
