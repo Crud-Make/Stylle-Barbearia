@@ -124,7 +124,11 @@ export default function FormularioDeAlteracao({
                     <EscolhaDeCliente
                         clientes={opcoes.clientes}
                         inicial={cliente}
-                        erro={errors.cliente_id ?? errors.cliente_novo}
+                        erro={
+                            errors.cliente_id ??
+                            errors.cliente_novo ??
+                            errors.cliente_novo_telefone
+                        }
                     />
                     <CampoDeObservacao
                         erro={errors.observacao}

@@ -115,6 +115,19 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
 - **Apagar lançamento do caixa.** Ao lado da canetinha, uma **lixeira** apaga o atendimento lançado por engano (pergunta antes). Valem as mesmas travas da correção: só enquanto o caixa do dia está aberto, só lançamento daquele dia, nunca corte de plano, e só quem lança (dono e atendente). O lançamento sai com os serviços dele e o caixa do dia recalcula na hora; não há lixeira, o que foi apagado não volta.
 - **Barbeiros e Fechamento do mês** (desenho aprovado em 19/09): duas telas novas, só do dono. Barbeiros: produção e "a repassar" por barbeiro na semana (padrão) ou no mês, com botão **"Paguei"** que registra o repasse (data, valor, forma). Fechamento: entradas, comissões, saídas, lucro, gráfico por dia e relatório dia a dia. Construídas depois do cliente na agenda.
 
+### Decisões de 22/09/2026 (pedidos do Luan)
+
+- **Aniversário opcional na agenda.** Ao marcar horário (ou trocar o cliente do horário) com **cliente novo**, o aniversário deixa de ser obrigatório: quem marca pelo WhatsApp nem sempre sabe a data. Em **Clientes > Novo** continua obrigatório.
+- **O telefone é que diz quem é o cliente.** Dois clientes com o mesmo nome eram confundidos: o caixa reaproveitava o cadastro de quem tinha o mesmo nome digitado e só listava os 200 clientes mais recentes. Agora:
+  - a busca da agenda e do caixa acha o telefone digitado de qualquer jeito (`(61) 99999-8888`, `061 9 9999 8888`, `+55 61…`, sem o 9) e, com o **número inteiro** de um cliente, já o escolhe sozinha;
+  - o caixa busca entre **todos** os clientes;
+  - no caixa (atendimento, correção, loja e combo), **nome digitado sempre cria um cliente novo**, com **WhatsApp opcional**. Se já existe cliente com o mesmo nome, a lista mostra os dois com o telefone ao lado e o botão diz "Cadastrar outro …";
+  - no cliente novo (agenda e caixa), um WhatsApp que já é de alguém mostra "Esse número já é de João" com o botão **Usar João**. Se mesmo assim for enviado, o servidor recusa: "Este telefone já é de outro cliente".
+- **Financeiro (fechamento do mês).** Menu **Financeiro**, só do dono. O mês começa **todo dia 1** e vai até o último dia (o mês corrente, até hoje). A tela é aberta no mês de hoje, e um seletor mostra os meses anteriores. Mostra:
+  - entradas (serviços + caixinha + vendas da loja, do expositor e dos combos), entradas por forma de pagamento, comissões, saídas do caixa e **lucro** (serviços + vendas − comissões − saídas), com as mesmas contas do Caixa do dia; a soma dos dias bate com os caixas;
+  - um gráfico e um **relatório dia a dia** (atendimentos, entradas, saídas, comissões, lucro e se o caixa do dia foi fechado);
+  - o botão **Fechar o mês**, que grava os totais, quem fechou, quando e uma observação. Só vale para mês que já terminou (o do mês corrente só no dia 1 seguinte), porque depois disso ninguém lança mais nada nele. Fechar não trava nada; fechar de novo não muda o que foi gravado. Dia com caixa ainda aberto aparece em aviso, sem impedir o fechamento.
+
 ## 7. Proposta de MVP
 
 Substituir a planilha no dia a dia, usado pelo dono, pelas atendentes e pelos barbeiros:

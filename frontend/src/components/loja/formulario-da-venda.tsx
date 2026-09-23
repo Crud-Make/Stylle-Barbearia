@@ -64,7 +64,11 @@ export default function FormularioDaVenda({
                     />
                     <EscolhaDeCliente
                         clientes={clientes}
-                        erro={errors.cliente_id ?? errors.cliente_novo}
+                        erro={
+                            errors.cliente_id ??
+                            errors.cliente_novo ??
+                            errors.cliente_novo_telefone
+                        }
                     />
                     <DialogFooter className="items-center gap-3 sm:justify-between">
                         <span className="text-muted-foreground text-sm tabular-nums">

@@ -9,7 +9,7 @@ use App\Enums\FormaPagamento;
 /**
  * Entrada de VenderDaLoja, já validada: o carrinho inteiro, de um vendedor e uma forma de
  * pagamento. carrinhoId é a chave gerada na tela (idempotência); data é o dia do caixa (sem ela,
- * hoje).
+ * hoje). clienteNovoTelefone é o WhatsApp do cliente novo, em E.164, se veio.
  */
 final readonly class VenderDaLojaData
 {
@@ -24,5 +24,6 @@ final readonly class VenderDaLojaData
         public ?string $clienteId,
         public ?string $clienteNovo,
         public ?string $data = null,
+        public ?string $clienteNovoTelefone = null,
     ) {}
 }

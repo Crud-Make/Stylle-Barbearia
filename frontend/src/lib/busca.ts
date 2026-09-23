@@ -1,3 +1,5 @@
+import { telefoneContem } from '@/lib/telefone';
+
 /** Texto sem acento e em minúsculas, para busca. */
 export function normalizar(texto: string): string {
     return texto
@@ -6,13 +8,14 @@ export function normalizar(texto: string): string {
         .toLowerCase();
 }
 
-/** Clientes cujo nome ou telefone casa com o termo digitado, até `limite`. */
+/**
+ * Clientes cujo nome ou telefone casa com o termo digitado, até `limite`. O telefone vale em
+ * qualquer formato ("061 9 9999-8888", "+55 61…", sem o 9).
+ */
 export function filtrarClientes<
     T extends { nome: string; telefone: string | null },
 >(clientes: T[], termo: string, limite = 5): T[] {
     const texto = normalizar(termo.trim());
-    const digitos = termo.replace(/\D/g, '');
-
     if (texto === '') {
         return [];
     }
@@ -21,7 +24,7 @@ export function filtrarClientes<
         .filter(
             (c) =>
                 normalizar(c.nome).includes(texto) ||
-                (digitos.length >= 3 && (c.telefone ?? '').includes(digitos)),
+                (c.telefone !== null && telefoneContem(c.telefone, termo, 3)),
         )
         .slice(0, limite);
 }

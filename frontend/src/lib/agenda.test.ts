@@ -107,6 +107,9 @@ describe('agenda', () => {
 
         expect(filtrarClientes(clientes, 'joao')).toEqual([clientes[0]]);
         expect(filtrarClientes(clientes, '99999')).toEqual([clientes[0]]);
+        expect(filtrarClientes(clientes, '061 9999-8888')).toEqual([
+            clientes[0],
+        ]);
         expect(filtrarClientes(clientes, '  ')).toEqual([]);
         expect(formatarDuracao(45)).toBe('45 min');
         expect(formatarDuracao(90)).toBe('1h30');

@@ -52,6 +52,7 @@ class AlterarAtendimentoRequest extends FormRequest
             caixinha: $this->filled('caixinha') ? $this->string('caixinha')->value() : '0.00',
             clienteId: $this->textoOpcional('cliente_id'),
             clienteNovo: $this->textoOpcional('cliente_novo'),
+            clienteNovoTelefone: $this->telefoneDoClienteNovo(),
             observacao: $this->textoOpcional('observacao'),
         );
     }

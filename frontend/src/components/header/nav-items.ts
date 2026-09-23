@@ -3,6 +3,7 @@ import {
     ChartColumn,
     CalendarDays,
     CupSoda,
+    Landmark,
     LayoutGrid,
     Scissors,
     ShoppingBag,
@@ -18,6 +19,7 @@ import ClienteController from '@/actions/App/Http/Controllers/Cadastros/ClienteC
 import ProfissionalController from '@/actions/App/Http/Controllers/Cadastros/ProfissionalController';
 import ServicoController from '@/actions/App/Http/Controllers/Cadastros/ServicoController';
 import ExpositorController from '@/actions/App/Http/Controllers/Expositor/ExpositorController';
+import FinanceiroController from '@/actions/App/Http/Controllers/Financeiro/FinanceiroController';
 import LojaController from '@/actions/App/Http/Controllers/Loja/LojaController';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
@@ -43,6 +45,11 @@ export const mainNavItems: NavItem[] = [
         title: 'Caixa',
         href: CaixaController.index(),
         icon: Wallet,
+    },
+    {
+        title: 'Financeiro',
+        href: FinanceiroController.index(),
+        icon: Landmark,
     },
     {
         title: 'Expositor',
@@ -75,3 +82,31 @@ export const mainNavItems: NavItem[] = [
         icon: UserCog,
     },
 ];
+
+/**
+ * O menu de quem está logado: o Financeiro só para quem pode vê-lo (o dono) e o contador de
+ * pedidos de acesso na Equipe.
+ */
+export function itensDoMenu({
+    pedidosDeAcesso,
+    verFinanceiro,
+}: {
+    pedidosDeAcesso: number;
+    verFinanceiro: boolean;
+}): NavItem[] {
+    const financeiro = FinanceiroController.index().url;
+    const equipe = ProfissionalController.index().url;
+
+    return mainNavItems
+        .filter(
+            (item) =>
+                verFinanceiro ||
+                typeof item.href === 'string' ||
+                item.href.url !== financeiro,
+        )
+        .map((item) =>
+            typeof item.href !== 'string' && item.href.url === equipe
+                ? { ...item, contador: pedidosDeAcesso }
+                : item,
+        );
+}

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Exceptions\AcessoIndisponivel;
 use App\Exceptions\FotoNaoGravada;
 use App\Exceptions\HorarioIndisponivel;
+use App\Exceptions\MesEmAndamento;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
@@ -35,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Regra de agenda recusada na Action volta ao formulário como erro do campo "hora".
         $exceptions->render(fn (HorarioIndisponivel $erro) => back()->withErrors(['hora' => $erro->getMessage()])->withInput());
+        $exceptions->render(fn (MesEmAndamento $erro) => back()->withErrors(['mes' => $erro->getMessage()]));
 
         // Pedido de acesso que não dá mais para liberar ou recusar: o motivo aparece no diálogo.
         $exceptions->render(fn (AcessoIndisponivel $erro) => back()->withErrors(['acesso' => $erro->getMessage()]));

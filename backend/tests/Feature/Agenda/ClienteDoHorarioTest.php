@@ -60,8 +60,8 @@ it('valida a troca, barra barbeiro e horário que já não está marcado', funct
 
     $this->actingAs($atendente)->put(route('agenda.trocar-cliente', $this->horario), [])
         ->assertSessionHasErrors(['cliente_id' => 'Escolha o cliente.']);
-    $this->actingAs($atendente)->put(route('agenda.trocar-cliente', $this->horario), ['cliente_novo' => ['nome' => 'Rafa', 'aniversario' => '']])
-        ->assertSessionHasErrors(['cliente_novo.aniversario' => 'Informe o aniversário do cliente.']);
+    $this->actingAs($atendente)->put(route('agenda.trocar-cliente', $this->horario), ['cliente_novo' => ['nome' => 'Rafa', 'aniversario' => '31/04']])
+        ->assertSessionHasErrors(['cliente_novo.aniversario' => 'Informe o aniversário como 22/09 ou 22/09/1995.']);
     $this->actingAs(usuarioDaEquipe(Papel::Barbeiro))->put(route('agenda.trocar-cliente', $this->horario), ['cliente_id' => Cliente::factory()->create()->id])
         ->assertForbidden();
 

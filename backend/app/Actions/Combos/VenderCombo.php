@@ -45,7 +45,7 @@ final class VenderCombo
         return Assinatura::query()->create([
             'chave_idempotencia' => $dados->chaveIdempotencia,
             'plano_id' => $plano->id,
-            'cliente_id' => $this->garantirCliente->handle($dados->clienteId, $dados->clienteNovo),
+            'cliente_id' => $this->garantirCliente->handle($dados->clienteId, $dados->clienteNovo, $dados->clienteNovoTelefone),
             'vendedor_id' => $dados->vendedorId,
             'inicio' => $inicio->toDateString(),
             'fim' => $plano->validade_dias === null ? null : $inicio->addDays($plano->validade_dias)->toDateString(),

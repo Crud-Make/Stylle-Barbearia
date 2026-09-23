@@ -14,13 +14,15 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Campos que o lançamento e a alteração de atendimento no caixa têm em comum: regras, mensagens e
- * o dinheiro como é digitado ("30", "30,00").
+ * Campos que o lançamento e a alteração de atendimento no caixa têm em comum: regras, mensagens,
+ * o dinheiro como é digitado ("30", "30,00") e o cliente novo com o WhatsApp (ClienteNovoDoCaixa).
  *
  * @phpstan-require-extends FormRequest
  */
 trait CamposDoAtendimento
 {
+    use ClienteNovoDoCaixa;
+
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -36,7 +38,7 @@ trait CamposDoAtendimento
             'forma_pagamento' => ['required', Rule::enum(FormaPagamento::class)],
             'caixinha' => ['nullable', 'decimal:0,2', 'min:0', 'max:99999.99'],
             'cliente_id' => ['nullable', 'uuid', Rule::exists('clientes', 'id')],
-            'cliente_novo' => ['nullable', 'string', 'max:255'],
+            ...$this->regrasDoClienteNovoDoCaixa(),
             'observacao' => ['nullable', 'string', 'max:1000'],
         ];
     }
@@ -50,6 +52,7 @@ trait CamposDoAtendimento
             'valor.decimal' => 'Informe o valor em reais, como 30,00.',
             'caixinha.decimal' => 'Informe a caixinha em reais, como 5,00.',
             'servicos.required' => 'Escolha pelo menos um serviço.',
+            ...$this->mensagensDoClienteNovoDoCaixa(),
         ];
     }
 
@@ -68,6 +71,8 @@ trait CamposDoAtendimento
 
     protected function prepareForValidation(): void
     {
+        $this->normalizarTelefoneDoClienteNovo();
+
         foreach (['valor', 'caixinha'] as $campo) {
             $texto = $this->input($campo);
 

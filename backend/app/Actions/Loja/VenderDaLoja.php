@@ -57,7 +57,7 @@ final class VenderDaLoja
      */
     private function vender(VenderDaLojaData $dados): Collection
     {
-        $clienteId = $this->garantirCliente->handle($dados->clienteId, $dados->clienteNovo);
+        $clienteId = $this->garantirCliente->handle($dados->clienteId, $dados->clienteNovo, $dados->clienteNovoTelefone);
         $produtos = Produto::query()->whereKey(array_map(fn (ItemDoCarrinhoData $item) => $item->produtoId, $dados->itens))
             ->where('tipo', TipoProduto::Revenda)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
         $this->conferirEstoque($dados->itens, $produtos);

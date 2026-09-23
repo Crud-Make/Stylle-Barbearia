@@ -7,7 +7,8 @@ namespace App\Data\Combos;
 use App\Enums\FormaPagamento;
 
 /**
- * Entrada de VenderCombo, já validada. A chave vem da tela; data é o dia do caixa.
+ * Entrada de VenderCombo, já validada. A chave vem da tela; data é o dia do caixa;
+ * clienteNovoTelefone é o WhatsApp do cliente novo, em E.164, se veio.
  */
 final readonly class VenderComboData
 {
@@ -19,5 +20,6 @@ final readonly class VenderComboData
         public string $vendedorId,
         public FormaPagamento $formaPagamento,
         public string $data,
+        public ?string $clienteNovoTelefone = null,
     ) {}
 }

@@ -218,8 +218,22 @@ it('valida o cliente novo da marcação com as mensagens da tela', function () {
         'data' => '2026-09-16',
         'hora' => '14:00',
         'servicos' => [$this->servico->id],
-        'cliente_novo' => ['nome' => 'Rafa', 'aniversario' => ''],
-    ])->assertSessionHasErrors(['cliente_novo.aniversario' => 'Informe o aniversário do cliente.']);
+        'cliente_novo' => ['nome' => 'Rafa', 'aniversario' => 'amanhã'],
+    ])->assertSessionHasErrors(['cliente_novo.aniversario']);
 
     expect(Agendamento::query()->count())->toBe(0);
+});
+
+it('marca com cliente novo sem aniversário, que é opcional na agenda', function () {
+    $this->actingAs(usuarioDaEquipe(Papel::Atendente))->post(route('agenda.marcar'), [
+        'chave_idempotencia' => (string) Str::uuid(),
+        'profissional_id' => $this->barbeiro->id,
+        'data' => '2026-09-16',
+        'hora' => '14:00',
+        'servicos' => [$this->servico->id],
+        'cliente_novo' => ['nome' => 'Rafa', 'aniversario' => '', 'telefone' => ''],
+    ])->assertSessionHasNoErrors();
+
+    expect(Cliente::query()->sole())->nome->toBe('Rafa')->aniversario->toBeNull()
+        ->and(Agendamento::query()->sole()->cliente_id)->toBe(Cliente::query()->sole()->id);
 });

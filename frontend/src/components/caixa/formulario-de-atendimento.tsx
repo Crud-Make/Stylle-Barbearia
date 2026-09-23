@@ -88,7 +88,11 @@ export default function FormularioDeAtendimento({
                     <ClienteECombo
                         clientes={opcoes.clientes}
                         estado={estado}
-                        erro={errors.cliente_id ?? errors.cliente_novo}
+                        erro={
+                            errors.cliente_id ??
+                            errors.cliente_novo ??
+                            errors.cliente_novo_telefone
+                        }
                     />
                     <CorteEServicos
                         opcoes={opcoes}

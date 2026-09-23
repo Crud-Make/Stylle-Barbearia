@@ -9,13 +9,53 @@ import InputError from '@/components/input-error';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { filtrarClientes } from '@/lib/busca';
+import { clientePeloTelefone } from '@/lib/telefone';
 import type { ClienteParaMarcarData } from '@/types';
 
+/** A busca entre os cadastrados e o que ela achou. */
+function BuscaDeCliente({
+    clientes,
+    termo,
+    aoDigitar,
+    aoEscolher,
+    aoCadastrar,
+}: {
+    clientes: ClienteParaMarcarData[] | undefined;
+    termo: string;
+    aoDigitar: (texto: string) => void;
+    aoEscolher: (cliente: ClienteParaMarcarData) => void;
+    aoCadastrar: () => void;
+}) {
+    return (
+        <>
+            <Input
+                id="busca-cliente"
+                value={termo}
+                onChange={(e) => aoDigitar(e.target.value)}
+                placeholder={
+                    clientes
+                        ? 'Digite o nome ou o telefone'
+                        : 'Carregando clientes…'
+                }
+                disabled={!clientes}
+                autoComplete="off"
+            />
+            <ClientesAchados
+                clientes={filtrarClientes(clientes ?? [], termo)}
+                termo={termo}
+                aoEscolher={aoEscolher}
+                aoCadastrar={aoCadastrar}
+            />
+        </>
+    );
+}
+
 /**
- * Cliente do horário: "Já é cliente" busca por nome ou telefone entre os cadastrados; "Cliente
- * novo" cadastra na hora (nome, aniversário e WhatsApp), junto com o horário. Quem não aparece na
- * busca também pode ser cadastrado direto pela lista. O escolhido é lido da lista pelo id, para
- * aparecer já corrigido depois de editado.
+ * Cliente do horário: "Já é cliente" busca por nome ou telefone entre os cadastrados, e o número
+ * inteiro de um cliente já o escolhe (é o que separa dois "João"); "Cliente novo" cadastra na hora
+ * (nome, aniversário e WhatsApp), junto com o horário. Quem não aparece na busca também pode ser
+ * cadastrado direto pela lista. O escolhido é lido da lista pelo id, para aparecer já corrigido
+ * depois de editado.
  */
 export default function EscolhaDeCliente({
     clientes,
@@ -57,32 +97,30 @@ export default function EscolhaDeCliente({
             )}
             {novo && (
                 <ClienteNovo
-                    nome={termo.trim()}
+                    busca={termo.trim()}
+                    clientes={clientes ?? []}
                     erros={errosDoNovo}
                     aoDesistir={() => setNovo(false)}
+                    aoUsar={(cliente) => {
+                        setNovo(false);
+                        setEscolhidoId(cliente.id);
+                    }}
                 />
             )}
             {!escolhido && !novo && (
-                <>
-                    <Input
-                        id="busca-cliente"
-                        value={termo}
-                        onChange={(e) => setTermo(e.target.value)}
-                        placeholder={
-                            clientes
-                                ? 'Digite o nome ou o telefone'
-                                : 'Carregando clientes…'
-                        }
-                        disabled={!clientes}
-                        autoComplete="off"
-                    />
-                    <ClientesAchados
-                        clientes={filtrarClientes(clientes ?? [], termo)}
-                        termo={termo}
-                        aoEscolher={(cliente) => setEscolhidoId(cliente.id)}
-                        aoCadastrar={() => setNovo(true)}
-                    />
-                </>
+                <BuscaDeCliente
+                    clientes={clientes}
+                    termo={termo}
+                    aoDigitar={(texto) => {
+                        setTermo(texto);
+                        setEscolhidoId(
+                            clientePeloTelefone(clientes ?? [], texto)?.id ??
+                                null,
+                        );
+                    }}
+                    aoEscolher={(cliente) => setEscolhidoId(cliente.id)}
+                    aoCadastrar={() => setNovo(true)}
+                />
             )}
             <InputError message={erro} />
         </div>

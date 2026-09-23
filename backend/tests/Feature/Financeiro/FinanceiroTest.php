@@ -1,0 +1,198 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Data\Financeiro\DiaDoFinanceiroData;
+use App\Data\Financeiro\FechamentoDoMesData;
+use App\Data\Financeiro\FinanceiroDoMesData;
+use App\Enums\FormaPagamento;
+use App\Enums\Papel;
+use App\Enums\Periodo;
+use App\Http\Controllers\Financeiro\FinanceiroController;
+use App\Http\Requests\Financeiro\FecharMesRequest;
+use App\Http\Requests\Financeiro\VerFinanceiroRequest;
+use App\Models\Assinatura;
+use App\Models\Atendimento;
+use App\Models\Caixa;
+use App\Models\Despesa;
+use App\Models\FechamentoMensal;
+use App\Models\Profissional;
+use App\Models\RegraComissao;
+use App\Models\RegraComissaoFaixa;
+use App\Models\User;
+use App\Models\Venda;
+use App\Policies\FechamentoMensalPolicy;
+use App\Queries\Caixa\CaixaDoDiaQuery;
+use App\Queries\Financeiro\DiasDoMesQuery;
+use App\Queries\Financeiro\FinanceiroDoMesQuery;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
+
+covers(
+    FinanceiroController::class,
+    VerFinanceiroRequest::class,
+    FecharMesRequest::class,
+    FechamentoMensalPolicy::class,
+    FinanceiroDoMesQuery::class,
+    DiasDoMesQuery::class,
+    FinanceiroDoMesData::class,
+    DiaDoFinanceiroData::class,
+    FechamentoDoMesData::class,
+    FechamentoMensal::class,
+);
+
+beforeEach(fn () => $this->travelTo(CarbonImmutable::parse('2026-09-16 15:00:00', 'America/Sao_Paulo')));
+
+/**
+ * O movimento de setembro/2026 com Eduardo na regra semanal (50% a partir de 0, 60% a partir de 3).
+ *
+ * Semana de 31/08 a 06/09: dois cortes em 31/08 (agosto) contam para a faixa, então o de 01/09 já é o
+ * 3º (60%: 24) e o de 02/09 o 4º (60%: 18). Semana nova em 08/09: 50 × 50% = 25. Venda de 02/09 com
+ * R$ 5 de comissão. Combo vendido em 08/09 (R$ 55); plano antigo da planilha não entra.
+ *
+ * Setembro: serviços 120, caixinha 10, vendas 80, entradas 210, comissões 72, saídas 20, lucro 108.
+ */
+function movimentoDeSetembro(User $dono): void
+{
+    $eduardo = Profissional::factory()->create(['nome' => 'Eduardo', 'papel' => Papel::Barbeiro]);
+    RegraComissao::factory()->for($eduardo, 'profissional')->create(['periodo' => Periodo::Semanal]);
+    RegraComissaoFaixa::factory()->create(['profissional_id' => $eduardo->id, 'a_partir_de' => 0, 'percentual' => '50.00']);
+    RegraComissaoFaixa::factory()->create(['profissional_id' => $eduardo->id, 'a_partir_de' => 3, 'percentual' => '60.00']);
+    $corte = fn (string $data, string $valor, ?FormaPagamento $forma, string $caixinha = '0.00') => Atendimento::factory()->for($eduardo, 'profissional')
+        ->create(['data' => $data, 'valor' => $valor, 'caixinha' => $caixinha, 'forma_pagamento' => $forma]);
+
+    $corte('2026-08-31', '30.00', FormaPagamento::Pix);
+    $corte('2026-08-31', '30.00', FormaPagamento::Pix);
+    $corte('2026-09-01', '40.00', FormaPagamento::Pix);
+    $corte('2026-09-02', '30.00', FormaPagamento::Dinheiro, '10.00');
+    $corte('2026-09-08', '50.00', FormaPagamento::Cartao);
+    Atendimento::factory()->for($eduardo, 'profissional')->doPlano()->create(['data' => '2026-09-08']);
+    Venda::factory()->create(['data' => '2026-09-02', 'valor_total' => '25.00', 'comissao_valor' => '5.00', 'forma_pagamento' => FormaPagamento::Pix]);
+    Assinatura::factory()->create(['inicio' => '2026-09-08', 'fim' => null, 'valor_pago' => '55.00', 'forma_pagamento' => FormaPagamento::Dinheiro, 'chave_idempotencia' => (string) Str::uuid()]);
+    Assinatura::factory()->create(['inicio' => '2026-09-08', 'valor_pago' => '200.00']);
+
+    $caixa = Caixa::factory()->fechado()->create(['data' => '2026-09-02', 'aberto_por' => $dono->id]);
+    Despesa::factory()->create(['caixa_id' => $caixa->id, 'data' => '2026-09-02', 'valor' => '20.00', 'forma_pagamento' => FormaPagamento::Pix]);
+    Caixa::factory()->create(['data' => '2026-09-08', 'aberto_por' => $dono->id]);
+}
+
+it('mostra ao dono o mês do dia 1 até hoje, com as contas do caixa e o relatório dia a dia', function () {
+    $dono = usuarioDaEquipe();
+    movimentoDeSetembro($dono);
+
+    $this->actingAs($dono)->get(route('financeiro.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('financeiro/index')
+            ->where('verFinanceiro', true)
+            ->where('financeiro.mes', '2026-09')
+            ->where('financeiro.atendimentos', 4)
+            ->where('financeiro.servicosCentavos', 12000)
+            ->where('financeiro.caixinhaCentavos', 1000)
+            ->where('financeiro.vendasCentavos', 8000)
+            ->where('financeiro.entradasCentavos', 21000)
+            ->where('financeiro.comissoesCentavos', 7200)
+            ->where('financeiro.saidasCentavos', 2000)
+            ->where('financeiro.lucroCentavos', 10800)
+            ->where('financeiro.entradasPorForma.0', ['forma' => 'pix', 'servicosCentavos' => 4000, 'caixinhaCentavos' => 0, 'vendasCentavos' => 2500, 'totalCentavos' => 6500])
+            ->where('financeiro.entradasPorForma.1.totalCentavos', 9500)
+            ->where('financeiro.entradasPorForma.2.totalCentavos', 5000)
+            ->has('financeiro.dias', 16)
+            ->where('financeiro.dias.0.data', '2026-09-01')
+            ->where('financeiro.dias.1', [
+                'data' => '2026-09-02', 'atendimentos' => 1, 'servicosCentavos' => 3000, 'caixinhaCentavos' => 1000, 'vendasCentavos' => 2500,
+                'entradasCentavos' => 6500, 'comissoesCentavos' => 2300, 'saidasCentavos' => 2000, 'lucroCentavos' => 1200, 'caixa' => 'fechado',
+            ])
+            ->where('financeiro.dias.2.caixa', null)
+            ->where('financeiro.dias.15.data', '2026-09-16')
+            ->where('financeiro.diasComCaixaAberto', ['2026-09-08'])
+            ->where('financeiro.fechamento', null)
+            ->where('financeiro.podeFechar', false));
+});
+
+it('soma nos dias o mesmo que o caixa de cada dia mostra', function () {
+    movimentoDeSetembro(usuarioDaEquipe());
+    $mes = app(FinanceiroDoMesQuery::class)->handle(CarbonImmutable::parse('2026-09-01', 'America/Sao_Paulo'));
+
+    foreach ($mes->dias as $dia) {
+        $caixa = app(CaixaDoDiaQuery::class)->handle(CarbonImmutable::parse($dia->data, 'America/Sao_Paulo'));
+
+        expect([$dia->entradasCentavos, $dia->comissoesCentavos, $dia->saidasCentavos, $dia->lucroCentavos])
+            ->toBe([$caixa->totalCentavos, $caixa->comissoesCentavos, $caixa->totalSaidasCentavos, $caixa->lucroCentavos], $dia->data);
+    }
+});
+
+it('abre o mês anterior inteiro e troca mês futuro pelo de hoje', function () {
+    $dono = usuarioDaEquipe();
+    movimentoDeSetembro($dono);
+
+    $this->actingAs($dono)->get(route('financeiro.index', ['mes' => '2026-08']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('financeiro.mes', '2026-08')
+            ->has('financeiro.dias', 31)
+            ->where('financeiro.atendimentos', 2)
+            ->where('financeiro.comissoesCentavos', 3000)
+            ->where('financeiro.podeFechar', true));
+
+    $this->actingAs($dono)->get(route('financeiro.index', ['mes' => '2026-12']))
+        ->assertInertia(fn (Assert $page) => $page->where('financeiro.mes', '2026-09'));
+});
+
+it('fecha o mês que terminou, grava os totais e não muda ao fechar de novo', function () {
+    $dono = usuarioDaEquipe();
+    $dono->update(['name' => 'Luan']);
+    movimentoDeSetembro($dono);
+    $this->travelTo(CarbonImmutable::parse('2026-10-01 09:12:00', 'America/Sao_Paulo'));
+
+    $this->actingAs($dono)->post(route('financeiro.fechar'), ['mes' => '2026-09', 'observacao' => ' Conferido com a planilha. '])
+        ->assertRedirect(route('financeiro.index', ['mes' => '2026-09']))
+        ->assertInertiaFlash('toast.message', 'Mês fechado.');
+    $this->actingAs($dono)->post(route('financeiro.fechar'), ['mes' => '2026-09', 'observacao' => 'De novo'])->assertRedirect();
+
+    expect(FechamentoMensal::query()->sole())
+        ->mes->toDateString()->toBe('2026-09-01')
+        ->atendimentos->toBe(4)
+        ->servicos->toBe('120.00')
+        ->caixinha->toBe('10.00')
+        ->vendas->toBe('80.00')
+        ->entradas_pix->toBe('65.00')
+        ->entradas_dinheiro->toBe('95.00')
+        ->entradas_cartao->toBe('50.00')
+        ->comissoes->toBe('72.00')
+        ->saidas->toBe('20.00')
+        ->lucro->toBe('108.00')
+        ->observacao->toBe('Conferido com a planilha.')
+        ->fechado_por->toBe($dono->id);
+
+    $this->actingAs($dono)->get(route('financeiro.index', ['mes' => '2026-09']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('financeiro.podeFechar', false)
+            ->where('financeiro.fechamento', [
+                'fechadoPor' => 'Luan', 'fechadoEm' => '01/10/2026 09:12', 'observacao' => 'Conferido com a planilha.',
+                'entradasCentavos' => 21000, 'lucroCentavos' => 10800,
+            ]));
+});
+
+it('recusa fechar o mês que ainda não terminou, com as mensagens da tela', function () {
+    $dono = usuarioDaEquipe();
+
+    $this->actingAs($dono)->post(route('financeiro.fechar'), ['mes' => '2026-09'])
+        ->assertSessionHasErrors(['mes' => 'O mês só fecha depois do último dia: no dia 1 do mês seguinte.']);
+    $this->actingAs($dono)->post(route('financeiro.fechar'), ['mes' => ''])
+        ->assertSessionHasErrors(['mes' => 'Escolha o mês.']);
+    $this->actingAs($dono)->post(route('financeiro.fechar'), ['mes' => '2026-08', 'observacao' => str_repeat('a', 1001)])
+        ->assertSessionHasErrors(['observacao']);
+
+    expect(FechamentoMensal::query()->count())->toBe(0);
+});
+
+it('é só do dono: atendente e barbeiro não veem nem fecham, e o menu esconde', function (Papel $papel) {
+    $user = usuarioDaEquipe($papel);
+
+    $this->actingAs($user)->get(route('financeiro.index'))->assertForbidden();
+    $this->actingAs($user)->post(route('financeiro.fechar'), ['mes' => '2026-08'])->assertForbidden();
+    $this->actingAs($user)->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('verFinanceiro', false));
+
+    expect(FechamentoMensal::query()->count())->toBe(0);
+})->with([Papel::Atendente, Papel::Barbeiro]);

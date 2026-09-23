@@ -20,5 +20,7 @@ final class SharedPropsData extends Data
         public bool $sidebarOpen,
         /** Contas esperando liberação, para o contador da Equipe no menu (0 para quem não é dono). */
         public int $pedidosDeAcesso = 0,
+        /** Se o menu mostra o Financeiro (só o dono). */
+        public bool $verFinanceiro = false,
     ) {}
 }
