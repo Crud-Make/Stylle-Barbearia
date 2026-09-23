@@ -10,8 +10,9 @@ use Spatie\LaravelData\Data;
 /**
  * O mês do Financeiro, do dia 1 até o último dia (o mês corrente, até hoje): os totais em
  * centavos com as contas do Caixa do dia, as entradas por forma, o relatório dia a dia, os dias
- * com caixa ainda aberto e o fechamento, se o mês já foi fechado. podeFechar diz se o mês já
- * terminou e ainda não foi fechado.
+ * com caixa ainda aberto, as saídas por categoria, o mês anterior no mesmo trecho (para comparar)
+ * e o fechamento, se o mês já foi fechado. podeFechar diz se o mês já terminou e ainda não foi
+ * fechado.
  */
 final class FinanceiroDoMesData extends Data
 {
@@ -19,6 +20,7 @@ final class FinanceiroDoMesData extends Data
      * @param  list<EntradaPorFormaData>  $entradasPorForma
      * @param  list<DiaDoFinanceiroData>  $dias
      * @param  list<string>  $diasComCaixaAberto
+     * @param  list<SaidaPorCategoriaData>  $saidasPorCategoria
      */
     public function __construct(
         public string $mes,
@@ -35,5 +37,7 @@ final class FinanceiroDoMesData extends Data
         public array $diasComCaixaAberto,
         public ?FechamentoDoMesData $fechamento,
         public bool $podeFechar,
+        public array $saidasPorCategoria = [],
+        public ?ComparacaoDoMesData $mesAnterior = null,
     ) {}
 }

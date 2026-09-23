@@ -4,7 +4,7 @@ import {
     Linha,
     Tabela,
 } from '@/components/cadastros/tabela';
-import { corDoSaldo } from '@/lib/cores';
+import { corDeEntrada, corDeSaida, corDoSaldo } from '@/lib/cores';
 import { partesDoDia } from '@/lib/datas';
 import { formatarCentavos } from '@/lib/formato';
 import { cn } from '@/lib/utils';
@@ -26,13 +26,28 @@ function LinhaDoDia({ dia }: { dia: DiaDoFinanceiroData }) {
                 {numero} <span className="text-muted-foreground">{semana}</span>
             </Celula>
             <Celula className="tabular-nums">{dia.atendimentos}</Celula>
-            <Celula className="tabular-nums">
+            <Celula
+                className={cn(
+                    'tabular-nums',
+                    dia.entradasCentavos > 0 && corDeEntrada,
+                )}
+            >
                 {formatarCentavos(dia.entradasCentavos)}
             </Celula>
-            <Celula className="tabular-nums">
+            <Celula
+                className={cn(
+                    'tabular-nums',
+                    dia.comissoesCentavos > 0 && corDeSaida,
+                )}
+            >
                 {formatarCentavos(dia.comissoesCentavos)}
             </Celula>
-            <Celula className="tabular-nums">
+            <Celula
+                className={cn(
+                    'tabular-nums',
+                    dia.saidasCentavos > 0 && corDeSaida,
+                )}
+            >
                 {formatarCentavos(dia.saidasCentavos)}
             </Celula>
             <Celula

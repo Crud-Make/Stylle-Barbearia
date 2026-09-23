@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Data\Financeiro\ComparacaoDoMesData;
 use App\Data\Financeiro\DiaDoFinanceiroData;
 use App\Data\Financeiro\FechamentoDoMesData;
 use App\Data\Financeiro\FinanceiroDoMesData;
+use App\Data\Financeiro\SaidaPorCategoriaData;
 use App\Enums\FormaPagamento;
 use App\Enums\Papel;
 use App\Enums\Periodo;
@@ -39,6 +41,8 @@ covers(
     FinanceiroDoMesData::class,
     DiaDoFinanceiroData::class,
     FechamentoDoMesData::class,
+    SaidaPorCategoriaData::class,
+    ComparacaoDoMesData::class,
     FechamentoMensal::class,
 );
 
@@ -80,6 +84,8 @@ function movimentoDeSetembro(User $dono): void
 it('mostra ao dono o mês do dia 1 até hoje, com as contas do caixa e o relatório dia a dia', function () {
     $dono = usuarioDaEquipe();
     movimentoDeSetembro($dono);
+    // Agosto até o dia 16, para comparar com setembro até hoje; o de 31/08 fica de fora.
+    Atendimento::factory()->create(['data' => '2026-08-05', 'valor' => '70.00', 'caixinha' => '0.00', 'forma_pagamento' => FormaPagamento::Dinheiro]);
 
     $this->actingAs($dono)->get(route('financeiro.index'))
         ->assertInertia(fn (Assert $page) => $page
@@ -107,7 +113,10 @@ it('mostra ao dono o mês do dia 1 até hoje, com as contas do caixa e o relató
             ->where('financeiro.dias.15.data', '2026-09-16')
             ->where('financeiro.diasComCaixaAberto', ['2026-09-08'])
             ->where('financeiro.fechamento', null)
-            ->where('financeiro.podeFechar', false));
+            ->where('financeiro.podeFechar', false)
+            ->where('financeiro.saidasPorCategoria', [['categoria' => 'outros', 'totalCentavos' => 2000]])
+            ->where('financeiro.mesAnterior', ['mes' => '2026-08', 'ateODia' => '2026-08-16', 'atendimentos' => 1, 'entradasCentavos' => 7000, 'lucroCentavos' => 7000])
+            ->where('barbeiros', fn ($barbeiros) => collect($barbeiros)->firstWhere('nome', 'Eduardo')['faturadoCentavos'] === 12000));
 });
 
 it('soma nos dias o mesmo que o caixa de cada dia mostra', function () {
@@ -132,7 +141,9 @@ it('abre o mês anterior inteiro e troca mês futuro pelo de hoje', function () 
             ->has('financeiro.dias', 31)
             ->where('financeiro.atendimentos', 2)
             ->where('financeiro.comissoesCentavos', 3000)
-            ->where('financeiro.podeFechar', true));
+            ->where('financeiro.podeFechar', true)
+            ->where('financeiro.mesAnterior.ateODia', '2026-07-31')
+            ->where('financeiro.saidasPorCategoria', []));
 
     $this->actingAs($dono)->get(route('financeiro.index', ['mes' => '2026-12']))
         ->assertInertia(fn (Assert $page) => $page->where('financeiro.mes', '2026-09'));

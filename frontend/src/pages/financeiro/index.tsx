@@ -1,19 +1,28 @@
 import { Head } from '@inertiajs/react';
 import FinanceiroController from '@/actions/App/Http/Controllers/Financeiro/FinanceiroController';
-import EntradasDoDia from '@/components/caixa/entradas-do-dia';
-import EntradasPorDia from '@/components/financeiro/entradas-por-dia';
+import EntrouESaiu from '@/components/financeiro/entrou-e-saiu';
+import FaturadoPorBarbeiro from '@/components/financeiro/faturado-por-barbeiro';
 import FechamentoDoMes from '@/components/financeiro/fechamento-do-mes';
+import FormasDoMes from '@/components/financeiro/formas-do-mes';
+import LucroPorDia from '@/components/financeiro/lucro-por-dia';
 import RelatorioDoMes from '@/components/financeiro/relatorio-do-mes';
 import ResumoDoMes from '@/components/financeiro/resumo-do-mes';
+import SaidasPorCategoria from '@/components/financeiro/saidas-por-categoria';
 import Heading from '@/components/heading';
 import SeletorDeMes from '@/components/seletor-de-mes';
-import type { FinanceiroDoMesData } from '@/types';
+import type { BarbeiroDoMesData, FinanceiroDoMesData } from '@/types';
 
-/** Financeiro do mês, do dia 1 ao último dia: resumo, entradas por forma e por dia, relatório dia a dia e fechamento. */
+/**
+ * Financeiro do mês, do dia 1 ao último dia: os números com a comparação do mês anterior, entrou ×
+ * saiu e lucro por dia (verde e vermelho), como pagaram, para onde foi o dinheiro, o faturado por
+ * barbeiro, o fechamento e o relatório dia a dia.
+ */
 export default function Financeiro({
     financeiro,
+    barbeiros,
 }: {
     financeiro: FinanceiroDoMesData;
+    barbeiros: BarbeiroDoMesData[];
 }) {
     return (
         <>
@@ -38,14 +47,20 @@ export default function Financeiro({
                 <ResumoDoMes financeiro={financeiro} />
 
                 <div className="grid gap-4 lg:grid-cols-2">
-                    <EntradasPorDia dias={financeiro.dias} />
-                    <EntradasDoDia
-                        titulo="💵 Entradas do mês"
-                        rotuloDoTotal="Total do mês"
+                    <EntrouESaiu dias={financeiro.dias} />
+                    <LucroPorDia dias={financeiro.dias} />
+                </div>
+
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <FormasDoMes
                         entradas={financeiro.entradasPorForma}
                         totalCentavos={financeiro.entradasCentavos}
-                        detalhe={`${financeiro.atendimentos} atendimentos`}
                     />
+                    <SaidasPorCategoria
+                        saidas={financeiro.saidasPorCategoria}
+                        comissoesCentavos={financeiro.comissoesCentavos}
+                    />
+                    <FaturadoPorBarbeiro barbeiros={barbeiros} />
                 </div>
 
                 <FechamentoDoMes financeiro={financeiro} />
