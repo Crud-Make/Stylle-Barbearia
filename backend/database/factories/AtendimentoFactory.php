@@ -33,7 +33,16 @@ class AtendimentoFactory extends Factory
             'caixinha' => '0.00',
             'observacao' => null,
             'chave_idempotencia' => null,
+            'infantil' => false,
         ];
+    }
+
+    /**
+     * Corte de criança, marcado com o botão Infantil do caixa.
+     */
+    public function infantil(): static
+    {
+        return $this->state(fn (): array => ['infantil' => true]);
     }
 
     /**

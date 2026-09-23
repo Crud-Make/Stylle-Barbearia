@@ -53,6 +53,7 @@ class AlterarAtendimentoRequest extends FormRequest
             clienteId: $this->textoOpcional('cliente_id'),
             clienteNovo: $this->textoOpcional('cliente_novo'),
             clienteNovoTelefone: $this->telefoneDoClienteNovo(),
+            infantil: $this->boolean('infantil'),
             observacao: $this->textoOpcional('observacao'),
         );
     }

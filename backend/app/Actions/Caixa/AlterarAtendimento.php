@@ -35,6 +35,7 @@ final class AlterarAtendimento
                 'forma_pagamento' => $dados->formaPagamento,
                 'caixinha' => $dados->caixinha,
                 'observacao' => $dados->observacao,
+                'infantil' => $dados->infantil,
                 'alterado_por' => $quem->id,
                 'alterado_em' => CarbonImmutable::now(),
             ]);

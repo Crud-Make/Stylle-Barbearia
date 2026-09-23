@@ -11,6 +11,7 @@ import type { DiaDoFinanceiroData } from '@/types';
 const dia: DiaDoFinanceiroData = {
     data: '2026-09-02',
     atendimentos: 1,
+    infantis: 0,
     servicosCentavos: 3000,
     caixinhaCentavos: 1000,
     vendasCentavos: 2500,

@@ -62,6 +62,7 @@ final class RegistrarAtendimento
             'caixinha' => $dados->caixinha,
             'observacao' => $dados->observacao,
             'estilo_de_corte_id' => $dados->estiloDeCorteId,
+            'infantil' => $dados->infantil,
         ]);
 
         $gratis = $dados->assinaturaId === null ? [] : $this->usarCombo->handle($atendimento, $dados->assinaturaId, $dados->servicoIds);

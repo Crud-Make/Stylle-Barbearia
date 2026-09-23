@@ -6,19 +6,23 @@ import { formatarCentavos } from '@/lib/formato';
 import { corDaForma, nomeDaForma } from '@/lib/graficos';
 import type { EntradaPorFormaData } from '@/types';
 
-/** Como o dinheiro do mês entrou: Pix, dinheiro e cartão, com a parte de cada um no total. */
+/** Como o dinheiro entrou (no mês ou no dia): Pix, dinheiro e cartão, com a parte de cada um. */
 export default function FormasDoMes({
     entradas,
     totalCentavos,
+    titulo = 'Como pagaram no mês',
+    vazio = 'Nada entrou neste mês.',
 }: {
     entradas: EntradaPorFormaData[];
     totalCentavos: number;
+    titulo?: string;
+    vazio?: string;
 }) {
     return (
         <CartaoDeGrafico
-            titulo="Como pagaram no mês"
+            titulo={titulo}
             contexto={formatarCentavos(totalCentavos)}
-            vazio={totalCentavos === 0 ? 'Nada entrou neste mês.' : null}
+            vazio={totalCentavos === 0 ? vazio : null}
         >
             <ul className="flex flex-col gap-3">
                 {entradas.map((entrada) => (

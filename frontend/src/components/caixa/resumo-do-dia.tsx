@@ -3,11 +3,25 @@ import { corDeEntrada, corDeSaida, corDoSaldo } from '@/lib/cores';
 import { formatarCentavos } from '@/lib/formato';
 import type { CaixaDoDiaData } from '@/types';
 
+function tomDoSaldo(centavos: number): 'entrada' | 'saida' | undefined {
+    if (centavos === 0) {
+        return undefined;
+    }
+
+    return centavos > 0 ? 'entrada' : 'saida';
+}
+
 /**
  * Faturamento, ticket médio, saídas e lucro do dia. Lucro e comissões chegam nulos para quem
  * não é dono; aí o último cartão mostra o saldo (entradas menos saídas).
  */
-export default function ResumoDoDia({ caixa }: { caixa: CaixaDoDiaData }) {
+export default function ResumoDoDia({
+    caixa,
+    infantis,
+}: {
+    caixa: CaixaDoDiaData;
+    infantis: number;
+}) {
     const saidas = caixa.saidas.length;
     const pagos = caixa.atendimentos - caixa.atendimentosDePlano;
     const lucro = caixa.lucroCentavos;
@@ -17,6 +31,7 @@ export default function ResumoDoDia({ caixa }: { caixa: CaixaDoDiaData }) {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <CartaoDeIndicador
                 rotulo="💵 Faturamento"
+                tom="entrada"
                 valor={
                     <span className={corDeEntrada}>
                         {formatarCentavos(caixa.faturamentoCentavos)}
@@ -31,10 +46,11 @@ export default function ResumoDoDia({ caixa }: { caixa: CaixaDoDiaData }) {
                         ? '—'
                         : formatarCentavos(caixa.ticketMedioCentavos)
                 }
-                detalhe={`${pagos} ${pagos === 1 ? 'atendimento pago' : 'atendimentos pagos'}`}
+                detalhe={`${pagos} ${pagos === 1 ? 'atendimento pago' : 'atendimentos pagos'}${infantis > 0 ? ` · 🧒 ${infantis} ${infantis === 1 ? 'infantil' : 'infantis'}` : ''}`}
             />
             <CartaoDeIndicador
                 rotulo="💸 Saídas"
+                tom={caixa.totalSaidasCentavos > 0 ? 'saida' : undefined}
                 valor={
                     <span
                         className={
@@ -52,6 +68,7 @@ export default function ResumoDoDia({ caixa }: { caixa: CaixaDoDiaData }) {
             {lucro === null ? (
                 <CartaoDeIndicador
                     rotulo={saldo < 0 ? '📉 Saldo do dia' : '📈 Saldo do dia'}
+                    tom={tomDoSaldo(saldo)}
                     valor={
                         <span className={corDoSaldo(saldo)}>
                             {formatarCentavos(saldo)}
@@ -62,6 +79,7 @@ export default function ResumoDoDia({ caixa }: { caixa: CaixaDoDiaData }) {
             ) : (
                 <CartaoDeIndicador
                     rotulo={lucro < 0 ? '📉 Lucro' : '🤑 Lucro'}
+                    tom={tomDoSaldo(lucro)}
                     valor={
                         <span className={corDoSaldo(lucro)}>
                             {formatarCentavos(lucro)}

@@ -40,6 +40,7 @@ trait CamposDoAtendimento
             'cliente_id' => ['nullable', 'uuid', Rule::exists('clientes', 'id')],
             ...$this->regrasDoClienteNovoDoCaixa(),
             'observacao' => ['nullable', 'string', 'max:1000'],
+            'infantil' => ['nullable', 'boolean'],
         ];
     }
 

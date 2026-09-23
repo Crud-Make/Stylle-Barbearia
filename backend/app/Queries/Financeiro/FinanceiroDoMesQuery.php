@@ -62,6 +62,7 @@ final class FinanceiroDoMesQuery
             podeFechar: $fechamento === null && $ultimoDia->lessThan($hoje),
             saidasPorCategoria: $this->saidasPorCategoria($inicio, $ultimoDia),
             mesAnterior: $this->mesAnterior($inicio, $fim, $fim->equalTo($ultimoDia)),
+            atendimentosInfantis: $soma(fn (DiaDoFinanceiroData $dia): int => $dia->infantis),
         );
     }
 

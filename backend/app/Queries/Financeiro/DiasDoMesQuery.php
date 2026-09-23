@@ -32,7 +32,7 @@ final class DiasDoMesQuery
               select cast(? as date) as inicio, cast(? as date) as fim, cast(? as date) as inicio_das_faixas
             ),
             atendidos as (
-              select a.data, count(*) as atendimentos,
+              select a.data, count(*) as atendimentos, count(*) filter (where a.infantil) as infantis,
                 coalesce(sum(a.valor) filter (where a.forma_pagamento is not null), 0) as servicos,
                 coalesce(sum(a.caixinha) filter (where a.forma_pagamento is not null), 0) as caixinha
               from atendimentos a, periodo p
@@ -90,6 +90,7 @@ final class DiasDoMesQuery
             select
               cast(dia as date)::text as data,
               coalesce(at.atendimentos, 0) as atendimentos,
+              coalesce(at.infantis, 0) as infantis,
               coalesce(at.servicos, 0) as servicos,
               coalesce(at.caixinha, 0) as caixinha,
               coalesce(vn.vendas, 0) as vendas,
@@ -134,6 +135,7 @@ final class DiasDoMesQuery
         return new DiaDoFinanceiroData(
             data: Coluna::texto($linha->data),
             atendimentos: Coluna::inteiro($linha->atendimentos),
+            infantis: Coluna::inteiro($linha->infantis),
             servicosCentavos: $servicos,
             caixinhaCentavos: $caixinha,
             vendasCentavos: $vendas,

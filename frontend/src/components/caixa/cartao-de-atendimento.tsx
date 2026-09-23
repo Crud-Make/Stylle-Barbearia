@@ -92,6 +92,7 @@ export default function CartaoDeAtendimento({
             <p className="text-sm">
                 {atendimento.servicos}
                 {atendimento.corte && ` · 💈 ${atendimento.corte}`}
+                {atendimento.infantil && ' · 🧒 infantil'}
             </p>
             <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
                 <FormaDoAtendimento
