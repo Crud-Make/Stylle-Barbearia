@@ -53,7 +53,7 @@ final class RegistrarAtendimento
         $atendimento = Atendimento::query()->create([
             'chave_idempotencia' => $dados->chaveIdempotencia,
             'profissional_id' => $dados->profissionalId,
-            'cliente_id' => $this->garantirCliente->handle($dados->clienteId, $dados->clienteNovo),
+            'cliente_id' => $this->garantirCliente->handle($dados->clienteId, $dados->clienteNovo, $dados->clienteNovoTelefone),
             'data' => $this->dia($dados),
             // Lançado depois, num caixa de dia passado, não se sabe a hora: fica em branco.
             'hora' => $this->dia($dados) === Hoje::data()->toDateString() ? CarbonImmutable::now(Hoje::FUSO)->format('H:i:s') : null,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Combos;
 
+use App\Concerns\ClienteNovoDoCaixa;
 use App\Data\Combos\VenderComboData;
 use App\Enums\FormaPagamento;
 use App\Models\Caixa;
@@ -17,6 +18,8 @@ use Illuminate\Validation\Rule;
  */
 class VenderComboRequest extends FormRequest
 {
+    use ClienteNovoDoCaixa;
+
     public function authorize(): bool
     {
         $caixa = $this->route('caixa');
@@ -33,7 +36,7 @@ class VenderComboRequest extends FormRequest
             'chave_idempotencia' => ['required', 'uuid'],
             'plano_id' => ['required', 'uuid', Rule::exists('planos', 'id')->where('ativo', true)],
             'cliente_id' => ['nullable', 'required_without:cliente_novo', 'uuid', Rule::exists('clientes', 'id')],
-            'cliente_novo' => ['nullable', 'string', 'max:255'],
+            ...$this->regrasDoClienteNovoDoCaixa(),
             'vendedor_id' => ['required', 'uuid', Rule::exists('profissionais', 'id')->where('ativo', true)],
             'forma_pagamento' => ['required', Rule::enum(FormaPagamento::class)],
         ];
@@ -48,6 +51,7 @@ class VenderComboRequest extends FormRequest
             'plano_id.required' => 'Escolha o combo.',
             'cliente_id.required_without' => 'O combo fica no nome do cliente: escolha ou digite o nome.',
             'vendedor_id.required' => 'Escolha quem vendeu.',
+            ...$this->mensagensDoClienteNovoDoCaixa(),
         ];
     }
 
@@ -63,6 +67,12 @@ class VenderComboRequest extends FormRequest
             vendedorId: $this->string('vendedor_id')->value(),
             formaPagamento: FormaPagamento::from($this->string('forma_pagamento')->value()),
             data: $caixa instanceof Caixa ? $caixa->data->toDateString() : now()->toDateString(),
+            clienteNovoTelefone: $this->telefoneDoClienteNovo(),
         );
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->normalizarTelefoneDoClienteNovo();
     }
 }

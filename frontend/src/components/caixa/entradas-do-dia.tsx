@@ -8,11 +8,7 @@ import { corDeEntrada } from '@/lib/cores';
 import { emojiDaForma } from '@/lib/emojis';
 import { formatarCentavos, nomesDeFormaPagamento } from '@/lib/formato';
 import { cn } from '@/lib/utils';
-import type {
-    CaixaDoDiaData,
-    EntradaPorFormaData,
-    FormaPagamento,
-} from '@/types';
+import type { EntradaPorFormaData, FormaPagamento } from '@/types';
 
 /** Verde quando entrou dinheiro; apagado quando é zero. */
 function cor(centavos: number): string {
@@ -53,17 +49,28 @@ function LinhaDaForma({ entrada }: { entrada: EntradaPorFormaData }) {
     );
 }
 
-/** Quanto entrou hoje em cada forma de pagamento: serviços, caixinha e vendas. */
-export default function EntradasDoDia({ caixa }: { caixa: CaixaDoDiaData }) {
+/**
+ * Quanto entrou em cada forma de pagamento (serviços, caixinha e vendas), no dia do caixa ou no
+ * mês do Financeiro.
+ */
+export default function EntradasDoDia({
+    entradas,
+    totalCentavos,
+    titulo = '💵 Entradas do dia',
+    rotuloDoTotal = 'Total do dia',
+    detalhe,
+}: {
+    entradas: EntradaPorFormaData[];
+    totalCentavos: number;
+    titulo?: string;
+    rotuloDoTotal?: string;
+    detalhe: string;
+}) {
     return (
         <div className="flex flex-col gap-3">
             <div className="flex items-baseline justify-between gap-4">
-                <h3 className="font-semibold">💵 Entradas do dia</h3>
-                <span className="text-muted-foreground text-sm">
-                    {caixa.atendimentos} atendimentos
-                    {caixa.atendimentosDePlano > 0 &&
-                        ` · ${caixa.atendimentosDePlano} de plano`}
-                </span>
+                <h3 className="font-semibold">{titulo}</h3>
+                <span className="text-muted-foreground text-sm">{detalhe}</span>
             </div>
             <Tabela>
                 <Cabecalho
@@ -76,21 +83,23 @@ export default function EntradasDoDia({ caixa }: { caixa: CaixaDoDiaData }) {
                     ]}
                 />
                 <tbody>
-                    {caixa.entradas.map((entrada) => (
+                    {entradas.map((entrada) => (
                         <LinhaDaForma key={entrada.forma} entrada={entrada} />
                     ))}
                     <Linha>
-                        <Celula className="font-semibold">Total do dia</Celula>
+                        <Celula className="font-semibold">
+                            {rotuloDoTotal}
+                        </Celula>
                         <Celula>{null}</Celula>
                         <Celula>{null}</Celula>
                         <Celula>{null}</Celula>
                         <Celula
                             className={cn(
                                 'font-semibold tabular-nums',
-                                cor(caixa.totalCentavos),
+                                cor(totalCentavos),
                             )}
                         >
-                            {formatarCentavos(caixa.totalCentavos)}
+                            {formatarCentavos(totalCentavos)}
                         </Celula>
                     </Linha>
                 </tbody>

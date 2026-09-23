@@ -2,7 +2,10 @@ import { UserPlus } from 'lucide-react';
 import { formatarTelefone } from '@/lib/formato';
 import type { OpcaoDeClienteData } from '@/types';
 
-/** Resultado da busca de cliente no caixa, com a opção de cadastrar o nome digitado. */
+/**
+ * Resultado da busca de cliente no caixa, com a opção de cadastrar o nome digitado. Mesmo com um
+ * cliente de nome igual na lista, dá para cadastrar outro: o telefone ao lado diz quem é quem.
+ */
 export default function ClientesDoCaixa({
     achados,
     termo,
@@ -19,7 +22,7 @@ export default function ClientesDoCaixa({
             c.nome.toLocaleLowerCase('pt-BR') ===
             termo.toLocaleLowerCase('pt-BR'),
     );
-    const podeCadastrar = !jaExiste && /\p{L}/u.test(termo);
+    const podeCadastrar = /\p{L}/u.test(termo);
 
     return (
         <ul className="divide-y rounded-md border">
@@ -47,7 +50,7 @@ export default function ClientesDoCaixa({
                         className="hover:bg-accent flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm"
                     >
                         <UserPlus className="text-muted-foreground size-4" />
-                        Cadastrar{' '}
+                        Cadastrar{jaExiste ? ' outro' : ''}{' '}
                         <strong className="truncate">“{termo}”</strong> como
                         cliente novo
                     </button>

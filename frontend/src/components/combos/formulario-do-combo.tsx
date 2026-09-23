@@ -56,7 +56,11 @@ export default function FormularioDoCombo({
                     <EscolhaDeCliente
                         rotulo="Cliente"
                         clientes={clientes}
-                        erro={errors.cliente_id ?? errors.cliente_novo}
+                        erro={
+                            errors.cliente_id ??
+                            errors.cliente_novo ??
+                            errors.cliente_novo_telefone
+                        }
                     />
                     <EscolhaEmBotoes
                         nome="vendedor_id"

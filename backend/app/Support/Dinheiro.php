@@ -23,6 +23,16 @@ final class Dinheiro
     }
 
     /**
+     * 1990 → "19.90"; -150 → "-1.50": centavos de volta ao decimal do banco.
+     */
+    public static function decimal(int $centavos): string
+    {
+        $absoluto = abs($centavos);
+
+        return ($centavos < 0 ? '-' : '').intdiv($absoluto, 100).'.'.str_pad((string) ($absoluto % 100), 2, '0', STR_PAD_LEFT);
+    }
+
+    /**
      * Valor digitado na tela ("1.234,56", "150", "150,5", "R$ 30,00") como decimal do banco
      * ("1234.56"). Devolve o texto como veio quando não reconhece, para a validação recusar.
      */

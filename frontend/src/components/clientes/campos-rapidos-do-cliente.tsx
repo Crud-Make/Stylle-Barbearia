@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import Campo from '@/components/cadastros/campo';
 import CampoDeAniversario from '@/components/clientes/campo-de-aniversario';
 import { Input } from '@/components/ui/input';
@@ -9,7 +10,8 @@ export type ErrosRapidosDoCliente = Partial<
 
 /**
  * Nome, aniversário, WhatsApp e cidade do cliente na agenda: no cliente novo (nomes "cliente_novo[...]")
- * e na correção rápida (nomes soltos). `inicial` preenche quem já existe.
+ * e na correção rápida (nomes soltos). `inicial` preenche quem já existe. `aoMudarTelefone` avisa o
+ * WhatsApp digitado e `avisoDoTelefone` aparece logo abaixo dele (ex.: "esse número já é do João").
  */
 export default function CamposRapidosDoCliente({
     id,
@@ -17,6 +19,8 @@ export default function CamposRapidosDoCliente({
     inicial,
     obrigatorio,
     erros,
+    aoMudarTelefone,
+    avisoDoTelefone,
 }: {
     id: string;
     nomeDoCampo: (
@@ -30,6 +34,8 @@ export default function CamposRapidosDoCliente({
     };
     obrigatorio: boolean;
     erros: ErrosRapidosDoCliente;
+    aoMudarTelefone?: (telefone: string) => void;
+    avisoDoTelefone?: ReactNode;
 }) {
     return (
         <>
@@ -67,8 +73,10 @@ export default function CamposRapidosDoCliente({
                             ? formatarTelefone(inicial.telefone)
                             : ''
                     }
+                    onChange={(e) => aoMudarTelefone?.(e.target.value)}
                 />
             </Campo>
+            {avisoDoTelefone}
             <Campo
                 id={`${id}-cidade`}
                 rotulo="Cidade (opcional)"

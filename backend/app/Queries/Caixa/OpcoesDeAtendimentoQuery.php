@@ -19,14 +19,12 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Opções do formulário de atendimento do caixa: quem atende (barbeiros ativos e quem mais faz
- * atendimento, como o dono), serviços ativos com preço e os 200 clientes cadastrados mais
- * recentes, em ordem de nome (a busca acontece na tela), com o combo ativo de cada um, e os cortes
- * do cardápio. Cinco consultas, sem gravar nada.
+ * atendimento, como o dono), serviços ativos com preço, todos os clientes em ordem de nome (a
+ * busca acontece na tela, e cliente antigo precisa aparecer para não virar outro com o mesmo nome),
+ * com o combo ativo de cada um, e os cortes do cardápio. Cinco consultas, sem gravar nada.
  */
 final class OpcoesDeAtendimentoQuery
 {
-    public const int LIMITE_DE_CLIENTES = 200;
-
     public function __construct(
         private readonly CortesParaEscolherQuery $cortes,
         private readonly CombosDosClientesQuery $combos,
@@ -55,16 +53,13 @@ final class OpcoesDeAtendimentoQuery
     }
 
     /**
-     * Os clientes mais recentes, por nome, cada um com o combo ativo (se tiver).
+     * Os clientes por nome, cada um com o combo ativo (se tiver).
      *
      * @return array<int, OpcaoDeClienteData>
      */
     private function clientes(): array
     {
-        $clientes = Cliente::query()
-            ->fromSub(Cliente::query()->select(['id', 'nome', 'telefone'])->orderByDesc('criado_em')->limit(self::LIMITE_DE_CLIENTES), 'clientes')
-            ->orderBy('nome')
-            ->get();
+        $clientes = Cliente::query()->orderBy('nome')->get(['id', 'nome', 'telefone']);
         $combos = $this->combos->handle(array_values($clientes->map(fn (Cliente $cliente): string => $cliente->id)->all()));
 
         return $clientes

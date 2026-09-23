@@ -22,8 +22,8 @@ use Illuminate\Validation\Rule;
 trait CamposDoCliente
 {
     /**
-     * O aniversário é obrigatório ao cadastrar ("required" ou "required_with:cliente_novo") e opcional
-     * ao editar ("nullable"), para não travar a alteração de quem veio da planilha sem ele.
+     * O aniversário é obrigatório no cadastro de Clientes ("required") e opcional ao editar e no
+     * cliente novo da agenda ("nullable"): quem marca pelo WhatsApp nem sempre sabe a data.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -37,7 +37,8 @@ trait CamposDoCliente
     }
 
     /**
-     * Cliente do horário na agenda: um cadastrado (cliente_id) ou um novo, cadastrado junto.
+     * Cliente do horário na agenda: um cadastrado (cliente_id) ou um novo, cadastrado junto. O
+     * aniversário do novo é opcional (decisão de 22/09/2026).
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -47,7 +48,7 @@ trait CamposDoCliente
             'cliente_id' => ['nullable', 'uuid', Rule::exists('clientes', 'id')],
             'cliente_novo' => ['nullable', 'array:nome,aniversario,telefone,cidade'],
             'cliente_novo.nome' => ['required_with:cliente_novo', 'nullable', 'string', 'max:255'],
-            ...$this->regrasDoCliente('cliente_novo.', 'required_with:cliente_novo'),
+            ...$this->regrasDoCliente('cliente_novo.', 'nullable'),
         ];
     }
 
@@ -68,7 +69,6 @@ trait CamposDoCliente
             $prefixo.'telefone.regex' => 'Informe o telefone com DDD, como (61) 99999-8888.',
             $prefixo.'telefone.unique' => 'Este telefone já é de outro cliente.',
             $prefixo.'aniversario.required' => 'Informe o aniversário do cliente.',
-            $prefixo.'aniversario.required_with' => 'Informe o aniversário do cliente.',
         ];
     }
 

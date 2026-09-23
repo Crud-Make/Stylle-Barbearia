@@ -7,13 +7,14 @@ namespace App\Actions\Cadastros;
 use App\Models\Cliente;
 
 /**
- * Cliente do lançamento no caixa: o escolhido na busca ou, quando só o nome foi digitado, o cadastro
- * com esse nome (sem diferença de maiúsculas e espaços), criado na hora se ainda não existe. Sem
- * nenhum dos dois, o atendimento fica sem cadastro.
+ * Cliente do lançamento no caixa: o escolhido na busca ou, quando só o nome foi digitado, um
+ * cadastro novo com esse nome e o WhatsApp, se veio. Nome igual não reaproveita cadastro: dois
+ * "João" são duas pessoas, e quem diz quem é quem é a escolha na busca ou o telefone (22/09/2026).
+ * Sem nenhum dos dois, o atendimento fica sem cadastro.
  */
 final class GarantirCliente
 {
-    public function handle(?string $clienteId, ?string $nomeNovo): ?string
+    public function handle(?string $clienteId, ?string $nomeNovo, ?string $telefoneNovo = null): ?string
     {
         if ($clienteId !== null) {
             return $clienteId;
@@ -25,8 +26,9 @@ final class GarantirCliente
             return null;
         }
 
-        $existente = Cliente::query()->whereRaw('lower(nome) = lower(?)', [$nome])->first(['id']);
-
-        return ($existente ?? Cliente::query()->create(['nome' => $nome]))->id;
+        // O Form Request já recusa telefone de outro cliente; o createOrFirst cobre o duplo envio.
+        return $telefoneNovo === null
+            ? Cliente::query()->create(['nome' => $nome])->id
+            : Cliente::query()->createOrFirst(['telefone' => $telefoneNovo], ['nome' => $nome])->id;
     }
 }

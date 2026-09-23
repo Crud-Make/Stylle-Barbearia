@@ -17,6 +17,16 @@ import type {
     ProfissionalDoValeData,
 } from '@/types';
 
+/** "12 atendimentos · 2 de plano" para o cabeçalho das entradas. */
+function atendimentosDoDia(caixa: CaixaDoDiaData): string {
+    const dePlano =
+        caixa.atendimentosDePlano > 0
+            ? ` · ${caixa.atendimentosDePlano} de plano`
+            : '';
+
+    return `${caixa.atendimentos} atendimentos${dePlano}`;
+}
+
 /** Caixa do dia (hoje; o dono escolhe um dia passado do mês): abertura com fundo de troco, entradas e saídas do dia e fechamento com conferência. */
 export default function Caixa({
     caixa,
@@ -81,7 +91,11 @@ export default function Caixa({
                                     : null
                             }
                         />
-                        <EntradasDoDia caixa={caixa} />
+                        <EntradasDoDia
+                            entradas={caixa.entradas}
+                            totalCentavos={caixa.totalCentavos}
+                            detalhe={atendimentosDoDia(caixa)}
+                        />
                         <SaidasDoDia caixa={caixa} />
                         <FechamentoDoCaixa
                             caixa={caixa}

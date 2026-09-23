@@ -106,3 +106,37 @@ it('lança com o nome de um cliente sem cadastro e cria o cadastro', function ()
     $rikelme = Cliente::query()->where('nome', 'Rikelme')->firstOrFail();
     expect(Atendimento::query()->where('cliente_id', $rikelme->id)->exists())->toBeTrue();
 });
+
+it('lança cliente novo com o WhatsApp, separado de outro com o mesmo nome', function () {
+    $outro = Cliente::factory()->create(['nome' => 'Rikelme', 'telefone' => '+5561999998888']);
+
+    $this->actingAs(usuarioDaEquipe(Papel::Atendente))
+        ->post(route('caixa.atendimentos.store', $this->caixa), [
+            ...correcao(['cliente_novo' => 'Rikelme', 'cliente_novo_telefone' => '(61) 99812-3344']),
+            'chave_idempotencia' => (string) Str::uuid(),
+        ])
+        ->assertSessionHasNoErrors();
+
+    $novo = Cliente::query()->where('telefone', '+5561998123344')->firstOrFail();
+    expect($novo->id)->not->toBe($outro->id)
+        ->and($novo->nome)->toBe('Rikelme')
+        ->and(Atendimento::query()->where('cliente_id', $novo->id)->exists())->toBeTrue();
+});
+
+it('recusa cliente novo com o WhatsApp de quem já é cliente', function () {
+    Cliente::factory()->create(['telefone' => '+5561999998888']);
+
+    $this->actingAs(usuarioDaEquipe(Papel::Atendente))
+        ->post(route('caixa.atendimentos.store', $this->caixa), [
+            ...correcao(['cliente_novo' => 'Rikelme', 'cliente_novo_telefone' => '061 99999-8888']),
+            'chave_idempotencia' => (string) Str::uuid(),
+        ])
+        ->assertSessionHasErrors(['cliente_novo_telefone' => 'Este telefone já é de outro cliente: escolha ele na busca.']);
+
+    $this->actingAs(usuarioDaEquipe(Papel::Atendente))
+        ->post(route('caixa.atendimentos.store', $this->caixa), [
+            ...correcao(['cliente_novo' => 'Rikelme', 'cliente_novo_telefone' => '9999']),
+            'chave_idempotencia' => (string) Str::uuid(),
+        ])
+        ->assertSessionHasErrors(['cliente_novo_telefone' => 'Informe o telefone com DDD, como (61) 99999-8888.']);
+});

@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Queries\Financeiro;
+
+use App\Data\Caixa\EntradaPorFormaData;
+use App\Data\Financeiro\DiaDoFinanceiroData;
+use App\Data\Financeiro\FechamentoDoMesData;
+use App\Data\Financeiro\FinanceiroDoMesData;
+use App\Enums\FormaPagamento;
+use App\Models\FechamentoMensal;
+use App\Support\Coluna;
+use App\Support\Dinheiro;
+use App\Support\Hoje;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use stdClass;
+
+/**
+ * O mês do Financeiro: começa no dia 1 e vai até o último dia (o mês corrente, até hoje). Soma o
+ * relatório dia a dia (DiasDoMesQuery), as entradas por forma de pagamento e traz o fechamento, se
+ * o mês já foi fechado. Três consultas, sem gravar nada.
+ *
+ * Índices usados: os de DiasDoMesQuery e fechamentos_mensais.mes (unique).
+ */
+final class FinanceiroDoMesQuery
+{
+    public function __construct(private readonly DiasDoMesQuery $diasDoMes) {}
+
+    public function handle(CarbonImmutable $mes): FinanceiroDoMesData
+    {
+        $inicio = $mes->startOfMonth();
+        $ultimoDia = $inicio->endOfMonth()->startOfDay();
+        $hoje = Hoje::data();
+        $dias = $this->diasDoMes->handle($inicio, min($ultimoDia, $hoje));
+        $fechamento = $this->fechamento($inicio);
+        $soma = fn (callable $campo): int => (int) array_sum(array_map($campo, $dias));
+
+        return new FinanceiroDoMesData(
+            mes: $inicio->format('Y-m'),
+            atendimentos: $soma(fn (DiaDoFinanceiroData $dia): int => $dia->atendimentos),
+            servicosCentavos: $soma(fn (DiaDoFinanceiroData $dia): int => $dia->servicosCentavos),
+            caixinhaCentavos: $soma(fn (DiaDoFinanceiroData $dia): int => $dia->caixinhaCentavos),
+            vendasCentavos: $soma(fn (DiaDoFinanceiroData $dia): int => $dia->vendasCentavos),
+            entradasCentavos: $soma(fn (DiaDoFinanceiroData $dia): int => $dia->entradasCentavos),
+            comissoesCentavos: $soma(fn (DiaDoFinanceiroData $dia): int => $dia->comissoesCentavos),
+            saidasCentavos: $soma(fn (DiaDoFinanceiroData $dia): int => $dia->saidasCentavos),
+            lucroCentavos: $soma(fn (DiaDoFinanceiroData $dia): int => $dia->lucroCentavos),
+            entradasPorForma: $this->entradasPorForma($inicio, $ultimoDia),
+            dias: $dias,
+            diasComCaixaAberto: array_values(array_map(
+                fn (DiaDoFinanceiroData $dia): string => $dia->data,
+                array_filter($dias, fn (DiaDoFinanceiroData $dia): bool => $dia->caixa === 'aberto'),
+            )),
+            fechamento: $fechamento,
+            podeFechar: $fechamento === null && $ultimoDia->lessThan($hoje),
+        );
+    }
+
+    /**
+     * Entradas do mês por forma de pagamento, na ordem de FormaPagamento, com zero onde não entrou nada.
+     *
+     * @return list<EntradaPorFormaData>
+     */
+    private function entradasPorForma(CarbonImmutable $inicio, CarbonImmutable $fim): array
+    {
+        $linhas = DB::select(<<<'SQL'
+            select m.forma, sum(m.servicos) as servicos, sum(m.caixinha) as caixinha, sum(m.vendas) as vendas from (
+              select a.forma_pagamento as forma, a.valor as servicos, a.caixinha, 0::numeric as vendas
+              from atendimentos a where a.data between cast(? as date) and cast(? as date) and a.forma_pagamento is not null
+              union all
+              select v.forma_pagamento, 0::numeric, 0::numeric, v.valor_total
+              from vendas v where v.data between cast(? as date) and cast(? as date) and v.forma_pagamento is not null
+              union all
+              select s.forma_pagamento, 0::numeric, 0::numeric, s.valor_pago
+              from assinaturas s where s.inicio between cast(? as date) and cast(? as date) and s.chave_idempotencia is not null and s.forma_pagamento is not null
+            ) m
+            group by m.forma
+            SQL, array_merge(...array_fill(0, 3, [$inicio->toDateString(), $fim->toDateString()])));
+        $somas = [];
+
+        foreach ($linhas as $linha) {
+            if ($linha instanceof stdClass) {
+                $somas[Coluna::texto($linha->forma)] = $linha;
+            }
+        }
+
+        return array_map(fn (FormaPagamento $forma): EntradaPorFormaData => self::entrada($forma, $somas[$forma->value] ?? null), FormaPagamento::cases());
+    }
+
+    private static function entrada(FormaPagamento $forma, ?stdClass $linha): EntradaPorFormaData
+    {
+        $servicos = Dinheiro::centavos(Coluna::texto($linha->servicos ?? '0'));
+        $caixinha = Dinheiro::centavos(Coluna::texto($linha->caixinha ?? '0'));
+        $vendas = Dinheiro::centavos(Coluna::texto($linha->vendas ?? '0'));
+
+        return new EntradaPorFormaData($forma->value, $servicos, $caixinha, $vendas, $servicos + $caixinha + $vendas);
+    }
+
+    private function fechamento(CarbonImmutable $inicio): ?FechamentoDoMesData
+    {
+        $fechamento = FechamentoMensal::query()
+            ->whereDate('mes', $inicio->toDateString())
+            ->withAggregate('fechadoPor as fechado_por_nome', 'name')
+            ->first();
+
+        return $fechamento === null ? null : new FechamentoDoMesData(
+            fechadoPor: Coluna::texto($fechamento->getAttribute('fechado_por_nome')),
+            fechadoEm: $fechamento->fechado_em->setTimezone(Hoje::FUSO)->format('d/m/Y H:i'),
+            observacao: $fechamento->observacao,
+            entradasCentavos: Dinheiro::centavos($fechamento->entradas_pix) + Dinheiro::centavos($fechamento->entradas_dinheiro) + Dinheiro::centavos($fechamento->entradas_cartao),
+            lucroCentavos: Dinheiro::centavos($fechamento->lucro),
+        );
+    }
+}

@@ -30,7 +30,7 @@ final class AlterarAtendimento
         return DB::transaction(function () use ($atendimento, $dados, $quem): Atendimento {
             $atendimento->update([
                 'profissional_id' => $dados->profissionalId,
-                'cliente_id' => $this->garantirCliente->handle($dados->clienteId, $dados->clienteNovo),
+                'cliente_id' => $this->garantirCliente->handle($dados->clienteId, $dados->clienteNovo, $dados->clienteNovoTelefone),
                 'valor' => $dados->valor,
                 'forma_pagamento' => $dados->formaPagamento,
                 'caixinha' => $dados->caixinha,

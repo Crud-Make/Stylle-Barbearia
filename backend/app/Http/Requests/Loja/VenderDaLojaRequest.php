@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Loja;
 
+use App\Concerns\ClienteNovoDoCaixa;
 use App\Data\Loja\ItemDoCarrinhoData;
 use App\Data\Loja\VenderDaLojaData;
 use App\Enums\FormaPagamento;
@@ -21,6 +22,8 @@ use Illuminate\Validation\Rule;
  */
 class VenderDaLojaRequest extends FormRequest
 {
+    use ClienteNovoDoCaixa;
+
     public function authorize(): bool
     {
         $caixa = $this->route('caixa');
@@ -42,7 +45,7 @@ class VenderDaLojaRequest extends FormRequest
             'itens.*.quantidade' => ['required', 'integer', 'min:1', 'max:99'],
             'itens.*.comissao_percentual' => ['nullable', 'decimal:0,2', 'min:0', 'max:100'],
             'cliente_id' => ['nullable', 'uuid', Rule::exists('clientes', 'id')],
-            'cliente_novo' => ['nullable', 'string', 'max:255'],
+            ...$this->regrasDoClienteNovoDoCaixa(),
         ];
     }
 
@@ -55,6 +58,7 @@ class VenderDaLojaRequest extends FormRequest
             'itens.required' => 'Coloque pelo menos um produto no carrinho.',
             'vendedor_id.required' => 'Escolha quem vendeu.',
             'itens.*.comissao_percentual.max' => 'A comissão vai de 0 a 100%.',
+            ...$this->mensagensDoClienteNovoDoCaixa(),
         ];
     }
 
@@ -80,11 +84,13 @@ class VenderDaLojaRequest extends FormRequest
             clienteId: $this->filled('cliente_id') ? $this->string('cliente_id')->value() : null,
             clienteNovo: $this->filled('cliente_novo') ? $this->string('cliente_novo')->trim()->value() : null,
             data: $caixa instanceof Caixa ? $caixa->data->toDateString() : null,
+            clienteNovoTelefone: $this->telefoneDoClienteNovo(),
         );
     }
 
     protected function prepareForValidation(): void
     {
+        $this->normalizarTelefoneDoClienteNovo();
         $itens = $this->input('itens');
 
         if (! is_array($itens)) {

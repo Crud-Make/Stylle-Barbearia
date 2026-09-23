@@ -198,6 +198,18 @@ export type DiaDoBarbeiroData = {
     data: string;
     atendimentos: number;
 };
+export type DiaDoFinanceiroData = {
+    data: string;
+    atendimentos: number;
+    servicosCentavos: number;
+    caixinhaCentavos: number;
+    vendasCentavos: number;
+    entradasCentavos: number;
+    comissoesCentavos: number;
+    saidasCentavos: number;
+    lucroCentavos: number;
+    caixa: string | null;
+};
 export type DiaDoGraficoData = {
     data: string;
     atendimentos: number;
@@ -241,10 +253,37 @@ export type FatiaDePagamentoData = {
     atendimentos: number;
     valorCentavos: number;
 };
+export type FechamentoDoMesData = {
+    fechadoPor: string;
+    fechadoEm: string;
+    observacao: string | null;
+    entradasCentavos: number;
+    lucroCentavos: number;
+};
+export type FecharMesData = {
+    mes: string;
+    observacao: string | null;
+};
 export type FidelidadeData = {
     atendimentosNoMes: number;
     atendimentosPorCorte: number;
     ganhouCorte: boolean;
+};
+export type FinanceiroDoMesData = {
+    mes: string;
+    atendimentos: number;
+    servicosCentavos: number;
+    caixinhaCentavos: number;
+    vendasCentavos: number;
+    entradasCentavos: number;
+    comissoesCentavos: number;
+    saidasCentavos: number;
+    lucroCentavos: number;
+    entradasPorForma: EntradaPorFormaData[];
+    dias: DiaDoFinanceiroData[];
+    diasComCaixaAberto: string[];
+    fechamento: FechamentoDoMesData | null;
+    podeFechar: boolean;
 };
 export type FormaPagamento = 'pix' | 'dinheiro' | 'cartao';
 export type GraficosDoPainelData = {
@@ -472,6 +511,7 @@ export type SharedPropsData = {
     auth: AuthData;
     sidebarOpen: boolean;
     pedidosDeAcesso: number;
+    verFinanceiro: boolean;
 };
 export type SituacaoDoCaixaData = {
     id: string;
