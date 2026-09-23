@@ -71,7 +71,7 @@ function movimentoDeSetembro(User $dono): void
     $corte('2026-09-01', '40.00', FormaPagamento::Pix);
     $corte('2026-09-02', '30.00', FormaPagamento::Dinheiro, '10.00');
     $corte('2026-09-08', '50.00', FormaPagamento::Cartao);
-    Atendimento::factory()->for($eduardo, 'profissional')->doPlano()->create(['data' => '2026-09-08']);
+    Atendimento::factory()->for($eduardo, 'profissional')->doPlano()->infantil()->create(['data' => '2026-09-08']);
     Venda::factory()->create(['data' => '2026-09-02', 'valor_total' => '25.00', 'comissao_valor' => '5.00', 'forma_pagamento' => FormaPagamento::Pix]);
     Assinatura::factory()->create(['inicio' => '2026-09-08', 'fim' => null, 'valor_pago' => '55.00', 'forma_pagamento' => FormaPagamento::Dinheiro, 'chave_idempotencia' => (string) Str::uuid()]);
     Assinatura::factory()->create(['inicio' => '2026-09-08', 'valor_pago' => '200.00']);
@@ -93,6 +93,7 @@ it('mostra ao dono o mês do dia 1 até hoje, com as contas do caixa e o relató
             ->where('verFinanceiro', true)
             ->where('financeiro.mes', '2026-09')
             ->where('financeiro.atendimentos', 4)
+            ->where('financeiro.atendimentosInfantis', 1)
             ->where('financeiro.servicosCentavos', 12000)
             ->where('financeiro.caixinhaCentavos', 1000)
             ->where('financeiro.vendasCentavos', 8000)
@@ -106,7 +107,7 @@ it('mostra ao dono o mês do dia 1 até hoje, com as contas do caixa e o relató
             ->has('financeiro.dias', 16)
             ->where('financeiro.dias.0.data', '2026-09-01')
             ->where('financeiro.dias.1', [
-                'data' => '2026-09-02', 'atendimentos' => 1, 'servicosCentavos' => 3000, 'caixinhaCentavos' => 1000, 'vendasCentavos' => 2500,
+                'data' => '2026-09-02', 'atendimentos' => 1, 'infantis' => 0, 'servicosCentavos' => 3000, 'caixinhaCentavos' => 1000, 'vendasCentavos' => 2500,
                 'entradasCentavos' => 6500, 'comissoesCentavos' => 2300, 'saidasCentavos' => 2000, 'lucroCentavos' => 1200, 'caixa' => 'fechado',
             ])
             ->where('financeiro.dias.2.caixa', null)

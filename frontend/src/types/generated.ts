@@ -29,6 +29,7 @@ export type AtendimentoDoCaixaData = {
     alteradoPor: string | null;
     alteradoEm: string | null;
     doCombo: boolean;
+    infantil: boolean;
 };
 export type AtendimentoDoDiaData = {
     hora: string | null;
@@ -56,6 +57,11 @@ export type BarbeiroNaAgendaData = {
     almocoInicio: string | null;
     almocoFim: string | null;
     fotoUrl: string | null;
+};
+export type BarbeiroNoCaixaData = {
+    nome: string;
+    atendimentos: number;
+    valorCentavos: number;
 };
 export type BarbeiroParaAgendarData = {
     id: string;
@@ -208,6 +214,7 @@ export type DiaDoBarbeiroData = {
 export type DiaDoFinanceiroData = {
     data: string;
     atendimentos: number;
+    infantis: number;
     servicosCentavos: number;
     caixinhaCentavos: number;
     vendasCentavos: number;
@@ -293,13 +300,23 @@ export type FinanceiroDoMesData = {
     podeFechar: boolean;
     saidasPorCategoria: SaidaPorCategoriaData[];
     mesAnterior: ComparacaoDoMesData | null;
+    atendimentosInfantis: number;
 };
 export type FormaPagamento = 'pix' | 'dinheiro' | 'cartao';
+export type GraficosDoCaixaData = {
+    porBarbeiro: BarbeiroNoCaixaData[];
+    porHora: HoraDoCaixaData[];
+    infantis: number;
+};
 export type GraficosDoPainelData = {
     porDia: DiaDoGraficoData[];
     formasDePagamento: FatiaDePagamentoData[];
     horarios: FaixaDeHorarioData[];
     porBarbeiroPorDia: DiaDoBarbeiroData[];
+};
+export type HoraDoCaixaData = {
+    hora: number;
+    atendimentos: number;
 };
 export type HorarioEscolhendoCorteData = {
     id: string;

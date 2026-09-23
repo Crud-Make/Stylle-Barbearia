@@ -8,7 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * Um atendimento lançado hoje, como aparece na lista do caixa, com o que a canetinha precisa para
- * abrir o formulário preenchido, quem o alterou por último e se usou combo (aí não se altera).
+ * abrir o formulário preenchido, quem o alterou por último, se usou combo (aí não se altera) e se
+ * foi corte infantil.
  * Valores em centavos.
  */
 final class AtendimentoDoCaixaData extends Data
@@ -31,5 +32,6 @@ final class AtendimentoDoCaixaData extends Data
         public ?string $alteradoPor = null,
         public ?string $alteradoEm = null,
         public bool $doCombo = false,
+        public bool $infantil = false,
     ) {}
 }

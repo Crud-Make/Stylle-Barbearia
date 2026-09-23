@@ -39,5 +39,6 @@ final class FinanceiroDoMesData extends Data
         public bool $podeFechar,
         public array $saidasPorCategoria = [],
         public ?ComparacaoDoMesData $mesAnterior = null,
+        public int $atendimentosInfantis = 0,
     ) {}
 }

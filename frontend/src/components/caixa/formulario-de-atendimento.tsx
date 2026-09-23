@@ -1,6 +1,9 @@
 import { Form } from '@inertiajs/react';
 import AtendimentoController from '@/actions/App/Http/Controllers/Caixa/AtendimentoController';
-import { CampoDeObservacao } from '@/components/caixa/campos-do-atendimento';
+import {
+    BotaoInfantil,
+    CampoDeObservacao,
+} from '@/components/caixa/campos-do-atendimento';
 import CorteEServicos from '@/components/caixa/corte-e-servicos';
 import EscolhaEmBotoes from '@/components/caixa/escolha-em-botoes';
 import PagamentoDoAtendimento from '@/components/caixa/pagamento-do-atendimento';
@@ -104,6 +107,7 @@ export default function FormularioDeAtendimento({
                         }}
                     />
                     <PagamentoDoAtendimento estado={estado} erros={errors} />
+                    <BotaoInfantil />
                     <CampoDeObservacao erro={errors.observacao} />
                     <BotaoDeRegistrar
                         processando={processing}

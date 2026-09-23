@@ -140,3 +140,24 @@ it('recusa cliente novo com o WhatsApp de quem já é cliente', function () {
         ])
         ->assertSessionHasErrors(['cliente_novo_telefone' => 'Informe o telefone com DDD, como (61) 99999-8888.']);
 });
+
+it('marca o atendimento como infantil ao lançar e desmarca pela canetinha', function () {
+    $atendente = usuarioDaEquipe(Papel::Atendente);
+
+    $this->actingAs($atendente)
+        ->post(route('caixa.atendimentos.store', $this->caixa), [...correcao(['infantil' => '1']), 'chave_idempotencia' => (string) Str::uuid()])
+        ->assertSessionHasNoErrors();
+    $infantil = Atendimento::query()->where('infantil', true)->sole();
+
+    $this->actingAs($atendente)->get(route('caixa.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('caixa.atendimentosDeHoje', fn ($lista) => collect($lista)->firstWhere('id', $infantil->id)['infantil'] === true)
+            ->where('graficos.infantis', 1));
+
+    $this->actingAs($atendente)
+        ->put(route('caixa.atendimentos.update', [$this->caixa, $infantil]), correcao())
+        ->assertSessionHasNoErrors();
+
+    expect($infantil->refresh()->infantil)->toBeFalse()
+        ->and($this->atendimento->refresh()->infantil)->toBeFalse();
+});

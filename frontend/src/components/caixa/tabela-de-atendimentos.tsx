@@ -54,6 +54,7 @@ export default function TabelaDeAtendimentos({
                                 <span>
                                     {a.servicos}
                                     {a.corte && ` · 💈 ${a.corte}`}
+                                    {a.infantil && ' · 🧒 infantil'}
                                 </span>
                                 <QuemAlterou atendimento={a} />
                             </div>

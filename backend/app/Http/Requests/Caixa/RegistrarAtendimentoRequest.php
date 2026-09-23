@@ -64,6 +64,7 @@ class RegistrarAtendimentoRequest extends FormRequest
             estiloDeCorteId: $this->textoOpcional('estilo_de_corte_id'),
             clienteNovo: $this->textoOpcional('cliente_novo'),
             clienteNovoTelefone: $this->telefoneDoClienteNovo(),
+            infantil: $this->boolean('infantil'),
             data: $this->caixa()->data->toDateString(),
             assinaturaId: $this->textoOpcional('assinatura_id'),
         );

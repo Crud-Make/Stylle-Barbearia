@@ -2,6 +2,7 @@ import { Form } from '@inertiajs/react';
 import { useState } from 'react';
 import AtendimentoController from '@/actions/App/Http/Controllers/Caixa/AtendimentoController';
 import {
+    BotaoInfantil,
     CampoDeObservacao,
     formasDePagamento,
 } from '@/components/caixa/campos-do-atendimento';
@@ -130,6 +131,7 @@ export default function FormularioDeAlteracao({
                             errors.cliente_novo_telefone
                         }
                     />
+                    <BotaoInfantil inicial={atendimento.infantil} />
                     <CampoDeObservacao
                         erro={errors.observacao}
                         inicial={atendimento.observacao}

@@ -128,6 +128,11 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
   - um gráfico e um **relatório dia a dia** (atendimentos, entradas, saídas, comissões, lucro e se o caixa do dia foi fechado);
   - o botão **Fechar o mês**, que grava os totais, quem fechou, quando e uma observação. Só vale para mês que já terminou (o do mês corrente só no dia 1 seguinte), porque depois disso ninguém lança mais nada nele. Fechar não trava nada; fechar de novo não muda o que foi gravado. Dia com caixa ainda aberto aparece em aviso, sem impedir o fechamento.
 
+### Decisões de 23/09/2026 (pedidos do Luan)
+
+- **Corte infantil.** No lançamento e na correção do atendimento no caixa há o botão **🧒 Corte infantil**. Ele marca o atendimento como de criança sem mudar serviço nem preço, e aparece na lista do dia ("🧒 infantil"), no resumo do caixa ("🧒 2 infantis") e no mês do Financeiro.
+- **Caixa com gráficos.** O caixa do dia mostra **Entrou e saiu hoje** (verde e vermelho, com o lucro para o dono e o saldo para a equipe), **Como pagaram hoje**, **Por barbeiro hoje** (serviços pagos) e **Movimento por hora** (das 8h às 19h, ou mais se houve lançamento fora disso; o caixa de dia passado não tem hora).
+
 ## 7. Proposta de MVP
 
 Substituir a planilha no dia a dia, usado pelo dono, pelas atendentes e pelos barbeiros:

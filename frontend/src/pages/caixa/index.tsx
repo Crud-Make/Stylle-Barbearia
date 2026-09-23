@@ -2,30 +2,17 @@ import { Head } from '@inertiajs/react';
 import CaixaController from '@/actions/App/Http/Controllers/Caixa/CaixaController';
 import AbrirCaixa from '@/components/caixa/abrir-caixa';
 import CabecalhoDoCaixa from '@/components/caixa/cabecalho-do-caixa';
+import ConteudoDoCaixa from '@/components/caixa/conteudo-do-caixa';
 import DiaDoCaixa from '@/components/caixa/dia-do-caixa';
-import EntradasDoDia from '@/components/caixa/entradas-do-dia';
-import FechamentoDoCaixa from '@/components/caixa/fechamento-do-caixa';
-import ResumoDoDia from '@/components/caixa/resumo-do-dia';
-import SaidasDoDia from '@/components/caixa/saidas-do-dia';
-import AtendimentosDeHoje from '@/components/caixa/atendimentos-de-hoje';
 import type {
     BebidaDoExpositorData,
     CaixaDoDiaData,
     ComboData,
+    GraficosDoCaixaData,
     OpcoesDaLojaData,
     OpcoesDeAtendimentoData,
     ProfissionalDoValeData,
 } from '@/types';
-
-/** "12 atendimentos · 2 de plano" para o cabeçalho das entradas. */
-function atendimentosDoDia(caixa: CaixaDoDiaData): string {
-    const dePlano =
-        caixa.atendimentosDePlano > 0
-            ? ` · ${caixa.atendimentosDePlano} de plano`
-            : '';
-
-    return `${caixa.atendimentos} atendimentos${dePlano}`;
-}
 
 /** Caixa do dia (hoje; o dono escolhe um dia passado do mês): abertura com fundo de troco, entradas e saídas do dia e fechamento com conferência. */
 export default function Caixa({
@@ -38,6 +25,7 @@ export default function Caixa({
     ehHoje,
     podeEscolherDia,
     combos,
+    graficos,
 }: {
     caixa: CaixaDoDiaData;
     podeOperar: boolean;
@@ -48,6 +36,7 @@ export default function Caixa({
     ehHoje: boolean;
     podeEscolherDia: boolean;
     combos: ComboData[] | null;
+    graficos: GraficosDoCaixaData;
 }) {
     const situacao = caixa.caixa;
 
@@ -76,33 +65,13 @@ export default function Caixa({
                         ehHoje={ehHoje}
                     />
                 ) : (
-                    <>
-                        <ResumoDoDia caixa={caixa} />
-                        <AtendimentosDeHoje
-                            atendimentos={caixa.atendimentosDeHoje}
-                            edicao={
-                                podeOperar &&
-                                !situacao.fechado &&
-                                opcoesDeAtendimento !== null
-                                    ? {
-                                          caixaId: situacao.id,
-                                          opcoes: opcoesDeAtendimento,
-                                      }
-                                    : null
-                            }
-                        />
-                        <EntradasDoDia
-                            entradas={caixa.entradas}
-                            totalCentavos={caixa.totalCentavos}
-                            detalhe={atendimentosDoDia(caixa)}
-                        />
-                        <SaidasDoDia caixa={caixa} />
-                        <FechamentoDoCaixa
-                            caixa={caixa}
-                            situacao={situacao}
-                            podeOperar={podeOperar}
-                        />
-                    </>
+                    <ConteudoDoCaixa
+                        caixa={caixa}
+                        situacao={situacao}
+                        graficos={graficos}
+                        podeOperar={podeOperar}
+                        opcoesDeAtendimento={opcoesDeAtendimento}
+                    />
                 )}
             </div>
         </>

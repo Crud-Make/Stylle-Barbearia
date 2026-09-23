@@ -15,6 +15,7 @@ use App\Http\Requests\Caixa\VerCaixaRequest;
 use App\Models\Caixa;
 use App\Models\Profissional;
 use App\Queries\Caixa\CaixaDoDiaQuery;
+use App\Queries\Caixa\GraficosDoCaixaQuery;
 use App\Queries\Caixa\OpcoesDeAtendimentoQuery;
 use App\Queries\Combos\CombosAVendaQuery;
 use App\Queries\Expositor\BebidasDoExpositorQuery;
@@ -30,7 +31,7 @@ use Inertia\Response;
  */
 class CaixaController extends Controller
 {
-    public function index(VerCaixaRequest $request, CaixaDoDiaQuery $caixaDoDia, OpcoesDeAtendimentoQuery $opcoesDeAtendimento, BebidasDoExpositorQuery $bebidasDoExpositor, OpcoesDaLojaQuery $opcoesDaLoja, CombosAVendaQuery $combos): Response
+    public function index(VerCaixaRequest $request, CaixaDoDiaQuery $caixaDoDia, OpcoesDeAtendimentoQuery $opcoesDeAtendimento, BebidasDoExpositorQuery $bebidasDoExpositor, OpcoesDaLojaQuery $opcoesDaLoja, CombosAVendaQuery $combos, GraficosDoCaixaQuery $graficos): Response
     {
         $user = $request->user() ?? abort(401);
         $dia = $request->dia();
@@ -51,6 +52,7 @@ class CaixaController extends Controller
             'bebidas' => $podeLancar && $ehHoje ? $bebidasDoExpositor->handle() : null,
             'loja' => $podeLancar ? $opcoesDaLoja->handle() : null,
             'combos' => $podeLancar ? $combos->handle() : null,
+            'graficos' => $graficos->handle($dia),
         ]);
     }
 
