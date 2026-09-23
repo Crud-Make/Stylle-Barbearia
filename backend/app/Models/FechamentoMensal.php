@@ -46,7 +46,6 @@ class FechamentoMensal extends Model
     {
         return [
             'mes' => 'date',
-            'atendimentos' => 'integer',
             'servicos' => 'decimal:2',
             'caixinha' => 'decimal:2',
             'vendas' => 'decimal:2',
