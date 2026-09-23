@@ -1,29 +1,55 @@
+import VariacaoDoMes from '@/components/financeiro/variacao-do-mes';
 import CartaoDeIndicador from '@/components/painel/cartao-de-indicador';
-import { corDoSaldo } from '@/lib/cores';
+import { corDeEntrada, corDeSaida, corDoSaldo } from '@/lib/cores';
 import { formatarCentavos } from '@/lib/formato';
 import type { FinanceiroDoMesData } from '@/types';
 
-/** Os números do mês: entradas, comissões, saídas e o lucro que sobra. */
+/**
+ * Os números do mês: entradas em verde, comissões e saídas em vermelho e o lucro na cor do saldo,
+ * com a comparação com o mês anterior no mesmo trecho.
+ */
 export default function ResumoDoMes({
     financeiro,
 }: {
     financeiro: FinanceiroDoMesData;
 }) {
+    const anterior = financeiro.mesAnterior;
+
     return (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <CartaoDeIndicador
-                rotulo="💵 Entradas"
-                valor={formatarCentavos(financeiro.entradasCentavos)}
-                detalhe={`${financeiro.atendimentos} atendimentos · ${formatarCentavos(financeiro.caixinhaCentavos)} de caixinha`}
+                rotulo="💵 Entrou"
+                valor={
+                    <span className={corDeEntrada}>
+                        {formatarCentavos(financeiro.entradasCentavos)}
+                    </span>
+                }
+                detalhe={
+                    anterior ? (
+                        <VariacaoDoMes
+                            atual={financeiro.entradasCentavos}
+                            anterior={anterior.entradasCentavos}
+                            comparacao={anterior}
+                        />
+                    ) : undefined
+                }
             />
             <CartaoDeIndicador
                 rotulo="✂️ Comissões"
-                valor={formatarCentavos(financeiro.comissoesCentavos)}
+                valor={
+                    <span className={corDeSaida}>
+                        {formatarCentavos(financeiro.comissoesCentavos)}
+                    </span>
+                }
                 detalhe="Serviços e vendas da equipe"
             />
             <CartaoDeIndicador
-                rotulo="📤 Saídas"
-                valor={formatarCentavos(financeiro.saidasCentavos)}
+                rotulo="📤 Saídas do caixa"
+                valor={
+                    <span className={corDeSaida}>
+                        {formatarCentavos(financeiro.saidasCentavos)}
+                    </span>
+                }
                 detalhe="Contas, produtos, vales e outros"
             />
             <CartaoDeIndicador
@@ -33,7 +59,15 @@ export default function ResumoDoMes({
                         {formatarCentavos(financeiro.lucroCentavos)}
                     </span>
                 }
-                detalhe="Serviços + vendas − comissões − saídas"
+                detalhe={
+                    anterior ? (
+                        <VariacaoDoMes
+                            atual={financeiro.lucroCentavos}
+                            anterior={anterior.lucroCentavos}
+                            comparacao={anterior}
+                        />
+                    ) : undefined
+                }
             />
         </div>
     );

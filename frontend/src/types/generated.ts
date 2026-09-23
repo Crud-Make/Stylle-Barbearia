@@ -149,6 +149,13 @@ export type ComboDoClienteData = {
     servicoIds: string[];
     sobrancelhaDisponivel: boolean;
 };
+export type ComparacaoDoMesData = {
+    mes: string;
+    ateODia: string;
+    atendimentos: number;
+    entradasCentavos: number;
+    lucroCentavos: number;
+};
 export type CortesDoBarbeiroData = {
     mes: string;
     cortes: number;
@@ -284,6 +291,8 @@ export type FinanceiroDoMesData = {
     diasComCaixaAberto: string[];
     fechamento: FechamentoDoMesData | null;
     podeFechar: boolean;
+    saidasPorCategoria: SaidaPorCategoriaData[];
+    mesAnterior: ComparacaoDoMesData | null;
 };
 export type FormaPagamento = 'pix' | 'dinheiro' | 'cartao';
 export type GraficosDoPainelData = {
@@ -485,6 +494,10 @@ export type SaidaDoCaixaData = {
     forma: FormaPagamento;
     valorCentavos: number;
     profissional: string | null;
+};
+export type SaidaPorCategoriaData = {
+    categoria: string;
+    totalCentavos: number;
 };
 export type SalvarMetaData = {
     profissionalId: string | null;

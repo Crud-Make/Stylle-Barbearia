@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Queries\Financeiro;
 
 use App\Data\Caixa\EntradaPorFormaData;
+use App\Data\Financeiro\ComparacaoDoMesData;
 use App\Data\Financeiro\DiaDoFinanceiroData;
 use App\Data\Financeiro\FechamentoDoMesData;
 use App\Data\Financeiro\FinanceiroDoMesData;
+use App\Data\Financeiro\SaidaPorCategoriaData;
+use App\Enums\CategoriaDespesa;
 use App\Enums\FormaPagamento;
 use App\Models\FechamentoMensal;
 use App\Support\Coluna;
@@ -19,8 +22,9 @@ use stdClass;
 
 /**
  * O mês do Financeiro: começa no dia 1 e vai até o último dia (o mês corrente, até hoje). Soma o
- * relatório dia a dia (DiasDoMesQuery), as entradas por forma de pagamento e traz o fechamento, se
- * o mês já foi fechado. Três consultas, sem gravar nada.
+ * relatório dia a dia (DiasDoMesQuery), as entradas por forma de pagamento e as saídas por
+ * categoria, compara com o mês anterior no mesmo trecho e traz o fechamento, se o mês já foi
+ * fechado. Cinco consultas, sem gravar nada.
  *
  * Índices usados: os de DiasDoMesQuery e fechamentos_mensais.mes (unique).
  */
@@ -33,7 +37,8 @@ final class FinanceiroDoMesQuery
         $inicio = $mes->startOfMonth();
         $ultimoDia = $inicio->endOfMonth()->startOfDay();
         $hoje = Hoje::data();
-        $dias = $this->diasDoMes->handle($inicio, min($ultimoDia, $hoje));
+        $fim = min($ultimoDia, $hoje);
+        $dias = $this->diasDoMes->handle($inicio, $fim);
         $fechamento = $this->fechamento($inicio);
         $soma = fn (callable $campo): int => (int) array_sum(array_map($campo, $dias));
 
@@ -55,7 +60,54 @@ final class FinanceiroDoMesQuery
             )),
             fechamento: $fechamento,
             podeFechar: $fechamento === null && $ultimoDia->lessThan($hoje),
+            saidasPorCategoria: $this->saidasPorCategoria($inicio, $ultimoDia),
+            mesAnterior: $this->mesAnterior($inicio, $fim, $fim->equalTo($ultimoDia)),
         );
+    }
+
+    /**
+     * O mês anterior até o mesmo dia (ou inteiro, se o mês pedido já terminou), para comparar.
+     */
+    private function mesAnterior(CarbonImmutable $inicio, CarbonImmutable $fim, bool $mesInteiro): ComparacaoDoMesData
+    {
+        $anterior = $inicio->subMonthNoOverflow();
+        $ultimoDia = $anterior->endOfMonth()->startOfDay();
+        $ate = $mesInteiro ? $ultimoDia : min($ultimoDia, $anterior->addDays($fim->day - 1));
+        $dias = $this->diasDoMes->handle($anterior, $ate);
+
+        return new ComparacaoDoMesData(
+            mes: $anterior->format('Y-m'),
+            ateODia: $ate->toDateString(),
+            atendimentos: array_sum(array_map(fn (DiaDoFinanceiroData $dia): int => $dia->atendimentos, $dias)),
+            entradasCentavos: array_sum(array_map(fn (DiaDoFinanceiroData $dia): int => $dia->entradasCentavos, $dias)),
+            lucroCentavos: array_sum(array_map(fn (DiaDoFinanceiroData $dia): int => $dia->lucroCentavos, $dias)),
+        );
+    }
+
+    /**
+     * Saídas do caixa no mês por categoria, na ordem de CategoriaDespesa, só as que tiveram saída.
+     *
+     * @return list<SaidaPorCategoriaData>
+     */
+    private function saidasPorCategoria(CarbonImmutable $inicio, CarbonImmutable $fim): array
+    {
+        $somas = DB::table('despesas')
+            ->join('caixas', 'caixas.id', '=', 'despesas.caixa_id')
+            ->whereBetween('caixas.data', [$inicio->toDateString(), $fim->toDateString()])
+            ->groupBy('despesas.categoria')
+            ->selectRaw('despesas.categoria, sum(despesas.valor) as total')
+            ->pluck('total', 'categoria');
+        $saidas = [];
+
+        foreach (CategoriaDespesa::cases() as $categoria) {
+            $total = Dinheiro::centavos(Coluna::texto($somas->get($categoria->value, '0')));
+
+            if ($total > 0) {
+                $saidas[] = new SaidaPorCategoriaData($categoria->value, $total);
+            }
+        }
+
+        return $saidas;
     }
 
     /**
