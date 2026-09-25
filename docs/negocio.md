@@ -133,6 +133,17 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
 - **Corte infantil.** No lançamento e na correção do atendimento no caixa há o botão **🧒 Corte infantil**. Ele marca o atendimento como de criança sem mudar serviço nem preço, e aparece na lista do dia ("🧒 infantil"), no resumo do caixa ("🧒 2 infantis") e no mês do Financeiro.
 - **Caixa com gráficos.** O caixa do dia mostra **Entrou e saiu hoje** (verde e vermelho, com o lucro para o dono e o saldo para a equipe), **Como pagaram hoje**, **Por barbeiro hoje** (serviços pagos) e **Movimento por hora** (das 8h às 19h, ou mais se houve lançamento fora disso; o caixa de dia passado não tem hora).
 
+### Decisões de 25/09/2026 (pedidos do Luan)
+
+- **Ranking dos barbeiros (gamificação).** Menu **🏆 Ranking**, que toda a equipe vê. Mostra o mês (aberto no mês de hoje, com seletor para os anteriores) em três pódios:
+  - **Quem mais atendeu:** atendimentos fechados no caixa.
+  - **Quem mais vendeu serviço:** serviços feitos nos atendimentos. Corte + barba num atendimento contam 2.
+  - **Quem mais faturou:** soma dos serviços, sem a caixinha, igual à tela Barbeiros.
+
+  Entram os mesmos barbeiros da tela Barbeiros: quem atende hoje e quem atendeu no mês, mesmo desativado depois. Quem empata fica na mesma posição (dois 🥇 e depois o 🥉). A posição de todos é visível para todos. O **valor em R$** segue a regra do faturado: o dono vê o de todos, o barbeiro só o próprio e a atendente nenhum.
+
+  Exemplo: Luan fez 48 atendimentos com 55 serviços e R$ 2.070; Eduardo fez 29 atendimentos com 35 serviços e R$ 960; Kaio fez 9 atendimentos com 9 serviços e R$ 255. Luan fica em 🥇 nos três pódios, Eduardo em 🥈 e Kaio em 🥉.
+
 ## 7. Proposta de MVP
 
 Substituir a planilha no dia a dia, usado pelo dono, pelas atendentes e pelos barbeiros:

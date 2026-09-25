@@ -11,7 +11,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Telas dos barbeiros (rotas barbeiros.index e barbeiros.show), com o mês opcional na query string
+ * Telas dos barbeiros (rotas barbeiros.index, barbeiros.show e barbeiros.ranking), com o mês opcional na query string
  * (?mes=AAAA-MM). A equipe toda vê; o valor em R$ segue ProfissionalPolicy::verFaturamento.
  */
 class VerMesDosBarbeirosRequest extends FormRequest
