@@ -12,8 +12,8 @@ use App\Support\Fotos;
 use Carbon\CarbonImmutable;
 
 /**
- * Os barbeiros no mês, de quem mais faturou para quem menos: cortes fechados no caixa, clientes
- * diferentes e o faturado em serviços, somados numa consulta só. Entra quem atende hoje e quem,
+ * Os barbeiros no mês, de quem mais faturou para quem menos: cortes fechados no caixa, quantos
+ * deles foram de cliente com cadastro e o faturado em serviços, somados numa consulta só. Entra quem atende hoje e quem,
  * mesmo desativado depois, atendeu no mês.
  *
  * Índice usado: atendimentos (profissional_id, data).
@@ -29,7 +29,7 @@ final class BarbeirosDoMesQuery
             ->toBase()
             ->whereBetween('data', [$mes->startOfMonth()->toDateString(), $mes->endOfMonth()->toDateString()])
             ->groupBy('profissional_id')
-            ->selectRaw('profissional_id, count(*) as cortes, count(distinct cliente_id) as clientes, sum(valor) as valor')
+            ->selectRaw('profissional_id, count(*) as cortes, count(cliente_id) as com_cadastro, sum(valor) as valor')
             ->get()
             ->keyBy('profissional_id');
 
@@ -46,7 +46,7 @@ final class BarbeirosDoMesQuery
                     nome: $profissional->nome,
                     fotoUrl: Fotos::url($profissional->foto_path),
                     cortes: self::inteiro($soma->cortes ?? 0),
-                    clientes: self::inteiro($soma->clientes ?? 0),
+                    comCadastro: self::inteiro($soma->com_cadastro ?? 0),
                     faturadoCentavos: Dinheiro::centavos(is_string($valor) ? $valor : '0'),
                 );
             })

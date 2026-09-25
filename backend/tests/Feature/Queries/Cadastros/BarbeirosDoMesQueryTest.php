@@ -10,7 +10,7 @@ use Carbon\CarbonImmutable;
 
 covers(BarbeirosDoMesQuery::class);
 
-it('soma cortes, clientes diferentes e faturado por barbeiro, de quem mais faturou para quem menos', function () {
+it('soma cortes, atendimentos com cadastro e faturado por barbeiro, de quem mais faturou para quem menos', function () {
     $eduardo = Profissional::factory()->create(['nome' => 'Eduardo']);
     $neto = Profissional::factory()->create(['nome' => 'Neto']);
     $parado = Profissional::factory()->create(['nome' => 'Parado']);
@@ -30,9 +30,9 @@ it('soma cortes, clientes diferentes e faturado por barbeiro, de quem mais fatur
 
     $barbeiros = app(BarbeirosDoMesQuery::class)->handle(CarbonImmutable::parse('2026-09-01'));
 
-    expect(collect($barbeiros)->map(fn ($b) => [$b->nome, $b->cortes, $b->clientes, $b->faturadoCentavos])->all())->toBe([
+    expect(collect($barbeiros)->map(fn ($b) => [$b->nome, $b->cortes, $b->comCadastro, $b->faturadoCentavos])->all())->toBe([
         ['Neto', 1, 1, 10000],
-        ['Eduardo', 3, 1, 9050],
+        ['Eduardo', 3, 2, 9050],
         ['Saiu', 1, 1, 1000],
         ['Parado', 0, 0, 0],
     ]);

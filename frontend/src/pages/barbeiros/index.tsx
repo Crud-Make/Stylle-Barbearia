@@ -1,13 +1,14 @@
 import { Head } from '@inertiajs/react';
 import BarbeiroController from '@/actions/App/Http/Controllers/Barbeiros/BarbeiroController';
 import CartaoDoBarbeiroNoMes from '@/components/barbeiros/cartao-do-barbeiro-no-mes';
+import CortesPorBarbeiro from '@/components/barbeiros/cortes-por-barbeiro';
 import Heading from '@/components/heading';
 import CartaoDeIndicador from '@/components/painel/cartao-de-indicador';
 import SeletorDeMes from '@/components/seletor-de-mes';
 import { formatarCentavos } from '@/lib/formato';
 import type { BarbeiroDoMesData } from '@/types';
 
-/** Barbeiros no mês: total de cortes (e do faturado, para quem pode ver) e um cartão por barbeiro. */
+/** Barbeiros no mês: total de cortes, cortes de cada um (e o faturado, para quem pode ver) e um cartão por barbeiro. */
 export default function Barbeiros({
     mes,
     barbeiros,
@@ -41,13 +42,16 @@ export default function Barbeiros({
                     />
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <CartaoDeIndicador
                         rotulo="✂️ Cortes no mês"
                         valor={cortes}
                         detalhe="Todos os barbeiros"
                         destaque
                     />
+                    {barbeiros.length > 0 && (
+                        <CortesPorBarbeiro barbeiros={barbeiros} />
+                    )}
                     {todosOsValores && barbeiros.length > 0 && (
                         <CartaoDeIndicador
                             rotulo="💰 Faturado no mês"

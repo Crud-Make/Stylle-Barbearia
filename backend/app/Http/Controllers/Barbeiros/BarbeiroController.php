@@ -15,7 +15,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Barbeiros no mês (menu "Barbeiros"): quantos cortes cada um fechou, para quantos clientes e quanto
+ * Barbeiros no mês (menu "Barbeiros"): quantos cortes cada um fechou, quantos com cliente cadastrado e quanto
  * faturou; a tela de cada um lista os clientes. O valor em R$ passa pela ProfissionalPolicy.
  */
 class BarbeiroController extends Controller
