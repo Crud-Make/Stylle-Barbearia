@@ -2,7 +2,7 @@ import EditarMeta from '@/components/painel/editar-meta';
 import ProgressoDaMeta from '@/components/painel/progresso-da-meta';
 import type { ProgressoDaMetaData } from '@/types';
 
-/** Cartão da meta de atendimentos da barbearia inteira no período; o dono edita pelo lápis. */
+/** Cartão da meta de atendimentos da barbearia inteira no período, com os cortes feitos em cima da barra; o dono edita pelo lápis. */
 export default function MetaDaBarbearia({
     progresso,
     data,
@@ -30,17 +30,21 @@ export default function MetaDaBarbearia({
                         </span>
                     )}
                 </div>
-                <span className="flex items-center gap-1">
-                    {progresso !== null && (
-                        <span className="text-sm font-medium">
-                            {progresso.realizados} de {progresso.meta}
-                        </span>
-                    )}
-                    {podeEditar && (
-                        <EditarMeta de="barbearia" progresso={progresso} />
-                    )}
-                </span>
+                {podeEditar && (
+                    <EditarMeta de="barbearia" progresso={progresso} />
+                )}
             </div>
+            {progresso !== null && (
+                <div className="flex items-baseline gap-2">
+                    <span className="text-4xl font-semibold tracking-tight tabular-nums">
+                        {progresso.realizados}
+                    </span>
+                    <span className="text-muted-foreground text-sm">
+                        {progresso.realizados === 1 ? 'corte' : 'cortes'} de{' '}
+                        {progresso.meta}
+                    </span>
+                </div>
+            )}
             <ProgressoDaMeta
                 progresso={progresso}
                 semMeta="Sem meta cadastrada para a barbearia."
