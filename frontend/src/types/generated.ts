@@ -451,6 +451,13 @@ export type PedidosDeAcessoData = {
     sem_conta: ProfissionalSemContaData[];
 };
 export type Periodo = 'semanal' | 'mensal';
+export type PosicaoNoRankingData = {
+    posicao: number;
+    id: string;
+    nome: string;
+    fotoUrl: string | null;
+    valor: number | null;
+};
 export type ProdutoDaLojaData = {
     id: string;
     nome: string;
@@ -492,6 +499,12 @@ export type ProgressoDaMetaData = {
     metaDeHoje: number;
     diasUteisRestantes: number;
     metaPorDia: number;
+};
+export type RankingDosBarbeirosData = {
+    mes: string;
+    atendimentos: PosicaoNoRankingData[];
+    servicos: PosicaoNoRankingData[];
+    faturamento: PosicaoNoRankingData[];
 };
 export type RegraComissaoData = {
     periodo: Periodo;
