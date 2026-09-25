@@ -3,7 +3,7 @@ import UsoDoCombo from '@/components/combos/uso-do-combo';
 import type { useAtendimentoComCombo } from '@/hooks/use-atendimento-com-combo';
 import type { OpcaoDeClienteData } from '@/types';
 
-/** Cliente do atendimento e, se ele tiver combo ativo, a escolha de usar o combo. */
+/** Cliente do atendimento e, se ele tiver combo (plano) ativo, o aviso com o saldo. */
 export default function ClienteECombo({
     clientes,
     estado,
@@ -21,11 +21,7 @@ export default function ClienteECombo({
                 aoMudar={estado.setCliente}
             />
             {estado.combo !== null && (
-                <UsoDoCombo
-                    combo={estado.combo}
-                    usar={estado.usarCombo}
-                    aoMudar={estado.setUsarCombo}
-                />
+                <UsoDoCombo combo={estado.combo} usar={estado.emUso !== null} />
             )}
         </>
     );
