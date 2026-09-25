@@ -64,14 +64,14 @@ export default function Profissional({
                         />
                     )}
                     <CartaoDeIndicador
-                        rotulo="👥 Clientes diferentes"
-                        valor={cortes.clientes.length}
-                        detalhe="Com cadastro"
+                        rotulo="👥 Com cadastro"
+                        valor={cortes.cortes - cortes.semCadastro}
+                        detalhe={`Atendimentos de ${cortes.clientes.length} ${cortes.clientes.length === 1 ? 'cliente' : 'clientes'}`}
                     />
                     <CartaoDeIndicador
                         rotulo="🙋 Sem cadastro"
                         valor={cortes.semCadastro}
-                        detalhe="Cortes sem cliente escolhido"
+                        detalhe="Atendimentos sem cliente escolhido"
                     />
                 </div>
 
