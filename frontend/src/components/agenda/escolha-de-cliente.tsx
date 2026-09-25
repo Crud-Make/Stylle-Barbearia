@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAcoesDaAgenda } from '@/components/agenda/acoes-da-agenda';
 import ClienteEscolhido from '@/components/agenda/cliente-escolhido';
 import ClienteNovo from '@/components/agenda/cliente-novo';
+import ClientePeloNomeDigitado from '@/components/agenda/cliente-pelo-nome-digitado';
 import type { ErrosDoClienteNovo } from '@/components/agenda/cliente-novo';
 import ClientesAchados from '@/components/agenda/clientes-achados';
 import TipoDeCliente from '@/components/agenda/tipo-de-cliente';
@@ -46,6 +47,7 @@ function BuscaDeCliente({
                 aoEscolher={aoEscolher}
                 aoCadastrar={aoCadastrar}
             />
+            <ClientePeloNomeDigitado termo={termo} />
         </>
     );
 }
@@ -54,7 +56,8 @@ function BuscaDeCliente({
  * Cliente do horário: "Já é cliente" busca por nome ou telefone entre os cadastrados, e o número
  * inteiro de um cliente já o escolhe (é o que separa dois "João"); "Cliente novo" cadastra na hora
  * (nome, aniversário e WhatsApp), junto com o horário. Quem não aparece na busca também pode ser
- * cadastrado direto pela lista. O escolhido é lido da lista pelo id, para aparecer já corrigido
+ * cadastrado direto pela lista; se ninguém for escolhido, o nome digitado é salvo como cliente novo
+ * ao marcar (sem nome, o horário fica sem cliente). O escolhido é lido da lista pelo id, para aparecer já corrigido
  * depois de editado.
  */
 export default function EscolhaDeCliente({
