@@ -218,6 +218,7 @@ CREATE TABLE public.atendimentos (
     estilo_de_corte_id uuid,
     alterado_por bigint,
     alterado_em timestamp(0) without time zone,
+    infantil boolean DEFAULT false NOT NULL,
     CONSTRAINT atendimentos_caixinha_check CHECK ((caixinha >= (0)::numeric)),
     CONSTRAINT atendimentos_forma_pagamento_check CHECK (((forma_pagamento)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying])::text[]))),
     CONSTRAINT atendimentos_valor_check CHECK ((valor >= (0)::numeric))
@@ -271,6 +272,13 @@ COMMENT ON COLUMN public.atendimentos.alterado_por IS 'Quem alterou o lançament
 --
 
 COMMENT ON COLUMN public.atendimentos.alterado_em IS 'Quando foi a última alteração do lançamento.';
+
+
+--
+-- Name: COLUMN atendimentos.infantil; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.atendimentos.infantil IS 'Corte de criança, marcado no caixa (botão Infantil), para contar no dia e no mês.';
 
 
 --
@@ -396,6 +404,7 @@ CREATE TABLE public.clientes (
     criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     aniversario character(5),
     ano_nascimento smallint,
+    cidade character varying(100),
     CONSTRAINT clientes_aniversario_check CHECK ((aniversario ~ '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'::text)),
     CONSTRAINT clientes_ano_nascimento_check CHECK (((ano_nascimento IS NULL) OR ((aniversario IS NOT NULL) AND ((ano_nascimento >= 1900) AND (ano_nascimento <= 2100)))))
 );
@@ -434,6 +443,13 @@ COMMENT ON COLUMN public.clientes.aniversario IS 'Dia do aniversário como MM-DD
 --
 
 COMMENT ON COLUMN public.clientes.ano_nascimento IS 'Ano de nascimento, opcional; só existe junto com o aniversário.';
+
+
+--
+-- Name: COLUMN clientes.cidade; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.clientes.cidade IS 'Cidade onde o cliente mora, opcional (ex.: Planaltina).';
 
 
 --
@@ -571,6 +587,73 @@ ALTER SEQUENCE public.failed_jobs_id_seq OWNED BY public.failed_jobs.id;
 
 
 --
+-- Name: fechamentos_mensais; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.fechamentos_mensais (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    mes date NOT NULL,
+    atendimentos integer NOT NULL,
+    servicos numeric(10,2) NOT NULL,
+    caixinha numeric(10,2) NOT NULL,
+    vendas numeric(10,2) NOT NULL,
+    entradas_pix numeric(10,2) NOT NULL,
+    entradas_dinheiro numeric(10,2) NOT NULL,
+    entradas_cartao numeric(10,2) NOT NULL,
+    comissoes numeric(10,2) NOT NULL,
+    saidas numeric(10,2) NOT NULL,
+    lucro numeric(10,2) NOT NULL,
+    observacao text,
+    fechado_por bigint NOT NULL,
+    fechado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT fechamentos_mensais_mes_dia_1_check CHECK ((EXTRACT(day FROM mes) = (1)::numeric)),
+    CONSTRAINT fechamentos_mensais_valores_check CHECK (((atendimentos >= 0) AND (servicos >= (0)::numeric) AND (caixinha >= (0)::numeric) AND (vendas >= (0)::numeric) AND (entradas_pix >= (0)::numeric) AND (entradas_dinheiro >= (0)::numeric) AND (entradas_cartao >= (0)::numeric) AND (comissoes >= (0)::numeric) AND (saidas >= (0)::numeric)))
+);
+
+
+--
+-- Name: TABLE fechamentos_mensais; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.fechamentos_mensais IS 'Fechamento do mês do financeiro: os totais gravados quando o dono fecha.';
+
+
+--
+-- Name: COLUMN fechamentos_mensais.mes; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.fechamentos_mensais.mes IS 'Dia 1 do mês fechado: um fechamento por mês, fechar de novo devolve o mesmo.';
+
+
+--
+-- Name: COLUMN fechamentos_mensais.atendimentos; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.fechamentos_mensais.atendimentos IS 'Atendimentos lançados no mês, com os cortes de plano e combo.';
+
+
+--
+-- Name: COLUMN fechamentos_mensais.servicos; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.fechamentos_mensais.servicos IS 'Serviços pagos no mês, sem a caixinha.';
+
+
+--
+-- Name: COLUMN fechamentos_mensais.vendas; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.fechamentos_mensais.vendas IS 'Loja, expositor e combos vendidos.';
+
+
+--
+-- Name: COLUMN fechamentos_mensais.lucro; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.fechamentos_mensais.lucro IS 'Serviços + vendas − comissões − saídas; pode ser negativo.';
+
+
+--
 -- Name: fiados; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -626,6 +709,50 @@ COMMENT ON TABLE public.horarios_trabalho IS 'Jornada semanal de cada profission
 --
 
 COMMENT ON COLUMN public.horarios_trabalho.dia_semana IS '0 = domingo, como extract(dow).';
+
+
+--
+-- Name: indicacoes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.indicacoes (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    cliente_id uuid NOT NULL,
+    indicado_nome character varying(255) NOT NULL,
+    data date DEFAULT CURRENT_DATE NOT NULL,
+    registrado_por bigint,
+    chave_idempotencia uuid NOT NULL,
+    criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT indicacoes_indicado_nome_check CHECK ((btrim((indicado_nome)::text) <> ''::text))
+);
+
+
+--
+-- Name: TABLE indicacoes; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.indicacoes IS 'Indicações de clientes: cada uma vale 10 pontos no ranking.';
+
+
+--
+-- Name: COLUMN indicacoes.cliente_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.indicacoes.cliente_id IS 'Quem indicou.';
+
+
+--
+-- Name: COLUMN indicacoes.indicado_nome; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.indicacoes.indicado_nome IS 'Quem foi indicado, como foi digitado.';
+
+
+--
+-- Name: COLUMN indicacoes.chave_idempotencia; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.indicacoes.chave_idempotencia IS 'Gerada pelo formulário: o duplo envio não duplica a indicação.';
 
 
 --
@@ -1583,6 +1710,22 @@ ALTER TABLE ONLY public.failed_jobs
 
 
 --
+-- Name: fechamentos_mensais fechamentos_mensais_mes_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.fechamentos_mensais
+    ADD CONSTRAINT fechamentos_mensais_mes_unique UNIQUE (mes);
+
+
+--
+-- Name: fechamentos_mensais fechamentos_mensais_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.fechamentos_mensais
+    ADD CONSTRAINT fechamentos_mensais_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: fiados fiados_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1604,6 +1747,22 @@ ALTER TABLE ONLY public.horarios_trabalho
 
 ALTER TABLE ONLY public.horarios_trabalho
     ADD CONSTRAINT horarios_trabalho_profissional_id_dia_semana_unique UNIQUE (profissional_id, dia_semana);
+
+
+--
+-- Name: indicacoes indicacoes_chave_idempotencia_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.indicacoes
+    ADD CONSTRAINT indicacoes_chave_idempotencia_unique UNIQUE (chave_idempotencia);
+
+
+--
+-- Name: indicacoes indicacoes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.indicacoes
+    ADD CONSTRAINT indicacoes_pkey PRIMARY KEY (id);
 
 
 --
@@ -2049,6 +2208,13 @@ CREATE INDEX failed_jobs_connection_queue_failed_at_index ON public.failed_jobs 
 
 
 --
+-- Name: fechamentos_mensais_fechado_por_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX fechamentos_mensais_fechado_por_idx ON public.fechamentos_mensais USING btree (fechado_por);
+
+
+--
 -- Name: fiados_abertos_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -2060,6 +2226,27 @@ CREATE INDEX fiados_abertos_idx ON public.fiados USING btree (cliente_id) WHERE 
 --
 
 CREATE INDEX fiados_cliente_idx ON public.fiados USING btree (cliente_id);
+
+
+--
+-- Name: indicacoes_cliente_data_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX indicacoes_cliente_data_idx ON public.indicacoes USING btree (cliente_id, data);
+
+
+--
+-- Name: indicacoes_data_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX indicacoes_data_idx ON public.indicacoes USING btree (data);
+
+
+--
+-- Name: indicacoes_registrado_por_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX indicacoes_registrado_por_idx ON public.indicacoes USING btree (registrado_por);
 
 
 --
@@ -2448,6 +2635,14 @@ ALTER TABLE ONLY public.estilos_de_corte
 
 
 --
+-- Name: fechamentos_mensais fechamentos_mensais_fechado_por_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.fechamentos_mensais
+    ADD CONSTRAINT fechamentos_mensais_fechado_por_foreign FOREIGN KEY (fechado_por) REFERENCES public.users(id) ON DELETE RESTRICT;
+
+
+--
 -- Name: fiados fiados_cliente_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2461,6 +2656,22 @@ ALTER TABLE ONLY public.fiados
 
 ALTER TABLE ONLY public.horarios_trabalho
     ADD CONSTRAINT horarios_trabalho_profissional_id_foreign FOREIGN KEY (profissional_id) REFERENCES public.profissionais(id) ON DELETE CASCADE;
+
+
+--
+-- Name: indicacoes indicacoes_cliente_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.indicacoes
+    ADD CONSTRAINT indicacoes_cliente_id_foreign FOREIGN KEY (cliente_id) REFERENCES public.clientes(id) ON DELETE CASCADE;
+
+
+--
+-- Name: indicacoes indicacoes_registrado_por_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.indicacoes
+    ADD CONSTRAINT indicacoes_registrado_por_foreign FOREIGN KEY (registrado_por) REFERENCES public.users(id) ON DELETE SET NULL;
 
 
 --

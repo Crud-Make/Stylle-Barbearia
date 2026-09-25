@@ -61,3 +61,28 @@ export function CamposDaEscolha({ escolha }: { escolha: Escolha | null }) {
         </>
     );
 }
+
+/**
+ * O que vai ao salvar: a escolha feita ou, sem escolha, o nome digitado na busca como cliente novo
+ * (só se tiver letra: número solto não é nome, e aí fica "Sem cadastro").
+ */
+export function escolhaAoSalvar(
+    escolha: Escolha | null,
+    termo: string,
+): Escolha | null {
+    return escolha ?? (/\p{L}/u.test(termo) ? { novo: termo } : null);
+}
+
+/** Aviso de que o nome digitado vira cliente novo se ninguém da lista for escolhido. */
+export function AvisoDeClienteNovo({ termo }: { termo: string }) {
+    if (!/\p{L}/u.test(termo)) {
+        return null;
+    }
+
+    return (
+        <p className="text-muted-foreground text-xs">
+            Se ninguém da lista for escolhido, “{termo}” é salvo como cliente
+            novo.
+        </p>
+    );
+}

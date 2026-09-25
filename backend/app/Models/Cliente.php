@@ -112,6 +112,16 @@ class Cliente extends Model
     }
 
     /**
+     * Pessoas que este cliente trouxe para a barbearia.
+     *
+     * @return HasMany<Indicacao, $this>
+     */
+    public function indicacoes(): HasMany
+    {
+        return $this->hasMany(Indicacao::class);
+    }
+
+    /**
      * @return HasMany<Venda, $this>
      */
     public function vendas(): HasMany

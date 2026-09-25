@@ -1,8 +1,10 @@
 import { Search } from 'lucide-react';
 import { useState } from 'react';
 import {
+    AvisoDeClienteNovo,
     CamposDaEscolha,
     ClienteMarcado,
+    escolhaAoSalvar,
 } from '@/components/caixa/cliente-marcado';
 import type { Escolha } from '@/components/caixa/cliente-marcado';
 import ClientesDoCaixa from '@/components/caixa/clientes-do-caixa';
@@ -57,7 +59,8 @@ function CampoDeBusca({
 /**
  * Cliente opcional: busca por nome ou telefone (em qualquer formato) entre os cadastrados, e o
  * número inteiro de um cliente já o escolhe; ou cadastra o nome digitado, com WhatsApp opcional (o
- * servidor cria o cliente ao salvar). Nome igual não é o mesmo cliente. Sem escolha, "Sem cadastro".
+ * servidor cria o cliente ao salvar). Sem ninguém escolhido, o nome digitado é salvo como cliente
+ * novo do mesmo jeito. Nome igual não é o mesmo cliente. Sem nada digitado, "Sem cadastro".
  */
 export default function EscolhaDeCliente({
     clientes,
@@ -91,7 +94,7 @@ export default function EscolhaDeCliente({
     return (
         <div className="grid gap-2">
             <Label htmlFor="busca_cliente">{rotulo}</Label>
-            <CamposDaEscolha escolha={escolha} />
+            <CamposDaEscolha escolha={escolhaAoSalvar(escolha, termo)} />
             {escolha !== null ? (
                 <ClienteMarcado
                     escolha={escolha}
@@ -130,6 +133,7 @@ export default function EscolhaDeCliente({
                     aoCadastrar={(novo) => escolher({ novo })}
                 />
             )}
+            {escolha === null && <AvisoDeClienteNovo termo={termo} />}
             <InputError message={erro} />
         </div>
     );

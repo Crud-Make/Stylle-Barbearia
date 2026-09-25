@@ -143,10 +143,15 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
   Entram os mesmos barbeiros da tela Barbeiros: quem atende hoje e quem atendeu no mês, mesmo desativado depois. Quem empata fica na mesma posição (dois 🥇 e depois o 🥉). A posição de todos é visível para todos. O **valor em R$** segue a regra do faturado: o dono vê o de todos, o barbeiro só o próprio e a atendente nenhum.
 
   Exemplo: Luan fez 48 atendimentos com 55 serviços e R$ 2.070; Eduardo fez 29 atendimentos com 35 serviços e R$ 960; Kaio fez 9 atendimentos com 9 serviços e R$ 255. Luan fica em 🥇 nos três pódios, Eduardo em 🥈 e Kaio em 🥉.
+- **Ranking de indicação dos clientes.** Na mesma tela **🏆 Ranking**, abaixo dos barbeiros, fica **🤝 Clientes que mais indicaram**. Qualquer pessoa da equipe registra uma indicação em **Registrar indicação**: escolhe o cliente que indicou (já cadastrado) e digita o nome de quem ele trouxe. A data é a de hoje.
+  - Cada indicação vale **10 pontos**. O ranking é do mês escolhido (pontos das indicações registradas no mês), e cada cliente mostra também o total de pontos acumulados.
+  - Quem empata divide a posição e aparece em ordem de nome, como no ranking dos barbeiros.
+  - A lista das indicações do mês fica logo abaixo. Só o dono apaga uma indicação registrada por engano.
+  - Exemplo: em setembro, Anderson indicou 3 pessoas (30 pontos) e Gustavo 1 (10 pontos). Anderson já tinha indicado 2 em agosto, então o total acumulado dele é 50 pontos.
 - **Painel: cortes em cima da meta.** O cartão da meta do mês mostra, em número grande logo acima da barra, quantos cortes já foram feitos ("48 cortes de 120").
 - **Caixa sem lucro.** O Caixa do dia não mostra mais o lucro, nem para o dono: o último cartão passa a ser **✂️ Atendimentos** (quantos, quantos pagos, quantos do plano e quantos infantis). O gráfico **Entrou e saiu hoje** mostra para todos o saldo do caixa (entradas com caixinha − saídas). Lucro e comissões ficam no Financeiro.
 - **Barbeiros contam por atendimento.** Na tela Barbeiros, o cartão de cada barbeiro mostra os atendimentos de cliente com cadastro, e não mais os clientes diferentes. Quem voltou 3 vezes conta 3, e com cadastro + sem cadastro = cortes. No topo, ao lado do total de cortes, entra o cartão **Cortes por barbeiro**.
-- **Agenda salva o cliente sozinha.** Ao marcar, se foi digitado um nome na busca e ninguém da lista foi escolhido, esse nome é salvo como cliente novo, junto com o horário. Aparece o aviso "“Rafa” é salvo como cliente novo ao marcar". Sem nome digitado (em branco ou só um número), o horário fica sem cliente.
+- **Agenda e Caixa salvam o cliente sozinhos.** Ao marcar (ou lançar o atendimento, a venda ou o combo no Caixa), se foi digitado um nome na busca e ninguém da lista foi escolhido, esse nome é salvo como cliente novo, junto com o horário. Aparece o aviso de que o nome vira cliente novo (pedido do Luan em áudio de 23/09). Sem nome digitado (em branco ou só um número), o horário fica sem cliente.
 
 ## 7. Proposta de MVP
 

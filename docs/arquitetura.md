@@ -8,7 +8,7 @@ Postgres limpo. Mudou migration: rode `composer db:schema` em `app/` e depois
 <!-- inicio:mapa-gerado -->
 Gerado por `scripts/mapa_dependencias.py` a partir de `backend/database/schema/estrutura.sql`. Não editar à mão.
 
-**37 tabelas** · **3 views** · **45 dependências** (média de 1.2 por tabela).
+**39 tabelas** · **3 views** · **48 dependências** (média de 1.2 por tabela).
 
 ## 1. Acoplamento entre camadas
 
@@ -25,10 +25,11 @@ flowchart LR
   equipe -->|1| infra
   agenda -->|2| equipe
   agenda -->|2| catalogo
+  agenda -->|1| infra
   caixa -->|5| equipe
   caixa -->|6| catalogo
   caixa -->|6| agenda
-  caixa -->|5| infra
+  caixa -->|6| infra
 ```
 
 **Matriz** — a linha depende da coluna. A diagonal é dependência interna à camada.
@@ -37,8 +38,8 @@ flowchart LR
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Equipe e regras | **5** | · | · | · | · | 1 | 1 |
 | Catálogo | · | **3** | · | · | · | · | 0 |
-| Agenda | 2 | 2 | **2** | · | · | · | 4 |
-| Caixa | 5 | 6 | 6 | **7** | · | 5 | 22 |
+| Agenda | 2 | 2 | **3** | · | · | 1 | 5 |
+| Caixa | 5 | 6 | 6 | **7** | · | 6 | 23 |
 | Configuração | · | · | · | · | **0** | · | 0 |
 | Infraestrutura do Laravel | · | · | · | · | · | **1** | 0 |
 
@@ -46,10 +47,10 @@ flowchart LR
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Equipe e regras | 6 | 5 | 1 | 7 | 0.12 |
 | Catálogo | 5 | 3 | 0 | 8 | 0.00 |
-| Agenda | 4 | 2 | 4 | 6 | 0.40 |
-| Caixa | 11 | 7 | 22 | 0 | 1.00 |
+| Agenda | 5 | 3 | 5 | 6 | 0.45 |
+| Caixa | 12 | 7 | 23 | 0 | 1.00 |
 | Configuração | 1 | 0 | 0 | 0 | — |
-| Infraestrutura do Laravel | 10 | 1 | 0 | 6 | 0.00 |
+| Infraestrutura do Laravel | 10 | 1 | 0 | 8 | 0.00 |
 
 ## 2. Mapa das tabelas
 
@@ -75,6 +76,7 @@ flowchart TD
     agendamentos
     bloqueios_agenda
     clientes
+    indicacoes
   end
   subgraph caixa["Caixa"]
     assinatura_usos
@@ -84,6 +86,7 @@ flowchart TD
     avaliacoes
     caixas
     despesas
+    fechamentos_mensais
     fiados
     movimentos_expositor
     movimentos_loja
@@ -130,8 +133,11 @@ flowchart TD
   despesas --> profissionais
   despesas --> users
   estilos_de_corte --> servicos
+  fechamentos_mensais --> users
   fiados --> clientes
   horarios_trabalho --> profissionais
+  indicacoes --> clientes
+  indicacoes --> users
   metas --> profissionais
   movimentos_expositor --> produtos
   movimentos_expositor --> users
@@ -172,6 +178,8 @@ Cada chave estrangeira do schema: por qual coluna a ligação passa, se ela é o
 | `agendamentos` | `estilo_de_corte_id` | `estilos_de_corte` | não | solta — o registro sobrevive sem ela |
 | `agendamentos` | `profissional_id` | `profissionais` | sim | protegida — impede apagar o destino |
 | `bloqueios_agenda` | `profissional_id` | `profissionais` | sim | parte de — some junto |
+| `indicacoes` | `cliente_id` | `clientes` | sim | parte de — some junto |
+| `indicacoes` | `registrado_por` | `users` | não | solta — o registro sobrevive sem ela |
 | `assinatura_usos` | `assinatura_id` | `assinaturas` | sim | parte de — some junto |
 | `assinatura_usos` | `atendimento_id` | `atendimentos` | não | solta — o registro sobrevive sem ela |
 | `assinaturas` | `cliente_id` | `clientes` | sim | protegida — impede apagar o destino |
@@ -192,6 +200,7 @@ Cada chave estrangeira do schema: por qual coluna a ligação passa, se ela é o
 | `despesas` | `caixa_id` | `caixas` | não | solta — o registro sobrevive sem ela |
 | `despesas` | `profissional_id` | `profissionais` | não | protegida — impede apagar o destino |
 | `despesas` | `registrado_por` | `users` | não | protegida — impede apagar o destino |
+| `fechamentos_mensais` | `fechado_por` | `users` | sim | protegida — impede apagar o destino |
 | `fiados` | `cliente_id` | `clientes` | sim | protegida — impede apagar o destino |
 | `movimentos_expositor` | `produto_id` | `produtos` | sim | protegida — impede apagar o destino |
 | `movimentos_expositor` | `registrado_por` | `users` | não | protegida — impede apagar o destino |
@@ -211,8 +220,8 @@ Cada chave estrangeira do schema: por qual coluna a ligação passa, se ela é o
 | Tabela | Camada | Ce | Ca | I | Nível | ↓ | ↑ |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `profissionais` | Equipe e regras | 1 | 11 | 0.08 | 1 | 1 | 17 |
-| `users` | Infraestrutura do Laravel | 0 | 7 | 0.00 | 0 | 0 | 20 |
-| `clientes` | Agenda | 0 | 6 | 0.00 | 0 | 0 | 11 |
+| `users` | Infraestrutura do Laravel | 0 | 9 | 0.00 | 0 | 0 | 22 |
+| `clientes` | Agenda | 0 | 7 | 0.00 | 0 | 0 | 12 |
 | `servicos` | Catálogo | 0 | 4 | 0.00 | 0 | 0 | 8 |
 | `produtos` | Catálogo | 0 | 3 | 0.00 | 0 | 0 | 3 |
 | `atendimentos` | Caixa | 5 | 3 | 0.62 | 3 | 6 | 3 |
@@ -238,8 +247,10 @@ Cada chave estrangeira do schema: por qual coluna a ligação passa, se ela é o
 | `avaliacoes` | Caixa | 2 | 0 | 1.00 | 2 | 3 | 0 |
 | `bloqueios_agenda` | Agenda | 1 | 0 | 1.00 | 2 | 2 | 0 |
 | `despesas` | Caixa | 3 | 0 | 1.00 | 2 | 3 | 0 |
+| `fechamentos_mensais` | Caixa | 1 | 0 | 1.00 | 1 | 1 | 0 |
 | `fiados` | Caixa | 1 | 0 | 1.00 | 1 | 1 | 0 |
 | `horarios_trabalho` | Equipe e regras | 1 | 0 | 1.00 | 2 | 2 | 0 |
+| `indicacoes` | Agenda | 2 | 0 | 1.00 | 1 | 2 | 0 |
 | `metas` | Equipe e regras | 1 | 0 | 1.00 | 2 | 2 | 0 |
 | `movimentos_expositor` | Caixa | 3 | 0 | 1.00 | 3 | 5 | 0 |
 | `movimentos_loja` | Caixa | 3 | 0 | 1.00 | 3 | 5 | 0 |

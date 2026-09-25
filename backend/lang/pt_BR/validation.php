@@ -79,6 +79,7 @@ return [
         'servicos.*' => 'serviço',
         'caixinha' => 'caixinha',
         'cliente_id' => 'cliente',
+        'indicado_nome' => 'nome do indicado',
         'papel' => 'papel',
         'nivel' => 'nível',
         'periodo' => 'período',
