@@ -44,11 +44,11 @@ CAMADAS = [
     ("catalogo", "Catálogo", {
         "servicos", "produtos", "planos", "plano_servicos", "estilos_de_corte"}),
     ("agenda", "Agenda", {
-        "clientes", "agendamentos", "agendamento_servicos", "bloqueios_agenda"}),
+        "clientes", "agendamentos", "agendamento_servicos", "bloqueios_agenda", "indicacoes"}),
     ("caixa", "Caixa", {
         "atendimentos", "atendimento_servicos", "vendas", "assinaturas",
         "assinatura_usos", "fiados", "despesas", "avaliacoes", "caixas",
-        "movimentos_expositor", "movimentos_loja"}),
+        "movimentos_expositor", "movimentos_loja", "fechamentos_mensais"}),
     ("config", "Configuração", {"configuracoes"}),
     ("infra", "Infraestrutura do Laravel", {
         "users", "password_reset_tokens", "sessions", "passkeys", "cache", "cache_locks",

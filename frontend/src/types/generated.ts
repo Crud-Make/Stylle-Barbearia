@@ -133,6 +133,14 @@ export type ClienteDoBarbeiroData = {
     vezes: number;
     ultimaVisita: string;
 };
+export type ClienteNoRankingData = {
+    posicao: number;
+    id: string;
+    nome: string;
+    indicacoes: number;
+    pontos: number;
+    pontosTotais: number;
+};
 export type ClienteParaMarcarData = {
     id: string;
     nome: string;
@@ -341,6 +349,17 @@ export type HorarioMarcadoData = {
     observacao: string | null;
     corte: string | null;
     corteFotoUrl: string | null;
+};
+export type IndicacaoDoMesData = {
+    id: string;
+    clienteNome: string;
+    indicadoNome: string;
+    data: string;
+};
+export type IndicacoesDoMesData = {
+    mes: string;
+    ranking: ClienteNoRankingData[];
+    indicacoes: IndicacaoDoMesData[];
 };
 export type IndicadoresDaBarbeariaData = {
     atendimentos: number;

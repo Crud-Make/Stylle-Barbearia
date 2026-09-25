@@ -2,16 +2,27 @@ import { Head } from '@inertiajs/react';
 import RankingController from '@/actions/App/Http/Controllers/Barbeiros/RankingController';
 import PodioDoMes from '@/components/barbeiros/podio-do-mes';
 import Heading from '@/components/heading';
+import SecaoDeIndicacoes from '@/components/indicacoes/secao-de-indicacoes';
 import SeletorDeMes from '@/components/seletor-de-mes';
 import { formatarCentavos } from '@/lib/formato';
 import { contagem } from '@/lib/ranking';
-import type { RankingDosBarbeirosData } from '@/types';
+import type {
+    ClienteParaMarcarData,
+    IndicacoesDoMesData,
+    RankingDosBarbeirosData,
+} from '@/types';
 
-/** Ranking do mês (gamificação): quem mais atendeu, quem mais vendeu serviço e quem mais faturou. */
+/** Ranking do mês (gamificação): quem mais atendeu, vendeu serviço e faturou, e os clientes que mais indicaram. */
 export default function Ranking({
     ranking,
+    indicacoes,
+    podeApagarIndicacao,
+    clientes,
 }: {
     ranking: RankingDosBarbeirosData;
+    indicacoes: IndicacoesDoMesData;
+    podeApagarIndicacao: boolean;
+    clientes?: ClienteParaMarcarData[];
 }) {
     return (
         <>
@@ -21,7 +32,7 @@ export default function Ranking({
                 <div className="flex flex-wrap items-center justify-between gap-3 [&>header]:mb-0">
                     <Heading
                         title="🏆 Ranking"
-                        description="Quem se destacou no mês, com os cortes fechados no caixa."
+                        description="Quem se destacou no mês: barbeiros e clientes."
                     />
                     <SeletorDeMes
                         mes={ranking.mes}
@@ -59,6 +70,12 @@ export default function Ranking({
                         />
                     </div>
                 )}
+
+                <SecaoDeIndicacoes
+                    indicacoes={indicacoes}
+                    podeApagar={podeApagarIndicacao}
+                    clientes={clientes}
+                />
             </div>
         </>
     );
