@@ -148,6 +148,9 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
   - Quem empata divide a posição e aparece em ordem de nome, como no ranking dos barbeiros.
   - A lista das indicações do mês fica logo abaixo. Só o dono apaga uma indicação registrada por engano.
   - Exemplo: em setembro, Anderson indicou 3 pessoas (30 pontos) e Gustavo 1 (10 pontos). Anderson já tinha indicado 2 em agosto, então o total acumulado dele é 50 pontos.
+- **Plano no pagamento (áudio de 24/09).** No lançamento do atendimento, a forma de pagamento tem quatro botões: **Pix**, **Dinheiro**, **Cartão** e **🎟️ Plano**. O combo (plano) do cliente só é usado quando alguém toca em **Plano**; a caixinha "Usar o combo" saiu, e no lugar fica o aviso com o saldo ("Tem o Combo Master · restam 3 de 4"). Com **Plano**:
+  - se o cliente tem combo ativo, gasta 1 uso e o serviço do combo sai de graça, com as vantagens de sempre. Se sobrar algo a pagar (um extra), aparece a forma de pagamento só do que sobrou;
+  - sem cliente, ou com cliente sem plano, a tela avisa e diz para usar **Vender combo**, no topo do caixa, para cadastrar o cliente no plano.
 - **Painel: cortes em cima da meta.** O cartão da meta do mês mostra, em número grande logo acima da barra, quantos cortes já foram feitos ("48 cortes de 120").
 - **Caixa sem lucro.** O Caixa do dia não mostra mais o lucro, nem para o dono: o último cartão passa a ser **✂️ Atendimentos** (quantos, quantos pagos, quantos do plano e quantos infantis). O gráfico **Entrou e saiu hoje** mostra para todos o saldo do caixa (entradas com caixinha − saídas). Lucro e comissões ficam no Financeiro.
 - **Barbeiros contam por atendimento.** Na tela Barbeiros, o cartão de cada barbeiro mostra os atendimentos de cliente com cadastro, e não mais os clientes diferentes. Quem voltou 3 vezes conta 3, e com cadastro + sem cadastro = cortes. No topo, ao lado do total de cortes, entra o cartão **Cortes por barbeiro**.
