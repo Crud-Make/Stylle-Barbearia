@@ -237,3 +237,17 @@ it('marca com cliente novo sem aniversário, que é opcional na agenda', functio
     expect(Cliente::query()->sole())->nome->toBe('Rafa')->aniversario->toBeNull()
         ->and(Agendamento::query()->sole()->cliente_id)->toBe(Cliente::query()->sole()->id);
 });
+
+it('salva sozinho o cliente só com o nome digitado na busca', function () {
+    $this->actingAs(usuarioDaEquipe(Papel::Atendente))->post(route('agenda.marcar'), [
+        'chave_idempotencia' => (string) Str::uuid(),
+        'profissional_id' => $this->barbeiro->id,
+        'data' => '2026-09-16',
+        'hora' => '14:00',
+        'servicos' => [$this->servico->id],
+        'cliente_novo' => ['nome' => 'Rafa'],
+    ])->assertSessionHasNoErrors();
+
+    expect(Cliente::query()->sole())->nome->toBe('Rafa')->telefone->toBeNull()
+        ->and(Agendamento::query()->sole()->cliente_id)->toBe(Cliente::query()->sole()->id);
+});

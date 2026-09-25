@@ -46,7 +46,7 @@ export type BarbeiroDoMesData = {
     nome: string;
     fotoUrl: string | null;
     cortes: number;
-    clientes: number;
+    comCadastro: number;
     faturadoCentavos: number | null;
 };
 export type BarbeiroNaAgendaData = {

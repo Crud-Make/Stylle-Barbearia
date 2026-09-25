@@ -22,14 +22,14 @@ beforeEach(function () {
     Atendimento::factory()->for($this->eduardo)->for(Cliente::factory()->state(['nome' => 'Bruno']))->create(['data' => '2026-08-05', 'valor' => '50.00']);
 });
 
-it('lista os barbeiros do mês com cortes, clientes e faturado para o dono', function () {
+it('lista os barbeiros do mês com cortes, atendimentos com cadastro e faturado para o dono', function () {
     $this->actingAs(usuarioDaEquipe(Papel::Dono))->get(route('barbeiros.index'))
         ->assertInertia(fn (Assert $page) => $page
             ->component('barbeiros/index')
             ->where('mes', '2026-09')
             ->where('barbeiros.0.nome', 'Eduardo')
             ->where('barbeiros.0.cortes', 1)
-            ->where('barbeiros.0.clientes', 1)
+            ->where('barbeiros.0.comCadastro', 1)
             ->where('barbeiros.0.faturadoCentavos', 3500));
 });
 

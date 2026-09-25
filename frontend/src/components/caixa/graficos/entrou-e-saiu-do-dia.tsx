@@ -9,15 +9,13 @@ import { cn } from '@/lib/utils';
 import type { CaixaDoDiaData } from '@/types';
 
 /**
- * O dia em duas barras na mesma régua: verde o que entrou, vermelho o que saiu, e o resultado
- * embaixo. O dono vê o lucro (faturamento − comissões − saídas); a equipe, o saldo do caixa
- * (entradas com caixinha − saídas).
+ * O dia em duas barras na mesma régua: verde o que entrou, vermelho o que saiu, e embaixo o saldo
+ * do caixa (entradas com caixinha − saídas). O lucro fica no Financeiro.
  */
 export default function EntrouESaiuDoDia({ caixa }: { caixa: CaixaDoDiaData }) {
-    const dono = caixa.lucroCentavos !== null;
-    const entrou = dono ? caixa.faturamentoCentavos : caixa.totalCentavos;
-    const saiu = caixa.totalSaidasCentavos + (caixa.comissoesCentavos ?? 0);
-    const resultado = caixa.lucroCentavos ?? caixa.saldoDoDiaCentavos;
+    const entrou = caixa.totalCentavos;
+    const saiu = caixa.totalSaidasCentavos;
+    const resultado = caixa.saldoDoDiaCentavos;
     const regua = Math.max(entrou, saiu);
 
     return (
@@ -28,7 +26,7 @@ export default function EntrouESaiuDoDia({ caixa }: { caixa: CaixaDoDiaData }) {
             <ul className="flex flex-col gap-3">
                 <BarraDeitada
                     rotulo="▲ Entrou"
-                    detalhe={dono ? 'serviços e vendas' : 'com a caixinha'}
+                    detalhe="com a caixinha"
                     valor={formatarCentavos(entrou)}
                     parte={entrou}
                     regua={regua}
@@ -36,7 +34,7 @@ export default function EntrouESaiuDoDia({ caixa }: { caixa: CaixaDoDiaData }) {
                 />
                 <BarraDeitada
                     rotulo="▼ Saiu"
-                    detalhe={dono ? 'comissões e saídas' : 'saídas do caixa'}
+                    detalhe="saídas do caixa"
                     valor={formatarCentavos(saiu)}
                     parte={saiu}
                     regua={regua}
@@ -44,9 +42,7 @@ export default function EntrouESaiuDoDia({ caixa }: { caixa: CaixaDoDiaData }) {
                 />
             </ul>
             <div className="flex items-baseline justify-between border-t pt-3">
-                <span className="text-sm font-medium">
-                    {dono ? 'Lucro do dia' : 'Saldo do dia'}
-                </span>
+                <span className="text-sm font-medium">Saldo do dia</span>
                 <span
                     className={cn(
                         'text-2xl font-semibold tabular-nums',

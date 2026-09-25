@@ -7,7 +7,7 @@ namespace App\Data\Cadastros;
 use Spatie\LaravelData\Data;
 
 /**
- * Um barbeiro no mês: cortes fechados no caixa, clientes diferentes e o faturado em serviços
+ * Um barbeiro no mês: cortes fechados no caixa, quantos foram de cliente com cadastro e o faturado em serviços
  * (null para quem não pode ver). fotoUrl nula sem foto: o cartão mostra as iniciais.
  */
 final class BarbeiroDoMesData extends Data
@@ -17,12 +17,12 @@ final class BarbeiroDoMesData extends Data
         public string $nome,
         public ?string $fotoUrl,
         public int $cortes,
-        public int $clientes,
+        public int $comCadastro,
         public ?int $faturadoCentavos,
     ) {}
 
     public function semFaturamento(): self
     {
-        return new self($this->id, $this->nome, $this->fotoUrl, $this->cortes, $this->clientes, null);
+        return new self($this->id, $this->nome, $this->fotoUrl, $this->cortes, $this->comCadastro, null);
     }
 }
