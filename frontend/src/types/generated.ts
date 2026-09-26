@@ -1,3 +1,14 @@
+export type AcertoDoBarbeiroData = {
+    id: string;
+    nome: string;
+    atendimentos: number;
+    servicosCentavos: number;
+    comissaoServicosCentavos: number;
+    comissaoProdutosCentavos: number;
+    caixinhaCentavos: number;
+    valesCentavos: number;
+    aReceberCentavos: number;
+};
 export type AgendaDoDiaData = {
     data: string;
     barbeiros: BarbeiroNaAgendaData[];

@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
 import FinanceiroController from '@/actions/App/Http/Controllers/Financeiro/FinanceiroController';
+import AcertoDosBarbeiros from '@/components/financeiro/acerto-dos-barbeiros';
 import EntrouESaiu from '@/components/financeiro/entrou-e-saiu';
 import FaturadoPorBarbeiro from '@/components/financeiro/faturado-por-barbeiro';
 import FechamentoDoMes from '@/components/financeiro/fechamento-do-mes';
@@ -10,19 +11,25 @@ import ResumoDoMes from '@/components/financeiro/resumo-do-mes';
 import SaidasPorCategoria from '@/components/financeiro/saidas-por-categoria';
 import Heading from '@/components/heading';
 import SeletorDeMes from '@/components/seletor-de-mes';
-import type { BarbeiroDoMesData, FinanceiroDoMesData } from '@/types';
+import type {
+    AcertoDoBarbeiroData,
+    BarbeiroDoMesData,
+    FinanceiroDoMesData,
+} from '@/types';
 
 /**
  * Financeiro do mês, do dia 1 ao último dia: os números com a comparação do mês anterior, entrou ×
  * saiu e lucro por dia (verde e vermelho), como pagaram, para onde foi o dinheiro, o faturado por
- * barbeiro, o fechamento e o relatório dia a dia.
+ * barbeiro, o acerto de cada um (quanto recebe), o fechamento e o relatório dia a dia.
  */
 export default function Financeiro({
     financeiro,
     barbeiros,
+    acertos,
 }: {
     financeiro: FinanceiroDoMesData;
     barbeiros: BarbeiroDoMesData[];
+    acertos: AcertoDoBarbeiroData[];
 }) {
     return (
         <>
@@ -62,6 +69,8 @@ export default function Financeiro({
                     />
                     <FaturadoPorBarbeiro barbeiros={barbeiros} />
                 </div>
+
+                <AcertoDosBarbeiros acertos={acertos} />
 
                 <FechamentoDoMes financeiro={financeiro} />
 
