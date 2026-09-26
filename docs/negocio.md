@@ -126,6 +126,7 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
 - **Financeiro (fechamento do mês).** Menu **Financeiro**, só do dono. O mês começa **todo dia 1** e vai até o último dia (o mês corrente, até hoje). A tela é aberta no mês de hoje, e um seletor mostra os meses anteriores. Mostra:
   - entradas (serviços + caixinha + vendas da loja, do expositor e dos combos), entradas por forma de pagamento, comissões, saídas do caixa e **lucro** (serviços + vendas − comissões − saídas), com as mesmas contas do Caixa do dia; a soma dos dias bate com os caixas;
   - um gráfico e um **relatório dia a dia** (atendimentos, entradas, saídas, comissões, lucro e se o caixa do dia foi fechado);
+  - o **💈 Acerto dos barbeiros** (26/09, pedido do Luan: "a conta final da planilha"): para cada um, comissão dos cortes (pela faixa, a mesma conta das comissões do mês) + comissão dos produtos que vendeu + caixinha − vales marcados para descontar da comissão = **Recebe**. A soma das comissões dos barbeiros bate com as comissões do mês;
   - o botão **Fechar o mês**, que grava os totais, quem fechou, quando e uma observação. Só vale para mês que já terminou (o do mês corrente só no dia 1 seguinte), porque depois disso ninguém lança mais nada nele. Fechar não trava nada; fechar de novo não muda o que foi gravado. Dia com caixa ainda aberto aparece em aviso, sem impedir o fechamento.
 
 ### Decisões de 23/09/2026 (pedidos do Luan)

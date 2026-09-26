@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Financeiro\FecharMesRequest;
 use App\Http\Requests\Financeiro\VerFinanceiroRequest;
 use App\Queries\Cadastros\BarbeirosDoMesQuery;
+use App\Queries\Financeiro\AcertoDosBarbeirosQuery;
 use App\Queries\Financeiro\FinanceiroDoMesQuery;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -16,11 +17,11 @@ use Inertia\Response;
 
 /**
  * Financeiro (menu "Financeiro", só do dono): o mês do dia 1 ao último dia, com o relatório dia a
- * dia e o faturado de cada barbeiro, e o fechamento do mês que já terminou. A permissão vem da FechamentoMensalPolicy.
+ * dia, o faturado e o acerto (quanto recebe) de cada barbeiro, e o fechamento do mês que já terminou. A permissão vem da FechamentoMensalPolicy.
  */
 class FinanceiroController extends Controller
 {
-    public function index(VerFinanceiroRequest $request, FinanceiroDoMesQuery $financeiro, BarbeirosDoMesQuery $barbeiros): Response
+    public function index(VerFinanceiroRequest $request, FinanceiroDoMesQuery $financeiro, BarbeirosDoMesQuery $barbeiros, AcertoDosBarbeirosQuery $acertos): Response
     {
         $mes = $request->mes();
 
@@ -28,6 +29,7 @@ class FinanceiroController extends Controller
             'financeiro' => $financeiro->handle($mes),
             // Só o dono chega aqui (FechamentoMensalPolicy), e ele vê o faturado de todos.
             'barbeiros' => $barbeiros->handle($mes),
+            'acertos' => $acertos->handle($mes),
         ]);
     }
 

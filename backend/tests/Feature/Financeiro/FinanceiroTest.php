@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Data\Financeiro\AcertoDoBarbeiroData;
 use App\Data\Financeiro\ComparacaoDoMesData;
 use App\Data\Financeiro\DiaDoFinanceiroData;
 use App\Data\Financeiro\FechamentoDoMesData;
 use App\Data\Financeiro\FinanceiroDoMesData;
 use App\Data\Financeiro\SaidaPorCategoriaData;
+use App\Enums\CategoriaDespesa;
 use App\Enums\FormaPagamento;
 use App\Enums\Papel;
 use App\Enums\Periodo;
@@ -25,6 +27,7 @@ use App\Models\User;
 use App\Models\Venda;
 use App\Policies\FechamentoMensalPolicy;
 use App\Queries\Caixa\CaixaDoDiaQuery;
+use App\Queries\Financeiro\AcertoDosBarbeirosQuery;
 use App\Queries\Financeiro\DiasDoMesQuery;
 use App\Queries\Financeiro\FinanceiroDoMesQuery;
 use Carbon\CarbonImmutable;
@@ -44,6 +47,8 @@ covers(
     SaidaPorCategoriaData::class,
     ComparacaoDoMesData::class,
     FechamentoMensal::class,
+    AcertoDosBarbeirosQuery::class,
+    AcertoDoBarbeiroData::class,
 );
 
 beforeEach(fn () => $this->travelTo(CarbonImmutable::parse('2026-09-16 15:00:00', 'America/Sao_Paulo')));
@@ -130,6 +135,41 @@ it('soma nos dias o mesmo que o caixa de cada dia mostra', function () {
         expect([$dia->entradasCentavos, $dia->comissoesCentavos, $dia->saidasCentavos, $dia->lucroCentavos])
             ->toBe([$caixa->totalCentavos, $caixa->comissoesCentavos, $caixa->totalSaidasCentavos, $caixa->lucroCentavos], $dia->data);
     }
+});
+
+it('faz a conta final de cada barbeiro: comissões + caixinha − vales descontados', function () {
+    $dono = usuarioDaEquipe();
+    movimentoDeSetembro($dono);
+    $eduardo = Profissional::query()->where('nome', 'Eduardo')->sole();
+    Venda::factory()->create(['vendedor_id' => $eduardo->id, 'data' => '2026-09-03', 'valor_total' => '40.00', 'comissao_valor' => '10.00']);
+    $vale = fn (string $data, bool $descontar) => Despesa::factory()->create([
+        'profissional_id' => $eduardo->id, 'data' => $data, 'valor' => '30.00', 'categoria' => CategoriaDespesa::Vale, 'descontar_da_comissao' => $descontar,
+    ]);
+    $vale('2026-09-05', true);
+    $vale('2026-09-06', false);
+    $vale('2026-08-20', true);
+    Venda::factory()->doExpositor()->create(['data' => '2026-09-03']);
+
+    $this->actingAs($dono)->get(route('financeiro.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('acertos', 2)
+            // Cortes: 24 + 18 + 25 = 67; produto 10; caixinha 10; vale de setembro 30. Recebe 57.
+            ->where('acertos.0', [
+                'id' => $eduardo->id, 'nome' => 'Eduardo', 'atendimentos' => 4, 'servicosCentavos' => 12000,
+                'comissaoServicosCentavos' => 6700, 'comissaoProdutosCentavos' => 1000, 'caixinhaCentavos' => 1000,
+                'valesCentavos' => 3000, 'aReceberCentavos' => 5700,
+            ])
+            // Quem vendeu o produto de 02/09 recebe só a comissão da venda.
+            ->where('acertos.1.aReceberCentavos', 500));
+});
+
+it('reparte entre os barbeiros as mesmas comissões do mês', function () {
+    movimentoDeSetembro(usuarioDaEquipe());
+    $mes = CarbonImmutable::parse('2026-09-01', 'America/Sao_Paulo');
+    $acertos = app(AcertoDosBarbeirosQuery::class)->handle($mes);
+
+    expect(array_sum(array_map(fn (AcertoDoBarbeiroData $a): int => $a->comissaoServicosCentavos + $a->comissaoProdutosCentavos, $acertos)))
+        ->toBe(app(FinanceiroDoMesQuery::class)->handle($mes)->comissoesCentavos);
 });
 
 it('abre o mês anterior inteiro e troca mês futuro pelo de hoje', function () {
