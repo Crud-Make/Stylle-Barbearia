@@ -22,7 +22,7 @@ export default function CampoDaFotoDoEstilo({
         <Campo
             id="foto"
             rotulo="Foto do corte"
-            dica="JPG, PNG ou WebP de até 2 MB. De preferência em pé (retrato)."
+            dica="JPG, PNG ou WebP; foto do celular é reduzida sozinha. De preferência em pé (retrato)."
             erro={erro}
         >
             <div className="flex items-center gap-4">

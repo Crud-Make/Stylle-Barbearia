@@ -22,7 +22,7 @@ export default function CampoDaFoto({
         <Campo
             id="foto"
             rotulo="Foto (opcional)"
-            dica="JPG, PNG ou WebP de até 2 MB. Sem foto, aparecem as iniciais."
+            dica="JPG, PNG ou WebP; foto do celular é reduzida sozinha. Sem foto, aparecem as iniciais."
             erro={erro}
         >
             <div className="flex items-center gap-4">
