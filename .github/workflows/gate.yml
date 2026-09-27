@@ -109,8 +109,9 @@ jobs:
       - name: Gate
         run: composer ci
 
-  # Deploy no Laravel Cloud só depois do gate verde num push no main. O push-to-deploy do Cloud fica
-  # desligado; o secret LARAVEL_CLOUD_DEPLOY_HOOK é a URL do deploy hook (Settings > Deployments).
+  # Produção na Vercel só depois do gate verde num push no main. O deploy automático do main fica
+  # desligado no backend/vercel.json (git.deploymentEnabled); o secret VERCEL_DEPLOY_HOOK é a URL
+  # do deploy hook do main (vercel deploy-hooks create --ref main). Branch e PR seguem com preview.
   deploy:
     needs: gate
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -118,12 +119,13 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      - name: Disparar deploy no Laravel Cloud
+      - name: Disparar deploy de produção na Vercel
         env:
-          DEPLOY_HOOK: ${{ secrets.LARAVEL_CLOUD_DEPLOY_HOOK }}
+          DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
         run: |
+          # Sem o secret o job falha: um deploy que não sai precisa aparecer vermelho, não passar em silêncio.
           if [ -z "${DEPLOY_HOOK}" ]; then
-            echo "::warning::Secret LARAVEL_CLOUD_DEPLOY_HOOK não configurado; deploy não disparado."
-            exit 0
+            echo "::error::Secret VERCEL_DEPLOY_HOOK não configurado; deploy não disparado."
+            exit 1
           fi
-          curl --fail-with-body --silent --show-error -X POST "${DEPLOY_HOOK}?commit_hash=${GITHUB_SHA}"
+          curl --fail-with-body --silent --show-error -X POST "${DEPLOY_HOOK}"
