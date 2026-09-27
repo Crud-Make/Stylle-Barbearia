@@ -93,32 +93,35 @@ O snapshot é o detector de drift: diff nele num PR é mudança de schema. Tipos
 
 ## Produção
 
-[Laravel Cloud](https://cloud.laravel.com), região `us-east-1` (não há região na América do Sul). O deploy só sai depois do gate verde: o job `deploy` do `.github/workflows/gate.yml` chama o deploy hook do Cloud (secret `LARAVEL_CLOUD_DEPLOY_HOOK`) num push no `main`. O push-to-deploy do Cloud fica desligado.
+App na [Vercel](https://vercel.com) (projeto `stallys-barbearia`, https://stallys-barbearia.vercel.app) e banco no [Supabase](https://supabase.com) (projeto `barbearia`, região `sa-east-1`). A função roda em `gru1` (São Paulo), perto do banco. Todo push no `main` publica em produção; branch e PR ganham um preview.
 
-Configuração no painel do Cloud:
+**Como o Laravel roda lá.** O runtime da comunidade [`vercel-php`](https://github.com/vercel-community/php) (PHP 8.5) sobe o servidor embutido do PHP com `backend/api/index.php` como router:
+
+- `backend/vercel.json` manda todas as rotas para a função.
+- O runtime roda `composer install --no-dev --no-scripts` e depois `composer run vercel` (`backend/composer.json`): `package:discover` e o build do Vite no `frontend/`, com o PHP do próprio runtime, que o Wayfinder precisa para gerar as rotas.
+- O build vai para dentro da função, não para a CDN: `api/index.php` serve os arquivos do `public/` (o `/build/` com cache imutável) e passa o resto para o Laravel.
+- O disco da função é só leitura, menos o `/tmp`: o storage do Laravel vai para `/tmp/storage`. Log em `stderr` (aparece nos logs da Vercel).
+- Não há worker nem scheduler: fila `sync`, cache e sessão no banco.
+
+Configuração:
 
 | Onde | Valor |
 |---|---|
-| Aplicação | repositório `Crud-Make/Stylle-Barbearia`, diretório raiz `backend` |
-| Runtime | PHP 8.5, Node 24 |
-| Build commands | `bash scripts/cloud-build.sh` (composer sem dev + build do Vite no `frontend/`) |
-| Deploy commands | `DB_LIBERAR_ESCRITA_REMOTA=true php artisan migrate --force` |
-| Banco | Laravel Serverless Postgres 17 (backup com PITR do próprio Cloud) |
-| Cache | Laravel Valkey (Flex); o Cloud injeta `REDIS_HOST`, `REDIS_PASSWORD` e `CACHE_STORE` |
-| App cluster | Scheduler ligado; background process `queue:work redis --tries=3` |
-| Variáveis | `APP_ENV=production`, `APP_DEBUG=false`, `DB_SSLMODE=require`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=redis`, `REDIS_CLIENT=phpredis` |
+| Vercel | repositório `Crud-Make/Stylle-Barbearia`, diretório raiz `backend`, Node 24 |
+| Banco | Postgres 17 do Supabase, pelo pooler de sessão (`aws-0-sa-east-1.pooler.supabase.com:5432`, usuário `postgres.<ref>`). A Data API do Supabase fica desligada: o app fala direto com o Postgres e toda autorização é do Laravel |
+| Variáveis | `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_LOCALE=pt_BR`, `DB_CONNECTION=pgsql`, `DB_URL`, `DB_SSLMODE=require`, `SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=sync`, `LOG_CHANNEL=stderr`, `BROADCAST_CONNECTION=log` |
+| Fotos | **a configurar**: disco `s3` apontando para o bucket público `fotos` do Supabase Storage (`FILESYSTEM_FOTOS_DISK=s3` + `AWS_*`). Enquanto não houver, gravar foto falha (o disco local da função não guarda nada) |
 
-Carga inicial, uma vez, na aba Commands do Cloud (o `DatabaseSeeder` é só de dev: usa factory e cria `test@example.com`):
+Variável nova: `vercel env add NOME production` em `backend/` e um redeploy (`vercel redeploy <url>`), porque a função só lê as variáveis do deploy em que nasceu.
+
+**Migrations não rodam no deploy.** Migration nova vai para o Supabase à mão, antes do merge que depende dela, apontando o `DB_URL` para o pooler só no comando:
 
 ```bash
-DB_LIBERAR_ESCRITA_REMOTA=true php artisan db:seed --class=PlanilhaSeeder --force
+DB_URL='postgresql://postgres.<ref>:<senha>@aws-0-sa-east-1.pooler.supabase.com:5432/postgres?sslmode=require' \
+DB_SSLMODE=require DB_LIBERAR_ESCRITA_REMOTA=true php artisan migrate --force
 ```
 
-**Trava de escrita.** `migrate*`, `db:seed`, `db:wipe`, `schema:dump`, `db` e `tinker` recusam rodar se a conexão não for um Postgres local (54329 ou 54330). O deploy libera no próprio comando, nunca no `.env`:
-
-```bash
-DB_LIBERAR_ESCRITA_REMOTA=true php artisan migrate --force
-```
+**Trava de escrita.** `migrate*`, `db:seed`, `db:wipe`, `schema:dump`, `db` e `tinker` recusam rodar se a conexão não for um Postgres local (54329 ou 54330). A liberação vai no próprio comando, como acima, nunca no `.env`. O `DatabaseSeeder` é só de dev (usa factory e cria `test@example.com`): em produção, só `PlanilhaSeeder` e `ExpositorSeeder`, e só num banco vazio.
 
 ## Regerar os dados da planilha
 
