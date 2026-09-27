@@ -1,3 +1,4 @@
+import AcertoEmBarras from '@/components/financeiro/acerto-em-barras';
 import { CartaoDeGrafico } from '@/components/financeiro/pecas-do-grafico';
 import { corDeEntrada, corDeSaida, corDoSaldo } from '@/lib/cores';
 import { formatarCentavos } from '@/lib/formato';
@@ -51,6 +52,7 @@ export default function AcertoDosBarbeiros({
                 atendimentos) + comissão dos produtos que vendeu + caixinha −
                 vales descontados da comissão.
             </p>
+            <AcertoEmBarras acertos={acertos} />
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {acertos.map((acerto) => (
                     <li
