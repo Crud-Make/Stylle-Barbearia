@@ -8,6 +8,7 @@ import {
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import type { NavItem } from '@/types';
+import { aoClicarNoMenu } from '@/lib/senha-do-financeiro';
 
 const activeItemStyles =
     'text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100';
@@ -27,6 +28,9 @@ export default function DesktopNav({ items }: { items: NavItem[] }) {
                         >
                             <Link
                                 href={item.href}
+                                onClick={(evento) =>
+                                    aoClicarNoMenu(item.pedeSenha, evento)
+                                }
                                 className={cn(
                                     navigationMenuTriggerStyle(),
                                     whenCurrentUrl(item.href, activeItemStyles),

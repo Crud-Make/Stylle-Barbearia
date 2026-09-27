@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import type { NavItem } from '@/types';
+import { aoClicarNoMenu } from '@/lib/senha-do-financeiro';
 
 export function NavMain({ items }: { items: NavItem[] }) {
     const { isCurrentUrl } = useCurrentUrl();
@@ -26,7 +27,10 @@ export function NavMain({ items }: { items: NavItem[] }) {
                         >
                             <Link
                                 href={item.href}
-                                prefetch={item.semPrefetch !== true}
+                                prefetch={item.pedeSenha !== true}
+                                onClick={(evento) =>
+                                    aoClicarNoMenu(item.pedeSenha, evento)
+                                }
                             >
                                 {item.icon && <item.icon />}
                                 <span>{item.title}</span>

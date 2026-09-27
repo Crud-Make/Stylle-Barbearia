@@ -10,6 +10,7 @@ import {
     SheetTrigger,
 } from '@/components/ui/sheet';
 import type { NavItem } from '@/types';
+import { aoClicarNoMenu } from '@/lib/senha-do-financeiro';
 
 /** Menu de navegação em gaveta lateral, para telas pequenas. */
 export default function MobileMenu({ items }: { items: NavItem[] }) {
@@ -43,6 +44,12 @@ export default function MobileMenu({ items }: { items: NavItem[] }) {
                                     <Link
                                         key={item.title}
                                         href={item.href}
+                                        onClick={(evento) =>
+                                            aoClicarNoMenu(
+                                                item.pedeSenha,
+                                                evento,
+                                            )
+                                        }
                                         className="flex items-center space-x-2 font-medium"
                                     >
                                         {item.icon && (
