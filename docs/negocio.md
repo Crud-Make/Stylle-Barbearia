@@ -157,6 +157,17 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
 - **Barbeiros contam por atendimento.** Na tela Barbeiros, o cartão de cada barbeiro mostra os atendimentos de cliente com cadastro, e não mais os clientes diferentes. Quem voltou 3 vezes conta 3, e com cadastro + sem cadastro = cortes. No topo, ao lado do total de cortes, entra o cartão **Cortes por barbeiro**.
 - **Agenda e Caixa salvam o cliente sozinhos.** Ao marcar (ou lançar o atendimento, a venda ou o combo no Caixa), se foi digitado um nome na busca e ninguém da lista foi escolhido, esse nome é salvo como cliente novo, junto com o horário. Aparece o aviso de que o nome vira cliente novo (pedido do Luan em áudio de 23/09). Sem nome digitado (em branco ou só um número), o horário fica sem cliente.
 
+### Decisões de 27/09/2026
+
+- **🔥 Como foi o dia (fechamento do caixa com placar).** Os dados mostraram o caixa usado todo dia, mas 4 de 9 caixas nunca fechados. Fechar o caixa passa a dar um resultado: com o caixa do dia **fechado**, o Caixa mostra no topo o cartão **Como foi o dia**, para todos que veem o caixa (também ao reabrir a tela de um dia já fechado). Só leitura, sem nada novo gravado:
+  - **Atendimentos e faturado do dia:** o faturado é o dos serviços, sem caixinha, igual ao Painel.
+  - **Contra a semana passada:** diferença de atendimentos para o mesmo dia da semana anterior ("2 a mais que no sábado passado", "5 a menos…", "igual ao sábado passado"). Se naquele dia não houve atendimento, a comparação não aparece.
+  - **Recorde:** mais atendimentos que **todos os dias anteriores do mês** → "🏆 Melhor dia do mês"; senão, mais que todos os **mesmos dias da semana anteriores do mês** (precisa haver ao menos um) → "🔥 Melhor sábado do mês". Empate não é recorde; o primeiro dia trabalhado do mês não tem recorde.
+  - **Meta da barbearia** (se houver): quantos faltam no período dela, semana ou mês ("Faltam 176 para a meta: 124 de 300") ou "🎉 Meta batida: 312 de 300".
+  - **Sequência:** quantos dias trabalhados seguidos, terminando no dia, a barbearia fez pelo menos o **ritmo da meta** (teto de meta ÷ dias úteis do período; 300 em setembro/2026, de segunda a sábado = 26 dias, dá 12 por dia). Dia sem atendimento (domingo, feriado) não conta nem quebra. Aparece a partir de 2 dias ("🔥 3 dias seguidos no ritmo da meta"). Sem meta, sem sequência. Olha no máximo 60 dias para trás.
+
+  Exemplo (setembro/2026, meta 300 → ritmo 12): quinta 24/09 com 12, sexta 25/09 com 17 e sábado 26/09 com 16 atendimentos; o sábado anterior (19/09) teve 15 e o dia mais forte do mês até ali foi 17 (18/09 e 25/09). Fechando o sábado 26/09: "16 atendimentos", "1 a mais que no sábado passado", "🔥 Melhor sábado do mês" (16 > 15; não é o melhor dia do mês porque 17 > 16) e "🔥 3 dias seguidos no ritmo da meta" (24, 25 e 26 com 12 ou mais).
+
 ## 7. Proposta de MVP
 
 Substituir a planilha no dia a dia, usado pelo dono, pelas atendentes e pelos barbeiros:

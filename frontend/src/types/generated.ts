@@ -174,6 +174,16 @@ export type ComboDoClienteData = {
     servicoIds: string[];
     sobrancelhaDisponivel: boolean;
 };
+export type ComoFoiODiaData = {
+    data: string;
+    atendimentos: number;
+    faturamentoCentavos: number;
+    diferencaParaSemanaPassada: number | null;
+    recorde: RecordeDoDia | null;
+    meta: number | null;
+    realizadosNaMeta: number;
+    sequencia: number;
+};
 export type ComparacaoDoMesData = {
     mes: string;
     ateODia: string;
@@ -536,6 +546,7 @@ export type RankingDosBarbeirosData = {
     servicos: PosicaoNoRankingData[];
     faturamento: PosicaoNoRankingData[];
 };
+export type RecordeDoDia = 'mes' | 'dia_da_semana';
 export type RegraComissaoData = {
     periodo: Periodo;
     faixas: FaixaComissaoData[];
