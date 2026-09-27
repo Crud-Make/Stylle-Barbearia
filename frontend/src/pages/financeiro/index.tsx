@@ -1,11 +1,9 @@
 import { Head } from '@inertiajs/react';
 import FinanceiroController from '@/actions/App/Http/Controllers/Financeiro/FinanceiroController';
 import AcertoDosBarbeiros from '@/components/financeiro/acerto-dos-barbeiros';
-import EntrouESaiu from '@/components/financeiro/entrou-e-saiu';
 import FaturadoPorBarbeiro from '@/components/financeiro/faturado-por-barbeiro';
 import FechamentoDoMes from '@/components/financeiro/fechamento-do-mes';
 import FormasDoMes from '@/components/financeiro/formas-do-mes';
-import LucroPorDia from '@/components/financeiro/lucro-por-dia';
 import RelatorioDoMes from '@/components/financeiro/relatorio-do-mes';
 import ResumoDoMes from '@/components/financeiro/resumo-do-mes';
 import SaidasPorCategoria from '@/components/financeiro/saidas-por-categoria';
@@ -18,9 +16,9 @@ import type {
 } from '@/types';
 
 /**
- * Financeiro do mês, do dia 1 ao último dia: os números com a comparação do mês anterior, entrou ×
- * saiu e lucro por dia (verde e vermelho), como pagaram, para onde foi o dinheiro, o faturado por
- * barbeiro, o acerto de cada um (quanto recebe), o fechamento e o relatório dia a dia.
+ * Financeiro do mês, do dia 1 ao último dia: primeiro o acerto de cada barbeiro (quanto recebe, em
+ * barras), depois os números com a comparação do mês anterior, como pagaram, para onde foi o
+ * dinheiro, o faturado por barbeiro, o fechamento e o relatório dia a dia.
  */
 export default function Financeiro({
     financeiro,
@@ -51,12 +49,9 @@ export default function Financeiro({
                     />
                 </div>
 
-                <ResumoDoMes financeiro={financeiro} />
+                <AcertoDosBarbeiros acertos={acertos} />
 
-                <div className="grid gap-4 lg:grid-cols-2">
-                    <EntrouESaiu dias={financeiro.dias} />
-                    <LucroPorDia dias={financeiro.dias} />
-                </div>
+                <ResumoDoMes financeiro={financeiro} />
 
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     <FormasDoMes
@@ -69,8 +64,6 @@ export default function Financeiro({
                     />
                     <FaturadoPorBarbeiro barbeiros={barbeiros} />
                 </div>
-
-                <AcertoDosBarbeiros acertos={acertos} />
 
                 <FechamentoDoMes financeiro={financeiro} />
 
