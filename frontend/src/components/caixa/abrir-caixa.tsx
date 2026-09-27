@@ -1,8 +1,11 @@
 import { Form } from '@inertiajs/react';
 import CaixaController from '@/actions/App/Http/Controllers/Caixa/CaixaController';
-import CampoDeDinheiro from '@/components/caixa/campo-de-dinheiro';
+import DepoisDeAbrir from '@/components/caixa/depois-de-abrir';
+import FundoDeTroco from '@/components/caixa/fundo-de-troco';
 import { Button } from '@/components/ui/button';
+import { saudacao } from '@/lib/abertura-do-caixa';
 import { formatarDiaMes } from '@/lib/datas';
+import { formatarDataPorExtenso } from '@/lib/formato';
 
 /** Caixa do dia ainda não aberto: quem opera informa o fundo de troco e abre (num dia passado, o dono). */
 export default function AbrirCaixa({
@@ -14,55 +17,60 @@ export default function AbrirCaixa({
     data: string;
     ehHoje: boolean;
 }) {
-    const dia = ehHoje ? 'de hoje' : `de ${formatarDiaMes(data)}`;
+    const titulo = ehHoje
+        ? 'Bora abrir o caixa?'
+        : `Abrir o caixa de ${formatarDiaMes(data)}`;
 
     return (
-        <div className="bg-card mx-auto flex w-full max-w-xl flex-col gap-4 rounded-xl border p-6 shadow-sm">
-            <div className="flex flex-col gap-1">
-                <h3 className="font-semibold">
-                    🔓 O caixa {dia} ainda não foi aberto
-                </h3>
-                <p className="text-muted-foreground text-sm">
-                    {podeOperar
-                        ? 'Conte o dinheiro da gaveta e informe o fundo de troco para começar o dia.'
-                        : 'A atendente ou o dono abre o caixa no começo do dia.'}
-                </p>
+        <section className="mx-auto flex w-full max-w-xl flex-col gap-6 rounded-2xl border bg-gradient-to-br from-amber-500/10 via-transparent to-emerald-500/10 p-6 shadow-sm md:p-8">
+            <div className="flex items-center gap-4">
+                <div
+                    className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15 text-3xl"
+                    aria-hidden
+                >
+                    💈
+                </div>
+                <div className="flex flex-col">
+                    <span className="text-muted-foreground text-sm">
+                        {ehHoje
+                            ? `${saudacao(new Date().getHours())}! ${formatarDataPorExtenso(data)}`
+                            : formatarDataPorExtenso(data)}
+                    </span>
+                    <h2 className="text-2xl font-semibold tracking-tight">
+                        {titulo}
+                    </h2>
+                </div>
             </div>
 
-            <p className="bg-muted text-muted-foreground rounded-md px-3 py-2 text-sm">
-                Depois de abrir aparecem no topo:{' '}
-                <strong className="text-foreground">
-                    Registrar atendimento
-                </strong>{' '}
-                e <strong className="text-foreground">Registrar saída</strong>.
-            </p>
-
-            {podeOperar && (
+            {podeOperar ? (
                 <Form
                     {...CaixaController.store.form()}
                     noValidate
-                    className="flex flex-col gap-4"
+                    className="flex flex-col gap-5"
                 >
                     {({ processing, errors }) => (
                         <>
                             {!ehHoje && (
                                 <input type="hidden" name="data" value={data} />
                             )}
-                            <CampoDeDinheiro
-                                id="valor_abertura"
-                                rotulo="Fundo de troco"
-                                dica="Dinheiro que já está na gaveta. Pode ser zero."
-                                erro={errors.valor_abertura}
-                            />
-                            <div>
-                                <Button disabled={processing}>
-                                    Abrir caixa {ehHoje ? '' : dia}
-                                </Button>
-                            </div>
+                            <FundoDeTroco erro={errors.valor_abertura} />
+                            <Button
+                                size="lg"
+                                className="h-12 w-full text-base"
+                                disabled={processing}
+                            >
+                                🔓 Abrir o caixa
+                            </Button>
                         </>
                     )}
                 </Form>
+            ) : (
+                <p className="bg-background/60 rounded-lg border px-4 py-3 text-sm">
+                    🔒 A atendente ou o dono abre o caixa no começo do dia.
+                </p>
             )}
-        </div>
+
+            <DepoisDeAbrir />
+        </section>
     );
 }
