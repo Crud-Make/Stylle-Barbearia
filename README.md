@@ -93,7 +93,7 @@ O snapshot é o detector de drift: diff nele num PR é mudança de schema. Tipos
 
 ## Produção
 
-App na [Vercel](https://vercel.com) (projeto `stallys-barbearia`, https://stallys-barbearia.vercel.app) e banco no [Supabase](https://supabase.com) (projeto `barbearia`, região `sa-east-1`). A função roda em `gru1` (São Paulo), perto do banco. Todo push no `main` publica em produção; branch e PR ganham um preview.
+App na [Vercel](https://vercel.com) (projeto `stallys-barbearia`, https://stallys-barbearia.vercel.app) e banco no [Supabase](https://supabase.com) (projeto `barbearia`, região `sa-east-1`). A função roda em `gru1` (São Paulo), perto do banco. Produção só sai depois do gate verde: o deploy automático do `main` fica desligado (`git.deploymentEnabled` no `backend/vercel.json`) e o job `deploy` do `.github/workflows/gate.yml` chama o deploy hook da Vercel (secret `VERCEL_DEPLOY_HOOK`). Branch e PR ganham um preview direto.
 
 **Como o Laravel roda lá.** O runtime da comunidade [`vercel-php`](https://github.com/vercel-community/php) (PHP 8.5) sobe o servidor embutido do PHP com `backend/api/index.php` como router:
 
