@@ -6,6 +6,15 @@
         "backend/artisan",
         "boost:mcp"
       ]
+    },
+    "supabase": {
+      "command": "ssh",
+      "args": [
+        "-o",
+        "BatchMode=yes",
+        "th",
+        "PATH=$HOME/.local/share/fnm/aliases/default/bin:$PATH SUPABASE_ACCESS_TOKEN=$(cat ~/.config/supabase/mcp-token) exec npx -y @supabase/mcp-server-supabase@latest"
+      ]
     }
   }
 }

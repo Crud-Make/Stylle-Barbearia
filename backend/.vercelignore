@@ -1,0 +1,7 @@
+# Tudo o que sobra em backend/ vai para dentro da função PHP: fora o que ela não usa.
+/.env*
+/.phpunit.cache
+/node_modules
+/storage/*
+/tests
+/vendor
