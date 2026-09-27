@@ -14,8 +14,8 @@ export type NavItem = {
     /** Número em destaque ao lado do item (ex.: pedidos de acesso na Equipe). */
     contador?: number;
     /**
-     * Não carregar a página ao passar o mouse: a cópia do prefetch abriria a tela sem pedir a senha
-     * (Financeiro).
+     * Pede a senha antes de entrar (Financeiro): o clique abre o modal da senha em vez de navegar, e o
+     * link não faz prefetch (a cópia carregada abriria a tela sem pedir a senha).
      */
-    semPrefetch?: boolean;
+    pedeSenha?: boolean;
 };

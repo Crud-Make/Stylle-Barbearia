@@ -65,3 +65,15 @@ it('fechar o mês sem a senha volta para o Financeiro depois de confirmar', func
     $this->actingAs($dono)->post(route('password.confirm.store'), ['password' => 'password'])
         ->assertRedirect(route('financeiro.index'));
 });
+
+it('confirma a senha pelo modal (JSON): errada dá o erro, certa abre o Financeiro', function () {
+    $dono = usuarioDaEquipe(Papel::Dono);
+
+    $this->actingAs($dono)->postJson(route('password.confirm.store'), ['password' => 'errada'])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('password');
+    $this->actingAs($dono)->get(route('financeiro.index'))->assertRedirect(route('password.confirm'));
+
+    $this->actingAs($dono)->postJson(route('password.confirm.store'), ['password' => 'password'])->assertCreated();
+    $this->actingAs($dono)->get(route('financeiro.index'))->assertOk();
+});
