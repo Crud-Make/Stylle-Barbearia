@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import Campo from '@/components/cadastros/campo';
 import { Toggle } from '@/components/ui/toggle';
-import { nomesDeFormaPagamento } from '@/lib/formato';
+import { formasQueEntramNoCaixa, nomesDeFormaPagamento } from '@/lib/formato';
 
-/** Formas de pagamento como opções dos botões do formulário de atendimento. */
-export const formasDePagamento = Object.entries(nomesDeFormaPagamento).map(
-    ([valor, rotulo]) => ({ valor, rotulo }),
-);
+/**
+ * Formas de pagamento como opções dos botões (atendimento, alteração, loja e combo): só as que entram
+ * no caixa na hora. O fiado é um botão a mais, só no lançamento do atendimento.
+ */
+export const formasDePagamento = formasQueEntramNoCaixa.map((valor) => ({
+    valor,
+    rotulo: nomesDeFormaPagamento[valor],
+}));
 
 /** Observação livre do atendimento, igual no lançamento e na alteração. */
 export function CampoDeObservacao({

@@ -35,7 +35,7 @@ trait CamposDoAtendimento
             'servicos' => ['required', 'array', 'min:1', 'max:10'],
             'servicos.*' => ['required', 'uuid', 'distinct', Rule::exists('servicos', 'id')->where('ativo', true)],
             'valor' => ['required', 'decimal:0,2', 'min:0', 'max:99999.99'],
-            'forma_pagamento' => ['required', Rule::enum(FormaPagamento::class)],
+            'forma_pagamento' => ['required', Rule::enum(FormaPagamento::class)->only(FormaPagamento::queEntramNoCaixa())],
             'caixinha' => ['nullable', 'decimal:0,2', 'min:0', 'max:99999.99'],
             'cliente_id' => ['nullable', 'uuid', Rule::exists('clientes', 'id')],
             ...$this->regrasDoClienteNovoDoCaixa(),

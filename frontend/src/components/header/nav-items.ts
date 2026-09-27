@@ -3,6 +3,7 @@ import {
     ChartColumn,
     CalendarDays,
     CupSoda,
+    HandCoins,
     Landmark,
     LayoutGrid,
     Scissors,
@@ -21,6 +22,7 @@ import ClienteController from '@/actions/App/Http/Controllers/Cadastros/ClienteC
 import ProfissionalController from '@/actions/App/Http/Controllers/Cadastros/ProfissionalController';
 import ServicoController from '@/actions/App/Http/Controllers/Cadastros/ServicoController';
 import ExpositorController from '@/actions/App/Http/Controllers/Expositor/ExpositorController';
+import FiadoController from '@/actions/App/Http/Controllers/Fiado/FiadoController';
 import FinanceiroController from '@/actions/App/Http/Controllers/Financeiro/FinanceiroController';
 import LojaController from '@/actions/App/Http/Controllers/Loja/LojaController';
 import { dashboard } from '@/routes';
@@ -47,6 +49,11 @@ export const mainNavItems: NavItem[] = [
         title: 'Caixa',
         href: CaixaController.index(),
         icon: Wallet,
+    },
+    {
+        title: 'Fiado',
+        href: FiadoController.index(),
+        icon: HandCoins,
     },
     {
         title: 'Financeiro',
@@ -91,25 +98,29 @@ export const mainNavItems: NavItem[] = [
 ];
 
 /**
- * O menu de quem está logado: o Financeiro só para quem pode vê-lo (o dono) e o contador de
- * pedidos de acesso na Equipe.
+ * O menu de quem está logado: o Financeiro só para quem pode vê-lo (o dono), o Fiado para o dono e
+ * as atendentes, e o contador de pedidos de acesso na Equipe.
  */
 export function itensDoMenu({
     pedidosDeAcesso,
     verFinanceiro,
+    verFiado,
 }: {
     pedidosDeAcesso: number;
     verFinanceiro: boolean;
+    verFiado: boolean;
 }): NavItem[] {
-    const financeiro = FinanceiroController.index().url;
+    const escondidos = [
+        ...(verFinanceiro ? [] : [FinanceiroController.index().url]),
+        ...(verFiado ? [] : [FiadoController.index().url]),
+    ];
     const equipe = ProfissionalController.index().url;
 
     return mainNavItems
         .filter(
             (item) =>
-                verFinanceiro ||
                 typeof item.href === 'string' ||
-                item.href.url !== financeiro,
+                !escondidos.includes(item.href.url),
         )
         .map((item) =>
             typeof item.href !== 'string' && item.href.url === equipe

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Exceptions\AcessoIndisponivel;
+use App\Exceptions\FiadoNaoRecebido;
 use App\Exceptions\FotoNaoGravada;
 use App\Exceptions\HorarioIndisponivel;
 use App\Exceptions\MesEmAndamento;
@@ -41,6 +42,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Regra de agenda recusada na Action volta ao formulário como erro do campo "hora".
         $exceptions->render(fn (HorarioIndisponivel $erro) => back()->withErrors(['hora' => $erro->getMessage()])->withInput());
         $exceptions->render(fn (MesEmAndamento $erro) => back()->withErrors(['mes' => $erro->getMessage()]));
+
+        // "Recebi" recusado (já pago ou sem caixa de hoje aberto): o motivo aparece na tela do fiado.
+        $exceptions->render(fn (FiadoNaoRecebido $erro) => back()->withErrors(['fiado' => $erro->getMessage()]));
 
         // Pedido de acesso que não dá mais para liberar ou recusar: o motivo aparece no diálogo.
         $exceptions->render(fn (AcessoIndisponivel $erro) => back()->withErrors(['acesso' => $erro->getMessage()]));

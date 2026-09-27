@@ -9,12 +9,16 @@ import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { formatarCentavos, nomesDeFormaPagamento } from '@/lib/formato';
+import {
+    formasQueEntramNoCaixa,
+    formatarCentavos,
+    nomesDeFormaPagamento,
+} from '@/lib/formato';
 import type { BebidaDoExpositorData } from '@/types';
 
-const formas = Object.entries(nomesDeFormaPagamento).map(([valor, rotulo]) => ({
+const formas = formasQueEntramNoCaixa.map((valor) => ({
     valor,
-    rotulo,
+    rotulo: nomesDeFormaPagamento[valor],
 }));
 
 /** Venda de bebida: qual, quantas (até o estoque) e como pagou; o botão mostra o total. */

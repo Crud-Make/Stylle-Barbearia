@@ -37,7 +37,7 @@ class RegistrarSaidaRequest extends FormRequest
             'descricao' => ['required', 'string', 'max:255'],
             'valor' => ['required', 'decimal:0,2', 'min:0.01', 'max:99999.99'],
             'categoria' => ['required', Rule::enum(CategoriaDespesa::class)],
-            'forma_pagamento' => ['required', Rule::enum(FormaPagamento::class)],
+            'forma_pagamento' => ['required', Rule::enum(FormaPagamento::class)->only(FormaPagamento::queEntramNoCaixa())],
             'profissional_id' => ['bail', Rule::requiredIf($this->ehVale()), 'nullable', 'uuid', Rule::exists(Profissional::class, 'id')->where('ativo', true)],
             'descontar_da_comissao' => ['boolean'],
         ];

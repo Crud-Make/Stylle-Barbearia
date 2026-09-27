@@ -102,4 +102,22 @@ class Atendimento extends Model
     {
         return $this->hasOne(AssinaturaUso::class);
     }
+
+    /**
+     * @return HasOne<Fiado, $this>
+     */
+    public function fiado(): HasOne
+    {
+        return $this->hasOne(Fiado::class);
+    }
+
+    /**
+     * Se a canetinha e a lixeira do caixa valem para ele: corte de plano ou de combo e atendimento
+     * no fiado (o valor já é dívida do cliente) ficam de fora.
+     */
+    public function seCorrigeNoCaixa(): bool
+    {
+        return ! in_array($this->forma_pagamento, [null, FormaPagamento::Fiado], true)
+            && ! $this->assinaturaUso()->exists();
+    }
 }

@@ -28,8 +28,7 @@ class AlterarAtendimentoRequest extends FormRequest
 
         return $caixa instanceof Caixa
             && $atendimento instanceof Atendimento
-            && $atendimento->forma_pagamento !== null
-            && ! $atendimento->assinaturaUso()->exists()
+            && $atendimento->seCorrigeNoCaixa()
             && $atendimento->data->toDateString() === $caixa->data->toDateString()
             && $this->user()?->can('lancar', $caixa) === true;
     }

@@ -168,6 +168,17 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
 
   Exemplo (setembro/2026, meta 300 → ritmo 12): quinta 24/09 com 12, sexta 25/09 com 17 e sábado 26/09 com 16 atendimentos; o sábado anterior (19/09) teve 15 e o dia mais forte do mês até ali foi 17 (18/09 e 25/09). Fechando o sábado 26/09: "16 atendimentos", "1 a mais que no sábado passado", "🔥 Melhor sábado do mês" (16 > 15; não é o melhor dia do mês porque 17 > 16) e "🔥 3 dias seguidos no ritmo da meta" (24, 25 e 26 com 12 ou mais).
 
+- **💸 Fiado (27/09, decidido com o dono).** O fiado nasce no caixa, como forma de pagamento do **atendimento**, e sai quando o cliente paga:
+  - **No lançamento:** a forma de pagamento ganha o botão **💸 Fiado**, ao lado de Pix, Dinheiro, Cartão e Plano. Fiado **exige cliente** (quem deve) e **não aceita caixinha**. O atendimento conta como qualquer outro para o barbeiro: atendimentos, meta, faturado, ranking e **comissão** (o serviço foi feito; *a confirmar com o Luan se a comissão do fiado espera o pagamento*). Cada atendimento fiado cria um fiado em aberto com o valor do atendimento, o cliente e a data.
+  - **Só no atendimento:** loja, combo, expositor e saída não têm fiado.
+  - **No caixa do dia do serviço, o dinheiro não entra:** o fiado fica fora das entradas, do total, do saldo e do dinheiro esperado na gaveta, e aparece à parte como "💸 Fiado (a receber)". O faturamento do dia inclui o fiado (é serviço feito).
+  - **Atendimento fiado não se altera nem se apaga pela canetinha/lixeira**, como o corte de plano: o valor já virou dívida do cliente.
+  - **Receber ("Recebi"):** na tela **💸 Fiado** (menu do dono e das atendentes), cada fiado em aberto tem o botão **Recebi**, com a forma (Pix, Dinheiro ou Cartão). A baixa é **total** e precisa do **caixa de hoje aberto**: o valor entra nas entradas do caixa de hoje, na forma escolhida, como "fiado recebido". Não é faturamento de novo (já contou no dia do serviço). Dono e atendentes dão baixa; barbeiro não vê a tela.
+  - **A tela:** quem deve, quanto, desde quando (dias em aberto) e a descrição, do mais antigo para o mais novo; no topo, o total em aberto e quantos clientes devem. Embaixo, os recebidos no mês. Os 9 fiados da planilha (R$ 485) aparecem aqui.
+  - **No Financeiro:** o mês conta o fiado no faturamento e no lucro do dia do serviço (como hoje); nas entradas por forma, ele aparece como "Fiado".
+
+  Exemplo: sábado 26/09, Eduardo corta o João (R$ 30) no fiado. O caixa de sábado mostra 1 atendimento a mais e R$ 30 a mais no faturamento, mas nada nas entradas nem no dinheiro esperado; "💸 Fiado (a receber): R$ 30". A comissão do Eduardo conta os R$ 30. Na terça 29/09, com o caixa aberto, a atendente toca **Recebi → Pix** no fiado do João: o caixa de terça tem R$ 30 a mais nas entradas em Pix ("fiado recebido"), o faturamento de terça não muda, e o fiado sai da lista de abertos.
+
 ## 7. Proposta de MVP
 
 Substituir a planilha no dia a dia, usado pelo dono, pelas atendentes e pelos barbeiros:

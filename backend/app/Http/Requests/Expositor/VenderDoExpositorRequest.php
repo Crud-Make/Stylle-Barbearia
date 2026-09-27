@@ -35,7 +35,7 @@ class VenderDoExpositorRequest extends FormRequest
             'chave_idempotencia' => ['required', 'uuid'],
             'produto_id' => ['required', 'uuid', Rule::exists('produtos', 'id')->where('tipo', TipoProduto::Expositor->value)->where('ativo', true)],
             'quantidade' => ['required', 'integer', 'min:1', 'max:99'],
-            'forma_pagamento' => ['required', Rule::enum(FormaPagamento::class)],
+            'forma_pagamento' => ['required', Rule::enum(FormaPagamento::class)->only(FormaPagamento::queEntramNoCaixa())],
         ];
     }
 

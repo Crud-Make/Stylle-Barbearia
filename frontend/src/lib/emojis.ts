@@ -9,6 +9,7 @@ export const emojiDaForma: Record<FormaPagamento, string> = {
     pix: '⚡',
     dinheiro: '💵',
     cartao: '💳',
+    fiado: '💸',
 };
 
 export const emojiDaCategoria: Record<CategoriaServico, string> = {

@@ -67,6 +67,7 @@ export default function ConteudoDoCaixa({
                         entradas={caixa.entradas}
                         totalCentavos={caixa.totalCentavos}
                         detalhe={atendimentosDoDia(caixa)}
+                        fiadoCentavos={caixa.fiadoCentavos}
                     />
                 </SecaoDoCaixa>
             </div>

@@ -9,6 +9,7 @@ use App\Actions\Combos\UsarCombo;
 use App\Data\Caixa\RegistrarAtendimentoData;
 use App\Enums\FormaPagamento;
 use App\Models\Atendimento;
+use App\Models\Fiado;
 use App\Support\Dinheiro;
 use App\Support\Hoje;
 use Carbon\CarbonImmutable;
@@ -75,7 +76,32 @@ final class RegistrarAtendimento
 
         $atendimento->servicos()->attach($precos);
 
+        if ($atendimento->forma_pagamento === FormaPagamento::Fiado) {
+            $this->abrirFiado($atendimento);
+        }
+
         return $atendimento;
+    }
+
+    /**
+     * O atendimento fiado vira dívida do cliente, com o valor e a data do atendimento. O Form Request
+     * já garantiu cliente e valor; a checagem aqui é a última barreira antes do banco.
+     */
+    private function abrirFiado(Atendimento $atendimento): void
+    {
+        if ($atendimento->cliente_id === null) {
+            throw ValidationException::withMessages(['cliente_id' => 'Fiado precisa do cliente: quem vai pagar depois.']);
+        }
+
+        $barbeiro = $atendimento->profissional?->nome;
+
+        Fiado::query()->create([
+            'atendimento_id' => $atendimento->id,
+            'cliente_id' => $atendimento->cliente_id,
+            'valor' => $atendimento->valor,
+            'data' => $atendimento->data->toDateString(),
+            'descricao' => $barbeiro === null ? 'Atendimento' : "Atendimento com {$barbeiro}",
+        ]);
     }
 
     /**

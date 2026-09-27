@@ -9,6 +9,7 @@ use App\Data\SharedPropsData;
 use App\Data\UserData;
 use App\Enums\Papel;
 use App\Models\FechamentoMensal;
+use App\Models\Fiado;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
@@ -54,6 +55,7 @@ class HandleInertiaRequests extends Middleware
             sidebarOpen: ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             pedidosDeAcesso: $user instanceof User && $user->papel() === Papel::Dono ? User::aguardandoAcesso()->count() : 0,
             verFinanceiro: $user instanceof User && $user->can('ver', FechamentoMensal::class),
+            verFiado: $user instanceof User && $user->can('viewAny', Fiado::class),
         );
 
         return [

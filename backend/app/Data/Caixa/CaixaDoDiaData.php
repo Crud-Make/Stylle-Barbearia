@@ -35,6 +35,8 @@ final class CaixaDoDiaData extends Data
         public ?int $ticketMedioCentavos = null,
         public ?int $comissoesCentavos = null,
         public ?int $lucroCentavos = null,
+        /** Serviços lançados no fiado hoje: faturamento sim, dinheiro no caixa não (a receber). */
+        public int $fiadoCentavos = 0,
     ) {}
 
     /**

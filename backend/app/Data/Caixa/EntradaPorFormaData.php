@@ -17,5 +17,7 @@ final class EntradaPorFormaData extends Data
         public int $caixinhaCentavos,
         public int $vendasCentavos,
         public int $totalCentavos,
+        /** Fiados de outros dias pagos hoje nesta forma: entram no total, não no faturamento. */
+        public int $fiadosRecebidosCentavos = 0,
     ) {}
 }

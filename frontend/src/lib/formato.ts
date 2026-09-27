@@ -71,7 +71,15 @@ export const nomesDeFormaPagamento: Record<FormaPagamento, string> = {
     pix: 'Pix',
     dinheiro: 'Dinheiro',
     cartao: 'Cartão',
+    fiado: 'Fiado',
 };
+
+/** Formas em que o dinheiro entra na hora: tudo menos o fiado, que só existe no lançamento do atendimento. */
+export const formasQueEntramNoCaixa = [
+    'pix',
+    'dinheiro',
+    'cartao',
+] as const satisfies readonly FormaPagamento[];
 
 export const nomesDeCategoriaDespesa: Record<CategoriaDespesa, string> = {
     contas: 'Contas',
