@@ -13,6 +13,7 @@ use App\Enums\FormaPagamento;
 use App\Enums\Papel;
 use App\Enums\Periodo;
 use App\Http\Controllers\Financeiro\FinanceiroController;
+use App\Http\Middleware\SenhaDoFinanceiro;
 use App\Http\Requests\Financeiro\FecharMesRequest;
 use App\Http\Requests\Financeiro\VerFinanceiroRequest;
 use App\Models\Assinatura;
@@ -53,9 +54,9 @@ covers(
 
 beforeEach(function () {
     $this->travelTo(CarbonImmutable::parse('2026-09-16 15:00:00', 'America/Sao_Paulo'));
-    // Aqui se testam os números: a senha do Financeiro fica confirmada (inclusive depois das viagens
-    // no tempo). A exigência da senha está em FinanceiroComSenhaTest.
-    $this->withSession(['auth.password_confirmed_at' => now()->addYear()->unix()]);
+    // Aqui se testam os números: o Financeiro já está liberado pela senha. A exigência da senha
+    // está em FinanceiroComSenhaTest.
+    $this->withSession([SenhaDoFinanceiro::LIBERADO => true]);
 });
 
 /**

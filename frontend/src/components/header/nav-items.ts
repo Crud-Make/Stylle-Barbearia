@@ -59,6 +59,7 @@ export const mainNavItems: NavItem[] = [
         title: 'Financeiro',
         href: FinanceiroController.index(),
         icon: Landmark,
+        semPrefetch: true,
     },
     {
         title: 'Expositor',
