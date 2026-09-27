@@ -2,12 +2,14 @@ import { Head } from '@inertiajs/react';
 import CaixaController from '@/actions/App/Http/Controllers/Caixa/CaixaController';
 import AbrirCaixa from '@/components/caixa/abrir-caixa';
 import CabecalhoDoCaixa from '@/components/caixa/cabecalho-do-caixa';
+import ComoFoiODia from '@/components/caixa/como-foi-o-dia';
 import ConteudoDoCaixa from '@/components/caixa/conteudo-do-caixa';
 import DiaDoCaixa from '@/components/caixa/dia-do-caixa';
 import type {
     BebidaDoExpositorData,
     CaixaDoDiaData,
     ComboData,
+    ComoFoiODiaData,
     GraficosDoCaixaData,
     OpcoesDaLojaData,
     OpcoesDeAtendimentoData,
@@ -26,6 +28,7 @@ export default function Caixa({
     podeEscolherDia,
     combos,
     graficos,
+    comoFoiODia,
 }: {
     caixa: CaixaDoDiaData;
     podeOperar: boolean;
@@ -37,6 +40,7 @@ export default function Caixa({
     podeEscolherDia: boolean;
     combos: ComboData[] | null;
     graficos: GraficosDoCaixaData;
+    comoFoiODia: ComoFoiODiaData | null;
 }) {
     const situacao = caixa.caixa;
 
@@ -48,6 +52,7 @@ export default function Caixa({
                 {podeEscolherDia && (
                     <DiaDoCaixa data={caixa.data} ehHoje={ehHoje} />
                 )}
+                {comoFoiODia !== null && <ComoFoiODia dia={comoFoiODia} />}
                 <CabecalhoDoCaixa
                     caixa={caixa}
                     podeOperar={podeOperar}

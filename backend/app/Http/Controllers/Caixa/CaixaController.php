@@ -15,6 +15,7 @@ use App\Http\Requests\Caixa\VerCaixaRequest;
 use App\Models\Caixa;
 use App\Models\Profissional;
 use App\Queries\Caixa\CaixaDoDiaQuery;
+use App\Queries\Caixa\ComoFoiODiaQuery;
 use App\Queries\Caixa\GraficosDoCaixaQuery;
 use App\Queries\Caixa\OpcoesDeAtendimentoQuery;
 use App\Queries\Combos\CombosAVendaQuery;
@@ -31,7 +32,7 @@ use Inertia\Response;
  */
 class CaixaController extends Controller
 {
-    public function index(VerCaixaRequest $request, CaixaDoDiaQuery $caixaDoDia, OpcoesDeAtendimentoQuery $opcoesDeAtendimento, BebidasDoExpositorQuery $bebidasDoExpositor, OpcoesDaLojaQuery $opcoesDaLoja, CombosAVendaQuery $combos, GraficosDoCaixaQuery $graficos): Response
+    public function index(VerCaixaRequest $request, CaixaDoDiaQuery $caixaDoDia, OpcoesDeAtendimentoQuery $opcoesDeAtendimento, BebidasDoExpositorQuery $bebidasDoExpositor, OpcoesDaLojaQuery $opcoesDaLoja, CombosAVendaQuery $combos, GraficosDoCaixaQuery $graficos, ComoFoiODiaQuery $comoFoiODia): Response
     {
         $user = $request->user() ?? abort(401);
         $dia = $request->dia();
@@ -53,6 +54,8 @@ class CaixaController extends Controller
             'loja' => $podeLancar ? $opcoesDaLoja->handle() : null,
             'combos' => $podeLancar ? $combos->handle() : null,
             'graficos' => $graficos->handle($dia),
+            // Placar do dia: só vem com o caixa fechado (a Query devolve null antes disso).
+            'comoFoiODia' => $comoFoiODia->handle($dia),
         ]);
     }
 
