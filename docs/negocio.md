@@ -179,6 +179,8 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
 
   Exemplo: sábado 26/09, Eduardo corta o João (R$ 30) no fiado. O caixa de sábado mostra 1 atendimento a mais e R$ 30 a mais no faturamento, mas nada nas entradas nem no dinheiro esperado; "💸 Fiado (a receber): R$ 30". A comissão do Eduardo conta os R$ 30. Na terça 29/09, com o caixa aberto, a atendente toca **Recebi → Pix** no fiado do João: o caixa de terça tem R$ 30 a mais nas entradas em Pix ("fiado recebido"), o faturamento de terça não muda, e o fiado sai da lista de abertos.
 
+- **🔒 Senha no Financeiro (27/09, pedido do dono).** O Financeiro continua só do dono e passa a pedir **a senha do login** ao abrir (e ao fechar o mês), para quem pegar o computador ou o celular da barbearia com o Luan logado não ver as contas. Depois de confirmada, a senha vale por **15 minutos**; passou disso, pede de novo. As outras telas não mudam.
+
 ## 7. Proposta de MVP
 
 Substituir a planilha no dia a dia, usado pelo dono, pelas atendentes e pelos barbeiros:

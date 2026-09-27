@@ -51,7 +51,12 @@ covers(
     AcertoDoBarbeiroData::class,
 );
 
-beforeEach(fn () => $this->travelTo(CarbonImmutable::parse('2026-09-16 15:00:00', 'America/Sao_Paulo')));
+beforeEach(function () {
+    $this->travelTo(CarbonImmutable::parse('2026-09-16 15:00:00', 'America/Sao_Paulo'));
+    // Aqui se testam os números: a senha do Financeiro fica confirmada (inclusive depois das viagens
+    // no tempo). A exigência da senha está em FinanceiroComSenhaTest.
+    $this->withSession(['auth.password_confirmed_at' => now()->addYear()->unix()]);
+});
 
 /**
  * O movimento de setembro/2026 com Eduardo na regra semanal (50% a partir de 0, 60% a partir de 3).
