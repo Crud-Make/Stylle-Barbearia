@@ -39,7 +39,7 @@ class VenderDaLojaRequest extends FormRequest
         return [
             'carrinho_id' => ['required', 'uuid'],
             'vendedor_id' => ['required', 'uuid', Rule::exists('profissionais', 'id')->where('ativo', true)],
-            'forma_pagamento' => ['required', Rule::enum(FormaPagamento::class)],
+            'forma_pagamento' => ['required', Rule::enum(FormaPagamento::class)->only(FormaPagamento::queEntramNoCaixa())],
             'itens' => ['required', 'array', 'min:1', 'max:30'],
             'itens.*.produto_id' => ['required', 'uuid', 'distinct', Rule::exists('produtos', 'id')->where('tipo', TipoProduto::Revenda->value)->where('ativo', true)],
             'itens.*.quantidade' => ['required', 'integer', 'min:1', 'max:99'],

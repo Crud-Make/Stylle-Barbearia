@@ -44,6 +44,32 @@ function LinhaDaForma({ entrada }: { entrada: EntradaPorFormaData }) {
                 )}
             >
                 {formatarCentavos(entrada.totalCentavos)}
+                {entrada.fiadosRecebidosCentavos > 0 && (
+                    <span className="text-muted-foreground block text-xs font-normal">
+                        inclui{' '}
+                        {formatarCentavos(entrada.fiadosRecebidosCentavos)} de
+                        fiado recebido
+                    </span>
+                )}
+            </Celula>
+        </Linha>
+    );
+}
+
+/** Serviço lançado no fiado: faturou, mas o dinheiro não está no caixa (fica fora do total). */
+function LinhaDoFiado({ centavos }: { centavos: number }) {
+    return (
+        <Linha>
+            <Celula className="text-amber-700 dark:text-amber-400">
+                💸 Fiado (a receber)
+            </Celula>
+            <Celula className="text-amber-700 tabular-nums dark:text-amber-400">
+                {formatarCentavos(centavos)}
+            </Celula>
+            <Celula>{null}</Celula>
+            <Celula>{null}</Celula>
+            <Celula className="text-muted-foreground text-xs">
+                fora do total
             </Celula>
         </Linha>
     );
@@ -59,12 +85,14 @@ export default function EntradasDoDia({
     titulo = '💵 Entradas do dia',
     rotuloDoTotal = 'Total do dia',
     detalhe,
+    fiadoCentavos = 0,
 }: {
     entradas: EntradaPorFormaData[];
     totalCentavos: number;
     titulo?: string;
     rotuloDoTotal?: string;
     detalhe: string;
+    fiadoCentavos?: number;
 }) {
     return (
         <div className="flex flex-col gap-3">
@@ -102,6 +130,9 @@ export default function EntradasDoDia({
                             {formatarCentavos(totalCentavos)}
                         </Celula>
                     </Linha>
+                    {fiadoCentavos > 0 && (
+                        <LinhaDoFiado centavos={fiadoCentavos} />
+                    )}
                 </tbody>
             </Tabela>
         </div>

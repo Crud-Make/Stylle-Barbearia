@@ -110,7 +110,7 @@ it('registra saídas e desconta só as pagas em dinheiro do que deveria ter na g
     DB::flushQueryLog();
     DB::enableQueryLog();
     $dia = app(CaixaDoDiaQuery::class)->handle(CarbonImmutable::parse('2026-09-16'));
-    expect(count(DB::getQueryLog()))->toBeLessThanOrEqual(6) // caixa, entradas, vendas, saídas, atendimentos de hoje e comissões
+    expect(count(DB::getQueryLog()))->toBeLessThanOrEqual(7) // caixa, entradas, vendas, saídas, fiados recebidos, atendimentos de hoje e comissões
         ->and($dia->saidas)->toHaveCount(2)
         ->and($dia->saidas[0]->profissional)->toBe('Neto')
         ->and($dia->saidas[1]->categoria)->toBe(CategoriaDespesa::Contas);

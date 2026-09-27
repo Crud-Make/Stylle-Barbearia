@@ -38,7 +38,7 @@ class VenderComboRequest extends FormRequest
             'cliente_id' => ['nullable', 'required_without:cliente_novo', 'uuid', Rule::exists('clientes', 'id')],
             ...$this->regrasDoClienteNovoDoCaixa(),
             'vendedor_id' => ['required', 'uuid', Rule::exists('profissionais', 'id')->where('ativo', true)],
-            'forma_pagamento' => ['required', Rule::enum(FormaPagamento::class)],
+            'forma_pagamento' => ['required', Rule::enum(FormaPagamento::class)->only(FormaPagamento::queEntramNoCaixa())],
         ];
     }
 

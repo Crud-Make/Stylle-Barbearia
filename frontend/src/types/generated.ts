@@ -104,6 +104,7 @@ export type CaixaDoDiaData = {
     ticketMedioCentavos: number | null;
     comissoesCentavos: number | null;
     lucroCentavos: number | null;
+    fiadoCentavos: number;
 };
 export type CardapioData = {
     estilos: EstiloDeCorteData[];
@@ -264,6 +265,7 @@ export type EntradaPorFormaData = {
     caixinhaCentavos: number;
     vendasCentavos: number;
     totalCentavos: number;
+    fiadosRecebidosCentavos: number;
 };
 export type EstiloDeCorteData = {
     id: string;
@@ -307,6 +309,29 @@ export type FecharMesData = {
     mes: string;
     observacao: string | null;
 };
+export type FiadoEmAbertoData = {
+    id: string;
+    cliente: string;
+    telefone: string | null;
+    valorCentavos: number;
+    data: string;
+    diasEmAberto: number;
+    descricao: string | null;
+};
+export type FiadoRecebidoData = {
+    id: string;
+    cliente: string;
+    valorCentavos: number;
+    recebidoEm: string;
+    forma: FormaPagamento | null;
+};
+export type FiadosData = {
+    emAberto: FiadoEmAbertoData[];
+    totalEmAbertoCentavos: number;
+    clientesDevendo: number;
+    recebidosNoMes: FiadoRecebidoData[];
+    totalRecebidoNoMesCentavos: number;
+};
 export type FidelidadeData = {
     atendimentosNoMes: number;
     atendimentosPorCorte: number;
@@ -331,7 +356,7 @@ export type FinanceiroDoMesData = {
     mesAnterior: ComparacaoDoMesData | null;
     atendimentosInfantis: number;
 };
-export type FormaPagamento = 'pix' | 'dinheiro' | 'cartao';
+export type FormaPagamento = 'pix' | 'dinheiro' | 'cartao' | 'fiado';
 export type GraficosDoCaixaData = {
     porBarbeiro: BarbeiroNoCaixaData[];
     porHora: HoraDoCaixaData[];
@@ -546,6 +571,9 @@ export type RankingDosBarbeirosData = {
     servicos: PosicaoNoRankingData[];
     faturamento: PosicaoNoRankingData[];
 };
+export type ReceberFiadoData = {
+    forma: FormaPagamento;
+};
 export type RecordeDoDia = 'mes' | 'dia_da_semana';
 export type RegraComissaoData = {
     periodo: Periodo;
@@ -596,6 +624,7 @@ export type SharedPropsData = {
     sidebarOpen: boolean;
     pedidosDeAcesso: number;
     verFinanceiro: boolean;
+    verFiado: boolean;
 };
 export type SituacaoDoCaixaData = {
     id: string;

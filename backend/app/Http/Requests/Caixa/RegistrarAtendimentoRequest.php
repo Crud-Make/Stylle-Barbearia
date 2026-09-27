@@ -8,9 +8,11 @@ use App\Concerns\CamposDoAtendimento;
 use App\Data\Caixa\RegistrarAtendimentoData;
 use App\Enums\FormaPagamento;
 use App\Models\Caixa;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * Lançamento de atendimento no caixa de hoje (rota caixa.atendimentos.store). Valores chegam como
@@ -26,6 +28,49 @@ class RegistrarAtendimentoRequest extends FormRequest
         $caixa = $this->route('caixa');
 
         return $caixa instanceof Caixa && $this->user()?->can('lancar', $caixa) === true;
+    }
+
+    /**
+     * Travas do fiado (docs/negocio.md, 27/09): precisa de quem deve, de valor a receber, não leva
+     * caixinha e não se mistura com o plano.
+     *
+     * @return array<int, Closure(Validator): void>
+     */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            if ($this->input('forma_pagamento') !== FormaPagamento::Fiado->value) {
+                return;
+            }
+
+            foreach ($this->problemasDoFiado() as $campo => $mensagem) {
+                $validator->errors()->add($campo, $mensagem);
+            }
+        }];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function problemasDoFiado(): array
+    {
+        return array_filter([
+            'cliente_id' => $this->filled('cliente_id') || $this->filled('cliente_novo') ? null : 'Fiado precisa do cliente: quem vai pagar depois.',
+            'caixinha' => $this->emReais('caixinha') > 0 ? 'Fiado não leva caixinha.' : null,
+            'valor' => $this->emReais('valor') > 0 ? null : 'Fiado precisa de um valor a receber.',
+            'forma_pagamento' => $this->filled('assinatura_id') ? 'Fiado não vale junto com o plano.' : null,
+        ]);
+    }
+
+    /**
+     * Valor já normalizado no prepareForValidation ("30.00"); vazio ou inválido conta como zero,
+     * e as regras de sempre dão o erro de formato.
+     */
+    private function emReais(string $campo): float
+    {
+        $valor = $this->input($campo);
+
+        return is_numeric($valor) ? (float) $valor : 0.0;
     }
 
     private function caixa(): Caixa

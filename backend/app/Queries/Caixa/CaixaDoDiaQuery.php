@@ -14,6 +14,7 @@ use App\Models\Assinatura;
 use App\Models\Atendimento;
 use App\Models\Caixa;
 use App\Models\Despesa;
+use App\Models\Fiado;
 use App\Models\Venda;
 use App\Support\Coluna;
 use App\Support\Dinheiro;
@@ -46,14 +47,20 @@ final class CaixaDoDiaQuery
             ->unionAll(Assinatura::query()->toBase()->where('inicio', $data)->whereNotNull('chave_idempotencia')->select(['forma_pagamento', 'valor_pago as valor']));
         $vendas = $this->somasPorForma(DB::query()->fromSub($vendidos, 'vendidos')->selectRaw('coalesce(sum(valor), 0) as valor, 0 as caixinha'));
         $saidas = $caixa === null ? [] : $this->saidas($caixa);
+        $recebidos = $this->fiadosRecebidos($data);
+        // Fiado lançado hoje: é serviço feito (faturamento), mas o dinheiro fica a receber.
+        $fiado = Dinheiro::centavos($atendimentos->get(FormaPagamento::Fiado->value)['valor'] ?? '0');
 
-        $entradas = array_map(fn (FormaPagamento $forma): EntradaPorFormaData => $this->entrada($forma, $atendimentos, $vendas), FormaPagamento::cases());
-        $dinheiro = $entradas[array_search(FormaPagamento::Dinheiro, FormaPagamento::cases(), true)]->totalCentavos;
+        $entradas = array_map(fn (FormaPagamento $forma): EntradaPorFormaData => $this->entrada($forma, $atendimentos, $vendas, $recebidos), FormaPagamento::queEntramNoCaixa());
+        $dinheiro = array_sum(array_map(
+            fn (EntradaPorFormaData $entrada): int => $entrada->forma === FormaPagamento::Dinheiro->value ? $entrada->totalCentavos : 0,
+            $entradas,
+        ));
         $total = array_sum(array_map(fn (EntradaPorFormaData $entrada): int => $entrada->totalCentavos, $entradas));
         $totalSaidas = $this->somaDasSaidas($saidas);
         $saidasEmDinheiro = $this->somaDasSaidas(array_filter($saidas, fn (SaidaDoCaixaData $saida): bool => $saida->forma === FormaPagamento::Dinheiro));
         $esperado = ($caixa === null ? 0 : Dinheiro::centavos($caixa->valor_abertura)) + $dinheiro - $saidasEmDinheiro;
-        $faturamento = array_sum(array_map(fn (EntradaPorFormaData $entrada): int => $entrada->servicosCentavos + $entrada->vendasCentavos, $entradas));
+        $faturamento = $fiado + array_sum(array_map(fn (EntradaPorFormaData $entrada): int => $entrada->servicosCentavos + $entrada->vendasCentavos, $entradas));
         $pagos = $atendimentos->reduce(fn (int $soma, array $forma): int => $soma + $forma['quantidade'], 0) - ($atendimentos->get('')['quantidade'] ?? 0);
         $comissoes = $this->comissoes($dia);
 
@@ -75,7 +82,25 @@ final class CaixaDoDiaQuery
             ticketMedioCentavos: $pagos > 0 ? intdiv($faturamento, $pagos) : null,
             comissoesCentavos: $comissoes,
             lucroCentavos: $faturamento - $comissoes - $totalSaidas,
+            fiadoCentavos: $fiado,
         );
+    }
+
+    /**
+     * Fiados pagos no dia ("Recebi"), somados por forma de pagamento da baixa.
+     * Índice: fiados_quitado_em_idx.
+     *
+     * @return Collection<string, int> forma => centavos
+     */
+    private function fiadosRecebidos(string $data): Collection
+    {
+        return Fiado::query()
+            ->toBase()
+            ->where('quitado_em', $data)
+            ->selectRaw('forma_pagamento_quitacao::text as forma, coalesce(sum(valor), 0) as valor')
+            ->groupBy('forma_pagamento_quitacao')
+            ->get()
+            ->mapWithKeys(fn (stdClass $linha): array => [Coluna::texto($linha->forma) => Dinheiro::centavos(Coluna::texto($linha->valor))]);
     }
 
     /**
@@ -143,19 +168,22 @@ final class CaixaDoDiaQuery
     /**
      * @param  Collection<string, array{quantidade: int, valor: string, caixinha: string}>  $atendimentos
      * @param  Collection<string, array{quantidade: int, valor: string, caixinha: string}>  $vendas
+     * @param  Collection<string, int>  $recebidos
      */
-    private function entrada(FormaPagamento $forma, Collection $atendimentos, Collection $vendas): EntradaPorFormaData
+    private function entrada(FormaPagamento $forma, Collection $atendimentos, Collection $vendas, Collection $recebidos): EntradaPorFormaData
     {
         $servicos = Dinheiro::centavos($atendimentos->get($forma->value)['valor'] ?? '0');
         $caixinha = Dinheiro::centavos($atendimentos->get($forma->value)['caixinha'] ?? '0');
         $vendido = Dinheiro::centavos($vendas->get($forma->value)['valor'] ?? '0');
+        $fiados = $recebidos->get($forma->value, 0);
 
         return new EntradaPorFormaData(
             forma: $forma->value,
             servicosCentavos: $servicos,
             caixinhaCentavos: $caixinha,
             vendasCentavos: $vendido,
-            totalCentavos: $servicos + $caixinha + $vendido,
+            totalCentavos: $servicos + $caixinha + $vendido + $fiados,
+            fiadosRecebidosCentavos: $fiados,
         );
     }
 

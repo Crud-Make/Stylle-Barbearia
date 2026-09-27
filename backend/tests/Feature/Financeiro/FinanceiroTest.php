@@ -106,7 +106,7 @@ it('mostra ao dono o mês do dia 1 até hoje, com as contas do caixa e o relató
             ->where('financeiro.comissoesCentavos', 7200)
             ->where('financeiro.saidasCentavos', 2000)
             ->where('financeiro.lucroCentavos', 10800)
-            ->where('financeiro.entradasPorForma.0', ['forma' => 'pix', 'servicosCentavos' => 4000, 'caixinhaCentavos' => 0, 'vendasCentavos' => 2500, 'totalCentavos' => 6500])
+            ->where('financeiro.entradasPorForma.0', ['forma' => 'pix', 'servicosCentavos' => 4000, 'caixinhaCentavos' => 0, 'vendasCentavos' => 2500, 'totalCentavos' => 6500, 'fiadosRecebidosCentavos' => 0])
             ->where('financeiro.entradasPorForma.1.totalCentavos', 9500)
             ->where('financeiro.entradasPorForma.2.totalCentavos', 5000)
             ->has('financeiro.dias', 16)

@@ -24,10 +24,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $descricao
  * @property CarbonImmutable|null $quitado_em
  * @property FormaPagamento|null $forma_pagamento_quitacao
+ * @property string|null $atendimento_id
+ * @property int|null $quitado_por
  * @property CarbonImmutable|null $criado_em
  */
 #[Table('fiados')]
-#[Fillable(['cliente_id', 'valor', 'data', 'descricao', 'quitado_em', 'forma_pagamento_quitacao'])]
+#[Fillable(['cliente_id', 'valor', 'data', 'descricao', 'quitado_em', 'forma_pagamento_quitacao', 'atendimento_id', 'quitado_por'])]
 class Fiado extends Model
 {
     /** @use HasFactory<FiadoFactory> */
@@ -57,5 +59,26 @@ class Fiado extends Model
     public function cliente(): BelongsTo
     {
         return $this->belongsTo(Cliente::class);
+    }
+
+    /**
+     * @return BelongsTo<Atendimento, $this>
+     */
+    public function atendimento(): BelongsTo
+    {
+        return $this->belongsTo(Atendimento::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function quitadoPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'quitado_por');
+    }
+
+    public function estaQuitado(): bool
+    {
+        return $this->quitado_em !== null;
     }
 }

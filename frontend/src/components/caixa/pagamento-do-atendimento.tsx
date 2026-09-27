@@ -10,7 +10,11 @@ import type { useAtendimentoComCombo } from '@/hooks/use-atendimento-com-combo';
 
 type Estado = ReturnType<typeof useAtendimentoComCombo>;
 
-const opcoes = [...formasDePagamento, { valor: 'plano', rotulo: '🎟️ Plano' }];
+const opcoes = [
+    ...formasDePagamento,
+    { valor: 'fiado', rotulo: '💸 Fiado' },
+    { valor: 'plano', rotulo: '🎟️ Plano' },
+];
 
 /**
  * Pagando pelo plano: sem cliente com combo ativo, o aviso de como vender um; com combo e algo a
@@ -93,6 +97,12 @@ export default function PagamentoDoAtendimento({
                     />
                 )}
                 {!plano && <InputError message={erros.forma_pagamento} />}
+                {estado.pagamento === 'fiado' && (
+                    <p className="text-muted-foreground text-sm">
+                        💸 Fica a receber do cliente, sem caixinha. Quando ele
+                        pagar, toque em <strong>Recebi</strong> no menu Fiado.
+                    </p>
+                )}
             </div>
             {plano && (
                 <PeloPlano estado={estado} erro={erros.forma_pagamento} />
