@@ -7,6 +7,7 @@ use App\Exceptions\FiadoNaoRecebido;
 use App\Exceptions\FotoNaoGravada;
 use App\Exceptions\HorarioIndisponivel;
 use App\Exceptions\MesEmAndamento;
+use App\Http\Middleware\EsquecerSenhaDoFinanceiro;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
@@ -32,6 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
+            EsquecerSenhaDoFinanceiro::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
