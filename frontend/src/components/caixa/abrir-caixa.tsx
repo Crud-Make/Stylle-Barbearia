@@ -1,6 +1,5 @@
 import { Form } from '@inertiajs/react';
 import CaixaController from '@/actions/App/Http/Controllers/Caixa/CaixaController';
-import DepoisDeAbrir from '@/components/caixa/depois-de-abrir';
 import FundoDeTroco from '@/components/caixa/fundo-de-troco';
 import { Button } from '@/components/ui/button';
 import { saudacao } from '@/lib/abertura-do-caixa';
@@ -69,8 +68,6 @@ export default function AbrirCaixa({
                     🔒 A atendente ou o dono abre o caixa no começo do dia.
                 </p>
             )}
-
-            <DepoisDeAbrir />
         </section>
     );
 }
