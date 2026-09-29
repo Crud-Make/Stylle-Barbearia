@@ -5,12 +5,12 @@ import FotoDoProfissional from '@/components/cadastros/foto-do-profissional';
 import LinkDeEditar from '@/components/cadastros/link-de-editar';
 import Situacao from '@/components/cadastros/situacao';
 import { Celula, Linha } from '@/components/cadastros/tabela';
-import { periodoDaComissao, resumoDaComissao } from '@/lib/comissao';
+import { comoGanha } from '@/lib/comissao';
 import { emojiDoPapel } from '@/lib/emojis';
 import { nomesDePapel } from '@/lib/formato';
 import type { ProfissionalData } from '@/types';
 
-/** Um integrante da equipe na lista, com foto, papel, nível e regra de comissão; o nome abre a tela dele. */
+/** Um integrante da equipe na lista, com foto, papel, nível e como ganha; o nome abre a tela dele. */
 export default function LinhaDeProfissional({
     profissional,
     podeGerenciar,
@@ -18,7 +18,7 @@ export default function LinhaDeProfissional({
     profissional: ProfissionalData;
     podeGerenciar: boolean;
 }) {
-    const { comissao } = profissional;
+    const formas = comoGanha(profissional);
 
     return (
         <Linha inativa={!profissional.ativo}>
@@ -44,16 +44,16 @@ export default function LinhaDeProfissional({
             </Celula>
             <Celula>{profissional.faz_atendimento ? 'Sim' : 'Não'}</Celula>
             <Celula>
-                {comissao === null ? (
-                    <span className="text-muted-foreground">Sem comissão</span>
+                {formas.length === 0 ? (
+                    <span className="text-muted-foreground">
+                        Sem comissão nem salário
+                    </span>
                 ) : (
-                    <>
-                        {resumoDaComissao(comissao)}
-                        <span className="text-muted-foreground">
-                            {' '}
-                            ({periodoDaComissao(comissao)})
-                        </span>
-                    </>
+                    <ul className="flex flex-col gap-0.5">
+                        {formas.map((forma) => (
+                            <li key={forma}>{forma}</li>
+                        ))}
+                    </ul>
                 )}
             </Celula>
             {podeGerenciar && (

@@ -139,7 +139,7 @@ CREATE TABLE public.assinaturas (
     chave_idempotencia uuid,
     sobrancelha_atendimento_id uuid,
     CONSTRAINT assinaturas_fim_depois_do_inicio CHECK ((fim >= inicio)),
-    CONSTRAINT assinaturas_forma_pagamento_check CHECK (((forma_pagamento)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying])::text[]))),
+    CONSTRAINT assinaturas_forma_pagamento_check CHECK (((forma_pagamento)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying, 'fiado'::character varying])::text[]))),
     CONSTRAINT assinaturas_valor_pago_check CHECK ((valor_pago >= (0)::numeric))
 );
 
@@ -220,7 +220,8 @@ CREATE TABLE public.atendimentos (
     alterado_em timestamp(0) without time zone,
     infantil boolean DEFAULT false NOT NULL,
     CONSTRAINT atendimentos_caixinha_check CHECK ((caixinha >= (0)::numeric)),
-    CONSTRAINT atendimentos_forma_pagamento_check CHECK (((forma_pagamento)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying])::text[]))),
+    CONSTRAINT atendimentos_fiado_sem_caixinha_check CHECK ((((forma_pagamento)::text IS DISTINCT FROM 'fiado'::text) OR (caixinha = (0)::numeric))),
+    CONSTRAINT atendimentos_forma_pagamento_check CHECK (((forma_pagamento)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying, 'fiado'::character varying])::text[]))),
     CONSTRAINT atendimentos_valor_check CHECK ((valor >= (0)::numeric))
 );
 
@@ -487,7 +488,7 @@ CREATE TABLE public.despesas (
     registrado_por bigint,
     chave_idempotencia uuid,
     CONSTRAINT despesas_categoria_check CHECK (((categoria)::text = ANY ((ARRAY['contas'::character varying, 'produtos'::character varying, 'vale'::character varying, 'outros'::character varying])::text[]))),
-    CONSTRAINT despesas_forma_pagamento_check CHECK (((forma_pagamento)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying])::text[]))),
+    CONSTRAINT despesas_forma_pagamento_check CHECK (((forma_pagamento)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying, 'fiado'::character varying])::text[]))),
     CONSTRAINT despesas_valor_check CHECK ((valor > (0)::numeric))
 );
 
@@ -666,7 +667,9 @@ CREATE TABLE public.fiados (
     quitado_em date,
     forma_pagamento_quitacao character varying(255),
     criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    CONSTRAINT fiados_forma_pagamento_quitacao_check CHECK (((forma_pagamento_quitacao)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying])::text[]))),
+    atendimento_id uuid,
+    quitado_por bigint,
+    CONSTRAINT fiados_forma_pagamento_quitacao_check CHECK (((forma_pagamento_quitacao)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying, 'fiado'::character varying])::text[]))),
     CONSTRAINT fiados_valor_check CHECK ((valor > (0)::numeric))
 );
 
@@ -676,6 +679,20 @@ CREATE TABLE public.fiados (
 --
 
 COMMENT ON TABLE public.fiados IS 'Débitos de clientes e a baixa quando pagos.';
+
+
+--
+-- Name: COLUMN fiados.atendimento_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.fiados.atendimento_id IS 'Atendimento lançado no fiado que gerou a dívida; null nos fiados da planilha.';
+
+
+--
+-- Name: COLUMN fiados.quitado_por; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.fiados.quitado_por IS 'Quem registrou o "Recebi".';
 
 
 --
@@ -1105,8 +1122,10 @@ CREATE TABLE public.profissionais (
     user_id bigint,
     criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     foto_path text,
+    salario_fixo numeric(10,2),
     CONSTRAINT profissionais_nivel_check CHECK (((nivel >= 1) AND (nivel <= 3))),
-    CONSTRAINT profissionais_papel_check CHECK (((papel)::text = ANY ((ARRAY['dono'::character varying, 'atendente'::character varying, 'barbeiro'::character varying])::text[])))
+    CONSTRAINT profissionais_papel_check CHECK (((papel)::text = ANY ((ARRAY['dono'::character varying, 'atendente'::character varying, 'barbeiro'::character varying])::text[]))),
+    CONSTRAINT profissionais_salario_fixo_check CHECK ((salario_fixo > (0)::numeric))
 );
 
 
@@ -1136,6 +1155,13 @@ COMMENT ON COLUMN public.profissionais.nivel IS 'Nível do barbeiro, de 1 a 3.';
 --
 
 COMMENT ON COLUMN public.profissionais.foto_path IS 'Foto de perfil no disco de fotos (config filesystems.fotos), em profissionais/<uuid>.<ext>.';
+
+
+--
+-- Name: COLUMN profissionais.salario_fixo; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.profissionais.salario_fixo IS 'Salário fixo por mês; null = sem salário fixo.';
 
 
 --
@@ -1336,7 +1362,7 @@ CREATE TABLE public.vendas (
     criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     carrinho_id uuid,
     CONSTRAINT vendas_comissao_valor_check CHECK ((comissao_valor >= (0)::numeric)),
-    CONSTRAINT vendas_forma_pagamento_check CHECK (((forma_pagamento)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying])::text[]))),
+    CONSTRAINT vendas_forma_pagamento_check CHECK (((forma_pagamento)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying, 'fiado'::character varying])::text[]))),
     CONSTRAINT vendas_quantidade_check CHECK ((quantidade > 0)),
     CONSTRAINT vendas_valor_total_check CHECK ((valor_total >= (0)::numeric))
 );
@@ -1723,6 +1749,14 @@ ALTER TABLE ONLY public.fechamentos_mensais
 
 ALTER TABLE ONLY public.fechamentos_mensais
     ADD CONSTRAINT fechamentos_mensais_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: fiados fiados_atendimento_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.fiados
+    ADD CONSTRAINT fiados_atendimento_unique UNIQUE (atendimento_id);
 
 
 --
@@ -2229,6 +2263,20 @@ CREATE INDEX fiados_cliente_idx ON public.fiados USING btree (cliente_id);
 
 
 --
+-- Name: fiados_quitado_em_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX fiados_quitado_em_idx ON public.fiados USING btree (quitado_em);
+
+
+--
+-- Name: fiados_quitado_por_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX fiados_quitado_por_idx ON public.fiados USING btree (quitado_por);
+
+
+--
 -- Name: indicacoes_cliente_data_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -2643,11 +2691,27 @@ ALTER TABLE ONLY public.fechamentos_mensais
 
 
 --
+-- Name: fiados fiados_atendimento_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.fiados
+    ADD CONSTRAINT fiados_atendimento_id_foreign FOREIGN KEY (atendimento_id) REFERENCES public.atendimentos(id) ON DELETE RESTRICT;
+
+
+--
 -- Name: fiados fiados_cliente_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.fiados
     ADD CONSTRAINT fiados_cliente_id_foreign FOREIGN KEY (cliente_id) REFERENCES public.clientes(id);
+
+
+--
+-- Name: fiados fiados_quitado_por_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.fiados
+    ADD CONSTRAINT fiados_quitado_por_foreign FOREIGN KEY (quitado_por) REFERENCES public.users(id) ON DELETE SET NULL;
 
 
 --

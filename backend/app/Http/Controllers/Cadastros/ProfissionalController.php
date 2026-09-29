@@ -27,7 +27,10 @@ class ProfissionalController extends Controller
         $podeGerenciar = $request->user()?->can('create', Profissional::class) === true;
 
         return Inertia::render('cadastros/profissionais/index', [
-            'profissionais' => ProfissionalData::collect($profissionais),
+            // O salário fixo de cada um só vai para o dono.
+            'profissionais' => $profissionais->map(fn (Profissional $profissional): ProfissionalData => $podeGerenciar
+                ? ProfissionalData::fromModel($profissional)
+                : ProfissionalData::fromModel($profissional)->semSalario())->values()->all(),
             'podeGerenciar' => $podeGerenciar,
             // Pedidos de acesso: só o dono libera, então só ele recebe.
             'acesso' => $podeGerenciar ? $pedidosDeAcesso->handle() : null,

@@ -20,6 +20,8 @@ final readonly class SalvarProfissionalData
         public bool $fazAtendimento,
         public bool $ativo,
         public ?RegraComissaoData $comissao,
+        /** Salário fixo por mês em reais ("600.00"); null = sem salário fixo. */
+        public ?string $salarioFixo = null,
         public ?FotoEnviadaData $foto = null,
         public bool $removerFoto = false,
     ) {}

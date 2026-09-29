@@ -16,6 +16,7 @@ function acerto(
         caixinhaCentavos: 0,
         valesCentavos: 0,
         aReceberCentavos: 0,
+        salarioCentavos: 0,
         ...partes,
     };
 }
@@ -47,5 +48,16 @@ describe('acerto dos barbeiros', () => {
             'Eduardo',
             'Neto',
         ]);
+    });
+
+    it('soma o salário fixo de quem tem', () => {
+        expect(
+            ganhoBruto(
+                acerto('Ariele', {
+                    salarioCentavos: 60000,
+                    aReceberCentavos: 60000,
+                }),
+            ),
+        ).toBe(60000);
     });
 });

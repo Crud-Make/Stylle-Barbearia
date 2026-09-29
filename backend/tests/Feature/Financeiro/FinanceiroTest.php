@@ -31,6 +31,7 @@ use App\Queries\Caixa\CaixaDoDiaQuery;
 use App\Queries\Financeiro\AcertoDosBarbeirosQuery;
 use App\Queries\Financeiro\DiasDoMesQuery;
 use App\Queries\Financeiro\FinanceiroDoMesQuery;
+use App\Queries\Financeiro\SalariosDoMesQuery;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -50,6 +51,7 @@ covers(
     FechamentoMensal::class,
     AcertoDosBarbeirosQuery::class,
     AcertoDoBarbeiroData::class,
+    SalariosDoMesQuery::class,
 );
 
 beforeEach(function () {
@@ -163,7 +165,7 @@ it('faz a conta final de cada barbeiro: comissões + caixinha − vales desconta
             ->where('acertos.0', [
                 'id' => $eduardo->id, 'nome' => 'Eduardo', 'atendimentos' => 4, 'servicosCentavos' => 12000,
                 'comissaoServicosCentavos' => 6700, 'comissaoProdutosCentavos' => 1000, 'caixinhaCentavos' => 1000,
-                'valesCentavos' => 3000, 'aReceberCentavos' => 5700,
+                'valesCentavos' => 3000, 'aReceberCentavos' => 5700, 'salarioCentavos' => 0,
             ])
             // Quem vendeu o produto de 02/09 recebe só a comissão da venda.
             ->where('acertos.1.aReceberCentavos', 500));
@@ -254,3 +256,29 @@ it('é só do dono: atendente e barbeiro não veem nem fecham, e o menu esconde'
 
     expect(FechamentoMensal::query()->count())->toBe(0);
 })->with([Papel::Atendente, Papel::Barbeiro]);
+
+it('soma o salário fixo no acerto de quem tem e tira do lucro do mês', function () {
+    $dono = usuarioDaEquipe();
+    movimentoDeSetembro($dono);
+    $semSalario = app(FinanceiroDoMesQuery::class)->handle(CarbonImmutable::parse('2026-09-01', 'America/Sao_Paulo'));
+    $ariele = Profissional::factory()->atendente()->comSalario('600.00')->create(['nome' => 'Ariele', 'criado_em' => '2026-09-10 12:00:00']);
+    Profissional::factory()->atendente()->comSalario('900.00')->inativo()->create(['nome' => 'Saiu']);
+
+    $this->actingAs($dono)->get(route('financeiro.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('acertos', fn ($acertos) => collect($acertos)->firstWhere('nome', 'Ariele') === [
+                'id' => $ariele->id, 'nome' => 'Ariele', 'atendimentos' => 0, 'servicosCentavos' => 0,
+                'comissaoServicosCentavos' => 0, 'comissaoProdutosCentavos' => 0, 'caixinhaCentavos' => 0,
+                'valesCentavos' => 0, 'aReceberCentavos' => 60000, 'salarioCentavos' => 60000,
+            ] && collect($acertos)->firstWhere('nome', 'Saiu') === null)
+            ->where('financeiro.salariosCentavos', 60000)
+            ->where('financeiro.lucroCentavos', $semSalario->lucroCentavos - 60000)
+            ->where('financeiro.comissoesCentavos', $semSalario->comissoesCentavos));
+});
+
+it('não cobra salário de mês antes de a pessoa entrar na equipe', function () {
+    Profissional::factory()->atendente()->comSalario('600.00')->create(['criado_em' => '2026-09-10 12:00:00']);
+
+    expect(app(SalariosDoMesQuery::class)->handle(CarbonImmutable::parse('2026-08-01', 'America/Sao_Paulo')))->toBe(0)
+        ->and(app(SalariosDoMesQuery::class)->handle(CarbonImmutable::parse('2026-09-01', 'America/Sao_Paulo')))->toBe(60000);
+});

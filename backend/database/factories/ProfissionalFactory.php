@@ -46,6 +46,14 @@ class ProfissionalFactory extends Factory
     }
 
     /**
+     * Com salário fixo por mês (ex.: atendente de meio período).
+     */
+    public function comSalario(string $valor = '600.00'): static
+    {
+        return $this->state(fn (): array => ['salario_fixo' => $valor]);
+    }
+
+    /**
      * Profissional que saiu da equipe.
      */
     public function inativo(): static

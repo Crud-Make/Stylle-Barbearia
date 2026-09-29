@@ -8,6 +8,7 @@ export type AcertoDoBarbeiroData = {
     caixinhaCentavos: number;
     valesCentavos: number;
     aReceberCentavos: number;
+    salarioCentavos: number;
 };
 export type AgendaDoDiaData = {
     data: string;
@@ -355,6 +356,7 @@ export type FinanceiroDoMesData = {
     saidasPorCategoria: SaidaPorCategoriaData[];
     mesAnterior: ComparacaoDoMesData | null;
     atendimentosInfantis: number;
+    salariosCentavos: number;
 };
 export type FormaPagamento = 'pix' | 'dinheiro' | 'cartao' | 'fiado';
 export type GraficosDoCaixaData = {
@@ -544,6 +546,7 @@ export type ProfissionalData = {
     comissao: RegraComissaoData | null;
     foto_url: string | null;
     acesso: string | null;
+    salario_fixo: string | null;
 };
 export type ProfissionalDoValeData = {
     id: string;

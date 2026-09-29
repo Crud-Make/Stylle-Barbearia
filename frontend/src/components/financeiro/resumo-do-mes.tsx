@@ -41,7 +41,11 @@ export default function ResumoDoMes({
                         {formatarCentavos(financeiro.comissoesCentavos)}
                     </span>
                 }
-                detalhe="Serviços e vendas da equipe"
+                detalhe={
+                    financeiro.salariosCentavos > 0
+                        ? `Serviços e vendas, mais ${formatarCentavos(financeiro.salariosCentavos)} de salários fixos (já tirados do lucro)`
+                        : 'Serviços e vendas da equipe'
+                }
             />
             <CartaoDeIndicador
                 rotulo="📤 Saídas do caixa"

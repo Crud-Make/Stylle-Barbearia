@@ -56,6 +56,7 @@ final class SalvarProfissional
             'faz_atendimento' => $dados->fazAtendimento,
             'ativo' => $dados->ativo,
             'foto_path' => $foto,
+            'salario_fixo' => $dados->salarioFixo,
         ])->save();
 
         // As faixas caem junto por cascade na chave estrangeira.

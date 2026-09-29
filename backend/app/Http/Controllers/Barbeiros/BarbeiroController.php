@@ -38,7 +38,7 @@ class BarbeiroController extends Controller
         $doMes = $cortes->handle($profissional, $request->mes());
 
         return Inertia::render('barbeiros/show', [
-            'profissional' => ProfissionalData::fromModel($profissional),
+            'profissional' => ProfissionalData::fromModel($profissional)->semSalario(),
             'cortes' => $request->user()?->can('verFaturamento', [Profissional::class, $profissional->id]) === true ? $doMes : $doMes->semFaturamento(),
         ]);
     }

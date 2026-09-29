@@ -15,8 +15,9 @@ use stdClass;
  * O acerto de cada barbeiro no mês (a "conta final" da planilha): comissão dos cortes pela faixa que
  * ele alcança no período da regra dele, dia a dia, com a mesma conta do DiasDoMesQuery (só corte com
  * forma de pagamento), mais a comissão gravada nas vendas dele, mais a caixinha, menos os vales
- * marcados para descontar da comissão. Entra quem teve algum desses movimentos no mês, de quem mais
- * recebe para quem menos. Uma consulta, sem gravar nada.
+ * marcados para descontar da comissão, mais o salário fixo do mês (quem tem, como a atendente de
+ * meio período). Entra quem teve algum desses movimentos no mês ou tem salário fixo e está ativo, de
+ * quem mais recebe para quem menos. Uma consulta, sem gravar nada.
  *
  * Índices usados: atendimentos_profissional_data_idx, vendas_vendedor_data_idx, despesas_profissional_data_idx.
  */
@@ -75,11 +76,14 @@ final class AcertoDosBarbeirosQuery
             ),
             quem as (
               select profissional_id from servicos union select profissional_id from produtos union select profissional_id from vales
+              union select pf.id from profissionais pf, periodo p
+              where pf.ativo and pf.salario_fixo is not null and cast(pf.criado_em as date) <= p.fim
             )
             select pf.id, pf.nome,
               coalesce(s.atendimentos, 0) as atendimentos, coalesce(s.servicos, 0) as servicos,
               coalesce(s.comissao, 0) as comissao_servicos, coalesce(pr.comissao, 0) as comissao_produtos,
-              coalesce(s.caixinha, 0) as caixinha, coalesce(v.vales, 0) as vales
+              coalesce(s.caixinha, 0) as caixinha, coalesce(v.vales, 0) as vales,
+              case when pf.ativo then coalesce(pf.salario_fixo, 0) else 0 end as salario
             from quem q
             join profissionais pf on pf.id = q.profissional_id
             left join servicos s on s.profissional_id = q.profissional_id
@@ -112,6 +116,7 @@ final class AcertoDosBarbeirosQuery
         $comissaoProdutos = Dinheiro::centavos(Coluna::texto($linha->comissao_produtos));
         $caixinha = Dinheiro::centavos(Coluna::texto($linha->caixinha));
         $vales = Dinheiro::centavos(Coluna::texto($linha->vales));
+        $salario = Dinheiro::centavos(Coluna::texto($linha->salario));
 
         return new AcertoDoBarbeiroData(
             id: Coluna::texto($linha->id),
@@ -122,7 +127,8 @@ final class AcertoDosBarbeirosQuery
             comissaoProdutosCentavos: $comissaoProdutos,
             caixinhaCentavos: $caixinha,
             valesCentavos: $vales,
-            aReceberCentavos: $comissaoServicos + $comissaoProdutos + $caixinha - $vales,
+            aReceberCentavos: $salario + $comissaoServicos + $comissaoProdutos + $caixinha - $vales,
+            salarioCentavos: $salario,
         );
     }
 }

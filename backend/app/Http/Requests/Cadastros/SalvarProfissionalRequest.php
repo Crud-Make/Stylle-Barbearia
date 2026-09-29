@@ -12,6 +12,7 @@ use App\Enums\Papel;
 use App\Enums\Periodo;
 use App\Models\Profissional;
 use App\Rules\FaixasDeComissao;
+use App\Support\Dinheiro;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
@@ -47,6 +48,7 @@ class SalvarProfissionalRequest extends FormRequest
             'faz_atendimento' => ['boolean'],
             'ativo' => ['boolean'],
             'recebe_comissao' => ['boolean'],
+            'salario_fixo' => ['nullable', 'decimal:0,2', 'gt:0', 'max:99999.99'],
             'foto' => ['nullable', 'image', 'mimes:jpg,png,webp', 'max:2048'],
             'remover_foto' => ['boolean'],
             'periodo' => ['exclude_unless:recebe_comissao,true', 'required', Rule::enum(Periodo::class)],
@@ -68,6 +70,9 @@ class SalvarProfissionalRequest extends FormRequest
             'foto.image' => 'A foto deve ser uma imagem JPG, PNG ou WebP.',
             'foto.mimes' => 'A foto deve ser uma imagem JPG, PNG ou WebP.',
             'foto.max' => 'A foto deve ter no máximo 2 MB.',
+            'salario_fixo.decimal' => 'Informe o salário em reais, como 600,00.',
+            'salario_fixo.gt' => 'O salário deve ser maior que zero. Sem salário fixo, deixe em branco.',
+            'salario_fixo.max' => 'O salário pode ser no máximo R$ 99.999,99.',
         ];
     }
 
@@ -80,6 +85,7 @@ class SalvarProfissionalRequest extends FormRequest
             fazAtendimento: $this->boolean('faz_atendimento'),
             ativo: $this->boolean('ativo'),
             comissao: $this->boolean('recebe_comissao') ? $this->comissao() : null,
+            salarioFixo: $this->filled('salario_fixo') ? $this->string('salario_fixo')->value() : null,
             foto: $this->foto(),
             removerFoto: $this->boolean('remover_foto'),
         );
@@ -96,6 +102,12 @@ class SalvarProfissionalRequest extends FormRequest
             'recebe_comissao' => $this->boolean('recebe_comissao'),
             'remover_foto' => $this->boolean('remover_foto'),
         ]);
+
+        $salario = $this->input('salario_fixo');
+
+        if (is_string($salario) && trim($salario) !== '') {
+            $this->merge(['salario_fixo' => Dinheiro::doTexto($salario)]);
+        }
     }
 
     private function comissao(): RegraComissaoData

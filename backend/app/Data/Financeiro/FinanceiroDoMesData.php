@@ -40,5 +40,7 @@ final class FinanceiroDoMesData extends Data
         public array $saidasPorCategoria = [],
         public ?ComparacaoDoMesData $mesAnterior = null,
         public int $atendimentosInfantis = 0,
+        /** Salários fixos do mês, já descontados do lucro (fora das saídas do caixa e das comissões). */
+        public int $salariosCentavos = 0,
     ) {}
 }
