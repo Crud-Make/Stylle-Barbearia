@@ -22,6 +22,8 @@ final class SharedPropsData extends Data
         public int $pedidosDeAcesso = 0,
         /** Se o menu mostra o Financeiro (só o dono). */
         public bool $verFinanceiro = false,
+        /** Se a senha própria do Financeiro já foi criada (false: a primeira entrada cria). */
+        public bool $financeiroTemSenha = false,
         /** Se o menu mostra o Fiado (dono e atendentes). */
         public bool $verFiado = false,
     ) {}

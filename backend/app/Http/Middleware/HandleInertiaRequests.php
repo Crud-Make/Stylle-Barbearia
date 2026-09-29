@@ -8,6 +8,7 @@ use App\Data\AuthData;
 use App\Data\SharedPropsData;
 use App\Data\UserData;
 use App\Enums\Papel;
+use App\Models\Configuracao;
 use App\Models\FechamentoMensal;
 use App\Models\Fiado;
 use App\Models\User;
@@ -49,12 +50,15 @@ class HandleInertiaRequests extends Middleware
     {
         $user = $request->user();
 
+        $verFinanceiro = $user instanceof User && $user->can('ver', FechamentoMensal::class);
+
         $shared = new SharedPropsData(
             name: Config::string('app.name'),
             auth: new AuthData(user: $user instanceof User ? UserData::from($user) : null),
             sidebarOpen: ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             pedidosDeAcesso: $user instanceof User && $user->papel() === Papel::Dono ? User::aguardandoAcesso()->count() : 0,
-            verFinanceiro: $user instanceof User && $user->can('ver', FechamentoMensal::class),
+            verFinanceiro: $verFinanceiro,
+            financeiroTemSenha: $verFinanceiro && Configuracao::senhaDoFinanceiro() !== null,
             verFiado: $user instanceof User && $user->can('viewAny', Fiado::class),
         );
 

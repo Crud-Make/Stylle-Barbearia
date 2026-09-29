@@ -23,6 +23,18 @@ class Configuracao extends Model
     /** @use HasFactory<ConfiguracaoFactory> */
     use HasFactory;
 
+    /** Chave da senha própria do Financeiro; o valor é {"hash": "<bcrypt>"} (docs/negocio.md, 28/09). */
+    public const string SENHA_DO_FINANCEIRO = 'financeiro.senha';
+
+    /** O hash da senha do Financeiro, ou null enquanto o dono não criou a senha. */
+    public static function senhaDoFinanceiro(): ?string
+    {
+        $valor = self::query()->find(self::SENHA_DO_FINANCEIRO)?->valor;
+        $hash = is_array($valor) ? ($valor['hash'] ?? null) : null;
+
+        return is_string($hash) ? $hash : null;
+    }
+
     /**
      * @return array<string, string>
      */
