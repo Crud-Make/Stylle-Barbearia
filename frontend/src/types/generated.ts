@@ -603,6 +603,9 @@ export type SalvarMetaData = {
     periodo: Periodo;
     atendimentos: number;
 };
+export type SenhaDoFinanceiroData = {
+    senha: string;
+};
 export type ServicoData = {
     id: string;
     nome: string;
@@ -624,6 +627,7 @@ export type SharedPropsData = {
     sidebarOpen: boolean;
     pedidosDeAcesso: number;
     verFinanceiro: boolean;
+    financeiroTemSenha: boolean;
     verFiado: boolean;
 };
 export type SituacaoDoCaixaData = {

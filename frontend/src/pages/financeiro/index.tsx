@@ -7,6 +7,7 @@ import FormasDoMes from '@/components/financeiro/formas-do-mes';
 import RelatorioDoMes from '@/components/financeiro/relatorio-do-mes';
 import ResumoDoMes from '@/components/financeiro/resumo-do-mes';
 import SaidasPorCategoria from '@/components/financeiro/saidas-por-categoria';
+import TrocarSenha from '@/components/financeiro/trocar-senha';
 import Heading from '@/components/heading';
 import SeletorDeMes from '@/components/seletor-de-mes';
 import type {
@@ -39,14 +40,17 @@ export default function Financeiro({
                         title="💼 Financeiro"
                         description="A contabilidade do mês começa todo dia 1, com as contas dos caixas de cada dia."
                     />
-                    <SeletorDeMes
-                        mes={financeiro.mes}
-                        url={(outro) =>
-                            FinanceiroController.index.url({
-                                query: { mes: outro },
-                            })
-                        }
-                    />
+                    <div className="flex flex-wrap items-center gap-2">
+                        <SeletorDeMes
+                            mes={financeiro.mes}
+                            url={(outro) =>
+                                FinanceiroController.index.url({
+                                    query: { mes: outro },
+                                })
+                            }
+                        />
+                        <TrocarSenha />
+                    </div>
                 </div>
 
                 <AcertoDosBarbeiros acertos={acertos} />
