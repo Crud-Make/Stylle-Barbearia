@@ -98,4 +98,21 @@ describe('profissionalSchema', () => {
             faixas: 'Cada faixa deve começar em mais atendimentos que a anterior.',
         });
     });
+
+    it('aceita salário fixo em reais ou em branco, com as mensagens do servidor', () => {
+        const ariele = { nome: 'Ariele', papel: 'atendente' };
+
+        expect(errorsFor({ ...ariele, salario_fixo: '600,00' })).toEqual({});
+        expect(errorsFor({ ...ariele, salario_fixo: '' })).toEqual({});
+        expect(errorsFor({ ...ariele, salario_fixo: 'seiscentos' })).toEqual({
+            salario_fixo: 'Informe o salário em reais, como 600,00.',
+        });
+        expect(errorsFor({ ...ariele, salario_fixo: '0' })).toEqual({
+            salario_fixo:
+                'O salário deve ser maior que zero. Sem salário fixo, deixe em branco.',
+        });
+        expect(errorsFor({ ...ariele, salario_fixo: '100000,00' })).toEqual({
+            salario_fixo: 'O salário pode ser no máximo R$ 99.999,99.',
+        });
+    });
 });

@@ -29,6 +29,8 @@ final class ProfissionalData extends Data
         public ?RegraComissaoData $comissao,
         public ?string $fotoUrl,
         public ?string $acesso = null,
+        /** Salário fixo por mês em reais ("600.00"); só o dono recebe (semSalario para os outros). */
+        public ?string $salarioFixo = null,
     ) {}
 
     public static function fromModel(Profissional $profissional): self
@@ -45,6 +47,16 @@ final class ProfissionalData extends Data
             comissao: $regra === null ? null : RegraComissaoData::fromModel($regra),
             fotoUrl: Fotos::url($profissional->foto_path),
             acesso: $profissional->user?->email,
+            salarioFixo: $profissional->salario_fixo,
         );
+    }
+
+    /** O mesmo integrante sem o salário, para quem não é o dono. */
+    public function semSalario(): self
+    {
+        $copia = clone $this;
+        $copia->salarioFixo = null;
+
+        return $copia;
     }
 }

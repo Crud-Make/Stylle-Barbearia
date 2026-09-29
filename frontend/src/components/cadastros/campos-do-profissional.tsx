@@ -4,10 +4,18 @@ import Campo from '@/components/cadastros/campo';
 import CampoDeSelecao from '@/components/cadastros/campo-de-selecao';
 import { Input } from '@/components/ui/input';
 import { nomesDePapel } from '@/lib/formato';
+import { textoDeCentavos } from '@/lib/reais-digitados';
 import { papeis } from '@/schemas/cadastros/profissional';
 import type { ProfissionalData } from '@/types';
 
-/** Dados do integrante da equipe: nome, foto, papel, nível e situação. */
+/** Salário salvo ("600.00") como se digita: "600,00"; sem salário, vazio. */
+function salarioDigitado(salario: string | null | undefined): string {
+    return salario === null || salario === undefined
+        ? ''
+        : textoDeCentavos(Math.round(Number(salario) * 100));
+}
+
+/** Dados do integrante da equipe: nome, foto, papel, nível, salário fixo e situação. */
 export default function CamposDoProfissional({
     profissional,
     erros,
@@ -57,6 +65,21 @@ export default function CamposDoProfissional({
                     />
                 </Campo>
             </div>
+
+            <Campo
+                id="salario_fixo"
+                rotulo="Salário fixo por mês (opcional)"
+                dica="Para quem ganha um valor fixo, como a atendente de meio período. Entra no acerto do mês e sai do lucro. Em branco: sem salário fixo."
+                erro={erros.salario_fixo}
+            >
+                <Input
+                    id="salario_fixo"
+                    name="salario_fixo"
+                    inputMode="decimal"
+                    placeholder="600,00"
+                    defaultValue={salarioDigitado(profissional?.salario_fixo)}
+                />
+            </Campo>
 
             <div className="flex flex-col gap-3">
                 <CaixaDeMarcacao

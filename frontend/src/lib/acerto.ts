@@ -1,11 +1,16 @@
 import type { AcertoDoBarbeiroData } from '@/types';
 
 /**
- * As três partes do que o barbeiro ganha no mês, na ordem e nas cores da paleta categórica
- * conferida para daltonismo (azul, laranja, verde; o tom escuro é o mesmo passo para o fundo
- * escuro). Os vales não são parte: são desconto, e aparecem em texto.
+ * As partes do que cada um ganha no mês, na ordem e nas cores da paleta categórica conferida para
+ * daltonismo (roxo, azul, laranja, verde; o tom escuro é o mesmo passo para o fundo escuro). Os
+ * vales não são parte: são desconto, e aparecem em texto.
  */
 export const PARTES_DO_ACERTO = [
+    {
+        chave: 'salarioCentavos',
+        nome: 'Salário fixo',
+        cor: 'bg-[#7c5cd6] dark:bg-[#8e70e0]',
+    },
     {
         chave: 'comissaoServicosCentavos',
         nome: 'Comissão dos cortes',
@@ -23,7 +28,7 @@ export const PARTES_DO_ACERTO = [
     },
 ] as const;
 
-/** Quanto o barbeiro ganhou antes dos vales: cortes + produtos + caixinha. */
+/** Quanto ganhou antes dos vales: salário + cortes + produtos + caixinha. */
 export function ganhoBruto(acerto: AcertoDoBarbeiroData): number {
     return PARTES_DO_ACERTO.reduce(
         (soma, parte) => soma + acerto[parte.chave],

@@ -166,8 +166,50 @@ it('rejects invalid professionals with the messages mirrored by the front-end sc
         ['faixas' => [['a_partir_de' => '10', 'percentual' => '40']]],
         ['faixas' => 'A primeira faixa deve começar em 0 atendimentos.'],
     ],
+    'salary not in reais' => [
+        ['salario_fixo' => 'seiscentos'],
+        ['salario_fixo' => 'Informe o salário em reais, como 600,00.'],
+    ],
+    'zero salary' => [
+        ['salario_fixo' => '0'],
+        ['salario_fixo' => 'O salário deve ser maior que zero. Sem salário fixo, deixe em branco.'],
+    ],
     'tiers out of order' => [
         ['faixas' => [['a_partir_de' => '0', 'percentual' => '50'], ['a_partir_de' => '30', 'percentual' => '60'], ['a_partir_de' => '30', 'percentual' => '70']]],
         ['faixas' => 'Cada faixa deve começar em mais atendimentos que a anterior.'],
     ],
 ]);
+
+it('guarda o salário fixo por mês da atendente, digitado em reais', function () {
+    $this->actingAs(usuarioDaEquipe())
+        ->post(route('profissionais.store'), [
+            'nome' => 'Ariele', 'papel' => 'atendente', 'ativo' => '1', 'salario_fixo' => '600,00',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $ariele = Profissional::query()->where('nome', 'Ariele')->sole();
+
+    expect($ariele->salario_fixo)->toBe('600.00')->and($ariele->regraComissao)->toBeNull();
+
+    $this->actingAs(usuarioDaEquipe())
+        ->put(route('profissionais.update', $ariele), ['nome' => 'Ariele', 'papel' => 'atendente', 'ativo' => '1', 'salario_fixo' => ''])
+        ->assertSessionHasNoErrors();
+
+    expect($ariele->refresh()->salario_fixo)->toBeNull();
+});
+
+it('mostra o salário fixo na Equipe só para o dono', function () {
+    Profissional::factory()->atendente()->comSalario('600.00')->create(['nome' => 'Ariele']);
+    $salarioNaLista = fn (Assert $page) => $page->where(
+        'profissionais',
+        fn ($lista) => collect($lista)->firstWhere('nome', 'Ariele')['salario_fixo'] === '600.00',
+    );
+
+    $this->actingAs(usuarioDaEquipe(Papel::Dono))->get(route('profissionais.index'))->assertInertia($salarioNaLista);
+
+    $this->actingAs(usuarioDaEquipe(Papel::Barbeiro))->get(route('profissionais.index'))
+        ->assertInertia(fn (Assert $page) => $page->where(
+            'profissionais',
+            fn ($lista) => collect($lista)->firstWhere('nome', 'Ariele')['salario_fixo'] === null,
+        ));
+});

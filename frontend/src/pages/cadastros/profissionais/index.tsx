@@ -19,7 +19,7 @@ export default function Profissionais({
         'Nome',
         'Papel',
         'Atende',
-        'Comissão de serviço',
+        'Como ganha',
         ...(podeGerenciar ? ['Acesso'] : []),
         'Situação',
         ...(podeGerenciar ? [''] : []),
@@ -32,7 +32,7 @@ export default function Profissionais({
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-6">
                 <CabecalhoDaLista
                     titulo="💈 Equipe"
-                    descricao="Dono, atendentes e barbeiros, com a regra de comissão de cada um."
+                    descricao="Dono, atendentes e barbeiros, com quanto cada um ganha: a porcentagem dos serviços ou o salário fixo por mês."
                     novo={
                         podeGerenciar
                             ? {

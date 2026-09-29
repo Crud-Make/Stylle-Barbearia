@@ -8,8 +8,8 @@ use Spatie\LaravelData\Data;
 
 /**
  * A conta final de um barbeiro no mês, em centavos, como nas abas de barbeiro da planilha:
- * comissão dos cortes + comissão dos produtos que vendeu + caixinha − vales descontados da
- * comissão = quanto ele recebe.
+ * salário fixo + comissão dos cortes + comissão dos produtos que vendeu + caixinha − vales
+ * descontados da comissão = quanto ele recebe.
  */
 final class AcertoDoBarbeiroData extends Data
 {
@@ -23,5 +23,7 @@ final class AcertoDoBarbeiroData extends Data
         public int $caixinhaCentavos,
         public int $valesCentavos,
         public int $aReceberCentavos,
+        /** Salário fixo do mês (0 para quem só ganha comissão). */
+        public int $salarioCentavos = 0,
     ) {}
 }

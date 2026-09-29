@@ -24,13 +24,17 @@ use stdClass;
  * O mês do Financeiro: começa no dia 1 e vai até o último dia (o mês corrente, até hoje). Soma o
  * relatório dia a dia (DiasDoMesQuery), as entradas por forma de pagamento e as saídas por
  * categoria, compara com o mês anterior no mesmo trecho e traz o fechamento, se o mês já foi
- * fechado. Cinco consultas, sem gravar nada.
+ * fechado. O lucro do mês desconta os salários fixos (SalariosDoMesQuery). Sete consultas, sem
+ * gravar nada.
  *
  * Índices usados: os de DiasDoMesQuery e fechamentos_mensais.mes (unique).
  */
 final class FinanceiroDoMesQuery
 {
-    public function __construct(private readonly DiasDoMesQuery $diasDoMes) {}
+    public function __construct(
+        private readonly DiasDoMesQuery $diasDoMes,
+        private readonly SalariosDoMesQuery $salariosDoMes,
+    ) {}
 
     public function handle(CarbonImmutable $mes): FinanceiroDoMesData
     {
@@ -41,6 +45,7 @@ final class FinanceiroDoMesQuery
         $dias = $this->diasDoMes->handle($inicio, $fim);
         $fechamento = $this->fechamento($inicio);
         $soma = fn (callable $campo): int => (int) array_sum(array_map($campo, $dias));
+        $salarios = $this->salariosDoMes->handle($inicio);
 
         return new FinanceiroDoMesData(
             mes: $inicio->format('Y-m'),
@@ -51,7 +56,7 @@ final class FinanceiroDoMesQuery
             entradasCentavos: $soma(fn (DiaDoFinanceiroData $dia): int => $dia->entradasCentavos),
             comissoesCentavos: $soma(fn (DiaDoFinanceiroData $dia): int => $dia->comissoesCentavos),
             saidasCentavos: $soma(fn (DiaDoFinanceiroData $dia): int => $dia->saidasCentavos),
-            lucroCentavos: $soma(fn (DiaDoFinanceiroData $dia): int => $dia->lucroCentavos),
+            lucroCentavos: $soma(fn (DiaDoFinanceiroData $dia): int => $dia->lucroCentavos) - $salarios,
             entradasPorForma: $this->entradasPorForma($inicio, $ultimoDia),
             dias: $dias,
             diasComCaixaAberto: array_values(array_map(
@@ -63,6 +68,7 @@ final class FinanceiroDoMesQuery
             saidasPorCategoria: $this->saidasPorCategoria($inicio, $ultimoDia),
             mesAnterior: $this->mesAnterior($inicio, $fim, $fim->equalTo($ultimoDia)),
             atendimentosInfantis: $soma(fn (DiaDoFinanceiroData $dia): int => $dia->infantis),
+            salariosCentavos: $salarios,
         );
     }
 
@@ -81,7 +87,7 @@ final class FinanceiroDoMesQuery
             ateODia: $ate->toDateString(),
             atendimentos: array_sum(array_map(fn (DiaDoFinanceiroData $dia): int => $dia->atendimentos, $dias)),
             entradasCentavos: array_sum(array_map(fn (DiaDoFinanceiroData $dia): int => $dia->entradasCentavos, $dias)),
-            lucroCentavos: array_sum(array_map(fn (DiaDoFinanceiroData $dia): int => $dia->lucroCentavos, $dias)),
+            lucroCentavos: array_sum(array_map(fn (DiaDoFinanceiroData $dia): int => $dia->lucroCentavos, $dias)) - $this->salariosDoMes->handle($anterior),
         );
     }
 
