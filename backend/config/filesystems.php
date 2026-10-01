@@ -24,8 +24,8 @@ return [
     |
     | Onde ficam as fotos de perfil (profissionais/<uuid>.<ext>) e do cardápio de cortes
     | (cardapio/<uuid>.<ext>). Precisa ser um disco com URL pública: localmente o "public"
-    | (php artisan storage:link); no Laravel Cloud, o disco do bucket de visibilidade pública (o
-    | disco local de lá não sobrevive a um deploy).
+    | (php artisan storage:link); em produção (Vercel), um disco S3 de visibilidade pública (o
+    | sistema de arquivos das funções da Vercel é efêmero).
     |
     */
 
