@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Pencil } from 'lucide-react';
+import { Pencil, ReceiptText } from 'lucide-react';
 import LojaController from '@/actions/App/Http/Controllers/Loja/LojaController';
 import EstoqueDoProduto from '@/components/loja/estoque-do-produto';
 import { Badge } from '@/components/ui/badge';
@@ -35,18 +35,75 @@ function VendasDoMes({
     );
 }
 
+/** Emoji, nome, selos de comissão e "Fora de venda", e o lápis de editar para o dono. */
+function CabecalhoDoProduto({
+    produto,
+    podeGerenciar,
+}: {
+    produto: ProdutoDaLojaData;
+    podeGerenciar: boolean;
+}) {
+    return (
+        <div className="flex items-start gap-3">
+            <span
+                aria-hidden
+                className="bg-muted grid size-12 shrink-0 place-items-center rounded-xl text-2xl"
+            >
+                {emojiDoProduto(produto.nome)}
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <h3 className="truncate font-semibold" title={produto.nome}>
+                    {produto.nome}
+                </h3>
+                <div className="flex flex-wrap gap-1.5">
+                    {produto.comissaoPercentual !== null && (
+                        <Badge variant="secondary">
+                            comissão{' '}
+                            {Number(produto.comissaoPercentual).toLocaleString(
+                                'pt-BR',
+                            )}
+                            %
+                        </Badge>
+                    )}
+                    {!produto.ativo && (
+                        <Badge variant="outline">Fora de venda</Badge>
+                    )}
+                </div>
+            </div>
+            {podeGerenciar && (
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-muted-foreground -mt-1.5 -mr-2 shrink-0"
+                    asChild
+                >
+                    <Link
+                        href={LojaController.edit(produto.id)}
+                        aria-label={`Editar ${produto.nome}`}
+                    >
+                        <Pencil />
+                    </Link>
+                </Button>
+            )}
+        </div>
+    );
+}
+
 /**
  * Um produto na vitrine: emoji, nome, preço em destaque, comissão e a barra do quanto saiu no mês
- * perto do mais vendido. Inativo fica esmaecido.
+ * perto do mais vendido. Inativo fica esmaecido. Com `aoVerVendas` (só o dono), o botão "Vendas"
+ * abre o modal com cada venda do produto.
  */
 export default function CartaoDeProduto({
     produto,
     maisVendido,
     podeGerenciar,
+    aoVerVendas,
 }: {
     produto: ProdutoDaLojaData;
     maisVendido: number;
     podeGerenciar: boolean;
+    aoVerVendas?: () => void;
 }) {
     const fatia =
         maisVendido === 0
@@ -62,48 +119,10 @@ export default function CartaoDeProduto({
                     : 'bg-muted/40 opacity-70 shadow-none',
             )}
         >
-            <div className="flex items-start gap-3">
-                <span
-                    aria-hidden
-                    className="bg-muted grid size-12 shrink-0 place-items-center rounded-xl text-2xl"
-                >
-                    {emojiDoProduto(produto.nome)}
-                </span>
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <h3 className="truncate font-semibold" title={produto.nome}>
-                        {produto.nome}
-                    </h3>
-                    <div className="flex flex-wrap gap-1.5">
-                        {produto.comissaoPercentual !== null && (
-                            <Badge variant="secondary">
-                                comissão{' '}
-                                {Number(
-                                    produto.comissaoPercentual,
-                                ).toLocaleString('pt-BR')}
-                                %
-                            </Badge>
-                        )}
-                        {!produto.ativo && (
-                            <Badge variant="outline">Fora de venda</Badge>
-                        )}
-                    </div>
-                </div>
-                {podeGerenciar && (
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="text-muted-foreground -mt-1.5 -mr-2 shrink-0"
-                        asChild
-                    >
-                        <Link
-                            href={LojaController.edit(produto.id)}
-                            aria-label={`Editar ${produto.nome}`}
-                        >
-                            <Pencil />
-                        </Link>
-                    </Button>
-                )}
-            </div>
+            <CabecalhoDoProduto
+                produto={produto}
+                podeGerenciar={podeGerenciar}
+            />
             <span
                 className={cn(
                     'text-3xl leading-9 font-semibold tracking-tight tabular-nums',
@@ -113,6 +132,17 @@ export default function CartaoDeProduto({
                 {formatarCentavos(produto.precoCentavos)}
             </span>
             <VendasDoMes produto={produto} fatia={fatia} />
+            {aoVerVendas !== undefined && (
+                <Button
+                    variant="outline"
+                    size="sm"
+                    className="self-start"
+                    onClick={aoVerVendas}
+                >
+                    <ReceiptText />
+                    Vendas
+                </Button>
+            )}
             <EstoqueDoProduto produto={produto} podeGerenciar={podeGerenciar} />
         </article>
     );

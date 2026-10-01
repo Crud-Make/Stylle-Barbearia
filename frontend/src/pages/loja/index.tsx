@@ -1,22 +1,37 @@
 import { Head } from '@inertiajs/react';
 import LojaController from '@/actions/App/Http/Controllers/Loja/LojaController';
 import CartaoDeProduto from '@/components/loja/cartao-de-produto';
+import DialogoDeVendasDoProduto from '@/components/loja/dialogo-de-vendas-do-produto';
 import MovimentosDaLoja from '@/components/loja/movimentos-da-loja';
 import NumerosDaLoja from '@/components/loja/numeros-da-loja';
 import VitrineDaLoja from '@/components/loja/vitrine-da-loja';
-import type { MovimentoDaLojaData, ProdutoDaLojaData } from '@/types';
+import { useVendasDoProduto } from '@/hooks/use-vendas-do-produto';
+import type {
+    MovimentoDaLojaData,
+    ProdutoDaLojaData,
+    VendasDoProdutoData,
+} from '@/types';
 
-/** Stally's Shop: a vitrine dos produtos, com o que cada um vendeu no mês. Vender é no caixa. */
+/**
+ * Stally's Shop: a vitrine dos produtos, com o que cada um vendeu no mês. Vender é no caixa. O dono
+ * abre as vendas de cada produto num modal (prop opcional `vendasDoProduto`).
+ */
 export default function Loja({
     produtos,
     movimentos,
     podeGerenciar,
+    vendasDoProduto,
 }: {
     produtos: ProdutoDaLojaData[];
     movimentos: MovimentoDaLojaData[];
     podeGerenciar: boolean;
+    vendasDoProduto?: VendasDoProdutoData | null;
 }) {
     const maisVendido = Math.max(0, ...produtos.map((p) => p.vendidosNoMes));
+    const modal = useVendasDoProduto();
+    const aberto = produtos.find((p) => p.id === modal.produtoId) ?? null;
+    const vendas =
+        vendasDoProduto?.produtoId === modal.produtoId ? vendasDoProduto : null;
 
     return (
         <>
@@ -39,10 +54,22 @@ export default function Loja({
                                     produto={produto}
                                     maisVendido={maisVendido}
                                     podeGerenciar={podeGerenciar}
+                                    aoVerVendas={
+                                        podeGerenciar
+                                            ? () => modal.abrir(produto.id)
+                                            : undefined
+                                    }
                                 />
                             ))}
                         </div>
                         <MovimentosDaLoja movimentos={movimentos} />
+                        <DialogoDeVendasDoProduto
+                            nome={aberto?.nome ?? null}
+                            vendas={vendas ?? null}
+                            carregando={modal.carregando}
+                            aoFechar={modal.fechar}
+                            aoTrocarMes={modal.trocarMes}
+                        />
                     </>
                 )}
             </div>
