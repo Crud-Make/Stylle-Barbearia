@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Storage;
  * Onde ficam as fotos que as telas mostram (perfil da equipe e cardápio de cortes) e como virar o
  * caminho gravado numa URL.
  *
- * O disco vem de config('filesystems.fotos'): "public" localmente, o bucket no Laravel Cloud.
+ * O disco vem de config('filesystems.fotos'): "public" localmente, um bucket S3 em produção.
  */
 final class Fotos
 {
