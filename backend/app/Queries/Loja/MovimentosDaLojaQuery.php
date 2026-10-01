@@ -23,15 +23,21 @@ final class MovimentosDaLojaQuery
     public function handle(): array
     {
         return array_values(MovimentoLoja::recentes(self::LIMITE)->get()
-            ->map(fn (MovimentoLoja $m): MovimentoDaLojaData => new MovimentoDaLojaData(
-                id: $m->id,
-                quando: $m->criado_em?->setTimezone(Hoje::FUSO)->format('d/m H:i') ?? '',
-                produto: $m->produto->nome ?? '—',
-                tipo: $m->tipo,
-                quantidade: $m->quantidade,
-                motivo: $m->motivo,
-                registradoPor: $m->registradoPor?->name,
-            ))
+            ->map(fn (MovimentoLoja $m): MovimentoDaLojaData => self::paraData($m))
             ->all());
+    }
+
+    /** O movimento como a tela o mostra; espera produto e registradoPor carregados. */
+    public static function paraData(MovimentoLoja $m): MovimentoDaLojaData
+    {
+        return new MovimentoDaLojaData(
+            id: $m->id,
+            quando: $m->criado_em?->setTimezone(Hoje::FUSO)->format('d/m H:i') ?? '',
+            produto: $m->produto->nome ?? '—',
+            tipo: $m->tipo,
+            quantidade: $m->quantidade,
+            motivo: $m->motivo,
+            registradoPor: $m->registradoPor?->name,
+        );
     }
 }

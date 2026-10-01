@@ -7,25 +7,31 @@ namespace App\Http\Controllers\Loja;
 use App\Actions\Loja\SalvarProduto;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Loja\SalvarProdutoRequest;
+use App\Http\Requests\Loja\VerLojaRequest;
 use App\Models\Produto;
 use App\Queries\Loja\LojaQuery;
 use App\Queries\Loja\MovimentosDaLojaQuery;
+use App\Queries\Loja\VendasDoProdutoQuery;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
  * Stally's Shop: produtos da loja e o que cada um vendeu no mês. A permissão vem da ProdutoPolicy.
+ * As vendas de um produto (modal do dono) só vêm quando a tela pede (recarga parcial).
  */
 class LojaController extends Controller
 {
-    public function index(Request $request, LojaQuery $loja, MovimentosDaLojaQuery $movimentos): Response
+    public function index(VerLojaRequest $request, LojaQuery $loja, MovimentosDaLojaQuery $movimentos, VendasDoProdutoQuery $vendas): Response
     {
+        $produto = $request->produto();
+        $podeVerVendas = $request->user()?->can('verVendas', Produto::class) === true;
+
         return Inertia::render('loja/index', [
             'produtos' => $loja->handle(),
             'movimentos' => $movimentos->handle(),
             'podeGerenciar' => $request->user()?->can('create', Produto::class) === true,
+            'vendasDoProduto' => Inertia::optional(fn () => $podeVerVendas && $produto !== null ? $vendas->handle($produto, $request->mes()) : null),
         ]);
     }
 

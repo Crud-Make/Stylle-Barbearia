@@ -664,6 +664,28 @@ export type UserData = {
     email: string;
     email_verified_at: string | null;
 };
+export type VendaDoProdutoData = {
+    id: string;
+    dia: string;
+    hora: string | null;
+    quantidade: number;
+    valorCentavos: number;
+    formaPagamento: FormaPagamento | null;
+    vendedor: string | null;
+    comissaoCentavos: number;
+    cliente: string | null;
+};
+export type VendasDoProdutoData = {
+    produtoId: string;
+    nome: string;
+    mes: string;
+    estoque: number | null;
+    vendidos: number;
+    totalCentavos: number;
+    comissaoCentavos: number;
+    vendas: VendaDoProdutoData[];
+    movimentos: MovimentoDaLojaData[];
+};
 export type VendedorDaLojaData = {
     id: string;
     nome: string;
