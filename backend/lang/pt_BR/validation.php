@@ -21,6 +21,7 @@ return [
     'boolean' => 'O campo :attribute deve ser verdadeiro ou falso.',
     'confirmed' => 'A confirmação do campo :attribute não confere.',
     'current_password' => 'A senha está incorreta.',
+    'date_format' => 'O campo :attribute não é uma data válida.',
     'decimal' => 'O campo :attribute deve ter no máximo 2 casas decimais.',
     'email' => 'O campo :attribute deve ser um endereço de e-mail válido.',
     'enum' => 'O valor selecionado para :attribute é inválido.',
@@ -94,5 +95,7 @@ return [
         'itens.*.quantidade' => 'quantidade',
         'estoque' => 'estoque contado',
         'motivo' => 'motivo',
+        'janela' => 'período',
+        'data' => 'data',
     ],
 ];

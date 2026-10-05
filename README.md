@@ -112,6 +112,8 @@ Configuração:
 | Variáveis | `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_LOCALE=pt_BR`, `DB_CONNECTION=pgsql`, `DB_URL`, `DB_SSLMODE=require`, `SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=sync`, `LOG_CHANNEL=stderr`, `BROADCAST_CONNECTION=log` |
 | Fotos | **a configurar**: disco `s3` apontando para o bucket público `fotos` do Supabase Storage (`FILESYSTEM_FOTOS_DISK=s3` + `AWS_*`). Enquanto não houver, gravar foto falha (o disco local da função não guarda nada) |
 
+**App do barbeiro (📱 Meu painel).** Segundo projeto na Vercel, `stallys-barbeiros` (https://stallys-barbeiros.vercel.app), com o mesmo repositório, diretório raiz `backend`, banco e variáveis do projeto principal (inclusive a mesma `APP_KEY`), mais `APP_AREA=barbeiro` e `APP_URL` do endereço dele. Com `APP_AREA=barbeiro`, o middleware `SoMeuPainelNaAreaDoBarbeiro` só abre o Meu painel, o login/cadastro e as configurações da conta; o resto redireciona para `/meu`. O manifest `public/barbeiro.webmanifest` deixa instalar como app no celular. O deploy sai no mesmo job `deploy`, pelo secret `VERCEL_DEPLOY_HOOK_BARBEIROS`; o deploy automático do `main` também fica desligado lá (é o mesmo `vercel.json`).
+
 Variável nova: `vercel env add NOME production` em `backend/` e um redeploy (`vercel redeploy <url>`), porque a função só lê as variáveis do deploy em que nasceu.
 
 **Migrations não rodam no deploy.** Migration nova vai para o Supabase à mão, antes do merge que depende dela, apontando o `DB_URL` para o pooler só no comando:

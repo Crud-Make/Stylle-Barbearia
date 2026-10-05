@@ -11,6 +11,7 @@ use App\Enums\Papel;
 use App\Models\Configuracao;
 use App\Models\FechamentoMensal;
 use App\Models\Fiado;
+use App\Models\Profissional;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
@@ -60,6 +61,8 @@ class HandleInertiaRequests extends Middleware
             verFinanceiro: $verFinanceiro,
             financeiroTemSenha: $verFinanceiro && Configuracao::senhaDoFinanceiro() !== null,
             verFiado: $user instanceof User && $user->can('viewAny', Fiado::class),
+            verMeuPainel: $user instanceof User && $user->can('verMeuPainel', Profissional::class),
+            areaDoBarbeiro: Config::string('app.area') === 'barbeiro',
         );
 
         return [
