@@ -58,7 +58,7 @@ export const mainNavItems: NavItem[] = [
         icon: Wallet,
     },
     {
-        title: 'Fiado',
+        title: 'Inadimplentes',
         href: FiadoController.index(),
         icon: HandCoins,
     },

@@ -71,7 +71,7 @@ export const nomesDeFormaPagamento: Record<FormaPagamento, string> = {
     pix: 'Pix',
     dinheiro: 'Dinheiro',
     cartao: 'Cartão',
-    fiado: 'Fiado',
+    fiado: 'Inadimplente',
 };
 
 /** Formas em que o dinheiro entra na hora: tudo menos o fiado, que só existe no lançamento do atendimento. */

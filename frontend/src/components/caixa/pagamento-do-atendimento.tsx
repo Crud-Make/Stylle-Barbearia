@@ -12,7 +12,7 @@ type Estado = ReturnType<typeof useAtendimentoComCombo>;
 
 const opcoes = [
     ...formasDePagamento,
-    { valor: 'fiado', rotulo: '💸 Fiado' },
+    { valor: 'fiado', rotulo: '💸 Inadimplente' },
     { valor: 'plano', rotulo: '🎟️ Plano' },
 ];
 
@@ -100,7 +100,8 @@ export default function PagamentoDoAtendimento({
                 {estado.pagamento === 'fiado' && (
                     <p className="text-muted-foreground text-sm">
                         💸 Fica a receber do cliente, sem caixinha. Quando ele
-                        pagar, toque em <strong>Recebi</strong> no menu Fiado.
+                        pagar, toque em <strong>Recebi</strong> no menu
+                        Inadimplentes.
                     </p>
                 )}
             </div>

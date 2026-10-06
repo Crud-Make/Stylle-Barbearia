@@ -26,10 +26,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property FormaPagamento|null $forma_pagamento_quitacao
  * @property string|null $atendimento_id
  * @property int|null $quitado_por
+ * @property string|null $chave_idempotencia
  * @property CarbonImmutable|null $criado_em
  */
 #[Table('fiados')]
-#[Fillable(['cliente_id', 'valor', 'data', 'descricao', 'quitado_em', 'forma_pagamento_quitacao', 'atendimento_id', 'quitado_por'])]
+#[Fillable(['cliente_id', 'valor', 'data', 'descricao', 'quitado_em', 'forma_pagamento_quitacao', 'atendimento_id', 'quitado_por', 'chave_idempotencia'])]
 class Fiado extends Model
 {
     /** @use HasFactory<FiadoFactory> */
