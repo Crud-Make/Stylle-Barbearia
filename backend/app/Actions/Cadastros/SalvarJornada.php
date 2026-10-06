@@ -30,8 +30,6 @@ final class SalvarJornada
                     'dia_semana' => $dia->diaSemana,
                     'inicio' => $dia->inicio,
                     'fim' => $dia->fim,
-                    'almoco_inicio' => $dia->almocoInicio,
-                    'almoco_fim' => $dia->almocoFim,
                 ]);
             }
         });

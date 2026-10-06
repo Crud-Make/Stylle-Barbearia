@@ -203,7 +203,7 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
 
 Substituir a planilha no dia a dia, usado pelo dono, pelas atendentes e pelos barbeiros:
 
-1. **Agenda por barbeiro:** horários de trabalho e almoço configuráveis, e agendamento com cliente + serviço(s).
+1. **Agenda por barbeiro:** horários de trabalho configuráveis e agendamento com cliente + serviço(s). O almoço não é fixo: o barbeiro almoça quando tiver vaga.
 2. **Fechar atendimento a partir da agenda:** o valor sai da tabela de serviços, a forma de pagamento é escolhida e a caixinha é opcional. Com isso some a digitação duplicada.
 3. **Venda de produto e expositor** no mesmo caixa.
 4. **Comissão e metas calculadas automaticamente**, seguindo a regra de cada barbeiro/nível, com o bônus.

@@ -23,8 +23,9 @@ export default function JornadaDoProfissional({
                 <div>
                     <h3 className="font-semibold">🕐 Jornada</h3>
                     <p className="text-muted-foreground text-sm">
-                        Horário de trabalho e almoço de cada dia. A agenda só
-                        deixa marcar dentro dele.
+                        Horário de trabalho de cada dia. A agenda só deixa
+                        marcar dentro dele; o almoço fica a critério do
+                        barbeiro.
                     </p>
                 </div>
                 <Button
@@ -39,12 +40,10 @@ export default function JornadaDoProfissional({
                 </Button>
             </div>
 
-            <div className="text-muted-foreground hidden grid-cols-[6rem_repeat(4,minmax(0,1fr))] gap-2 border-b pb-2 text-xs sm:grid">
+            <div className="text-muted-foreground hidden grid-cols-[6rem_repeat(2,minmax(0,1fr))] gap-2 border-b pb-2 text-xs sm:grid">
                 <span>Dia</span>
                 <span>Entrada</span>
                 <span>Saída</span>
-                <span>Almoço de</span>
-                <span>Almoço até</span>
             </div>
 
             <Form

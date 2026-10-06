@@ -17,8 +17,6 @@ final class BarbeiroNaAgendaData extends Data
         public string $nome,
         public ?string $inicio,
         public ?string $fim,
-        public ?string $almocoInicio,
-        public ?string $almocoFim,
         public ?string $fotoUrl,
     ) {}
 }

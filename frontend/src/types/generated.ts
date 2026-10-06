@@ -75,8 +75,6 @@ export type BarbeiroNaAgendaData = {
     nome: string;
     inicio: string | null;
     fim: string | null;
-    almocoInicio: string | null;
-    almocoFim: string | null;
     fotoUrl: string | null;
 };
 export type BarbeiroNoCaixaData = {
@@ -243,8 +241,6 @@ export type DiaDeJornadaData = {
     trabalha: boolean;
     inicio: string | null;
     fim: string | null;
-    almocoInicio: string | null;
-    almocoFim: string | null;
 };
 export type DiaDoBarbeiroData = {
     profissionalId: string;

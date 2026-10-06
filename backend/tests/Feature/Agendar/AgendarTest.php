@@ -107,8 +107,8 @@ it('valida o formulário com mensagens em português', function () {
 
 it('devolve a recusa da agenda no campo hora', function () {
     $this->from(route('agendar.index'))
-        ->post(route('agendar.marcar'), formularioDoLink($this->barbeiro, $this->servico, ['hora' => '12:00']))
-        ->assertSessionHasErrors(['hora' => 'Cai no almoço do barbeiro (12:00 às 13:00).']);
+        ->post(route('agendar.marcar'), formularioDoLink($this->barbeiro, $this->servico, ['hora' => '18:30']))
+        ->assertSessionHasErrors(['hora' => 'Fora do horário de trabalho (09:00 às 19:00).']);
 });
 
 it('limita as tentativas do mesmo telefone', function () {

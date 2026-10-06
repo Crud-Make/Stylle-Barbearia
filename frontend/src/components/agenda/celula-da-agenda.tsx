@@ -2,14 +2,13 @@ import VagaLivre from '@/components/agenda/vaga-livre';
 import type { SituacaoDaFaixa } from '@/lib/agenda';
 import { cn } from '@/lib/utils';
 
-/** Uma faixa de 15 min sem cliente: fora da jornada, almoço ou vaga livre (clica para marcar, solta para remarcar). */
+/** Uma faixa de 15 min sem cliente: fora da jornada ou vaga livre (clica para marcar, solta para remarcar). */
 export default function CelulaDaAgenda({
     situacao,
     hora,
     barbeiro,
     linha,
     coluna,
-    mostrarRotulo,
     aoMarcar,
     aoSoltar,
 }: {
@@ -18,7 +17,6 @@ export default function CelulaDaAgenda({
     barbeiro: string;
     linha: number;
     coluna: number;
-    mostrarRotulo: boolean;
     aoMarcar?: () => void;
     aoSoltar?: (horarioId: string) => void;
 }) {
@@ -30,20 +28,6 @@ export default function CelulaDaAgenda({
 
     if (situacao === 'fora') {
         return <div style={lugar} className={cn(borda, 'bg-muted/40')} />;
-    }
-
-    if (situacao === 'almoco') {
-        return (
-            <div
-                style={lugar}
-                className={cn(
-                    borda,
-                    'bg-muted/60 text-muted-foreground flex items-center px-3 text-xs',
-                )}
-            >
-                {mostrarRotulo && '🍽️ Almoço'}
-            </div>
-        );
     }
 
     if (aoMarcar === undefined) {

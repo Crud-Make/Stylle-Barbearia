@@ -17,7 +17,5 @@ final class DiaDeJornadaData extends Data
         public bool $trabalha,
         public ?string $inicio,
         public ?string $fim,
-        public ?string $almocoInicio,
-        public ?string $almocoFim,
     ) {}
 }

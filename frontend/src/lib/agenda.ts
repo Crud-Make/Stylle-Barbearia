@@ -46,9 +46,9 @@ export function faixas(inicio: number, fim: number): number[] {
     return lista;
 }
 
-export type SituacaoDaFaixa = 'fora' | 'almoco' | 'livre';
+export type SituacaoDaFaixa = 'fora' | 'livre';
 
-/** Fora da jornada, no almoço ou livre para marcar (sem olhar os horários marcados). */
+/** Fora da jornada ou livre para marcar (sem olhar os horários marcados). */
 export function situacaoDaFaixa(
     barbeiro: BarbeiroNaAgendaData,
     minuto: number,
@@ -62,13 +62,7 @@ export function situacaoDaFaixa(
         return 'fora';
     }
 
-    const noAlmoco =
-        barbeiro.almocoInicio !== null &&
-        barbeiro.almocoFim !== null &&
-        minuto < paraMinutos(barbeiro.almocoFim) &&
-        minuto + PASSO_MIN > paraMinutos(barbeiro.almocoInicio);
-
-    return noAlmoco ? 'almoco' : 'livre';
+    return 'livre';
 }
 
 function ocupa(horario: HorarioMarcadoData): boolean {
@@ -110,7 +104,7 @@ export function lugarNaGrade(
     return { linha, faixas: Math.max(1, fim - linha) };
 }
 
-/** Começos de faixa em que dá para marcar com o barbeiro: na jornada, fora do almoço e vagos. */
+/** Começos de faixa em que dá para marcar com o barbeiro: na jornada e vagos. */
 export function vagasLivres(
     barbeiro: BarbeiroNaAgendaData,
     horarios: HorarioMarcadoData[],

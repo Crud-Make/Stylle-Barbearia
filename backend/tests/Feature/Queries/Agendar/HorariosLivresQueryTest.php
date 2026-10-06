@@ -33,12 +33,12 @@ it('oferece de 30 em 30 minutos só onde o serviço cabe inteiro', function () {
 
     $livres = app(HorariosLivresQuery::class)->handle($this->barbeiro->id, $this->quinta, [$this->corte->id]);
 
-    // Almoço 12h–13h; o cancelado das 13h não ocupa; 14h é o fim da jornada.
-    expect($livres)->toBe(['11:00', '13:00']);
+    // Sem almoço fixo; o cancelado das 13h não ocupa; 14h é o fim da jornada.
+    expect($livres)->toBe(['11:00', '11:30', '12:00', '12:30', '13:00']);
 });
 
 it('esconde o que começa em menos de 1 hora', function () {
-    HorarioTrabalho::factory()->for($this->barbeiro)->semAlmoco()->create(['dia_semana' => 3, 'inicio' => '09:00', 'fim' => '12:00']);
+    HorarioTrabalho::factory()->for($this->barbeiro)->create(['dia_semana' => 3, 'inicio' => '09:00', 'fim' => '12:00']);
 
     $livres = app(HorariosLivresQuery::class)->handle($this->barbeiro->id, CarbonImmutable::parse('2026-09-16', 'America/Sao_Paulo'), [$this->corte->id]);
 

@@ -19,8 +19,6 @@ const neto: BarbeiroNaAgendaData = {
     nome: 'Neto',
     inicio: '09:00',
     fim: '12:00',
-    almocoInicio: '10:00',
-    almocoFim: '10:30',
     fotoUrl: null,
 };
 const folga = { ...neto, id: '2', inicio: null, fim: null };
@@ -57,10 +55,10 @@ describe('agenda', () => {
         expect(faixas(540, 630)).toEqual([540, 555, 570, 585, 600, 615]);
     });
 
-    it('tells shift, lunch and free slots apart', () => {
+    it('tells shift and free slots apart, with no fixed lunch', () => {
         expect(situacaoDaFaixa(neto, 510)).toBe('fora');
         expect(situacaoDaFaixa(neto, 540)).toBe('livre');
-        expect(situacaoDaFaixa(neto, 600)).toBe('almoco');
+        expect(situacaoDaFaixa(neto, 600)).toBe('livre');
         expect(situacaoDaFaixa(neto, 720)).toBe('fora');
         expect(situacaoDaFaixa(folga, 600)).toBe('fora');
     });
@@ -73,6 +71,8 @@ describe('agenda', () => {
 
         expect(vagasLivres(neto, marcados).map(paraHora)).toEqual([
             '09:45',
+            '10:00',
+            '10:15',
             '10:30',
             '10:45',
             '11:00',
@@ -121,8 +121,6 @@ describe('agenda', () => {
             ...neto,
             id: '3',
             inicio: '08:30',
-            almocoInicio: null,
-            almocoFim: null,
         };
         const marcados = [horario('09:00', '09:30')];
 

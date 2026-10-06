@@ -11,7 +11,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Jornada semanal de um profissional (rota profissionais.jornada): os sete dias, cada um com
- * "trabalha" e, se trabalha, entrada, saída e almoço opcional.
+ * "trabalha" e, se trabalha, entrada e saída.
  */
 class SalvarJornadaRequest extends FormRequest
 {
@@ -33,8 +33,6 @@ class SalvarJornadaRequest extends FormRequest
             'dias.*.trabalha' => ['required', 'boolean'],
             'dias.*.inicio' => ['exclude_unless:dias.*.trabalha,true', 'required', 'date_format:H:i'],
             'dias.*.fim' => ['exclude_unless:dias.*.trabalha,true', 'required', 'date_format:H:i', 'after:dias.*.inicio'],
-            'dias.*.almoco_inicio' => ['exclude_unless:dias.*.trabalha,true', 'nullable', 'required_with:dias.*.almoco_fim', 'date_format:H:i', 'after:dias.*.inicio'],
-            'dias.*.almoco_fim' => ['exclude_unless:dias.*.trabalha,true', 'nullable', 'required_with:dias.*.almoco_inicio', 'date_format:H:i', 'after:dias.*.almoco_inicio', 'before_or_equal:dias.*.fim'],
         ];
     }
 
@@ -47,11 +45,6 @@ class SalvarJornadaRequest extends FormRequest
             'dias.*.inicio.required' => 'Informe a entrada.',
             'dias.*.fim.required' => 'Informe a saída.',
             'dias.*.fim.after' => 'A saída precisa ser depois da entrada.',
-            'dias.*.almoco_inicio.required_with' => 'Informe o começo do almoço.',
-            'dias.*.almoco_inicio.after' => 'O almoço precisa começar depois da entrada.',
-            'dias.*.almoco_fim.required_with' => 'Informe o fim do almoço.',
-            'dias.*.almoco_fim.after' => 'O almoço precisa terminar depois de começar.',
-            'dias.*.almoco_fim.before_or_equal' => 'O almoço precisa terminar até a saída.',
             '*.date_format' => 'Use o formato de hora, como 09:00.',
         ];
     }
@@ -70,8 +63,6 @@ class SalvarJornadaRequest extends FormRequest
                 trabalha: $trabalha,
                 inicio: $trabalha ? $this->hora("dias.{$i}.inicio") : null,
                 fim: $trabalha ? $this->hora("dias.{$i}.fim") : null,
-                almocoInicio: $trabalha ? $this->hora("dias.{$i}.almoco_inicio") : null,
-                almocoFim: $trabalha ? $this->hora("dias.{$i}.almoco_fim") : null,
             );
         }
 
