@@ -15,6 +15,18 @@ const combo: ComboDoClienteData = {
     total: 4,
     servicoIds: ['c'],
     sobrancelhaDisponivel: true,
+    mensal: false,
+    saldos: [],
+    valorPorUsoCentavos: 2500,
+};
+const planoMensal: ComboDoClienteData = {
+    ...combo,
+    plano: 'Plano Master',
+    restam: 7,
+    total: 8,
+    servicoIds: ['c', 'b'],
+    sobrancelhaDisponivel: false,
+    mensal: true,
 };
 
 describe('tabelaDoAtendimento', () => {
@@ -35,5 +47,20 @@ describe('tabelaDoAtendimento', () => {
                 sobrancelhaDisponivel: false,
             }),
         ).toBe(1000);
+    });
+
+    it('takes every service with balance from the monthly plan, with no Club perks', () => {
+        expect(
+            tabelaDoAtendimento(['c', 'b', 's', 'p'], servicos, planoMensal),
+        ).toBe(1000 + 3000);
+    });
+
+    it('charges the monthly plan service with no balance left', () => {
+        expect(
+            tabelaDoAtendimento(['c', 'b'], servicos, {
+                ...planoMensal,
+                servicoIds: ['c'],
+            }),
+        ).toBe(3000);
     });
 });

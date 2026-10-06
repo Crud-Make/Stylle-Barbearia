@@ -37,7 +37,8 @@ final class AtendimentosDoBarbeiroQuery
                 hora: $atendimento->hora === null ? null : substr($atendimento->hora, 0, 5),
                 cliente: $atendimento->cliente?->nome,
                 servicos: array_values($atendimento->servicos->map(fn (Servico $servico): string => $servico->nome)->all()),
-                valorCentavos: Dinheiro::centavos($atendimento->valor),
+                // O corte do plano vale a parte dele no plano, além do que foi pago.
+                valorCentavos: Dinheiro::centavos($atendimento->valor) + Dinheiro::centavos($atendimento->valor_plano),
                 formaPagamento: $atendimento->forma_pagamento,
                 caixinhaCentavos: Dinheiro::centavos($atendimento->caixinha),
                 infantil: $atendimento->infantil,

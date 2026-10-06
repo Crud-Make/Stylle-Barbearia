@@ -111,9 +111,9 @@ it('mostra ao dono o mês do dia 1 até hoje, com as contas do caixa e o relató
             ->where('financeiro.caixinhaCentavos', 1000)
             ->where('financeiro.vendasCentavos', 8000)
             ->where('financeiro.entradasCentavos', 21000)
-            ->where('financeiro.comissoesCentavos', 7200)
+            ->where('financeiro.comissoesCentavos', 8450)
             ->where('financeiro.saidasCentavos', 2000)
-            ->where('financeiro.lucroCentavos', 10800)
+            ->where('financeiro.lucroCentavos', 9550)
             ->where('financeiro.entradasPorForma.0', ['forma' => 'pix', 'servicosCentavos' => 4000, 'caixinhaCentavos' => 0, 'vendasCentavos' => 2500, 'totalCentavos' => 6500, 'fiadosRecebidosCentavos' => 0])
             ->where('financeiro.entradasPorForma.1.totalCentavos', 9500)
             ->where('financeiro.entradasPorForma.2.totalCentavos', 5000)
@@ -130,7 +130,7 @@ it('mostra ao dono o mês do dia 1 até hoje, com as contas do caixa e o relató
             ->where('financeiro.podeFechar', false)
             ->where('financeiro.saidasPorCategoria', [['categoria' => 'outros', 'totalCentavos' => 2000]])
             ->where('financeiro.mesAnterior', ['mes' => '2026-08', 'ateODia' => '2026-08-16', 'atendimentos' => 1, 'entradasCentavos' => 7000, 'lucroCentavos' => 7000])
-            ->where('barbeiros', fn ($barbeiros) => collect($barbeiros)->firstWhere('nome', 'Eduardo')['faturadoCentavos'] === 12000));
+            ->where('barbeiros', fn ($barbeiros) => collect($barbeiros)->firstWhere('nome', 'Eduardo')['faturadoCentavos'] === 14500));
 });
 
 it('soma nos dias o mesmo que o caixa de cada dia mostra', function () {
@@ -161,11 +161,12 @@ it('faz a conta final de cada barbeiro: comissões + caixinha − vales desconta
     $this->actingAs($dono)->get(route('financeiro.index'))
         ->assertInertia(fn (Assert $page) => $page
             ->has('acertos', 2)
-            // Cortes: 24 + 18 + 25 = 67; produto 10; caixinha 10; vale de setembro 30. Recebe 57.
+            // Cortes: 24 + 18 + 37,50 (R$ 50 + R$ 25 do plano a 50%) = 79,50; produto 10; caixinha 10;
+            // vale de setembro 30. Recebe 69,50.
             ->where('acertos.0', [
-                'id' => $eduardo->id, 'nome' => 'Eduardo', 'atendimentos' => 4, 'servicosCentavos' => 12000,
-                'comissaoServicosCentavos' => 6700, 'comissaoProdutosCentavos' => 1000, 'caixinhaCentavos' => 1000,
-                'valesCentavos' => 3000, 'aReceberCentavos' => 5700, 'salarioCentavos' => 0,
+                'id' => $eduardo->id, 'nome' => 'Eduardo', 'atendimentos' => 4, 'servicosCentavos' => 14500,
+                'comissaoServicosCentavos' => 7950, 'comissaoProdutosCentavos' => 1000, 'caixinhaCentavos' => 1000,
+                'valesCentavos' => 3000, 'aReceberCentavos' => 6950, 'salarioCentavos' => 0,
             ])
             // Quem vendeu o produto de 02/09 recebe só a comissão da venda.
             ->where('acertos.1.aReceberCentavos', 500));

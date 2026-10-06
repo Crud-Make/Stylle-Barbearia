@@ -27,7 +27,7 @@ final class CortesDoBarbeiroQuery
             ->where('atendimentos.profissional_id', $profissional->id)
             ->whereBetween('atendimentos.data', [$mes->startOfMonth()->toDateString(), $mes->endOfMonth()->toDateString()])
             ->groupBy('atendimentos.cliente_id', 'clientes.nome')
-            ->selectRaw('atendimentos.cliente_id, clientes.nome, count(*) as vezes, max(atendimentos.data) as ultima, sum(atendimentos.valor) as valor')
+            ->selectRaw('atendimentos.cliente_id, clientes.nome, count(*) as vezes, max(atendimentos.data) as ultima, sum(atendimentos.valor + atendimentos.valor_plano) as valor')
             ->orderByDesc('vezes')
             ->orderBy('clientes.nome')
             ->get();

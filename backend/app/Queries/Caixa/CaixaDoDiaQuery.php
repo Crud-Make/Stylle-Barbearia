@@ -50,6 +50,8 @@ final class CaixaDoDiaQuery
         $recebidos = $this->fiadosRecebidos($data);
         // Fiado lançado hoje: é serviço feito (faturamento), mas o dinheiro fica a receber.
         $fiado = Dinheiro::centavos($atendimentos->get(FormaPagamento::Fiado->value)['valor'] ?? '0');
+        // Corte de plano: vale a parte dele no plano (faturamento), mas o dinheiro entrou na venda do plano.
+        $plano = $this->doPlano($data);
 
         $entradas = array_map(fn (FormaPagamento $forma): EntradaPorFormaData => $this->entrada($forma, $atendimentos, $vendas, $recebidos), FormaPagamento::queEntramNoCaixa());
         $dinheiro = array_sum(array_map(
@@ -60,15 +62,15 @@ final class CaixaDoDiaQuery
         $totalSaidas = $this->somaDasSaidas($saidas);
         $saidasEmDinheiro = $this->somaDasSaidas(array_filter($saidas, fn (SaidaDoCaixaData $saida): bool => $saida->forma === FormaPagamento::Dinheiro));
         $esperado = ($caixa === null ? 0 : Dinheiro::centavos($caixa->valor_abertura)) + $dinheiro - $saidasEmDinheiro;
-        $faturamento = $fiado + array_sum(array_map(fn (EntradaPorFormaData $entrada): int => $entrada->servicosCentavos + $entrada->vendasCentavos, $entradas));
-        $pagos = $atendimentos->reduce(fn (int $soma, array $forma): int => $soma + $forma['quantidade'], 0) - ($atendimentos->get('')['quantidade'] ?? 0);
+        $faturamento = $fiado + $plano['centavos'] + array_sum(array_map(fn (EntradaPorFormaData $entrada): int => $entrada->servicosCentavos + $entrada->vendasCentavos, $entradas));
+        $quantidade = $atendimentos->reduce(fn (int $soma, array $forma): int => $soma + $forma['quantidade'], 0);
         $comissoes = $this->comissoes($dia);
 
         return new CaixaDoDiaData(
             data: $data,
             caixa: $caixa === null ? null : $this->situacao($caixa),
-            atendimentos: $atendimentos->reduce(fn (int $soma, array $forma): int => $soma + $forma['quantidade'], 0),
-            atendimentosDePlano: $atendimentos->get('')['quantidade'] ?? 0,
+            atendimentos: $quantidade,
+            atendimentosDePlano: $plano['quantidade'],
             entradas: $entradas,
             totalCentavos: $total,
             saidas: $saidas,
@@ -79,11 +81,31 @@ final class CaixaDoDiaQuery
             diferencaCentavos: $caixa?->valor_contado === null ? null : Dinheiro::centavos($caixa->valor_contado) - $esperado,
             atendimentosDeHoje: $this->atendimentosDeHoje($data),
             faturamentoCentavos: $faturamento,
-            ticketMedioCentavos: $pagos > 0 ? intdiv($faturamento, $pagos) : null,
+            ticketMedioCentavos: $quantidade > 0 ? intdiv($faturamento, $quantidade) : null,
             comissoesCentavos: $comissoes,
-            lucroCentavos: $faturamento - $comissoes - $totalSaidas,
+            // A parte do plano fica fora do lucro: o dinheiro do plano já contou na venda dele.
+            lucroCentavos: $faturamento - $plano['centavos'] - $comissoes - $totalSaidas,
             fiadoCentavos: $fiado,
+            planoCentavos: $plano['centavos'],
         );
+    }
+
+    /**
+     * Cortes de plano do dia (valor_plano > 0, mesmo com um extra pago junto) e a parte do plano
+     * neles. Índice: atendimentos_data_idx.
+     *
+     * @return array{quantidade: int, centavos: int}
+     */
+    private function doPlano(string $data): array
+    {
+        $linha = Atendimento::query()->toBase()->where('data', $data)
+            ->selectRaw('count(*) filter (where valor_plano > 0) as quantidade, coalesce(sum(valor_plano), 0) as valor')
+            ->first();
+
+        return [
+            'quantidade' => Coluna::inteiro($linha?->quantidade),
+            'centavos' => Dinheiro::centavos(Coluna::textoOuNulo($linha?->valor) ?? '0'),
+        ];
     }
 
     /**
@@ -106,7 +128,7 @@ final class CaixaDoDiaQuery
     /**
      * Comissão do dia em centavos: serviços pela faixa que cada barbeiro alcança no período da
      * regra dele (semana ou mês, contando até o dia), mais a comissão gravada em cada venda.
-     * Corte de plano (sem forma de pagamento) não gera comissão. Uma consulta.
+     * Corte de plano gera comissão sobre a parte dele no plano (valor_plano). Uma consulta.
      */
     private function comissoes(CarbonImmutable $dia): int
     {
@@ -117,7 +139,8 @@ final class CaixaDoDiaQuery
                 count(*) filter (
                   where a.data >= date_trunc(case when r.periodo = 'mensal' then 'month' else 'week' end, cast(:dia1 as date))::date
                 ) as atendimentos_do_periodo,
-                coalesce(sum(a.valor) filter (where a.data = cast(:dia2 as date) and a.forma_pagamento is not null), 0) as servicos_do_dia
+                coalesce(sum(a.valor) filter (where a.data = cast(:dia2 as date) and a.forma_pagamento is not null), 0)
+                  + coalesce(sum(a.valor_plano) filter (where a.data = cast(:dia5 as date)), 0) as servicos_do_dia
               from atendimentos a
               join regras_comissao r on r.profissional_id = a.profissional_id
               where a.data between cast(:inicio as date) and cast(:dia3 as date)
@@ -139,6 +162,7 @@ final class CaixaDoDiaQuery
             'dia2' => $dia->toDateString(),
             'dia3' => $dia->toDateString(),
             'dia4' => $dia->toDateString(),
+            'dia5' => $dia->toDateString(),
             'inicio' => min($dia->startOfMonth(), $dia->startOfWeek(CarbonImmutable::MONDAY))->toDateString(),
         ]);
 

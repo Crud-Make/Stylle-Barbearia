@@ -65,7 +65,7 @@ it('vende o combo no caixa, oferece os combos e o valor entra nas entradas do di
 
     $this->actingAs($dono)->get(route('caixa.index'))
         ->assertInertia(fn (Assert $page) => $page
-            ->has('combos', 4)
+            ->has('combos', 6)
             ->where('combos.0.precoCentavos', 5500)
             ->where('combos', fn ($combos) => collect($combos)->firstWhere('nome', 'Combo Master · Cabelo')['servico'] === 'Cabelo'));
 
@@ -98,7 +98,8 @@ it('usa o combo: cabelo e sobrancelha de graça, extra cobrado à parte, e desco
     expect($atendimento->forma_pagamento)->toBe(FormaPagamento::Pix)
         ->and($atendimento->valor)->toBe('15.00')
         ->and($atendimento->servicos()->pluck('atendimento_servicos.preco', 'servicos.nome')->all())
-        ->toEqual(['Cabelo' => '0.00', 'Sobrancelha' => '0.00', 'Pigmentação' => '15.00'])
+        ->toEqual(['Cabelo' => '25.00', 'Sobrancelha' => '0.00', 'Pigmentação' => '15.00'])
+        ->and($atendimento->valor_plano)->toBe('25.00')
         ->and($combo->usos()->count())->toBe(1)
         ->and($combo->refresh()->sobrancelha_atendimento_id)->toBe($atendimento->id);
 
@@ -119,7 +120,7 @@ it('só com o combo, o corte não tem forma de pagamento; a sobrancelha grátis 
     $ultimo = Atendimento::query()->where('valor', '0.00')->where('cliente_id', $this->joao->id)->sole();
     expect($ultimo->forma_pagamento)->toBeNull()
         ->and(Atendimento::query()->where('valor', '10.00')->sole()->servicos()->pluck('atendimento_servicos.preco', 'servicos.nome')->all())
-        ->toEqual(['Cabelo' => '0.00', 'Sobrancelha' => '10.00'])
+        ->toEqual(['Cabelo' => '25.00', 'Sobrancelha' => '10.00'])
         ->and($combo->usos()->count())->toBe(2);
 });
 

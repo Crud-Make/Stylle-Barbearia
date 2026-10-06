@@ -25,7 +25,7 @@ final class ProducaoDoBarbeiroQuery
     {
         $dias = array_values(array_filter(DB::select(<<<'SQL'
             select a.data, count(*) as atendimentos, coalesce(sum(s.servicos), 0) as servicos,
-              coalesce(sum(a.valor), 0) as faturado,
+              coalesce(sum(a.valor + a.valor_plano), 0) as faturado,
               coalesce(sum(a.caixinha) filter (where a.forma_pagamento is not null), 0) as caixinha
             from atendimentos a
             left join lateral (

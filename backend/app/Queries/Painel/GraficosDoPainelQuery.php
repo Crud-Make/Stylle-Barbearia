@@ -94,7 +94,7 @@ final class GraficosDoPainelQuery
         $inicio = $dia->subDays(self::DIAS_NA_BARRA - 1);
 
         $linhas = $this->atendimentosEntre($inicio, $dia, $profissionalId)
-            ->selectRaw('data, count(*) as atendimentos, coalesce(sum(valor), 0) as faturamento')
+            ->selectRaw('data, count(*) as atendimentos, coalesce(sum(valor + valor_plano), 0) as faturamento')
             ->groupBy('data')
             ->get()
             ->keyBy(fn (stdClass $linha): string => substr(Coluna::texto($linha->data), 0, 10));
@@ -120,17 +120,17 @@ final class GraficosDoPainelQuery
     }
 
     /**
-     * Formas de pagamento do dia, da que mais rendeu para a que menos rendeu. Corte do combo não
-     * tem forma no banco e entra como "combo", com valor zero.
+     * Formas de pagamento do dia, da que mais rendeu para a que menos rendeu. Corte do combo (ou
+     * plano) sem nada pago não tem forma no banco e entra como "combo", com a parte do plano.
      *
      * @return array<int, FatiaDePagamentoData>
      */
     private function formasDePagamento(CarbonImmutable $dia, ?string $profissionalId): array
     {
         return $this->atendimentosEntre($dia, $dia, $profissionalId)
-            ->selectRaw('forma_pagamento, count(*) as atendimentos, coalesce(sum(valor), 0) as valor')
+            ->selectRaw('forma_pagamento, count(*) as atendimentos, coalesce(sum(case when forma_pagamento is null then valor_plano else valor end), 0) as valor')
             ->groupBy('forma_pagamento')
-            ->orderByRaw('coalesce(sum(valor), 0) desc')
+            ->orderByRaw('coalesce(sum(case when forma_pagamento is null then valor_plano else valor end), 0) desc')
             ->get()
             ->map(fn (stdClass $linha): FatiaDePagamentoData => new FatiaDePagamentoData(
                 forma: Coluna::textoOuNulo($linha->forma_pagamento) ?? 'combo',

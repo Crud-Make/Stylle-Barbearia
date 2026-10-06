@@ -14,9 +14,10 @@ use stdClass;
 /**
  * O relatório dia a dia do Financeiro, de `inicio` a `fim`, um dia por linha mesmo sem movimento,
  * com as contas do Caixa do dia (CaixaDoDiaQuery): serviços e caixinha só do que tem forma de
- * pagamento (corte de plano e de combo não entra), vendas da loja, do expositor e dos combos,
- * saídas do caixa do dia e comissões (serviço pela faixa que o barbeiro alcança no período da regra
- * dele até aquele dia, mais a comissão gravada em cada venda). Uma consulta, sem gravar nada.
+ * pagamento (a parte do plano, valor_plano, não entra: o dinheiro do plano já contou na venda dele),
+ * vendas da loja, do expositor e dos combos, saídas do caixa do dia e comissões (serviço pela faixa
+ * que o barbeiro alcança no período da regra dele até aquele dia, com a parte do plano dos cortes de
+ * plano, mais a comissão gravada em cada venda). Uma consulta, sem gravar nada.
  *
  * Índices usados: atendimentos_data_idx, vendas_data_idx, caixas.data (unique), despesas_caixa_id_idx.
  */
@@ -62,7 +63,7 @@ final class DiasDoMesQuery
             ),
             producao as (
               select a.profissional_id, a.data, count(*) as atendimentos,
-                coalesce(sum(a.valor) filter (where a.forma_pagamento is not null), 0) as servicos
+                coalesce(sum(a.valor) filter (where a.forma_pagamento is not null), 0) + coalesce(sum(a.valor_plano), 0) as servicos
               from atendimentos a, periodo p
               where a.data between p.inicio_das_faixas and p.fim
               group by a.profissional_id, a.data

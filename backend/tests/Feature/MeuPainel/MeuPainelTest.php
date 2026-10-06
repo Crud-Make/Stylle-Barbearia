@@ -188,6 +188,7 @@ it('lista o atendimento sem cadastro, do plano, infantil e com caixinha', functi
             ->where('painel.atendimentos.0.hora', '11:30')
             ->where('painel.atendimentos.0.cliente', 'Joãozinho')
             ->where('painel.atendimentos.0.formaPagamento', null)
+            ->where('painel.atendimentos.0.valorCentavos', 2500)
             ->where('painel.atendimentos.0.infantil', true));
 
     $this->actingAs($this->user)->get(route('meu.painel', ['janela' => 'dia', 'data' => '2026-10-01']))

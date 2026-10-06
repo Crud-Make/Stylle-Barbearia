@@ -29,7 +29,7 @@ final class BarbeirosDoMesQuery
             ->toBase()
             ->whereBetween('data', [$mes->startOfMonth()->toDateString(), $mes->endOfMonth()->toDateString()])
             ->groupBy('profissional_id')
-            ->selectRaw('profissional_id, count(*) as cortes, count(cliente_id) as com_cadastro, sum(valor) as valor')
+            ->selectRaw('profissional_id, count(*) as cortes, count(cliente_id) as com_cadastro, sum(valor + valor_plano) as valor')
             ->get()
             ->keyBy('profissional_id');
 

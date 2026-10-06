@@ -1,19 +1,35 @@
 import { Head } from '@inertiajs/react';
 import ClienteController from '@/actions/App/Http/Controllers/Cadastros/ClienteController';
 import Paginacao from '@/components/cadastros/paginacao';
+import AbasDeClientes from '@/components/clientes/abas-de-clientes';
 import BuscaDeClientes from '@/components/clientes/busca-de-clientes';
 import CabecalhoDeClientes from '@/components/clientes/cabecalho-de-clientes';
+import ClientesDoPlano from '@/components/clientes/clientes-do-plano';
 import ListaDeClientes from '@/components/clientes/lista-de-clientes';
-import type { ClienteData, Paginacao as PaginaDoLaravel } from '@/types';
+import type {
+    AssinaturaAtivaData,
+    ClienteData,
+    OpcoesDoPlanoData,
+    Paginacao as PaginaDoLaravel,
+} from '@/types';
 
+/** Clientes: todos, com busca, e a aba Do plano (quem tem combo ou plano ativo) para dono e atendentes. */
 export default function Clientes({
     clientes,
     busca,
     podeGerenciar,
+    verPlanos,
+    aba,
+    planos,
+    opcoesDoPlano,
 }: {
     clientes: PaginaDoLaravel<ClienteData>;
     busca: string;
     podeGerenciar: boolean;
+    verPlanos: boolean;
+    aba: string;
+    planos: AssinaturaAtivaData[] | null;
+    opcoesDoPlano: OpcoesDoPlanoData | null;
 }) {
     return (
         <>
@@ -26,15 +42,23 @@ export default function Clientes({
                     podeGerenciar={podeGerenciar}
                 />
 
-                <BuscaDeClientes busca={busca} />
+                {verPlanos && <AbasDeClientes aba={aba} />}
 
-                <ListaDeClientes
-                    clientes={clientes.data}
-                    busca={busca}
-                    podeGerenciar={podeGerenciar}
-                />
+                {planos !== null ? (
+                    <ClientesDoPlano planos={planos} opcoes={opcoesDoPlano} />
+                ) : (
+                    <>
+                        <BuscaDeClientes busca={busca} />
 
-                <Paginacao pagina={clientes} />
+                        <ListaDeClientes
+                            clientes={clientes.data}
+                            busca={busca}
+                            podeGerenciar={podeGerenciar}
+                        />
+
+                        <Paginacao pagina={clientes} />
+                    </>
+                )}
             </div>
         </>
     );

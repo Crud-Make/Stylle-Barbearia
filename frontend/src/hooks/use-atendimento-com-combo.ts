@@ -5,8 +5,9 @@ import type { OpcaoDeClienteData, OpcoesDeAtendimentoData } from '@/types';
 
 /**
  * Estado do lançamento de atendimento: serviços, cliente, combo e o botão de pagamento escolhido.
- * O combo (plano) do cliente só é usado quando o pagamento é "plano". O valor segue a tabela (com
- * as vantagens do combo, se em uso) até alguém digitar outro.
+ * O combo (plano) do cliente só é usado quando o pagamento é "plano", que já vem escolhido ao
+ * escolher um cliente VIP (com plano ativo); dá para trocar. O valor segue a tabela (com o que sai
+ * pelo plano, se em uso) até alguém digitar outro.
  */
 export function useAtendimentoComCombo(opcoes: OpcoesDeAtendimentoData) {
     const [servicos, setServicos] = useState<string[]>([]);
@@ -18,12 +19,22 @@ export function useAtendimentoComCombo(opcoes: OpcoesDeAtendimentoData) {
     const tabela = tabelaDoAtendimento(servicos, opcoes.servicos, emUso);
     const valor = valorDigitado ?? textoDeCentavos(tabela);
 
+    function escolherCliente(novo: OpcaoDeClienteData | null) {
+        setCliente(novo);
+
+        if (novo?.combo) {
+            setPagamento('plano');
+        } else if (pagamento === 'plano') {
+            setPagamento('');
+        }
+    }
+
     return {
         servicos,
         setServicos,
         setValorDigitado,
         cliente,
-        setCliente,
+        setCliente: escolherCliente,
         combo,
         pagamento,
         setPagamento,

@@ -21,12 +21,12 @@ beforeEach(function () {
     $this->combo = Assinatura::factory()->create(['plano_id' => $this->plano->id, 'cliente_id' => $this->cliente->id, 'fim' => null]);
 });
 
-it('gasta um uso e devolve a barba e a sobrancelha como grátis', function () {
+it('gasta um uso: a barba vale preço ÷ usos e a sobrancelha sai de graça', function () {
     $atendimento = Atendimento::factory()->create(['cliente_id' => $this->cliente->id]);
 
     $gratis = app(UsarCombo::class)->handle($atendimento, $this->combo->id, [$this->barba->id, $this->sobrancelha->id]);
 
-    expect($gratis)->toBe([$this->barba->id, $this->sobrancelha->id])
+    expect($gratis)->toBe([$this->barba->id => '60.00', $this->sobrancelha->id => '0.00'])
         ->and($this->combo->usos()->sole()->atendimento_id)->toBe($atendimento->id)
         ->and($this->combo->refresh()->sobrancelha_atendimento_id)->toBe($atendimento->id);
 });

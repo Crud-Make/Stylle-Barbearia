@@ -40,7 +40,7 @@ export default function ResumoDoDia({
                         {formatarCentavos(caixa.faturamentoCentavos)}
                     </span>
                 }
-                detalhe="Serviços e vendas, sem caixinha"
+                detalhe="Serviços (com a parte do plano) e vendas, sem caixinha"
             />
             <CartaoDeIndicador
                 rotulo="🎟️ Ticket médio"
@@ -49,7 +49,7 @@ export default function ResumoDoDia({
                         ? '—'
                         : formatarCentavos(caixa.ticketMedioCentavos)
                 }
-                detalhe="Por atendimento pago"
+                detalhe="Por atendimento, com a parte do plano"
             />
             <CartaoDeIndicador
                 rotulo="💸 Saídas"

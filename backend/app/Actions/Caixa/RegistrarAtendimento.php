@@ -20,9 +20,10 @@ use Illuminate\Validation\ValidationException;
 /**
  * Lança um atendimento no caixa de hoje com os serviços feitos. O preço de cada serviço fica
  * congelado no lançamento (CongelarPrecosDosServicos). Nome de cliente sem cadastro vira cadastro
- * novo (GarantirCliente). A data é a do caixa; no caixa de um dia passado, sem hora. Com combo
- * (UsarCombo), o serviço do combo e a sobrancelha grátis entram a R$ 0 e o valor cobrado se divide
- * só entre os outros serviços.
+ * novo (GarantirCliente). A data é a do caixa; no caixa de um dia passado, sem hora. Com combo ou
+ * plano (UsarCombo), o serviço do plano entra com a parte dele no plano (preço ÷ usos, somada em
+ * valor_plano, fora do caixa), a sobrancelha grátis a R$ 0, e o valor cobrado se divide só entre os
+ * outros serviços.
  *
  * Idempotente pela chave gerada na tela: a mesma chave devolve o atendimento já lançado.
  */
@@ -66,15 +67,19 @@ final class RegistrarAtendimento
             'infantil' => $dados->infantil,
         ]);
 
-        $gratis = $dados->assinaturaId === null ? [] : $this->usarCombo->handle($atendimento, $dados->assinaturaId, $dados->servicoIds);
-        $pagos = array_values(array_diff($dados->servicoIds, $gratis));
+        $doPlano = $dados->assinaturaId === null ? [] : $this->usarCombo->handle($atendimento, $dados->assinaturaId, $dados->servicoIds);
+        $pagos = array_values(array_diff($dados->servicoIds, array_keys($doPlano)));
         $precos = $pagos === [] ? [] : $this->congelarPrecos->handle($pagos, Dinheiro::centavos($dados->valor));
 
-        foreach ($gratis as $id) {
-            $precos[$id] = ['preco' => '0.00'];
+        foreach ($doPlano as $id => $preco) {
+            $precos[$id] = ['preco' => $preco];
         }
 
         $atendimento->servicos()->attach($precos);
+
+        if ($doPlano !== []) {
+            $atendimento->update(['valor_plano' => Dinheiro::decimal(array_sum(array_map(Dinheiro::centavos(...), $doPlano)))]);
+        }
 
         if ($atendimento->forma_pagamento === FormaPagamento::Fiado) {
             $this->abrirFiado($atendimento);
