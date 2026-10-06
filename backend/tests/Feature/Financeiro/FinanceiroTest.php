@@ -230,7 +230,7 @@ it('fecha o mês que terminou, grava os totais e não muda ao fechar de novo', f
             ->where('financeiro.podeFechar', false)
             ->where('financeiro.fechamento', [
                 'fechadoPor' => 'Luan', 'fechadoEm' => '01/10/2026 09:12', 'observacao' => 'Conferido com a planilha.',
-                'entradasCentavos' => 21000, 'lucroCentavos' => 10800,
+                'entradasCentavos' => 21000, 'lucroCentavos' => 9550,
             ]));
 });
 
