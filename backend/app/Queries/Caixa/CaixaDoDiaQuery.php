@@ -190,8 +190,8 @@ final class CaixaDoDiaQuery
     }
 
     /**
-     * @param  Collection<string, array{quantidade: int, valor: string, caixinha: string}>  $atendimentos
-     * @param  Collection<string, array{quantidade: int, valor: string, caixinha: string}>  $vendas
+     * @param  Collection<string, array{quantidade: int, valor: string, caixinha: string, planoQuantidade: int, planoValor: string}>  $atendimentos
+     * @param  Collection<string, array{quantidade: int, valor: string, caixinha: string, planoQuantidade: int, planoValor: string}>  $vendas
      * @param  Collection<string, int>  $recebidos
      */
     private function entrada(FormaPagamento $forma, Collection $atendimentos, Collection $vendas, Collection $recebidos): EntradaPorFormaData
