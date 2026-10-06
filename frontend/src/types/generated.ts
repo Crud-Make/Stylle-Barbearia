@@ -50,6 +50,10 @@ export type AtendimentoDoDiaData = {
     valorCentavos: number;
     formaPagamento: string | null;
 };
+export type AtendimentosNoDiaData = {
+    data: string;
+    atendimentos: number;
+};
 export type AuthData = {
     user: UserData | null;
 };
@@ -60,6 +64,11 @@ export type BarbeiroDoMesData = {
     cortes: number;
     comCadastro: number;
     faturadoCentavos: number | null;
+};
+export type BarbeiroDoMeuPainelData = {
+    id: string;
+    nome: string;
+    fotoUrl: string | null;
 };
 export type BarbeiroNaAgendaData = {
     id: string;
@@ -289,6 +298,13 @@ export type FaixaComissaoData = {
     a_partir_de: number;
     percentual: string;
 };
+export type FaixaDeComissaoData = {
+    periodo: Periodo;
+    atendimentos: number;
+    percentual: string;
+    proximoPercentual: string | null;
+    faltam: number | null;
+};
 export type FaixaDeHorarioData = {
     diaSemana: number;
     hora: number;
@@ -359,6 +375,21 @@ export type FinanceiroDoMesData = {
     salariosCentavos: number;
 };
 export type FormaPagamento = 'pix' | 'dinheiro' | 'cartao' | 'fiado';
+export type GanhoDoDiaData = {
+    dia: number;
+    acumuladoCentavos: number;
+    mesPassadoCentavos: number;
+};
+export type GanhoDoMesData = {
+    mes: string;
+    comissaoServicosCentavos: number;
+    comissaoProdutosCentavos: number;
+    caixinhaCentavos: number;
+    valesCentavos: number;
+    salarioCentavos: number;
+    totalCentavos: number;
+    dias: GanhoDoDiaData[];
+};
 export type GraficosDoCaixaData = {
     porBarbeiro: BarbeiroNoCaixaData[];
     porHora: HoraDoCaixaData[];
@@ -373,6 +404,15 @@ export type GraficosDoPainelData = {
 export type HoraDoCaixaData = {
     hora: number;
     atendimentos: number;
+};
+export type HorarioDeHojeData = {
+    id: string;
+    inicio: string;
+    fim: string;
+    cliente: string | null;
+    servicos: string[];
+    corte: string | null;
+    status: StatusAgendamento;
 };
 export type HorarioEscolhendoCorteData = {
     id: string;
@@ -417,6 +457,7 @@ export type IndicadoresDaBarbeariaData = {
     caixinhaCentavos: number;
     progresso: ProgressoDaMetaData | null;
 };
+export type JanelaDoPainel = 'dia' | 'semana' | 'mes';
 export type LengthAwarePaginator<TKey, TValue> = {
     data: TKey extends string ? Record<TKey, TValue> : TValue[];
     links: {
@@ -442,6 +483,27 @@ export type LengthAwarePaginatorInterface<TKey, TValue> = LengthAwarePaginator<
     TKey,
     TValue
 >;
+export type MeuAtendimentoData = {
+    id: string;
+    data: string;
+    hora: string | null;
+    cliente: string | null;
+    servicos: string[];
+    valorCentavos: number;
+    formaPagamento: FormaPagamento | null;
+    caixinhaCentavos: number;
+    infantil: boolean;
+};
+export type MeuPainelData = {
+    barbeiro: BarbeiroDoMeuPainelData;
+    producao: ProducaoDoPeriodoData;
+    anterior: ProducaoDoPeriodoData;
+    ganho: GanhoDoMesData;
+    faixa: FaixaDeComissaoData | null;
+    meta: ProgressoDaMetaData | null;
+    atendimentos: MeuAtendimentoData[];
+    agendaDeHoje: HorarioDeHojeData[];
+};
 export type MovimentoDaLojaData = {
     id: string;
     quando: string;
@@ -524,6 +586,15 @@ export type PosicaoNoRankingData = {
     nome: string;
     fotoUrl: string | null;
     valor: number | null;
+};
+export type ProducaoDoPeriodoData = {
+    inicio: string;
+    fim: string;
+    atendimentos: number;
+    servicos: number;
+    faturadoCentavos: number;
+    caixinhaCentavos: number;
+    porDia: AtendimentosNoDiaData[];
 };
 export type ProdutoDaLojaData = {
     id: string;
@@ -632,6 +703,8 @@ export type SharedPropsData = {
     verFinanceiro: boolean;
     financeiroTemSenha: boolean;
     verFiado: boolean;
+    verMeuPainel: boolean;
+    areaDoBarbeiro: boolean;
 };
 export type SituacaoDoCaixaData = {
     id: string;

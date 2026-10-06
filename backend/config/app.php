@@ -19,6 +19,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Área publicada
+    |--------------------------------------------------------------------------
+    |
+    | "completa" é o sistema da barbearia. "barbeiro" é o app do barbeiro (segundo projeto da
+    | Vercel): só o Meu painel, o login e as configurações da conta (docs/negocio.md, 05/10/2026).
+    |
+    */
+
+    'area' => env('APP_AREA', 'completa'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

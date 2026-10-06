@@ -33,6 +33,16 @@
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
+        {{-- App do barbeiro (PWA): no endereço próprio dele e no Meu painel do sistema completo. --}}
+        @if (config('app.area') === 'barbeiro' || request()->routeIs('meu.*'))
+            <link rel="manifest" href="/barbeiro.webmanifest">
+            <meta name="theme-color" content="#0a0a0a">
+            <meta name="mobile-web-app-capable" content="yes">
+            <meta name="apple-mobile-web-app-capable" content="yes">
+            <meta name="apple-mobile-web-app-title" content="Barbeiro">
+            <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        @endif
+
         @fonts
 
         @viteReactRefresh

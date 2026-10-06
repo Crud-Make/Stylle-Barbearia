@@ -26,5 +26,9 @@ final class SharedPropsData extends Data
         public bool $financeiroTemSenha = false,
         /** Se o menu mostra o Fiado (dono e atendentes). */
         public bool $verFiado = false,
+        /** Se o menu mostra o Meu painel (quem atende: barbeiro e dono que corta). */
+        public bool $verMeuPainel = false,
+        /** Se esta é a publicação do app do barbeiro (APP_AREA=barbeiro): o menu fica só com o Meu painel. */
+        public bool $areaDoBarbeiro = false,
     ) {}
 }

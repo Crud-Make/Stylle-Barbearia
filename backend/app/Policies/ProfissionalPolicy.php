@@ -49,4 +49,17 @@ final class ProfissionalPolicy
             default => false,
         };
     }
+
+    /**
+     * Meu painel (app do barbeiro): quem atende, ou seja, o barbeiro e o dono que corta. Atendente
+     * não tem. Cada um vê só o próprio, por isso não há profissional no argumento.
+     */
+    public function verMeuPainel(User $user): bool
+    {
+        return match ($user->papel()) {
+            Papel::Barbeiro => true,
+            Papel::Dono => $user->profissional?->faz_atendimento === true,
+            default => false,
+        };
+    }
 }
