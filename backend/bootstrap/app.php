@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Exceptions\AcessoIndisponivel;
+use App\Exceptions\FiadoNaoAlterado;
 use App\Exceptions\FiadoNaoRecebido;
 use App\Exceptions\FotoNaoGravada;
 use App\Exceptions\HorarioIndisponivel;
@@ -49,6 +50,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // "Recebi" recusado (já pago ou sem caixa de hoje aberto): o motivo aparece na tela do fiado.
         $exceptions->render(fn (FiadoNaoRecebido $erro) => back()->withErrors(['fiado' => $erro->getMessage()]));
+
+        // Edição de débito já pago: o motivo aparece na tela dos inadimplentes.
+        $exceptions->render(fn (FiadoNaoAlterado $erro) => back()->withErrors(['fiado' => $erro->getMessage()]));
 
         // Pedido de acesso que não dá mais para liberar ou recusar: o motivo aparece no diálogo.
         $exceptions->render(fn (AcessoIndisponivel $erro) => back()->withErrors(['acesso' => $erro->getMessage()]));

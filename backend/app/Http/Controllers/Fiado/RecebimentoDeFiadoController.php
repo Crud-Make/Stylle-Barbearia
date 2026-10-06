@@ -26,7 +26,7 @@ class RecebimentoDeFiadoController extends Controller
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => 'Fiado recebido: R$ '.number_format(Dinheiro::centavos($recebido->valor) / 100, 2, ',', '.').' '.$dados->forma->comoPagou().'.',
+            'message' => 'Pagamento recebido: R$ '.number_format(Dinheiro::centavos($recebido->valor) / 100, 2, ',', '.').' '.$dados->forma->comoPagou().'.',
         ]);
 
         return to_route('fiado.index');

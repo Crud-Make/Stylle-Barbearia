@@ -7,13 +7,15 @@ import { filtrarClientes } from '@/lib/busca';
 import { formatarTelefone } from '@/lib/formato';
 import type { ClienteParaMarcarData } from '@/types';
 
-/** Busca o cliente que indicou entre os cadastrados (nome ou telefone); clicar escolhe. */
+/** Busca um cliente entre os cadastrados (nome ou telefone); clicar escolhe. Usado em indicações e inadimplentes. */
 export default function EscolhaDeQuemIndicou({
     clientes,
     erro,
+    rotulo = 'Quem indicou',
 }: {
     clientes: ClienteParaMarcarData[] | undefined;
     erro?: string;
+    rotulo?: string;
 }) {
     const [termo, setTermo] = useState('');
     const [escolhido, setEscolhido] = useState<ClienteParaMarcarData | null>(
@@ -26,7 +28,7 @@ export default function EscolhaDeQuemIndicou({
 
     return (
         <div className="grid gap-2">
-            <Label htmlFor="busca-indicador">Quem indicou</Label>
+            <Label htmlFor="busca-indicador">{rotulo}</Label>
             <input
                 type="hidden"
                 name="cliente_id"

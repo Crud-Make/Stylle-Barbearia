@@ -90,7 +90,7 @@ final class RegistrarAtendimento
     private function abrirFiado(Atendimento $atendimento): void
     {
         if ($atendimento->cliente_id === null) {
-            throw ValidationException::withMessages(['cliente_id' => 'Fiado precisa do cliente: quem vai pagar depois.']);
+            throw ValidationException::withMessages(['cliente_id' => 'Inadimplente precisa do cliente: quem vai pagar depois.']);
         }
 
         $barbeiro = $atendimento->profissional?->nome;

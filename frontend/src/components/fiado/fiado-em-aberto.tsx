@@ -1,16 +1,19 @@
+import EditarFiado from '@/components/fiado/editar-fiado';
 import ReceberFiado from '@/components/fiado/receber-fiado';
 import { fiadoAntigo, tempoEmAberto } from '@/lib/fiado';
 import { formatarCentavos, formatarData, linkDoWhatsApp } from '@/lib/formato';
 import { cn } from '@/lib/utils';
 import type { FiadoEmAbertoData } from '@/types';
 
-/** Um fiado em aberto: quem deve, quanto e desde quando, com o WhatsApp e o "Recebi". */
+/** Um inadimplente: quem deve, quanto e desde quando, com o WhatsApp, o "Editar" e o "Recebi". */
 export default function FiadoEmAberto({
     fiado,
     podeReceber,
+    hoje,
 }: {
     fiado: FiadoEmAbertoData;
     podeReceber: boolean;
+    hoje: string;
 }) {
     const antigo = fiadoAntigo(fiado.diasEmAberto);
 
@@ -41,9 +44,12 @@ export default function FiadoEmAberto({
                         </span>
                     )}
                 </div>
-                <span className="text-xl font-semibold tabular-nums">
-                    {formatarCentavos(fiado.valorCentavos)}
-                </span>
+                <div className="flex flex-col items-end gap-1">
+                    <span className="text-xl font-semibold tabular-nums">
+                        {formatarCentavos(fiado.valorCentavos)}
+                    </span>
+                    <EditarFiado fiado={fiado} hoje={hoje} />
+                </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
                 {fiado.telefone !== null ? (

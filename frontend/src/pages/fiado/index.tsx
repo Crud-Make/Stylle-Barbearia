@@ -1,27 +1,39 @@
 import { Head, usePage } from '@inertiajs/react';
 import FiadoController from '@/actions/App/Http/Controllers/Fiado/FiadoController';
 import FiadoEmAberto from '@/components/fiado/fiado-em-aberto';
+import LancarFiado from '@/components/fiado/lancar-fiado';
 import RecebidosDoMes from '@/components/fiado/recebidos-do-mes';
 import InputError from '@/components/input-error';
 import CartaoDeIndicador from '@/components/painel/cartao-de-indicador';
 import { formatarCentavos } from '@/lib/formato';
-import type { FiadosData } from '@/types';
+import type { ClienteParaMarcarData, FiadosData } from '@/types';
 
-/** Fiado: quem deve, do mais antigo ao mais novo, o total na rua e o "Recebi" (com o caixa de hoje aberto). */
+/**
+ * Inadimplentes: quem deve, do mais antigo ao mais novo, o total na rua, lançar e editar um débito e
+ * o "Recebi" (com o caixa de hoje aberto).
+ */
 export default function Fiado({
     fiados,
     podeReceber,
+    hoje,
+    clientes,
 }: {
     fiados: FiadosData;
     podeReceber: boolean;
+    hoje: string;
+    clientes?: ClienteParaMarcarData[];
 }) {
     const { errors } = usePage<{ errors: Record<string, string> }>().props;
 
     return (
         <>
-            <Head title="Fiado" />
+            <Head title="Inadimplentes" />
 
             <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 md:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h1 className="text-xl font-semibold">💸 Inadimplentes</h1>
+                    <LancarFiado clientes={clientes} hoje={hoje} />
+                </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                     <CartaoDeIndicador
                         rotulo="💸 Na rua"
@@ -45,8 +57,8 @@ export default function Fiado({
 
                 {!podeReceber && fiados.emAberto.length > 0 && (
                     <p className="rounded-lg border border-amber-500/50 bg-amber-50 px-4 py-3 text-sm dark:bg-amber-950/40">
-                        Para dar baixa, abra o caixa de hoje: o dinheiro do
-                        fiado entra nele.
+                        Para dar baixa, abra o caixa de hoje: o dinheiro
+                        recebido entra nele.
                     </p>
                 )}
                 <InputError message={errors.fiado} />
@@ -62,6 +74,7 @@ export default function Fiado({
                                 key={fiado.id}
                                 fiado={fiado}
                                 podeReceber={podeReceber}
+                                hoje={hoje}
                             />
                         ))}
                     </ul>
@@ -77,5 +90,5 @@ export default function Fiado({
 }
 
 Fiado.layout = {
-    breadcrumbs: [{ title: 'Fiado', href: FiadoController.index() }],
+    breadcrumbs: [{ title: 'Inadimplentes', href: FiadoController.index() }],
 };

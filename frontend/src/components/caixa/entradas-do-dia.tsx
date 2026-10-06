@@ -47,8 +47,8 @@ function LinhaDaForma({ entrada }: { entrada: EntradaPorFormaData }) {
                 {entrada.fiadosRecebidosCentavos > 0 && (
                     <span className="text-muted-foreground block text-xs font-normal">
                         inclui{' '}
-                        {formatarCentavos(entrada.fiadosRecebidosCentavos)} de
-                        fiado recebido
+                        {formatarCentavos(entrada.fiadosRecebidosCentavos)}{' '}
+                        recebido de inadimplentes
                     </span>
                 )}
             </Celula>
@@ -61,7 +61,7 @@ function LinhaDoFiado({ centavos }: { centavos: number }) {
     return (
         <Linha>
             <Celula className="text-amber-700 dark:text-amber-400">
-                💸 Fiado (a receber)
+                💸 Inadimplente (a receber)
             </Celula>
             <Celula className="text-amber-700 tabular-nums dark:text-amber-400">
                 {formatarCentavos(centavos)}

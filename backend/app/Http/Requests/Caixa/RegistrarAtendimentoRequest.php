@@ -55,10 +55,10 @@ class RegistrarAtendimentoRequest extends FormRequest
     private function problemasDoFiado(): array
     {
         return array_filter([
-            'cliente_id' => $this->filled('cliente_id') || $this->filled('cliente_novo') ? null : 'Fiado precisa do cliente: quem vai pagar depois.',
-            'caixinha' => $this->emReais('caixinha') > 0 ? 'Fiado não leva caixinha.' : null,
-            'valor' => $this->emReais('valor') > 0 ? null : 'Fiado precisa de um valor a receber.',
-            'forma_pagamento' => $this->filled('assinatura_id') ? 'Fiado não vale junto com o plano.' : null,
+            'cliente_id' => $this->filled('cliente_id') || $this->filled('cliente_novo') ? null : 'Inadimplente precisa do cliente: quem vai pagar depois.',
+            'caixinha' => $this->emReais('caixinha') > 0 ? 'Inadimplente não leva caixinha.' : null,
+            'valor' => $this->emReais('valor') > 0 ? null : 'Inadimplente precisa de um valor a receber.',
+            'forma_pagamento' => $this->filled('assinatura_id') ? 'Inadimplente não vale junto com o plano.' : null,
         ]);
     }
 

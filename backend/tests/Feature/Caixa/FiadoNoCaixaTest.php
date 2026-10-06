@@ -82,10 +82,10 @@ it('recusa o fiado sem cliente, com caixinha, sem valor ou junto com o plano', f
     expect(Atendimento::query()->count())->toBe(0)
         ->and(Fiado::query()->count())->toBe(0);
 })->with([
-    'sem cliente' => [['cliente_id' => ''], 'cliente_id', 'Fiado precisa do cliente: quem vai pagar depois.'],
-    'com caixinha' => [['caixinha' => '5,00'], 'caixinha', 'Fiado não leva caixinha.'],
-    'sem valor' => [['valor' => '0'], 'valor', 'Fiado precisa de um valor a receber.'],
-    'com plano' => [fn () => ['assinatura_id' => Assinatura::factory()->create()->id], 'forma_pagamento', 'Fiado não vale junto com o plano.'],
+    'sem cliente' => [['cliente_id' => ''], 'cliente_id', 'Inadimplente precisa do cliente: quem vai pagar depois.'],
+    'com caixinha' => [['caixinha' => '5,00'], 'caixinha', 'Inadimplente não leva caixinha.'],
+    'sem valor' => [['valor' => '0'], 'valor', 'Inadimplente precisa de um valor a receber.'],
+    'com plano' => [fn () => ['assinatura_id' => Assinatura::factory()->create()->id], 'forma_pagamento', 'Inadimplente não vale junto com o plano.'],
 ]);
 
 it('não aceita fiado na saída do caixa', function () {
