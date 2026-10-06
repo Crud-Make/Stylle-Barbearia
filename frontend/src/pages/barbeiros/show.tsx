@@ -8,7 +8,7 @@ import { emojiDoPapel } from '@/lib/emojis';
 import { formatarCentavos, nomesDePapel } from '@/lib/formato';
 import type { CortesDoBarbeiroData, ProfissionalData } from '@/types';
 
-/** Tela de um barbeiro: cortes do mês, faturado (para quem pode ver) e os clientes atendidos. */
+/** Tela de um barbeiro: faturado em cima (para quem pode ver), cortes do mês e os clientes atendidos. */
 export default function Profissional({
     profissional,
     cortes,
@@ -49,29 +49,20 @@ export default function Profissional({
                     />
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <CartaoDeIndicador
-                        rotulo="✂️ Cortes no mês"
-                        valor={cortes.cortes}
-                        detalhe="Fechados no caixa"
-                        destaque
-                    />
+                <div className="grid gap-4 sm:grid-cols-2">
                     {cortes.faturadoCentavos !== null && (
                         <CartaoDeIndicador
                             rotulo="💰 Faturado no mês"
                             valor={formatarCentavos(cortes.faturadoCentavos)}
                             detalhe="Serviços, sem a caixinha"
+                            tom="entrada"
+                            destaque
                         />
                     )}
                     <CartaoDeIndicador
-                        rotulo="👥 Com cadastro"
-                        valor={cortes.cortes - cortes.semCadastro}
-                        detalhe={`Atendimentos de ${cortes.clientes.length} ${cortes.clientes.length === 1 ? 'cliente' : 'clientes'}`}
-                    />
-                    <CartaoDeIndicador
-                        rotulo="🙋 Sem cadastro"
-                        valor={cortes.semCadastro}
-                        detalhe="Atendimentos sem cliente escolhido"
+                        rotulo="✂️ Cortes no mês"
+                        valor={cortes.cortes}
+                        detalhe="Fechados no caixa"
                     />
                 </div>
 

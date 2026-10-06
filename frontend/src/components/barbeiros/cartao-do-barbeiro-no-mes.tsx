@@ -18,7 +18,7 @@ function Numero({ valor, rotulo }: { valor: string | number; rotulo: string }) {
     );
 }
 
-/** Um barbeiro no mês: cortes, atendimentos com cadastro e faturado; clicar abre a lista de clientes dele. */
+/** Um barbeiro no mês: faturado (para quem pode ver) e cortes; clicar abre o faturamento e os clientes dele. */
 export default function CartaoDoBarbeiroNoMes({
     barbeiro,
     mes,
@@ -45,9 +45,7 @@ export default function CartaoDoBarbeiroNoMes({
                 </div>
                 <ChevronRight className="text-muted-foreground size-4 shrink-0" />
             </div>
-            <div className="grid grid-cols-3 gap-2">
-                <Numero valor={barbeiro.cortes} rotulo="✂️ cortes" />
-                <Numero valor={barbeiro.comCadastro} rotulo="👥 com cadastro" />
+            <div className="grid grid-cols-2 gap-2">
                 {barbeiro.faturadoCentavos !== null && (
                     <div
                         className={cn(
@@ -61,6 +59,7 @@ export default function CartaoDoBarbeiroNoMes({
                         />
                     </div>
                 )}
+                <Numero valor={barbeiro.cortes} rotulo="✂️ cortes" />
             </div>
         </Link>
     );
