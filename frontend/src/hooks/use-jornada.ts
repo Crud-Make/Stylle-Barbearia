@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { DiaDeJornadaData } from '@/types';
 
-export type CampoDeHora = 'inicio' | 'fim' | 'almocoInicio' | 'almocoFim';
+export type CampoDeHora = 'inicio' | 'fim';
 
 /** Estado editável dos sete dias da jornada, com "copiar o primeiro dia para os outros". */
 export function useJornada(salva: DiaDeJornadaData[]) {

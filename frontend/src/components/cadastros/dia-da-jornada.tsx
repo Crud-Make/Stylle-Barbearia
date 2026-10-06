@@ -17,8 +17,6 @@ const nomesDosDias = [
 const campos: { campo: CampoDeHora; nome: string; rotulo: string }[] = [
     { campo: 'inicio', nome: 'inicio', rotulo: 'Entrada' },
     { campo: 'fim', nome: 'fim', rotulo: 'Saída' },
-    { campo: 'almocoInicio', nome: 'almoco_inicio', rotulo: 'Almoço de' },
-    { campo: 'almocoFim', nome: 'almoco_fim', rotulo: 'Almoço até' },
 ];
 
 /** Uma linha da jornada: trabalha ou folga, e os horários do dia. */
@@ -42,7 +40,7 @@ export default function DiaDaJornada({
         .find(Boolean);
 
     return (
-        <div className="grid grid-cols-2 items-center gap-2 border-b py-3 last:border-0 sm:grid-cols-[6rem_repeat(4,minmax(0,1fr))]">
+        <div className="grid grid-cols-2 items-center gap-2 border-b py-3 last:border-0 sm:grid-cols-[6rem_repeat(2,minmax(0,1fr))]">
             <input
                 type="hidden"
                 name={`${prefixo}[dia_semana]`}
@@ -81,13 +79,13 @@ export default function DiaDaJornada({
                     </label>
                 ))
             ) : (
-                <span className="text-muted-foreground col-span-2 text-sm sm:col-span-4">
+                <span className="text-muted-foreground col-span-2 text-sm sm:col-span-2">
                     Folga
                 </span>
             )}
 
             {erro && (
-                <div className="col-span-2 sm:col-span-4 sm:col-start-2">
+                <div className="col-span-2 sm:col-span-2 sm:col-start-2">
                     <InputError message={erro} />
                 </div>
             )}

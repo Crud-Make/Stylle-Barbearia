@@ -18,7 +18,7 @@ use Illuminate\Support\Str;
 
 covers(MarcarHorario::class);
 
-/** Quarta-feira, 16/09/2026, com jornada das 09h às 19h e almoço das 12h às 13h. */
+/** Quarta-feira, 16/09/2026, com jornada das 09h às 19h. */
 function marcacao(Profissional $profissional, string $hora, array $servicos, ?string $chave = null): MarcarHorarioData
 {
     return new MarcarHorarioData(
@@ -50,6 +50,12 @@ it('marca com o fim somando as durações e não duplica no segundo envio', func
         ->and(Agendamento::query()->count())->toBe(1);
 });
 
+it('marca na hora do almoço: o almoço não é fixo, o barbeiro escolhe quando parar', function () {
+    $horario = app(MarcarHorario::class)->handle(marcacao($this->barbeiro, '12:00', [$this->corte, $this->barba]));
+
+    expect($horario->fim->setTimezone('America/Sao_Paulo')->format('H:i'))->toBe('13:00');
+});
+
 it('guarda o corte do cardápio escolhido ao marcar', function () {
     $estilo = EstiloDeCorte::factory()->create();
     $dados = marcacao($this->barbeiro, '10:00', [$this->corte]);
@@ -74,7 +80,6 @@ it('recusa horário que não cabe na agenda do barbeiro', function (string $hora
 })->with([
     'antes da jornada' => ['08:30', 'Fora do horário de trabalho (09:00 às 19:00).'],
     'passa do fim' => ['18:30', 'Fora do horário de trabalho (09:00 às 19:00).'],
-    'no almoço' => ['11:30', 'Cai no almoço do barbeiro (12:00 às 13:00).'],
     'em cima de outro' => ['14:30', 'Já tem cliente marcado neste horário.'],
     'no bloqueio' => ['16:30', 'O barbeiro está com a agenda bloqueada neste horário.'],
 ]);

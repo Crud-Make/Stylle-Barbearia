@@ -13,18 +13,16 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Jornada de um profissional num dia da semana (0 = domingo), com almoço opcional.
+ * Jornada de um profissional num dia da semana (0 = domingo).
  *
  * @property string $id
  * @property string $profissional_id
  * @property int $dia_semana
  * @property string $inicio
  * @property string $fim
- * @property string|null $almoco_inicio
- * @property string|null $almoco_fim
  */
 #[Table('horarios_trabalho', timestamps: false)]
-#[Fillable(['profissional_id', 'dia_semana', 'inicio', 'fim', 'almoco_inicio', 'almoco_fim'])]
+#[Fillable(['profissional_id', 'dia_semana', 'inicio', 'fim'])]
 class HorarioTrabalho extends Model
 {
     /** @use HasFactory<HorarioTrabalhoFactory> */

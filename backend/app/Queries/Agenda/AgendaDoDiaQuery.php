@@ -62,8 +62,6 @@ final class AgendaDoDiaQuery
                     nome: $profissional->nome,
                     inicio: self::hora($jornada?->inicio),
                     fim: self::hora($jornada?->fim),
-                    almocoInicio: self::hora($jornada?->almoco_inicio),
-                    almocoFim: self::hora($jornada?->almoco_fim),
                     fotoUrl: Fotos::url($profissional->foto_path),
                 );
             })

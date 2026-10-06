@@ -13,8 +13,9 @@ use App\Support\Hoje;
 use Carbon\CarbonImmutable;
 
 /**
- * Confere se um horário cabe na agenda do barbeiro: dia trabalhado, dentro da jornada, fora do
- * almoço, sem bloqueio e sem outro cliente. `ignorar` é o próprio horário ao remarcar.
+ * Confere se um horário cabe na agenda do barbeiro: dia trabalhado, dentro da jornada, sem
+ * bloqueio e sem outro cliente. O almoço não trava a agenda: o barbeiro almoça quando tiver vaga.
+ * `ignorar` é o próprio horário ao remarcar.
  */
 final class GarantirVagaNaAgenda
 {
@@ -52,10 +53,6 @@ final class GarantirVagaNaAgenda
 
         if ($de < $jornada->inicio || $ate > $jornada->fim) {
             throw new HorarioIndisponivel(sprintf('Fora do horário de trabalho (%s às %s).', substr($jornada->inicio, 0, 5), substr($jornada->fim, 0, 5)));
-        }
-
-        if ($jornada->almoco_inicio !== null && $jornada->almoco_fim !== null && $de < $jornada->almoco_fim && $ate > $jornada->almoco_inicio) {
-            throw new HorarioIndisponivel(sprintf('Cai no almoço do barbeiro (%s às %s).', substr($jornada->almoco_inicio, 0, 5), substr($jornada->almoco_fim, 0, 5)));
         }
     }
 }

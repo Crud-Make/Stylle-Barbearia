@@ -67,7 +67,7 @@ it('marca um horário pela tela e mostra na agenda do dia', function () {
             ->missing('clientes')
             ->where('agenda.barbeiros.0.nome', 'Eduardo')
             ->where('agenda.barbeiros.0.inicio', '09:00')
-            ->where('agenda.barbeiros.0.almocoInicio', '12:00')
+            ->missing('agenda.barbeiros.0.almocoInicio')
             ->has('agenda.horarios', 1)
             ->where('agenda.horarios.0.inicio', '14:00')
             ->where('agenda.horarios.0.fim', '15:00')
@@ -128,9 +128,9 @@ it('devolve o erro da regra no campo hora e dá falta pela tela', function () {
         'chave_idempotencia' => (string) Str::uuid(),
         'profissional_id' => $this->barbeiro->id,
         'data' => '2026-09-16',
-        'hora' => '11:30',
+        'hora' => '08:30',
         'servicos' => [$this->servico->id],
-    ])->assertSessionHasErrors(['hora' => 'Cai no almoço do barbeiro (12:00 às 13:00).']);
+    ])->assertSessionHasErrors(['hora' => 'Fora do horário de trabalho (09:00 às 19:00).']);
 
     $horario = Agendamento::factory()->for($this->barbeiro)->create();
     $this->actingAs($dono)->put(route('agenda.situacao', $horario), ['status' => 'faltou'])->assertRedirect();
@@ -151,8 +151,8 @@ it('remarca arrastando pela tela, devolve a regra no campo hora e barra quem só
         ->assertInertiaFlash('toast.message', 'Horário remarcado para 15:00.');
     expect($horario->refresh()->fim->setTimezone('America/Sao_Paulo')->format('H:i'))->toBe('16:00');
 
-    $this->actingAs($atendente)->from(route('agenda.index'))->put(route('agenda.remarcar', $horario), ['profissional_id' => $this->barbeiro->id, 'data' => '2026-09-16', 'hora' => '11:30'])
-        ->assertSessionHasErrors(['hora' => 'Cai no almoço do barbeiro (12:00 às 13:00).']);
+    $this->actingAs($atendente)->from(route('agenda.index'))->put(route('agenda.remarcar', $horario), ['profissional_id' => $this->barbeiro->id, 'data' => '2026-09-16', 'hora' => '18:30'])
+        ->assertSessionHasErrors(['hora' => 'Fora do horário de trabalho (09:00 às 19:00).']);
     $this->actingAs($atendente)->put(route('agenda.remarcar', $horario), ['hora' => '25:00'])
         ->assertSessionHasErrors(['profissional_id', 'data', 'hora']);
     $this->actingAs(usuarioDaEquipe(Papel::Barbeiro))->put(route('agenda.remarcar', $horario), ['profissional_id' => $this->barbeiro->id, 'data' => '2026-09-16', 'hora' => '17:00'])

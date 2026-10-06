@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Marca um horário para um barbeiro. O fim é o início mais a soma das durações dos serviços.
- * Recusa fora da jornada, no almoço, em bloqueio ou em cima de outro cliente. Idempotente pela
+ * Recusa fora da jornada, em bloqueio ou em cima de outro cliente. Idempotente pela
  * chave gerada na tela: o segundo envio devolve o horário já marcado (e não cadastra o cliente novo
  * duas vezes, porque o cadastro vai na mesma transação).
  */

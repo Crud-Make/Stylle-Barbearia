@@ -11,7 +11,7 @@ import type { BarbeiroNaAgendaData, HorarioMarcadoData } from '@/types';
 
 /**
  * Células de um barbeiro na grade (linha 1 é o cabeçalho): os horários marcados ocupam as faixas
- * que cobrem e o resto vira vaga, almoço ou fora da jornada. Durante o arraste, as faixas embaixo
+ * que cobrem e o resto vira vaga ou fora da jornada. Durante o arraste, as faixas embaixo
  * do horário arrastado também aparecem, para dar para escorregá-lo por cima dele mesmo.
  */
 export default function ColunaDaAgenda({
@@ -61,7 +61,6 @@ export default function ColunaDaAgenda({
                         barbeiro={barbeiro.nome}
                         linha={i + 2}
                         coluna={coluna}
-                        mostrarRotulo={hora === barbeiro.almocoInicio}
                         aoMarcar={
                             podeMarcar
                                 ? () => aoMarcar(barbeiro, hora)

@@ -69,9 +69,10 @@ it('abre sem login com barbeiros, serviços ativos e os 14 dias, e lista horári
             ->missing('horarios')
             ->reloadOnly('horarios', fn (Assert $recarga) => $recarga->where('horarios', [
                 '09:00', '09:15', '09:30', '09:45', '10:00', '10:15', '10:30', '10:45',
-                '11:00', '13:00', '13:15', '13:30', '13:45', '14:00', '14:15', '14:30',
-                '14:45', '15:00', '15:15', '15:30', '15:45', '16:00', '16:15', '16:30',
-                '16:45', '17:00', '17:15', '17:30', '17:45', '18:00',
+                '11:00', '11:15', '11:30', '11:45', '12:00', '12:15', '12:30', '12:45',
+                '13:00', '13:15', '13:30', '13:45', '14:00', '14:15', '14:30', '14:45',
+                '15:00', '15:15', '15:30', '15:45', '16:00', '16:15', '16:30', '16:45',
+                '17:00', '17:15', '17:30', '17:45', '18:00',
             ])));
 });
 
@@ -107,13 +108,13 @@ it('valida o formulário com mensagens em português', function () {
 
 it('devolve a recusa da agenda no campo hora', function () {
     $this->from(route('agendar.index'))
-        ->post(route('agendar.marcar'), formularioDoLink($this->barbeiro, $this->servico, ['hora' => '12:00']))
-        ->assertSessionHasErrors(['hora' => 'Cai no almoço do barbeiro (12:00 às 13:00).']);
+        ->post(route('agendar.marcar'), formularioDoLink($this->barbeiro, $this->servico, ['hora' => '18:30']))
+        ->assertSessionHasErrors(['hora' => 'Fora do horário de trabalho (09:00 às 19:00).']);
 });
 
 it('limita as tentativas do mesmo telefone', function () {
     foreach (range(1, 8) as $tentativa) {
-        $this->post(route('agendar.marcar'), formularioDoLink($this->barbeiro, $this->servico, ['hora' => '12:00']));
+        $this->post(route('agendar.marcar'), formularioDoLink($this->barbeiro, $this->servico, ['hora' => '18:30']));
     }
 
     $this->from(route('agendar.index'))

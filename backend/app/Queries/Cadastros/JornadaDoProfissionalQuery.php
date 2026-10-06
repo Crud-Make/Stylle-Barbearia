@@ -36,8 +36,6 @@ final class JornadaDoProfissionalQuery
                 trabalha: $horario !== null,
                 inicio: self::hora($horario?->inicio),
                 fim: self::hora($horario?->fim),
-                almocoInicio: self::hora($horario?->almoco_inicio),
-                almocoFim: self::hora($horario?->almoco_fim),
             );
         }, self::DIAS);
     }

@@ -25,16 +25,6 @@ class HorarioTrabalhoFactory extends Factory
             'dia_semana' => fake()->numberBetween(1, 6),
             'inicio' => '09:00',
             'fim' => '19:00',
-            'almoco_inicio' => '12:00',
-            'almoco_fim' => '13:00',
         ];
-    }
-
-    /**
-     * Jornada corrida, sem intervalo de almoço.
-     */
-    public function semAlmoco(): static
-    {
-        return $this->state(fn (): array => ['almoco_inicio' => null, 'almoco_fim' => null]);
     }
 }

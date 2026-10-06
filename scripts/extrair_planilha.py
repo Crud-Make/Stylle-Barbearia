@@ -271,18 +271,12 @@ class Extracao:
             prof = self.prof[barbeiro]
             for dia_idx, (col_nome, col_hora) in enumerate(dias):
                 dia = SEGUNDA_ATUAL + timedelta(days=dia_idx)
-                slots, almoco, bloqueados = [], None, []
-                anterior = None
+                slots, bloqueados = [], []
                 for linha in range(ini, fim + 1):
                     nome, hora_txt = texto(ws[f"{col_nome}{linha}"]), ws[f"{col_hora}{linha}"].value
                     hora = ler_hora(hora_txt)
-                    if isinstance(hora_txt, str) and hora_txt.strip().upper() == "X" and anterior:
-                        almoco = (time(anterior.hour + 1, anterior.minute), None)
                     if hora:
-                        if almoco and almoco[1] is None:
-                            almoco = (almoco[0], hora)
                         slots.append(hora)
-                        anterior = hora
                     if not nome or nome == "0":
                         continue
                     if chave(nome) == "x":
@@ -303,9 +297,7 @@ class Extracao:
                     ultimo = max(slots)
                     horarios.append({"id": gid("horario", barbeiro, dia_idx + 1), "profissional_id": prof,
                                      "dia_semana": dia_idx + 1, "inicio": min(slots),
-                                     "fim": time(ultimo.hour + 1, ultimo.minute),
-                                     "almoco_inicio": almoco[0] if almoco else None,
-                                     "almoco_fim": almoco[1] if almoco else None})
+                                     "fim": time(ultimo.hour + 1, ultimo.minute)})
                 for bloco in self.agrupar(sorted(h for h in bloqueados if h)):
                     bloqueios.append({"id": gid("bloqueio", barbeiro, dia, bloco[0]), "profissional_id": prof,
                                       "inicio": momento(dia, bloco[0]),
