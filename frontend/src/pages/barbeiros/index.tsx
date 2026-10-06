@@ -8,7 +8,7 @@ import SeletorDeMes from '@/components/seletor-de-mes';
 import { formatarCentavos } from '@/lib/formato';
 import type { BarbeiroDoMesData } from '@/types';
 
-/** Barbeiros no mês: total de cortes, cortes de cada um (e o faturado, para quem pode ver) e um cartão por barbeiro. */
+/** Barbeiros no mês: o faturado em cima (para quem pode ver), o total de cortes, os cortes de cada um e um cartão por barbeiro. */
 export default function Barbeiros({
     mes,
     barbeiros,
@@ -30,7 +30,7 @@ export default function Barbeiros({
                 <div className="flex flex-wrap items-center justify-between gap-3 [&>header]:mb-0">
                     <Heading
                         title="📊 Barbeiros"
-                        description="Cortes fechados no caixa por barbeiro. Toque num barbeiro para ver os clientes."
+                        description="Faturamento e cortes fechados no caixa por barbeiro. Toque num barbeiro para ver o dele."
                     />
                     <SeletorDeMes
                         mes={mes}
@@ -43,15 +43,6 @@ export default function Barbeiros({
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <CartaoDeIndicador
-                        rotulo="✂️ Cortes no mês"
-                        valor={cortes}
-                        detalhe="Todos os barbeiros"
-                        destaque
-                    />
-                    {barbeiros.length > 0 && (
-                        <CortesPorBarbeiro barbeiros={barbeiros} />
-                    )}
                     {todosOsValores && barbeiros.length > 0 && (
                         <CartaoDeIndicador
                             rotulo="💰 Faturado no mês"
@@ -59,8 +50,17 @@ export default function Barbeiros({
                                 valores.reduce((a, b) => a + b, 0),
                             )}
                             detalhe="Serviços, sem a caixinha"
+                            tom="entrada"
                             destaque
                         />
+                    )}
+                    <CartaoDeIndicador
+                        rotulo="✂️ Cortes no mês"
+                        valor={cortes}
+                        detalhe="Todos os barbeiros"
+                    />
+                    {barbeiros.length > 0 && (
+                        <CortesPorBarbeiro barbeiros={barbeiros} />
                     )}
                 </div>
 
