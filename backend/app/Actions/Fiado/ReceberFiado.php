@@ -26,11 +26,11 @@ final class ReceberFiado
             $travado = Fiado::query()->lockForUpdate()->findOrFail($fiado->id);
 
             if ($travado->estaQuitado()) {
-                throw new FiadoNaoRecebido('Esse fiado já foi recebido.');
+                throw new FiadoNaoRecebido('Esse débito já foi recebido.');
             }
 
             if (! Caixa::query()->doDia(Hoje::data())->whereNull('fechado_em')->exists()) {
-                throw new FiadoNaoRecebido('Abra o caixa de hoje para receber o fiado.');
+                throw new FiadoNaoRecebido('Abra o caixa de hoje para receber o pagamento.');
             }
 
             $travado->update([

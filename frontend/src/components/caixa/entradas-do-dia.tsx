@@ -47,8 +47,8 @@ function LinhaDaForma({ entrada }: { entrada: EntradaPorFormaData }) {
                 {entrada.fiadosRecebidosCentavos > 0 && (
                     <span className="text-muted-foreground block text-xs font-normal">
                         inclui{' '}
-                        {formatarCentavos(entrada.fiadosRecebidosCentavos)} de
-                        fiado recebido
+                        {formatarCentavos(entrada.fiadosRecebidosCentavos)}{' '}
+                        recebido de inadimplentes
                     </span>
                 )}
             </Celula>
@@ -57,7 +57,7 @@ function LinhaDaForma({ entrada }: { entrada: EntradaPorFormaData }) {
 }
 
 /**
- * Faturou, mas o dinheiro não está na gaveta (fica fora do total): o fiado, que o cliente ainda
+ * Faturou, mas o dinheiro não está na gaveta (fica fora do total): o inadimplente, que o cliente ainda
  * deve, e o corte de plano, cuja parte entrou na venda do plano.
  */
 function LinhaAParte({
@@ -143,7 +143,7 @@ export default function EntradasDoDia({
                     </Linha>
                     {fiadoCentavos > 0 && (
                         <LinhaAParte
-                            rotulo="💸 Fiado (a receber)"
+                            rotulo="💸 Inadimplente (a receber)"
                             centavos={fiadoCentavos}
                             nota="fora do total"
                             cor="text-amber-700 dark:text-amber-400"

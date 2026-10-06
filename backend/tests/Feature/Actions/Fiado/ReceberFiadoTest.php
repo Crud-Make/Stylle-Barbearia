@@ -34,7 +34,7 @@ it('não recebe duas vezes o mesmo fiado', function () {
     $fiado = Fiado::factory()->quitado()->create();
 
     app(ReceberFiado::class)->handle($fiado, new ReceberFiadoData(FormaPagamento::Dinheiro), $atendente);
-})->throws(FiadoNaoRecebido::class, 'Esse fiado já foi recebido.');
+})->throws(FiadoNaoRecebido::class, 'Esse débito já foi recebido.');
 
 it('só recebe com o caixa de hoje aberto', function (?string $situacao) {
     $atendente = usuarioDaEquipe(Papel::Atendente);
@@ -46,6 +46,6 @@ it('só recebe com o caixa de hoje aberto', function (?string $situacao) {
     $fiado = Fiado::factory()->create();
 
     expect(fn () => app(ReceberFiado::class)->handle($fiado, new ReceberFiadoData(FormaPagamento::Pix), $atendente))
-        ->toThrow(FiadoNaoRecebido::class, 'Abra o caixa de hoje para receber o fiado.')
+        ->toThrow(FiadoNaoRecebido::class, 'Abra o caixa de hoje para receber o pagamento.')
         ->and($fiado->refresh()->estaQuitado())->toBeFalse();
 })->with(['sem caixa' => null, 'fechado' => 'fechado', 'de ontem' => 'de ontem']);

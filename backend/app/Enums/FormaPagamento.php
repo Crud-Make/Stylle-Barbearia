@@ -33,7 +33,7 @@ enum FormaPagamento: string
             self::Pix => 'no Pix',
             self::Dinheiro => 'em dinheiro',
             self::Cartao => 'no cartão',
-            self::Fiado => 'no fiado',
+            self::Fiado => 'como inadimplente',
         };
     }
 }
