@@ -62,7 +62,7 @@ final class ComoFoiODiaQuery
     {
         return Atendimento::query()
             ->toBase()
-            ->selectRaw('data, count(*) as atendimentos, sum(valor) as total')
+            ->selectRaw('data, count(*) as atendimentos, sum(valor + valor_plano) as total')
             ->whereBetween('data', [$dia->subDays(self::JANELA_EM_DIAS)->toDateString(), $dia->toDateString()])
             ->groupBy('data')
             ->orderByDesc('data')

@@ -82,14 +82,15 @@ it('soma as formas de pagamento do dia, da que mais rendeu para a que menos rend
         ->and($formas[1]->valorCentavos)->toBe(2000);
 });
 
-it('mostra o corte do combo como "combo", sem dinheiro', function () {
+it('mostra o corte do combo como "combo", com a parte do plano', function () {
     Atendimento::factory()->doPlano()->create(['data' => '2026-09-19', 'hora' => '10:00']);
 
     $formas = graficos()->formasDePagamento;
 
     expect($formas)->toHaveCount(1)
         ->and($formas[0]->forma)->toBe('combo')
-        ->and($formas[0]->atendimentos)->toBe(1);
+        ->and($formas[0]->atendimentos)->toBe(1)
+        ->and($formas[0]->valorCentavos)->toBe(2500);
 });
 
 it('junta os horários em faixas de duas horas por dia da semana', function () {

@@ -4,9 +4,10 @@ import type { ComboDoClienteData, OpcaoDeServicoData } from '@/types';
 const SOBRANCELHA = 'sobrancelha';
 
 /**
- * Preço de tabela sugerido para os serviços escolhidos. Com o combo em uso: o primeiro serviço que
- * ele cobre sai de graça, a sobrancelha também (se ainda não usada no combo) e os extras pela
- * metade. Sem combo, a soma da tabela.
+ * Quanto o cliente paga na hora pelos serviços escolhidos (o que sai pelo plano já foi pago na
+ * venda dele). Com o combo em uso: o primeiro serviço que ele cobre sai pelo plano, a sobrancelha
+ * de graça (se ainda não usada no combo) e os extras pela metade. Com o plano mensal: cada serviço
+ * com saldo sai pelo plano e o resto é cobrado pela tabela. Sem plano, a soma da tabela.
  */
 export function tabelaDoAtendimento(
     escolhidos: string[],
@@ -19,6 +20,12 @@ export function tabelaDoAtendimento(
 
     if (combo === null) {
         return doAtendimento.reduce((soma, s) => soma + s.precoCentavos, 0);
+    }
+
+    if (combo.mensal) {
+        return doAtendimento
+            .filter((s) => !combo.servicoIds.includes(s.id))
+            .reduce((soma, s) => soma + s.precoCentavos, 0);
     }
 
     const coberto = doAtendimento.find((s) => combo.servicoIds.includes(s.id));

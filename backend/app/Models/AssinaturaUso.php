@@ -20,9 +20,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $assinatura_id
  * @property CarbonImmutable $data
  * @property string|null $atendimento_id
+ * @property string|null $servico_id
  */
 #[Table('assinatura_usos', timestamps: false)]
-#[Fillable(['assinatura_id', 'data', 'atendimento_id'])]
+#[Fillable(['assinatura_id', 'data', 'atendimento_id', 'servico_id'])]
 class AssinaturaUso extends Model
 {
     /** @use HasFactory<AssinaturaUsoFactory> */

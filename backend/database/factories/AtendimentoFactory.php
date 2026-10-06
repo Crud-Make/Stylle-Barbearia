@@ -46,10 +46,10 @@ class AtendimentoFactory extends Factory
     }
 
     /**
-     * Corte que sai de um plano: sem cobrança no caixa.
+     * Corte que sai de um plano: sem cobrança no caixa, valendo a parte dele no plano (R$ 100 ÷ 4).
      */
     public function doPlano(): static
     {
-        return $this->state(fn (): array => ['valor' => '0.00', 'forma_pagamento' => null]);
+        return $this->state(fn (): array => ['valor' => '0.00', 'valor_plano' => '25.00', 'forma_pagamento' => null]);
     }
 }

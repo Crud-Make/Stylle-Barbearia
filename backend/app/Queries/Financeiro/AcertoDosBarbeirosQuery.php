@@ -13,8 +13,8 @@ use stdClass;
 
 /**
  * O acerto de cada barbeiro no mês (a "conta final" da planilha): comissão dos cortes pela faixa que
- * ele alcança no período da regra dele, dia a dia, com a mesma conta do DiasDoMesQuery (só corte com
- * forma de pagamento), mais a comissão gravada nas vendas dele, mais a caixinha, menos os vales
+ * ele alcança no período da regra dele, dia a dia, com a mesma conta do DiasDoMesQuery (corte com
+ * forma de pagamento mais a parte do plano dos cortes de plano), mais a comissão gravada nas vendas dele, mais a caixinha, menos os vales
  * marcados para descontar da comissão, mais o salário fixo do mês (quem tem, como a atendente de
  * meio período). Entra quem teve algum desses movimentos no mês ou tem salário fixo e está ativo, de
  * quem mais recebe para quem menos. Uma consulta, sem gravar nada.
@@ -35,7 +35,7 @@ final class AcertoDosBarbeirosQuery
             ),
             producao as (
               select a.profissional_id, a.data, count(*) as atendimentos,
-                coalesce(sum(a.valor) filter (where a.forma_pagamento is not null), 0) as servicos,
+                coalesce(sum(a.valor) filter (where a.forma_pagamento is not null), 0) + coalesce(sum(a.valor_plano), 0) as servicos,
                 coalesce(sum(a.caixinha) filter (where a.forma_pagamento is not null), 0) as caixinha
               from atendimentos a, periodo p
               where a.data between p.inicio_das_faixas and p.fim

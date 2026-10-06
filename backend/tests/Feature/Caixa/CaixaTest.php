@@ -62,6 +62,7 @@ it('abre, confere e fecha o caixa de hoje com a diferença do dinheiro', functio
             ->where('caixa.atendimentos', 3)
             ->where('caixa.atendimentosDePlano', 1)
             ->where('caixa.totalCentavos', 10500)
+            ->where('caixa.planoCentavos', 2500)
             ->where('caixa.dinheiroEsperadoCentavos', 17500)
             ->where('caixa.diferencaCentavos', null));
 
@@ -184,19 +185,20 @@ it('mostra faturamento, ticket médio e lucro ao dono, com a comissão pela faix
     Venda::factory()->create(['data' => '2026-09-16', 'valor_total' => '25.00', 'comissao_valor' => '5.00', 'forma_pagamento' => FormaPagamento::Pix]);
     Despesa::factory()->create(['caixa_id' => $caixa->id, 'data' => '2026-09-16', 'valor' => '20.00', 'categoria' => CategoriaDespesa::Contas, 'forma_pagamento' => FormaPagamento::Pix]);
 
-    // Faturamento: 30 + 50 + 40 + 0 (plano) + 25 = 145. Pagos: 3. Ticket: 48,33.
-    // Comissão: Eduardo 80 × 60% = 48 (4 atendimentos na semana, sem contar o plano na faixa? conta: 5 ≥ 3) + venda 5 = 53.
-    // Lucro: 145 − 53 − 20 = 72.
+    // Faturamento: 30 + 50 + 40 + 25 (parte do plano) + 25 (venda) = 170. Atendimentos: 4. Ticket: 42,50.
+    // Comissão: Eduardo (80 + 25 do plano) × 60% = 63 (5 atendimentos na semana ≥ 3) + venda 5 = 68.
+    // Lucro, sem a parte do plano (o dinheiro dele contou na venda do plano): 170 − 25 − 68 − 20 = 57.
     $this->actingAs($dono)->get(route('caixa.index'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('caixa.faturamentoCentavos', 14500)
-            ->where('caixa.ticketMedioCentavos', 4833)
-            ->where('caixa.comissoesCentavos', 5300)
-            ->where('caixa.lucroCentavos', 7200));
+            ->where('caixa.faturamentoCentavos', 17000)
+            ->where('caixa.planoCentavos', 2500)
+            ->where('caixa.ticketMedioCentavos', 4250)
+            ->where('caixa.comissoesCentavos', 6800)
+            ->where('caixa.lucroCentavos', 5700));
 
     $this->actingAs(usuarioDaEquipe(Papel::Atendente))->get(route('caixa.index'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('caixa.faturamentoCentavos', 14500)
+            ->where('caixa.faturamentoCentavos', 17000)
             ->where('caixa.comissoesCentavos', null)
             ->where('caixa.lucroCentavos', null));
 });

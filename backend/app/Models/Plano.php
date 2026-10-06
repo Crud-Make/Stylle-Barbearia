@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\TipoPlano;
+use App\Support\Dinheiro;
 use Database\Factories\PlanoFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -16,7 +18,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Plano de assinatura: quantidade de usos dentro da validade.
+ * Plano de assinatura: quantidade de usos dentro da validade. Combo (um saldo só) ou mensal (saldo por
+ * serviço, na quantidade do pivot plano_servicos).
  *
  * @property string $id
  * @property string $nome
@@ -24,13 +27,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $quantidade_usos
  * @property int|null $validade_dias
  * @property bool $ativo
+ * @property TipoPlano $tipo
  */
 #[Table('planos', timestamps: false)]
-#[Fillable(['nome', 'preco', 'quantidade_usos', 'validade_dias', 'ativo'])]
+#[Fillable(['nome', 'preco', 'quantidade_usos', 'validade_dias', 'ativo', 'tipo'])]
 class Plano extends Model
 {
     /** @use HasFactory<PlanoFactory> */
     use HasFactory, HasUuids;
+
+    /** Sem tipo, é combo, como o default da coluna. */
+    protected $attributes = ['tipo' => 'combo'];
 
     /**
      * @return array<string, string>
@@ -40,6 +47,7 @@ class Plano extends Model
         return [
             'preco' => 'decimal:2',
             'ativo' => 'boolean',
+            'tipo' => TipoPlano::class,
         ];
     }
 
@@ -59,7 +67,20 @@ class Plano extends Model
      */
     public function servicos(): BelongsToMany
     {
-        return $this->belongsToMany(Servico::class, 'plano_servicos');
+        return $this->belongsToMany(Servico::class, 'plano_servicos')->withPivot('quantidade');
+    }
+
+    /**
+     * Quanto vale cada uso do plano: o preço dividido pelos usos (Combo Master R$ 100 ÷ 4 = R$ 25).
+     */
+    public function valorPorUso(): string
+    {
+        return Dinheiro::decimal(intdiv(Dinheiro::centavos($this->preco) + intdiv($this->quantidade_usos, 2), $this->quantidade_usos));
+    }
+
+    public function ehMensal(): bool
+    {
+        return $this->tipo === TipoPlano::Mensal;
     }
 
     /**

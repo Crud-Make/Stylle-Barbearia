@@ -24,6 +24,18 @@ export type AgendamentoConfirmadoData = {
     hora: string;
     servicos: string;
 };
+export type AssinaturaAtivaData = {
+    id: string;
+    clienteId: string;
+    cliente: string;
+    plano: string;
+    mensal: boolean;
+    saldos: SaldoDoServicoData[];
+    validoAte: string | null;
+    vendedorId: string | null;
+    vendedor: string | null;
+    observacao: string | null;
+};
 export type AtendimentoDoCaixaData = {
     id: string;
     hora: string | null;
@@ -113,6 +125,7 @@ export type CaixaDoDiaData = {
     comissoesCentavos: number | null;
     lucroCentavos: number | null;
     fiadoCentavos: number;
+    planoCentavos: number;
 };
 export type CardapioData = {
     estilos: EstiloDeCorteData[];
@@ -174,6 +187,7 @@ export type ComboData = {
     precoCentavos: number;
     usos: number;
     servico: string;
+    mensal: boolean;
 };
 export type ComboDoClienteData = {
     assinaturaId: string;
@@ -182,6 +196,9 @@ export type ComboDoClienteData = {
     total: number;
     servicoIds: string[];
     sobrancelhaDisponivel: boolean;
+    mensal: boolean;
+    saldos: SaldoDoServicoData[];
+    valorPorUsoCentavos: number;
 };
 export type ComoFoiODiaData = {
     data: string;
@@ -553,6 +570,10 @@ export type OpcoesDeAtendimentoData = {
     clientes: OpcaoDeClienteData[];
     cortes: OpcaoDeCorteData[];
 };
+export type OpcoesDoPlanoData = {
+    clientes: OpcaoDeClienteData[];
+    vendedores: VendedorDaLojaData[];
+};
 export type OrigemAgendamento = 'balcao' | 'link';
 export type PaginaDeAgendarData = {
     barbeiros: BarbeiroParaAgendarData[];
@@ -668,6 +689,12 @@ export type SaidaPorCategoriaData = {
     categoria: string;
     totalCentavos: number;
 };
+export type SaldoDoServicoData = {
+    servicoId: string | null;
+    servico: string;
+    restam: number;
+    total: number;
+};
 export type SalvarMetaData = {
     profissionalId: string | null;
     periodo: Periodo;
@@ -726,6 +753,7 @@ export type StatusAgendamento =
     | 'cancelado';
 export type TipoMovimentoExpositor = 'entrada' | 'saida' | 'ajuste';
 export type TipoMovimentoLoja = 'entrada' | 'saida' | 'venda';
+export type TipoPlano = 'combo' | 'mensal';
 export type TipoProduto = 'revenda' | 'expositor';
 export type UserData = {
     id: number;

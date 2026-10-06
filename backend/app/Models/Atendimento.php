@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CarbonImmutable $data
  * @property string|null $hora
  * @property string $valor
+ * @property string $valor_plano
  * @property FormaPagamento|null $forma_pagamento
  * @property string $caixinha
  * @property string|null $observacao
@@ -37,7 +38,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property bool $infantil
  */
 #[Table('atendimentos')]
-#[Fillable(['agendamento_id', 'profissional_id', 'cliente_id', 'data', 'hora', 'valor', 'forma_pagamento', 'caixinha', 'observacao', 'chave_idempotencia', 'estilo_de_corte_id', 'alterado_por', 'alterado_em', 'infantil'])]
+#[Fillable(['agendamento_id', 'profissional_id', 'cliente_id', 'data', 'hora', 'valor', 'valor_plano', 'forma_pagamento', 'caixinha', 'observacao', 'chave_idempotencia', 'estilo_de_corte_id', 'alterado_por', 'alterado_em', 'infantil'])]
 class Atendimento extends Model
 {
     /** @use HasFactory<AtendimentoFactory> */
@@ -56,6 +57,7 @@ class Atendimento extends Model
         return [
             'data' => 'date',
             'valor' => 'decimal:2',
+            'valor_plano' => 'decimal:2',
             'forma_pagamento' => FormaPagamento::class,
             'caixinha' => 'decimal:2',
             'alterado_em' => 'datetime',

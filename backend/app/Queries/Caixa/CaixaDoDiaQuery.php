@@ -41,15 +41,18 @@ final class CaixaDoDiaQuery
             ->withAggregate('abertoPor as aberto_por_nome', 'name')
             ->withAggregate('fechadoPor as fechado_por_nome', 'name')
             ->first();
-        $atendimentos = $this->somasPorForma(Atendimento::query()->toBase()->where('data', $data)->selectRaw('coalesce(sum(valor), 0) as valor, coalesce(sum(caixinha), 0) as caixinha'));
+        $atendimentos = $this->somasPorForma(Atendimento::query()->toBase()->where('data', $data)->selectRaw('coalesce(sum(valor), 0) as valor, coalesce(sum(caixinha), 0) as caixinha')
+            ->selectRaw('count(*) filter (where valor_plano > 0) as plano_quantidade, coalesce(sum(valor_plano), 0) as plano_valor'));
         // Vendas da loja e do expositor e os combos do Clube de Vantagens vendidos no dia.
         $vendidos = Venda::query()->toBase()->where('data', $data)->select(['forma_pagamento', 'valor_total as valor'])
             ->unionAll(Assinatura::query()->toBase()->where('inicio', $data)->whereNotNull('chave_idempotencia')->select(['forma_pagamento', 'valor_pago as valor']));
-        $vendas = $this->somasPorForma(DB::query()->fromSub($vendidos, 'vendidos')->selectRaw('coalesce(sum(valor), 0) as valor, 0 as caixinha'));
+        $vendas = $this->somasPorForma(DB::query()->fromSub($vendidos, 'vendidos')->selectRaw('coalesce(sum(valor), 0) as valor, 0 as caixinha, 0 as plano_quantidade, 0 as plano_valor'));
         $saidas = $caixa === null ? [] : $this->saidas($caixa);
         $recebidos = $this->fiadosRecebidos($data);
         // Fiado lançado hoje: é serviço feito (faturamento), mas o dinheiro fica a receber.
         $fiado = Dinheiro::centavos($atendimentos->get(FormaPagamento::Fiado->value)['valor'] ?? '0');
+        // Corte de plano: vale a parte dele no plano (faturamento), mas o dinheiro entrou na venda do plano.
+        $plano = $this->doPlano($atendimentos);
 
         $entradas = array_map(fn (FormaPagamento $forma): EntradaPorFormaData => $this->entrada($forma, $atendimentos, $vendas, $recebidos), FormaPagamento::queEntramNoCaixa());
         $dinheiro = array_sum(array_map(
@@ -60,15 +63,15 @@ final class CaixaDoDiaQuery
         $totalSaidas = $this->somaDasSaidas($saidas);
         $saidasEmDinheiro = $this->somaDasSaidas(array_filter($saidas, fn (SaidaDoCaixaData $saida): bool => $saida->forma === FormaPagamento::Dinheiro));
         $esperado = ($caixa === null ? 0 : Dinheiro::centavos($caixa->valor_abertura)) + $dinheiro - $saidasEmDinheiro;
-        $faturamento = $fiado + array_sum(array_map(fn (EntradaPorFormaData $entrada): int => $entrada->servicosCentavos + $entrada->vendasCentavos, $entradas));
-        $pagos = $atendimentos->reduce(fn (int $soma, array $forma): int => $soma + $forma['quantidade'], 0) - ($atendimentos->get('')['quantidade'] ?? 0);
+        $faturamento = $fiado + $plano['centavos'] + array_sum(array_map(fn (EntradaPorFormaData $entrada): int => $entrada->servicosCentavos + $entrada->vendasCentavos, $entradas));
+        $quantidade = $atendimentos->reduce(fn (int $soma, array $forma): int => $soma + $forma['quantidade'], 0);
         $comissoes = $this->comissoes($dia);
 
         return new CaixaDoDiaData(
             data: $data,
             caixa: $caixa === null ? null : $this->situacao($caixa),
-            atendimentos: $atendimentos->reduce(fn (int $soma, array $forma): int => $soma + $forma['quantidade'], 0),
-            atendimentosDePlano: $atendimentos->get('')['quantidade'] ?? 0,
+            atendimentos: $quantidade,
+            atendimentosDePlano: $plano['quantidade'],
             entradas: $entradas,
             totalCentavos: $total,
             saidas: $saidas,
@@ -79,11 +82,28 @@ final class CaixaDoDiaQuery
             diferencaCentavos: $caixa?->valor_contado === null ? null : Dinheiro::centavos($caixa->valor_contado) - $esperado,
             atendimentosDeHoje: $this->atendimentosDeHoje($data),
             faturamentoCentavos: $faturamento,
-            ticketMedioCentavos: $pagos > 0 ? intdiv($faturamento, $pagos) : null,
+            ticketMedioCentavos: $quantidade > 0 ? intdiv($faturamento, $quantidade) : null,
             comissoesCentavos: $comissoes,
-            lucroCentavos: $faturamento - $comissoes - $totalSaidas,
+            // A parte do plano fica fora do lucro: o dinheiro do plano já contou na venda dele.
+            lucroCentavos: $faturamento - $plano['centavos'] - $comissoes - $totalSaidas,
             fiadoCentavos: $fiado,
+            planoCentavos: $plano['centavos'],
         );
+    }
+
+    /**
+     * Cortes de plano do dia (valor_plano > 0, mesmo com um extra pago junto) e a parte do plano
+     * neles, somados das formas de pagamento.
+     *
+     * @param  Collection<string, array{quantidade: int, valor: string, caixinha: string, planoQuantidade: int, planoValor: string}>  $atendimentos
+     * @return array{quantidade: int, centavos: int}
+     */
+    private function doPlano(Collection $atendimentos): array
+    {
+        return [
+            'quantidade' => $atendimentos->sum(fn (array $forma): int => $forma['planoQuantidade']),
+            'centavos' => $atendimentos->sum(fn (array $forma): int => Dinheiro::centavos($forma['planoValor'])),
+        ];
     }
 
     /**
@@ -106,7 +126,7 @@ final class CaixaDoDiaQuery
     /**
      * Comissão do dia em centavos: serviços pela faixa que cada barbeiro alcança no período da
      * regra dele (semana ou mês, contando até o dia), mais a comissão gravada em cada venda.
-     * Corte de plano (sem forma de pagamento) não gera comissão. Uma consulta.
+     * Corte de plano gera comissão sobre a parte dele no plano (valor_plano). Uma consulta.
      */
     private function comissoes(CarbonImmutable $dia): int
     {
@@ -117,7 +137,8 @@ final class CaixaDoDiaQuery
                 count(*) filter (
                   where a.data >= date_trunc(case when r.periodo = 'mensal' then 'month' else 'week' end, cast(:dia1 as date))::date
                 ) as atendimentos_do_periodo,
-                coalesce(sum(a.valor) filter (where a.data = cast(:dia2 as date) and a.forma_pagamento is not null), 0) as servicos_do_dia
+                coalesce(sum(a.valor) filter (where a.data = cast(:dia2 as date) and a.forma_pagamento is not null), 0)
+                  + coalesce(sum(a.valor_plano) filter (where a.data = cast(:dia5 as date)), 0) as servicos_do_dia
               from atendimentos a
               join regras_comissao r on r.profissional_id = a.profissional_id
               where a.data between cast(:inicio as date) and cast(:dia3 as date)
@@ -139,6 +160,7 @@ final class CaixaDoDiaQuery
             'dia2' => $dia->toDateString(),
             'dia3' => $dia->toDateString(),
             'dia4' => $dia->toDateString(),
+            'dia5' => $dia->toDateString(),
             'inicio' => min($dia->startOfMonth(), $dia->startOfWeek(CarbonImmutable::MONDAY))->toDateString(),
         ]);
 
@@ -146,11 +168,11 @@ final class CaixaDoDiaQuery
     }
 
     /**
-     * Soma por forma de pagamento (a consulta já traz as somas de valor e caixinha); a chave ''
+     * Soma por forma de pagamento (a consulta já traz as somas de valor, caixinha e parte do plano); a chave ''
      * agrupa quem não tem forma (corte de plano).
      *
      * @param  Builder  $consulta
-     * @return Collection<string, array{quantidade: int, valor: string, caixinha: string}>
+     * @return Collection<string, array{quantidade: int, valor: string, caixinha: string, planoQuantidade: int, planoValor: string}>
      */
     private function somasPorForma($consulta): Collection
     {
@@ -162,12 +184,14 @@ final class CaixaDoDiaQuery
                 'quantidade' => Coluna::inteiro($linha->quantidade),
                 'valor' => Coluna::texto($linha->valor),
                 'caixinha' => Coluna::texto($linha->caixinha),
+                'planoQuantidade' => Coluna::inteiro($linha->plano_quantidade),
+                'planoValor' => Coluna::texto($linha->plano_valor),
             ]]);
     }
 
     /**
-     * @param  Collection<string, array{quantidade: int, valor: string, caixinha: string}>  $atendimentos
-     * @param  Collection<string, array{quantidade: int, valor: string, caixinha: string}>  $vendas
+     * @param  Collection<string, array{quantidade: int, valor: string, caixinha: string, planoQuantidade: int, planoValor: string}>  $atendimentos
+     * @param  Collection<string, array{quantidade: int, valor: string, caixinha: string, planoQuantidade: int, planoValor: string}>  $vendas
      * @param  Collection<string, int>  $recebidos
      */
     private function entrada(FormaPagamento $forma, Collection $atendimentos, Collection $vendas, Collection $recebidos): EntradaPorFormaData

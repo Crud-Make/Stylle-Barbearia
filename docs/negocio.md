@@ -90,7 +90,7 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
 ### Decisões de 16/09/2026
 
 - **Financeiro primeiro.** Ordem: cadastros base → caixa do dia → fiado → comissões e fechamento → planos → relatórios. A agenda fica para depois.
-- **Padrões do financeiro** (até o Luan dizer o contrário): uma forma de pagamento por atendimento; cartão sem crédito/débito nem taxa; fiado com baixa total; corte de plano não gera comissão; lançamento editável com registro de quem mudou até a semana ser fechada, depois só estorno; comissão e preço congelados no lançamento.
+- **Padrões do financeiro** (até o Luan dizer o contrário): uma forma de pagamento por atendimento; cartão sem crédito/débito nem taxa; fiado com baixa total; corte de plano não gera comissão (*mudou em 05/10: vale a parte dele no plano e gera comissão*); lançamento editável com registro de quem mudou até a semana ser fechada, depois só estorno; comissão e preço congelados no lançamento.
 - **Cadastros base:**
   - Só o dono cria e altera cadastros; atendentes e barbeiros consultam.
   - Nada é apagado: serviço, produto e profissional são **desativados**, para não quebrar o histórico. Cliente não é excluído.
@@ -106,7 +106,7 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
 - **Cliente sem cadastro no caixa.** Ao lançar ou corrigir, dá para digitar o nome de quem ainda não tem cadastro: o cliente é criado com esse nome (sem telefone) e, se já existe um com o mesmo nome, é reaproveitado.
 - **Stally's Shop (loja).** Os produtos de revenda (pomada, balm, óleo, minoxidil, kit…) têm tela própria no menu **Loja**: preço, comissão de quem vende (%) e o que vendeu no mês. Só o dono cadastra e altera; produto sai de venda desativado. **Estoque (18/09, revisto):** o dono dá **entrada** (chegou mercadoria) e **saída** sem venda (perda, uso no salão, com motivo); a venda no caixa baixa sozinha e é recusada se faltar unidade. Produto sem nenhuma entrada fica "sem contagem" e vende sem baixar até a primeira contagem. Cada produto tem um estoque mínimo (padrão 3) para aparecer como acabando; a tela lista as últimas entradas, saídas e vendas. No caixa aberto, **Vender produto** abre um **carrinho** (vários produtos e quantidades numa venda), com um vendedor (qualquer integrante ativo), uma forma de pagamento e cliente opcional. A comissão de cada item vem do produto e **pode ser ajustada na hora**; o valor é arredondado ao centavo. Cada produto do carrinho vira uma venda, e a venda entra no caixa, no lucro (a comissão sai) e no painel do barbeiro.
 - **Caixa de dia anterior.** Só o **dono** escolhe outro dia no Caixa (seletor de dia, até hoje) e, num dia passado **do mês corrente**, abre o caixa daquele dia, lança atendimentos, vendas da loja e saídas e fecha. Tudo entra com a data daquele dia e **sem hora**. **Bebida do expositor só no caixa de hoje** (o estoque é o de agora). Caixa de hoje continua como antes: dono e atendentes abrem, lançam e fecham. Mês passado e dia futuro, ninguém.
-- **Combos do Clube de Vantagens (18/09, foto do Luan).** Combo Master: 4 cabelos ou 4 barbas por R$ 100; Combo Premium: 2 cabelos ou 2 barbas por R$ 55. Vendido no caixa (**Vender combo**) para um cliente (obrigatório), com vendedor e forma de pagamento; o valor entra nas vendas do dia. Nas visitas, o atendimento marca **"Usar o combo"**: o serviço do combo sai a R$ 0 e gasta um uso, a **sobrancelha é grátis uma vez por combo** e os **extras saem pela metade**; o que sobrar a pagar vai numa forma de pagamento normal. O que a foto não diz ficou assim (a confirmar com o Luan): **sem validade** (vale até usar tudo) e **sem comissão para o barbeiro no corte do combo** (decisão de 16/09). Atendimento que usou combo não se altera pela canetinha. Os planos antigos da planilha (Master R$ 200, Premium R$ 110) saíram de venda; quem já tinha segue com o saldo.
+- **Combos do Clube de Vantagens (18/09, foto do Luan).** Combo Master: 4 cabelos ou 4 barbas por R$ 100; Combo Premium: 2 cabelos ou 2 barbas por R$ 55. Vendido no caixa (**Vender combo**) para um cliente (obrigatório), com vendedor e forma de pagamento; o valor entra nas vendas do dia. Nas visitas, o atendimento marca **"Usar o combo"**: o serviço do combo sai a R$ 0 e gasta um uso, a **sobrancelha é grátis uma vez por combo** e os **extras saem pela metade**; o que sobrar a pagar vai numa forma de pagamento normal. O que a foto não diz ficou assim (a confirmar com o Luan): **sem validade** (vale até usar tudo) e **sem comissão para o barbeiro no corte do combo** (decisão de 16/09; *mudou em 05/10: o corte vale preço ÷ usos e gera comissão, ver 🎟️ Planos mensais*). Atendimento que usou combo não se altera pela canetinha. Os planos antigos da planilha (Master R$ 200, Premium R$ 110) saíram de venda; quem já tinha segue com o saldo.
 
 ### Decisões de 19/09/2026
 
@@ -198,6 +198,29 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
   - Só leitura: o app não lança, não altera e não apaga nada.
 
   Exemplo (regra mensal do Eduardo: 50% a partir de 0, 60% a partir de 30). Até segunda 05/10/2026 ele fez 8 atendimentos e 10 serviços, R$ 260 em serviços pagos, R$ 10 de caixinha, vendeu 1 pomada grande (comissão R$ 5) e pegou um vale de R$ 20 para descontar. O Meu painel do mês mostra 8 atendimentos, 10 serviços, R$ 260 faturados; o ganho é R$ 130 (50% de R$ 260) + R$ 5 + R$ 10 − R$ 20 = **R$ 125**; a faixa diz "8 atendimentos no mês → 50%. Faltam 22 para 60%". Se de 01 a 05/09 ele tinha feito 6, aparece "2 a mais que no mesmo ponto do mês passado".
+
+- **🎟️ Planos mensais e o corte do plano no caixa (05/10, pedido do dono).** Além dos combos do Clube de Vantagens, a barbearia volta a vender **planos mensais**, com saldo **por serviço**:
+  - **Plano Master:** R$ 200, **4 cabelos e 4 barbas**.
+  - **Plano Premium:** R$ 110, **2 cabelos e 2 barbas**.
+  - **Plano VIP:** só **demonstração** na tela ("Em breve"); não se vende.
+  - **Mensal:** o plano vale **30 dias** a partir da compra (comprado em 05/10, vale até 04/11). O que não for usado na validade expira, sem renovação automática: o cliente compra outro (*a confirmar com o Luan*).
+  - **Venda:** igual ao **Vender combo** do caixa (os planos mensais aparecem nele): cliente, plano, quem vendeu e forma de pagamento. O valor inteiro **entra na gaveta no dia da venda** (é o dinheiro de verdade).
+  - **⭐ VIP no caixa:** ao escolher no lançamento um cliente com combo ou plano ativo, aparece o selo **⭐ VIP** com o saldo, e o pagamento já vem em **🎟️ Plano** (dá para trocar para outra forma, se ele quiser pagar à parte e guardar o saldo).
+  - **Cada uso vale a parte dele no plano** (muda a decisão de 16/09 de corte de plano a R$ 0 e sem comissão): **preço do plano ÷ usos**. Combo Master R$ 100 ÷ 4 = **R$ 25**; Combo Premium R$ 55 ÷ 2 = **R$ 27,50**; Plano Master R$ 200 ÷ 8 = **R$ 25**; Plano Premium R$ 110 ÷ 4 = **R$ 27,50**. O serviço do plano entra no atendimento com esse valor, conta no faturado e na meta do barbeiro e **gera a comissão pela regra normal dele** (50% do Eduardo: R$ 12,50 num corte de R$ 25), mas **não entra de novo na gaveta** nem nas entradas do caixa: aparece à parte como "🎟️ Do plano", como o fiado. O que for fora do plano (um extra, a sobrancelha) é cobrado numa forma normal.
+  - **Saldo por serviço no plano mensal:** corte + barba no mesmo atendimento gastam 1 cabelo e 1 barba. Serviço sem saldo (as 4 barbas já usadas) é cobrado normal. As vantagens do Clube (sobrancelha grátis e extras pela metade) continuam **só dos combos** (*a confirmar*). Atendimento com plano não se altera pela canetinha, como hoje.
+  - **Clientes → aba "Do plano":** na tela **Clientes**, uma aba com quem tem combo ou plano ativo: cliente, plano, saldo de cada serviço ("Cabelo 3 de 4 · Barba 4 de 4"), válido até e quem vendeu. Ali também se corrige um plano lançado errado (**Alterar**: cliente, quem vendeu e observação; plano, valor, saldo e validade não mudam por aqui). Dono e atendentes; barbeiro não vê.
+
+  Exemplo: segunda 05/10, João compra o Combo Master (R$ 100) no Pix: o caixa de segunda tem R$ 100 a mais nas entradas. Quarta 07/10, o Eduardo corta o João: ao escolher o João aparece "⭐ VIP · Combo Master · restam 4 de 4", o pagamento vem em 🎟️ Plano e o corte entra a **R$ 25**. O caixa de quarta mostra 1 atendimento, "🎟️ Do plano: R$ 25", nada a mais nas entradas nem no dinheiro esperado; o faturado do Eduardo sobe R$ 25 e a comissão dele R$ 12,50. O saldo fica 3 de 4.
+
+  Critérios de aceite:
+  - o corte do plano entra no atendimento com o preço do plano dividido pelos usos;
+  - o corte do plano conta no faturado e na comissão do barbeiro, mas não nas entradas do caixa;
+  - o cliente com plano vem marcado como VIP nas opções do caixa;
+  - no plano mensal, cada serviço com saldo gasta o saldo daquele serviço;
+  - serviço sem saldo no plano mensal é cobrado e não tem sobrancelha grátis;
+  - a aba Do plano lista os clientes com plano ativo e o saldo de cada serviço;
+  - altera o cliente, o vendedor e a observação do plano;
+  - barbeiro não vê nem mexe nos planos dos clientes.
 
 ## 7. Proposta de MVP
 

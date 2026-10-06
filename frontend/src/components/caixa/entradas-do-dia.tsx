@@ -56,21 +56,30 @@ function LinhaDaForma({ entrada }: { entrada: EntradaPorFormaData }) {
     );
 }
 
-/** Serviço lançado no fiado: faturou, mas o dinheiro não está no caixa (fica fora do total). */
-function LinhaDoFiado({ centavos }: { centavos: number }) {
+/**
+ * Faturou, mas o dinheiro não está na gaveta (fica fora do total): o inadimplente, que o cliente ainda
+ * deve, e o corte de plano, cuja parte entrou na venda do plano.
+ */
+function LinhaAParte({
+    rotulo,
+    centavos,
+    nota,
+    cor: classe,
+}: {
+    rotulo: string;
+    centavos: number;
+    nota: string;
+    cor: string;
+}) {
     return (
         <Linha>
-            <Celula className="text-amber-700 dark:text-amber-400">
-                💸 Inadimplente (a receber)
-            </Celula>
-            <Celula className="text-amber-700 tabular-nums dark:text-amber-400">
+            <Celula className={classe}>{rotulo}</Celula>
+            <Celula className={cn('tabular-nums', classe)}>
                 {formatarCentavos(centavos)}
             </Celula>
             <Celula>{null}</Celula>
             <Celula>{null}</Celula>
-            <Celula className="text-muted-foreground text-xs">
-                fora do total
-            </Celula>
+            <Celula className="text-muted-foreground text-xs">{nota}</Celula>
         </Linha>
     );
 }
@@ -86,6 +95,7 @@ export default function EntradasDoDia({
     rotuloDoTotal = 'Total do dia',
     detalhe,
     fiadoCentavos = 0,
+    planoCentavos = 0,
 }: {
     entradas: EntradaPorFormaData[];
     totalCentavos: number;
@@ -93,6 +103,7 @@ export default function EntradasDoDia({
     rotuloDoTotal?: string;
     detalhe: string;
     fiadoCentavos?: number;
+    planoCentavos?: number;
 }) {
     return (
         <div className="flex flex-col gap-3">
@@ -131,7 +142,20 @@ export default function EntradasDoDia({
                         </Celula>
                     </Linha>
                     {fiadoCentavos > 0 && (
-                        <LinhaDoFiado centavos={fiadoCentavos} />
+                        <LinhaAParte
+                            rotulo="💸 Inadimplente (a receber)"
+                            centavos={fiadoCentavos}
+                            nota="fora do total"
+                            cor="text-amber-700 dark:text-amber-400"
+                        />
+                    )}
+                    {planoCentavos > 0 && (
+                        <LinhaAParte
+                            rotulo="🎟️ Do plano"
+                            centavos={planoCentavos}
+                            nota="não entra na gaveta: já foi pago na venda do plano"
+                            cor="text-emerald-700 dark:text-emerald-400"
+                        />
                     )}
                 </tbody>
             </Tabela>

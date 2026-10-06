@@ -112,8 +112,9 @@ final class ResumoDoDiaQuery
     {
         return Atendimento::query()
             ->toBase()
-            ->select(['atendimentos.profissional_id', 'atendimentos.data', 'atendimentos.hora', 'atendimentos.valor', 'atendimentos.caixinha', 'atendimentos.forma_pagamento'])
-            ->selectRaw('clientes.nome as cliente_nome, profissionais.nome as profissional_nome')
+            ->select(['atendimentos.profissional_id', 'atendimentos.data', 'atendimentos.hora', 'atendimentos.caixinha', 'atendimentos.forma_pagamento'])
+            // O corte do plano vale a parte dele no plano (valor_plano), além do que foi pago.
+            ->selectRaw('atendimentos.valor + atendimentos.valor_plano as valor, clientes.nome as cliente_nome, profissionais.nome as profissional_nome')
             ->leftJoin('clientes', 'clientes.id', '=', 'atendimentos.cliente_id')
             ->join('profissionais', 'profissionais.id', '=', 'atendimentos.profissional_id')
             ->whereBetween('atendimentos.data', [$inicio->toDateString(), $dia->toDateString()])

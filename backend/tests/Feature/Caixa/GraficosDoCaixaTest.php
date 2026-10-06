@@ -36,7 +36,7 @@ it('mostra no caixa quanto cada barbeiro fez, o movimento por hora e os infantis
     $this->actingAs($atendente)->get(route('caixa.index'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('graficos.porBarbeiro', [
-                ['nome' => 'Eduardo', 'atendimentos' => 3, 'valorCentavos' => 7500],
+                ['nome' => 'Eduardo', 'atendimentos' => 3, 'valorCentavos' => 10000],
                 ['nome' => 'Neto', 'atendimentos' => 2, 'valorCentavos' => 5500],
             ])
             ->has('graficos.porHora', 13)

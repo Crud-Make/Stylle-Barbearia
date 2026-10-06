@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Data\Planos\SaldoDoServicoData;
 use App\Enums\FormaPagamento;
+use App\Support\Coluna;
 use Carbon\CarbonImmutable;
 use Database\Factories\AssinaturaFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -14,6 +16,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Plano (combo) vendido a um cliente. Sem fim, vale até usar todos os cortes; a sobrancelha grátis
@@ -87,5 +90,45 @@ class Assinatura extends Model
     public function usos(): HasMany
     {
         return $this->hasMany(AssinaturaUso::class);
+    }
+
+    /**
+     * Saldo de cada serviço dos planos mensais destas assinaturas, por nome do serviço. Uma consulta
+     * sobre plano_servicos (só os que têm quantidade) e os usos de cada serviço.
+     *
+     * Índices usados: plano_servicos (pk), assinatura_usos_assinatura_idx.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, list<SaldoDoServicoData>>
+     */
+    public static function saldosPorServico(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $linhas = DB::table('assinaturas as s')
+            ->join('plano_servicos as ps', 'ps.plano_id', '=', 's.plano_id')
+            ->join('servicos as sv', 'sv.id', '=', 'ps.servico_id')
+            ->whereIn('s.id', $ids)
+            ->whereNotNull('ps.quantidade')
+            ->selectRaw('s.id as assinatura_id, ps.servico_id, sv.nome, ps.quantidade')
+            ->selectRaw('(select count(*) from assinatura_usos u where u.assinatura_id = s.id and u.servico_id = ps.servico_id) as usados')
+            ->orderBy('sv.nome')
+            ->get();
+
+        $saldos = [];
+
+        foreach ($linhas as $linha) {
+            $total = Coluna::inteiro($linha->quantidade);
+            $saldos[Coluna::texto($linha->assinatura_id)][] = new SaldoDoServicoData(
+                servicoId: Coluna::texto($linha->servico_id),
+                servico: Coluna::texto($linha->nome),
+                restam: max(0, $total - Coluna::inteiro($linha->usados)),
+                total: $total,
+            );
+        }
+
+        return $saldos;
     }
 }

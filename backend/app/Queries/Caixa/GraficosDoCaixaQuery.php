@@ -29,7 +29,7 @@ final class GraficosDoCaixaQuery
             ->where('atendimentos.data', $data)
             ->groupBy('profissionais.id', 'profissionais.nome')
             ->selectRaw('profissionais.nome, count(*) as atendimentos, count(*) filter (where atendimentos.infantil) as infantis')
-            ->selectRaw('coalesce(sum(atendimentos.valor) filter (where atendimentos.forma_pagamento is not null), 0) as valor')
+            ->selectRaw('coalesce(sum(atendimentos.valor) filter (where atendimentos.forma_pagamento is not null), 0) + coalesce(sum(atendimentos.valor_plano), 0) as valor')
             ->orderByDesc('valor')
             ->orderBy('profissionais.nome')
             ->get();

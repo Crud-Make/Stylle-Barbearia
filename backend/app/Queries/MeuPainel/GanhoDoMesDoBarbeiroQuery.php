@@ -81,7 +81,7 @@ final class GanhoDoMesDoBarbeiroQuery
             ),
             producao as (
               select a.data, count(*) as atendimentos,
-                coalesce(sum(a.valor) filter (where a.forma_pagamento is not null), 0) as servicos,
+                coalesce(sum(a.valor) filter (where a.forma_pagamento is not null), 0) + coalesce(sum(a.valor_plano), 0) as servicos,
                 coalesce(sum(a.caixinha) filter (where a.forma_pagamento is not null), 0) as caixinha
               from atendimentos a, periodo p
               where a.profissional_id = ? and a.data between p.inicio_das_faixas and p.fim

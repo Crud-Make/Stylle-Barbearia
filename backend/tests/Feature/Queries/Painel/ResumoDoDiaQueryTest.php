@@ -72,7 +72,7 @@ it('devolve o resumo do dia com contagens, dinheiro em centavos, cartões e list
 
     expect($resumo->barbearia)
         ->atendimentos->toBe(2)
-        ->faturamentoCentavos->toBe(4500)
+        ->faturamentoCentavos->toBe(7000)
         ->vendasQuantidade->toBe(3)
         ->vendasCentavos->toBe(5970)
         ->caixinhaCentavos->toBe(255)
@@ -83,7 +83,7 @@ it('devolve o resumo do dia com contagens, dinheiro em centavos, cartões e list
         ->id->toBe($eduardo->id)
         ->nome->toBe('Eduardo')
         ->atendimentosHoje->toBe(2)
-        ->faturamentoHojeCentavos->toBe(4500)
+        ->faturamentoHojeCentavos->toBe(7000)
         ->produtosVendidosHoje->toBe(2)
         ->progresso->toBeNull();
 
@@ -98,7 +98,7 @@ it('devolve o resumo do dia com contagens, dinheiro em centavos, cartões e list
         ->hora->toBe('14:00')
         ->cliente->toBe('Sem cadastro')
         ->barbeiro->toBe('Eduardo')
-        ->valorCentavos->toBe(0)
+        ->valorCentavos->toBe(2500)
         ->formaPagamento->toBeNull();
 });
 

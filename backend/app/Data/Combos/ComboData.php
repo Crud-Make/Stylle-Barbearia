@@ -7,7 +7,8 @@ namespace App\Data\Combos;
 use Spatie\LaravelData\Data;
 
 /**
- * Combo do Clube de Vantagens à venda: preço em centavos, quantos usos e o serviço que ele cobre.
+ * Combo do Clube de Vantagens ou plano mensal à venda: preço em centavos, quantos usos e o que ele
+ * cobre ("Cabelo" no combo; "4× Barba + 4× Cabelo" no plano mensal).
  */
 final class ComboData extends Data
 {
@@ -17,5 +18,6 @@ final class ComboData extends Data
         public int $precoCentavos,
         public int $usos,
         public string $servico,
+        public bool $mensal = false,
     ) {}
 }

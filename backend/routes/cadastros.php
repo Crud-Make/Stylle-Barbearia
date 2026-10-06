@@ -8,6 +8,7 @@ use App\Http\Controllers\Cadastros\JornadaController;
 use App\Http\Controllers\Cadastros\PedidoDeAcessoController;
 use App\Http\Controllers\Cadastros\ProfissionalController;
 use App\Http\Controllers\Cadastros\ServicoController;
+use App\Http\Controllers\Planos\AssinaturaController;
 use App\Models\Cliente;
 use App\Models\Profissional;
 use App\Models\Servico;
@@ -31,6 +32,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('clientes', [ClienteController::class, 'store'])->name('clientes.store');
     Route::get('clientes/{cliente}/editar', [ClienteController::class, 'edit'])->name('clientes.edit')->can('update', 'cliente');
     Route::put('clientes/{cliente}', [ClienteController::class, 'update'])->name('clientes.update');
+    // Aba Do plano: corrigir o plano de um cliente (AssinaturaPolicy, no Form Request).
+    Route::put('clientes/planos/{assinatura}', [AssinaturaController::class, 'update'])->name('clientes.planos.update')->whereUuid('assinatura');
 
     Route::get('equipe', [ProfissionalController::class, 'index'])->name('profissionais.index')->can('viewAny', Profissional::class);
     Route::get('equipe/novo', [ProfissionalController::class, 'create'])->name('profissionais.create')->can('create', Profissional::class);
