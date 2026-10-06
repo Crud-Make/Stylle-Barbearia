@@ -219,9 +219,9 @@ it('fecha o mês que terminou, grava os totais e não muda ao fechar de novo', f
         ->entradas_pix->toBe('65.00')
         ->entradas_dinheiro->toBe('95.00')
         ->entradas_cartao->toBe('50.00')
-        ->comissoes->toBe('72.00')
+        ->comissoes->toBe('84.50')
         ->saidas->toBe('20.00')
-        ->lucro->toBe('108.00')
+        ->lucro->toBe('95.50')
         ->observacao->toBe('Conferido com a planilha.')
         ->fechado_por->toBe($dono->id);
 

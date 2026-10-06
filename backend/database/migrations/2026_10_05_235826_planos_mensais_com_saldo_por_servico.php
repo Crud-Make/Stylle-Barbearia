@@ -18,9 +18,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('planos', function (Blueprint $table) {
-            $table->text('tipo')->default('combo')->comment('combo: um saldo só, com as vantagens do Clube; mensal: saldo por serviço.');
+            $table->enum('tipo', ['combo', 'mensal'])->default('combo')->comment('combo: um saldo só, com as vantagens do Clube; mensal: saldo por serviço.');
         });
-        DB::statement("alter table planos add constraint planos_tipo_check check (tipo in ('combo', 'mensal'))");
 
         Schema::table('plano_servicos', function (Blueprint $table) {
             $table->integer('quantidade')->nullable()->comment('Usos deste serviço no plano mensal; null = conta no saldo único do combo.');
@@ -34,6 +33,7 @@ return new class extends Migration
             // Corte + barba do plano mensal no mesmo atendimento são dois usos: a trava passa a ser um
             // uso por atendimento e serviço (o combo, sem serviço, segue com um por atendimento).
             $table->dropUnique('assinatura_usos_atendimento_id_unique');
+            $table->index('atendimento_id', 'assinatura_usos_atendimento_idx');
         });
         DB::statement('create unique index assinatura_usos_atendimento_servico_unique on assinatura_usos (atendimento_id, servico_id) nulls not distinct where atendimento_id is not null');
 
@@ -57,6 +57,7 @@ return new class extends Migration
 
         DB::statement('drop index assinatura_usos_atendimento_servico_unique');
         Schema::table('assinatura_usos', function (Blueprint $table) {
+            $table->dropIndex('assinatura_usos_atendimento_idx');
             $table->unique('atendimento_id', 'assinatura_usos_atendimento_id_unique');
             $table->dropIndex('assinatura_usos_servico_idx');
             $table->dropConstrainedForeignId('servico_id');
