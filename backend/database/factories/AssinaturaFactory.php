@@ -28,7 +28,8 @@ class AssinaturaFactory extends Factory
             'vendedor_id' => null,
             'inicio' => today(),
             'fim' => today()->addDays(30),
-            'valor_pago' => '120.00',
+            // Como na venda (VenderCombo): o cliente paga o preço do plano.
+            'valor_pago' => fn (array $atributos): string => Plano::query()->whereKey($atributos['plano_id'])->sole()->preco,
             'forma_pagamento' => FormaPagamento::Pix,
             'observacao' => null,
         ];
