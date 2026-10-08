@@ -112,8 +112,6 @@ jobs:
   # Produção na Vercel só depois do gate verde num push no main. O deploy automático do main fica
   # desligado no backend/vercel.json (git.deploymentEnabled); o secret VERCEL_DEPLOY_HOOK é a URL
   # do deploy hook do main (vercel deploy-hooks create --ref main). Branch e PR seguem com preview.
-  # O app do barbeiro (projeto stallys-barbeiros, APP_AREA=barbeiro) sai do mesmo código pelo
-  # secret VERCEL_DEPLOY_HOOK_BARBEIROS.
   deploy:
     needs: gate
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -128,16 +126,6 @@ jobs:
           # Sem o secret o job falha: um deploy que não sai precisa aparecer vermelho, não passar em silêncio.
           if [ -z "${DEPLOY_HOOK}" ]; then
             echo "::error::Secret VERCEL_DEPLOY_HOOK não configurado; deploy não disparado."
-            exit 1
-          fi
-          curl --fail-with-body --silent --show-error -X POST "${DEPLOY_HOOK}"
-
-      - name: Disparar deploy do app do barbeiro na Vercel
-        env:
-          DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_BARBEIROS }}
-        run: |
-          if [ -z "${DEPLOY_HOOK}" ]; then
-            echo "::error::Secret VERCEL_DEPLOY_HOOK_BARBEIROS não configurado; deploy do app do barbeiro não disparado."
             exit 1
           fi
           curl --fail-with-body --silent --show-error -X POST "${DEPLOY_HOOK}"
