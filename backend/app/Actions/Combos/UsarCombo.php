@@ -13,7 +13,7 @@ use App\Models\Servico;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Usa o combo (ou plano) do cliente num atendimento. Cada uso vale a parte dele no plano (preço ÷
+ * Usa o combo (ou plano) do cliente num atendimento. Cada uso vale a parte dele no plano (valor pago ÷
  * usos, docs/negocio.md 05/10): esse é o preço do serviço no atendimento, pago pelo plano.
  *
  * Combo: o primeiro serviço escolhido que o combo cobre gasta um uso; a sobrancelha, se ainda não
@@ -41,7 +41,7 @@ final class UsarCombo
         $usados = $plano->ehMensal()
             ? $this->usarMensal($assinatura, $plano, $atendimento, $servicoIds)
             : $this->usarCombo($assinatura, $plano, $atendimento, $servicoIds);
-        $precos = array_fill_keys($usados, $plano->valorPorUso());
+        $precos = array_fill_keys($usados, $plano->valorPorUso($assinatura->valor_pago));
         $sobrancelha = $plano->ehMensal() ? null : $this->sobrancelha($assinatura, $atendimento, $servicoIds);
 
         return $sobrancelha === null ? $precos : [...$precos, $sobrancelha => '0.00'];

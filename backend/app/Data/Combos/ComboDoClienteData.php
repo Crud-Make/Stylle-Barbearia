@@ -11,7 +11,7 @@ use Spatie\LaravelData\Data;
  * Combo ativo de um cliente, como o lançamento de atendimento o usa: quanto resta, quais serviços
  * ele cobre e se a sobrancelha grátis ainda está disponível. No plano mensal, servicoIds são só os
  * serviços com saldo, todos saem pelo plano, e saldos traz o de cada um. Cada uso vale
- * valorPorUsoCentavos (preço ÷ usos), que é o preço do serviço no atendimento.
+ * valorPorUsoCentavos (valor pago ÷ usos), que é o preço do serviço no atendimento.
  */
 final class ComboDoClienteData extends Data
 {

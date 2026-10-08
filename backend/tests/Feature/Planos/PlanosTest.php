@@ -199,3 +199,31 @@ it('serviço sem saldo no plano mensal é cobrado e não tem sobrancelha grátis
     $this->actingAs(usuarioDaEquipe())->post(route('caixa.atendimentos.store', $this->caixa), atendimentoDoPlano($plano, ['servicos' => [$this->sobrancelha->id]]))
         ->assertSessionHasErrors(['servicos' => 'O Plano Master cobre só Barba e Cabelo.']);
 });
+
+it('o uso vale o que o cliente pagou, mesmo depois de mudar o preço do plano', function () {
+    $plano = planoDoJoao();
+    $this->master->update(['preco' => '240.00']);
+
+    expect(app(CombosDosClientesQuery::class)->handle([$this->joao->id])[$this->joao->id]->valorPorUsoCentavos)->toBe(2500);
+
+    $this->actingAs(usuarioDaEquipe())->post(route('caixa.atendimentos.store', $this->caixa), atendimentoDoPlano($plano))->assertSessionHasNoErrors();
+
+    expect(Atendimento::query()->sole()->valor_plano)->toBe('25.00');
+});
+
+it('o corte de combo lançado antes dos planos mensais passa a valer a parte dele no plano', function () {
+    $combo = Plano::query()->where('nome', 'Combo Master · Cabelo')->firstOrFail();
+    $assinatura = Assinatura::factory()->create(['plano_id' => $combo->id, 'cliente_id' => $this->joao->id, 'valor_pago' => '100.00']);
+    $antigo = Atendimento::factory()->create(['cliente_id' => $this->joao->id, 'valor' => '0.00', 'forma_pagamento' => null]);
+    $antigo->servicos()->attach([$this->cabelo->id => ['preco' => '0.00'], $this->sobrancelha->id => ['preco' => '0.00']]);
+    $assinatura->usos()->create(['data' => '2026-10-02', 'atendimento_id' => $antigo->id]);
+    $combo->servicos()->syncWithoutDetaching([$this->cabelo->id]);
+
+    $migration = require database_path('migrations/2026_10_08_120000_preencher_valor_plano_dos_cortes_de_combo_antigos.php');
+    $migration->up();
+    $migration->up();
+
+    expect($antigo->refresh()->valor_plano)->toBe('25.00')
+        ->and($antigo->servicos()->pluck('atendimento_servicos.preco', 'servicos.nome')->all())
+        ->toEqual(['Cabelo' => '25.00', 'Sobrancelha' => '0.00']);
+});

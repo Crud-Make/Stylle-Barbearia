@@ -71,11 +71,13 @@ class Plano extends Model
     }
 
     /**
-     * Quanto vale cada uso do plano: o preço dividido pelos usos (Combo Master R$ 100 ÷ 4 = R$ 25).
+     * Quanto vale cada uso do plano: o valor pago pela assinatura dividido pelos usos (Combo Master
+     * R$ 100 ÷ 4 = R$ 25). Conta o que o cliente pagou, não o preço de hoje: mudar o preço do plano não
+     * muda o valor dos usos de quem já comprou.
      */
-    public function valorPorUso(): string
+    public function valorPorUso(string $valorPago): string
     {
-        return Dinheiro::decimal(intdiv(Dinheiro::centavos($this->preco) + intdiv($this->quantidade_usos, 2), $this->quantidade_usos));
+        return Dinheiro::decimal(intdiv(Dinheiro::centavos($valorPago) + intdiv($this->quantidade_usos, 2), $this->quantidade_usos));
     }
 
     public function ehMensal(): bool

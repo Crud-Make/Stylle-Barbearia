@@ -37,7 +37,7 @@ final class CombosDosClientesQuery
             ->join('planos as p', 'p.id', '=', 's.plano_id')
             ->whereIn('s.cliente_id', $clienteIds)
             ->where(fn ($q) => $q->whereNull('s.fim')->orWhere('s.fim', '>=', Hoje::data()->toDateString()))
-            ->selectRaw('s.id, s.cliente_id, s.inicio, s.sobrancelha_atendimento_id, p.nome as plano, p.quantidade_usos as total, p.preco, p.tipo')
+            ->selectRaw('s.id, s.cliente_id, s.inicio, s.sobrancelha_atendimento_id, s.valor_pago, p.nome as plano, p.quantidade_usos as total, p.tipo')
             ->selectRaw('(select count(*) from assinatura_usos u where u.assinatura_id = s.id) as usados')
             ->selectRaw("(select string_agg(ps.servico_id::text, ',') from plano_servicos ps where ps.plano_id = p.id) as servico_ids")
             ->orderBy('s.inicio')
@@ -63,7 +63,7 @@ final class CombosDosClientesQuery
     private static function combo(stdClass $linha, ?array $saldos): ComboDoClienteData
     {
         $ids = Coluna::textoOuNulo($linha->servico_ids);
-        $valorPorUso = (new Plano(['preco' => Coluna::texto($linha->preco), 'quantidade_usos' => Coluna::inteiro($linha->total)]))->valorPorUso();
+        $valorPorUso = (new Plano(['quantidade_usos' => Coluna::inteiro($linha->total)]))->valorPorUso(Coluna::texto($linha->valor_pago));
 
         if ($saldos !== null) {
             return new ComboDoClienteData(
