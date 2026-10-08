@@ -44,6 +44,11 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
+        // A Vercel corta o começo de log longo e a pilha esconde a mensagem: uma linha curta só com ela.
+        $exceptions->report(function (Throwable $erro): void {
+            error_log(sprintf('ERRO %s: %s em %s:%d', $erro::class, $erro->getMessage(), $erro->getFile(), $erro->getLine()));
+        });
+
         // Regra de agenda recusada na Action volta ao formulário como erro do campo "hora".
         $exceptions->render(fn (HorarioIndisponivel $erro) => back()->withErrors(['hora' => $erro->getMessage()])->withInput());
         $exceptions->render(fn (MesEmAndamento $erro) => back()->withErrors(['mes' => $erro->getMessage()]));
