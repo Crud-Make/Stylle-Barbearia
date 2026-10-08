@@ -76,6 +76,7 @@ export type BarbeiroDoMesData = {
     cortes: number;
     comCadastro: number;
     faturadoCentavos: number | null;
+    agenda: NumerosDaAgendaData;
 };
 export type BarbeiroDoMeuPainelData = {
     id: string;
@@ -216,6 +217,14 @@ export type ComparacaoDoMesData = {
     atendimentos: number;
     entradasCentavos: number;
     lucroCentavos: number;
+};
+export type CorteFeitoData = {
+    id: string;
+    data: string;
+    hora: string | null;
+    cliente: string | null;
+    servicos: string;
+    corte: string | null;
 };
 export type CortesDoBarbeiroData = {
     mes: string;
@@ -427,6 +436,13 @@ export type HorarioDeHojeData = {
     corte: string | null;
     status: StatusAgendamento;
 };
+export type HorarioDoBarbeiroData = {
+    id: string;
+    data: string;
+    inicio: string;
+    cliente: string | null;
+    servicos: string;
+};
 export type HorarioEscolhendoCorteData = {
     id: string;
     data: string;
@@ -496,6 +512,13 @@ export type LengthAwarePaginatorInterface<TKey, TValue> = LengthAwarePaginator<
     TKey,
     TValue
 >;
+export type MesDoBarbeiroData = {
+    profissional: ProfissionalData;
+    cortes: CortesDoBarbeiroData;
+    agenda: NumerosDaAgendaData;
+    proximos: HorarioDoBarbeiroData[];
+    cortesFeitos: CorteFeitoData[];
+};
 export type MeuAtendimentoData = {
     id: string;
     data: string;
@@ -533,6 +556,12 @@ export type MovimentoDoExpositorData = {
     tipo: TipoMovimentoExpositor;
     quantidade: number;
     quem: string | null;
+};
+export type NumerosDaAgendaData = {
+    marcados: number;
+    atendidos: number;
+    faltas: number;
+    desmarcados: number;
 };
 export type OpcaoDeBarbeiroData = {
     id: string;

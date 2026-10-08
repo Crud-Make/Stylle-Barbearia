@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import AbasDoApp from '@/components/meu/abas-do-app';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -11,8 +12,8 @@ import { UserMenuContent } from '@/components/user-menu-content';
 import { dashboard } from '@/routes';
 
 /**
- * Casca do app do barbeiro: cabeçalho enxuto para o celular, sem o menu da barbearia. No sistema
- * completo, um atalho volta para o Painel.
+ * Casca do app do barbeiro: cabeçalho enxuto para o celular, sem o menu da barbearia, e as abas do
+ * app (Ranking, Barbeiros, Meu painel). No sistema completo, um atalho volta para o Painel.
  */
 export default function MeuLayout({ children }: { children: React.ReactNode }) {
     const { auth, areaDoBarbeiro } = usePage().props;
@@ -51,6 +52,7 @@ export default function MeuLayout({ children }: { children: React.ReactNode }) {
                         </DropdownMenu>
                     )}
                 </div>
+                {areaDoBarbeiro && <AbasDoApp />}
             </header>
             <main>{children}</main>
         </div>

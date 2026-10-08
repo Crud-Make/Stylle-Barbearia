@@ -186,7 +186,7 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
 ### Decisões de 05/10/2026
 
 - **📱 Meu painel (app do barbeiro).** Um app para o barbeiro acompanhar o próprio trabalho pelo celular, instalável na tela inicial (PWA, com nome e ícone próprios: "Stally's Barbeiro").
-  - **Endereço separado, mesmo sistema.** O app é publicado num **segundo projeto da Vercel** (`stallys-barbeiros.vercel.app`), com o mesmo código, o mesmo banco e as mesmas contas: quem já entra no sistema entra no app com o mesmo e-mail e senha. Nesse endereço só abrem o **Meu painel**, o login (e o "criar conta", que continua esperando o dono liberar) e as configurações da conta; qualquer outra tela leva ao Meu painel. No endereço principal nada muda, e o Meu painel aparece no menu como **📱 Meu painel** para quem pode usá-lo.
+  - **Endereço separado, mesmo sistema.** O app é publicado num **segundo projeto da Vercel** (`stallys-barbeiros.vercel.app`), com o mesmo código, o mesmo banco e as mesmas contas: quem já entra no sistema entra no app com o mesmo e-mail e senha. Nesse endereço só abrem o **Meu painel** (*mudou em 08/10: abrem também o Ranking e os Barbeiros, e o app começa no Ranking*), o login (e o "criar conta", que continua esperando o dono liberar) e as configurações da conta; qualquer outra tela leva ao Meu painel. No endereço principal nada muda, e o Meu painel aparece no menu como **📱 Meu painel** para quem pode usá-lo.
   - **Quem usa:** quem faz atendimento, ou seja, o **barbeiro** e o **dono** (o Luan também corta). Atendente e conta não liberada não abrem (atendente recebe 403; conta pendente vai para "Aguardando liberação"). Cada um vê **só o próprio**: não existe escolher outro barbeiro.
   - **Cortes:** atendimentos fechados no caixa e serviços feitos (corte + barba num atendimento contam 2, como no Ranking), no **dia**, na **semana** (segunda a domingo) ou no **mês**, com um seletor de período e de data (até hoje; abre em "hoje"). Também o **faturado** (serviços, sem caixinha, igual à tela Barbeiros) e a caixinha. Na semana e no mês, um gráfico de atendimentos por dia.
   - **Contra o período anterior:** o mesmo período antes (ontem, a semana passada, o mês passado), **cortado no mesmo ponto** quando o período ainda está correndo: na quarta, a semana compara com segunda a quarta da semana passada; no dia 5, o mês compara com os dias 1 a 5 do mês passado (se o mês passado for mais curto, até o último dia dele). Período já terminado compara inteiro.
@@ -221,6 +221,23 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
   - a aba Do plano lista os clientes com plano ativo e o saldo de cada serviço;
   - altera o cliente, o vendedor e a observação do plano;
   - barbeiro não vê nem mexe nos planos dos clientes.
+
+### Decisões de 08/10/2026
+
+- **📱 App do barbeiro abre no Ranking e mostra todos os barbeiros.** O app (`stallys-barbeiros.vercel.app`) deixa de ser só o Meu painel: a primeira tela é o **🏆 Ranking** do mês, e abrem também os **Barbeiros** (todos, com faturado e cortes do mês) e a tela de cada um (agenda do mês, próximos horários, cabelos cortados e clientes). O Meu painel continua lá. Abas no topo levam de uma tela à outra; o resto do sistema segue fechado, e qualquer outra tela leva ao Ranking.
+  - **Valores:** a regra é a do sistema completo. O dono vê o faturado de todos; o barbeiro vê o próprio e só as posições dos outros.
+  - **Indicações** aparecem no Ranking, mas no app não se registra nem se apaga (o app continua só leitura, fora a foto).
+- **📷 Foto pela tela do barbeiro.** Tocando na foto (ou nas iniciais) da tela de um barbeiro, abre a câmera ou a galeria e a foto nova já vale. **Cada um troca a própria; o dono troca a de qualquer um.** Mesmas regras da foto da Equipe: JPG, PNG ou WebP de até 2 MB. Vale no app e no sistema completo.
+
+  Exemplo: o Eduardo abre o app no celular e cai no Ranking de outubro. Na aba Barbeiros vê o Luan, o Neto e ele mesmo, com o próprio faturado (R$ 250,00) e, dos outros, só os cortes. Na tela dele, toca nas iniciais "E", tira uma selfie e a foto aparece no lugar das iniciais, no app e no sistema. Na tela do Neto a foto não tem a câmera.
+
+  Critérios de aceite:
+  - no app, entrar sem tela escolhida leva ao Ranking;
+  - no app abrem Ranking, Barbeiros, a tela de cada barbeiro e o Meu painel; caixa, agenda e o resto levam ao Ranking;
+  - no app, registrar ou apagar indicação dá 404;
+  - o barbeiro troca a própria foto e recebe 403 na do colega; atendente e conta sem vínculo recebem 403;
+  - o dono troca a foto de qualquer barbeiro;
+  - foto que não é JPG, PNG ou WebP, ou com mais de 2 MB, é recusada com a mensagem em português.
 
 ## 7. Proposta de MVP
 

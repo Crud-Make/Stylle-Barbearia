@@ -5,18 +5,18 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Barbeiros;
 
 use App\Data\Cadastros\BarbeiroDoMesData;
-use App\Data\ProfissionalData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Barbeiros\VerMesDosBarbeirosRequest;
 use App\Models\Profissional;
 use App\Queries\Cadastros\BarbeirosDoMesQuery;
-use App\Queries\Cadastros\CortesDoBarbeiroQuery;
+use App\Queries\Cadastros\MesDoBarbeiroQuery;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
  * Barbeiros no mês (menu "Barbeiros"): quantos cortes cada um fechou, quantos com cliente cadastrado e quanto
- * faturou; a tela de cada um lista os clientes. O valor em R$ passa pela ProfissionalPolicy.
+ * faturou, com os números da agenda; a tela de cada um lista os próximos horários, cada corte e os
+ * clientes. O valor em R$ passa pela ProfissionalPolicy.
  */
 class BarbeiroController extends Controller
 {
@@ -33,13 +33,14 @@ class BarbeiroController extends Controller
         ]);
     }
 
-    public function show(VerMesDosBarbeirosRequest $request, Profissional $profissional, CortesDoBarbeiroQuery $cortes): Response
+    public function show(VerMesDosBarbeirosRequest $request, Profissional $profissional, MesDoBarbeiroQuery $mesDoBarbeiro): Response
     {
-        $doMes = $cortes->handle($profissional, $request->mes());
+        $mes = $mesDoBarbeiro->handle($profissional, $request->mes());
+        $usuario = $request->user();
 
         return Inertia::render('barbeiros/show', [
-            'profissional' => ProfissionalData::fromModel($profissional)->semSalario(),
-            'cortes' => $request->user()?->can('verFaturamento', [Profissional::class, $profissional->id]) === true ? $doMes : $doMes->semFaturamento(),
+            ...($usuario?->can('verFaturamento', [Profissional::class, $profissional->id]) === true ? $mes : $mes->semFaturamento())->toArray(),
+            'podeTrocarFoto' => $usuario?->can('trocarFoto', $profissional) === true,
         ]);
     }
 }

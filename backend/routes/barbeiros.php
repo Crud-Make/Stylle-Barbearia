@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Barbeiros\BarbeiroController;
+use App\Http\Controllers\Barbeiros\FotoDoBarbeiroController;
 use App\Http\Controllers\Barbeiros\RankingController;
 use App\Http\Controllers\Indicacoes\IndicacaoController;
 use Illuminate\Support\Facades\Route;
@@ -19,4 +20,5 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('indicacoes', [IndicacaoController::class, 'store'])->name('indicacoes.store');
     Route::delete('indicacoes/{indicacao}', [IndicacaoController::class, 'destroy'])->name('indicacoes.destroy')->whereUuid('indicacao');
     Route::get('barbeiros/{profissional}', [BarbeiroController::class, 'show'])->name('barbeiros.show')->whereUuid('profissional');
+    Route::post('barbeiros/{profissional}/foto', FotoDoBarbeiroController::class)->name('barbeiros.foto')->whereUuid('profissional');
 });

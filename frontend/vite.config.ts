@@ -32,6 +32,10 @@ export default defineConfig({
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
                 }),
+                // Títulos de destaque, no estilo do "STALLY'S" da logo.
+                bunny('Cinzel', {
+                    weights: [600, 700],
+                }),
             ],
         }),
         inertia(),

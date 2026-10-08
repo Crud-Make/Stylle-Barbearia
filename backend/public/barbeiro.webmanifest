@@ -1,9 +1,9 @@
 {
     "name": "Stally's Barbeiro",
     "short_name": "Barbeiro",
-    "description": "Meu painel do barbeiro: cortes, ganho, comissão e agenda.",
+    "description": "App do barbeiro: ranking do mês, os barbeiros e o meu painel com cortes, ganho, comissão e agenda.",
     "lang": "pt-BR",
-    "start_url": "/meu",
+    "start_url": "/barbeiros/ranking",
     "scope": "/",
     "display": "standalone",
     "orientation": "portrait",

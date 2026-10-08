@@ -1,0 +1,48 @@
+import { Link, usePage } from '@inertiajs/react';
+import BarbeiroController from '@/actions/App/Http/Controllers/Barbeiros/BarbeiroController';
+import RankingController from '@/actions/App/Http/Controllers/Barbeiros/RankingController';
+import MeuPainelController from '@/actions/App/Http/Controllers/MeuPainel/MeuPainelController';
+import { cn } from '@/lib/utils';
+
+const abas = [
+    {
+        rotulo: '🏆 Ranking',
+        href: RankingController.index(),
+        ativa: (tela: string) => tela === 'barbeiros/ranking',
+    },
+    {
+        rotulo: '💈 Barbeiros',
+        href: BarbeiroController.index(),
+        ativa: (tela: string) =>
+            tela === 'barbeiros/index' || tela === 'barbeiros/show',
+    },
+    {
+        rotulo: '📱 Meu painel',
+        href: MeuPainelController.index(),
+        ativa: (tela: string) => tela.startsWith('meu/'),
+    },
+];
+
+/** Abas do app do barbeiro: Ranking (a primeira tela), Barbeiros e Meu painel. */
+export default function AbasDoApp() {
+    const tela = usePage().component;
+
+    return (
+        <nav className="mx-auto grid w-full max-w-4xl grid-cols-3 gap-1 px-4 pb-2 md:px-6">
+            {abas.map((aba) => (
+                <Link
+                    key={aba.rotulo}
+                    href={aba.href}
+                    className={cn(
+                        'rounded-md px-2 py-2 text-center text-sm font-medium transition-colors',
+                        aba.ativa(tela)
+                            ? 'bg-foreground text-background'
+                            : 'text-muted-foreground hover:bg-muted',
+                    )}
+                >
+                    {aba.rotulo}
+                </Link>
+            ))}
+        </nav>
+    );
+}
