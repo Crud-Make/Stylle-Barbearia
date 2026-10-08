@@ -4,6 +4,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
+import BarbeirosLayout from '@/layouts/barbeiros-layout';
 import MeuLayout from '@/layouts/meu-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
@@ -20,6 +21,8 @@ void createInertiaApp({
                 return AuthLayout;
             case name.startsWith('meu/'):
                 return MeuLayout;
+            case name.startsWith('barbeiros/'):
+                return BarbeirosLayout;
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
             default:

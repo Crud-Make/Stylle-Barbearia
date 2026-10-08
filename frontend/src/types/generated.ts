@@ -512,6 +512,13 @@ export type LengthAwarePaginatorInterface<TKey, TValue> = LengthAwarePaginator<
     TKey,
     TValue
 >;
+export type MesDoBarbeiroData = {
+    profissional: ProfissionalData;
+    cortes: CortesDoBarbeiroData;
+    agenda: NumerosDaAgendaData;
+    proximos: HorarioDoBarbeiroData[];
+    cortesFeitos: CorteFeitoData[];
+};
 export type MeuAtendimentoData = {
     id: string;
     data: string;

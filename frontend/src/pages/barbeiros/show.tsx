@@ -3,19 +3,14 @@ import BarbeiroController from '@/actions/App/Http/Controllers/Barbeiros/Barbeir
 import AgendaDoMes from '@/components/barbeiros/agenda-do-mes';
 import ClientesDoBarbeiro from '@/components/barbeiros/clientes-do-barbeiro';
 import CortesDoMes from '@/components/barbeiros/cortes-do-mes';
+import CortesEmLista from '@/components/barbeiros/cortes-em-lista';
+import FotoQueTroca from '@/components/barbeiros/foto-que-troca';
 import ProximosHorarios from '@/components/barbeiros/proximos-horarios';
-import FotoDoProfissional from '@/components/cadastros/foto-do-profissional';
 import CartaoDeIndicador from '@/components/painel/cartao-de-indicador';
 import SeletorDeMes from '@/components/seletor-de-mes';
 import { emojiDoPapel } from '@/lib/emojis';
 import { formatarCentavos, nomesDePapel } from '@/lib/formato';
-import type {
-    CorteFeitoData,
-    CortesDoBarbeiroData,
-    HorarioDoBarbeiroData,
-    NumerosDaAgendaData,
-    ProfissionalData,
-} from '@/types';
+import type { MesDoBarbeiroData } from '@/types';
 
 /**
  * Tela de um barbeiro: faturado em cima (para quem pode ver), cortes do mês, agenda do mês,
@@ -27,13 +22,8 @@ export default function Profissional({
     agenda,
     proximos,
     cortesFeitos,
-}: {
-    profissional: ProfissionalData;
-    cortes: CortesDoBarbeiroData;
-    agenda: NumerosDaAgendaData;
-    proximos: HorarioDoBarbeiroData[];
-    cortesFeitos: CorteFeitoData[];
-}) {
+    podeTrocarFoto,
+}: MesDoBarbeiroData & { podeTrocarFoto: boolean }) {
     return (
         <>
             <Head title={profissional.nome} />
@@ -41,11 +31,9 @@ export default function Profissional({
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                        <FotoDoProfissional
-                            nome={profissional.nome}
-                            fotoUrl={profissional.foto_url}
-                            className="size-12"
-                            classeDasIniciais="text-base font-semibold"
+                        <FotoQueTroca
+                            profissional={profissional}
+                            podeTrocar={podeTrocarFoto}
                         />
                         <div className="flex flex-col gap-0.5">
                             <h2 className="text-xl font-semibold tracking-tight">
@@ -86,7 +74,12 @@ export default function Profissional({
 
                 <AgendaDoMes agenda={agenda} />
                 <ProximosHorarios horarios={proximos} />
-                <CortesDoMes cortes={cortesFeitos} />
+                <div className="md:hidden">
+                    <CortesEmLista cortes={cortesFeitos} />
+                </div>
+                <div className="hidden md:block">
+                    <CortesDoMes cortes={cortesFeitos} />
+                </div>
 
                 <div className="flex flex-col gap-3">
                     <h3 className="font-semibold">Clientes atendidos</h3>

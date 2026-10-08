@@ -9,17 +9,30 @@ use Inertia\Testing\AssertableInertia as Assert;
 covers(SoMeuPainelNaAreaDoBarbeiro::class);
 
 /**
- * O segundo projeto da Vercel (APP_AREA=barbeiro) é o app do barbeiro: só o Meu painel, o login e
- * as configurações da conta abrem; o resto leva ao Meu painel (docs/negocio.md, 05/10/2026).
+ * O segundo projeto da Vercel (APP_AREA=barbeiro) é o app do barbeiro: abrem o Ranking, os
+ * Barbeiros, o Meu painel, o login e as configurações da conta; o resto leva ao Ranking
+ * (docs/negocio.md, 05/10 e 08/10/2026).
  */
 beforeEach(function () {
     config(['app.area' => 'barbeiro']);
 });
 
-it('leva o início, o painel e as telas da barbearia para o Meu painel', function (string $rota) {
+it('leva o início, o painel e as telas da barbearia para o Ranking', function (string $rota) {
     $this->actingAs(usuarioDaEquipe(Papel::Barbeiro))->get(route($rota))
-        ->assertRedirect(route('meu.painel'));
-})->with(['home', 'dashboard', 'caixa.index', 'barbeiros.index', 'financeiro.index']);
+        ->assertRedirect(route('barbeiros.ranking'));
+})->with(['home', 'dashboard', 'caixa.index', 'financeiro.index']);
+
+it('abre o Ranking, os Barbeiros e a tela de cada barbeiro', function () {
+    $barbeiro = usuarioDaEquipe(Papel::Barbeiro);
+
+    $this->actingAs($barbeiro)->get(route('barbeiros.ranking'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('barbeiros/ranking')->where('areaDoBarbeiro', true));
+    $this->actingAs($barbeiro)->get(route('barbeiros.index'))
+        ->assertInertia(fn (Assert $page) => $page->component('barbeiros/index'));
+    $this->actingAs($barbeiro)->get(route('barbeiros.show', $barbeiro->profissional))
+        ->assertInertia(fn (Assert $page) => $page->component('barbeiros/show')->where('podeTrocarFoto', true));
+});
 
 it('abre o Meu painel, o login, o cadastro e as configurações da conta', function () {
     $barbeiro = usuarioDaEquipe(Papel::Barbeiro);
@@ -36,8 +49,11 @@ it('abre o Meu painel, o login, o cadastro e as configurações da conta', funct
     $this->get('/up')->assertOk();
 });
 
-it('recusa escrita nas telas da barbearia', function () {
-    $this->actingAs(usuarioDaEquipe(Papel::Dono))->post(route('caixa.abrir'))->assertNotFound();
+it('recusa escrita nas telas da barbearia, inclusive indicação no Ranking', function () {
+    $dono = usuarioDaEquipe(Papel::Dono);
+
+    $this->actingAs($dono)->post(route('caixa.abrir'))->assertNotFound();
+    $this->actingAs($dono)->post(route('indicacoes.store'))->assertNotFound();
 });
 
 it('no endereço principal não muda nada e o menu mostra o Meu painel a quem atende', function () {
