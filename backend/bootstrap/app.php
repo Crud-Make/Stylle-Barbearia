@@ -17,6 +17,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -44,9 +45,19 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        // A Vercel corta o começo de log longo e a pilha esconde a mensagem: uma linha curta só com ela.
-        $exceptions->report(function (Throwable $erro): void {
-            error_log(sprintf('ERRO %s: %s em %s:%d', $erro::class, $erro->getMessage(), $erro->getFile(), $erro->getLine()));
+        // A Vercel corta o começo de log longo e a pilha esconde a mensagem: uma linha curta só com ela
+        // e o primeiro ponto do código da aplicação. Em produção a pilha longa não é gravada.
+        $exceptions->report(function (Throwable $erro): bool {
+            $daAplicacao = collect($erro->getTrace())->first(
+                fn (array $passo): bool => str_contains($passo['file'] ?? '', '/app/'),
+            );
+            error_log(sprintf(
+                'ERRO %s: %s em %s:%d | app: %s:%d',
+                $erro::class, $erro->getMessage(), $erro->getFile(), $erro->getLine(),
+                $daAplicacao['file'] ?? '-', $daAplicacao['line'] ?? 0,
+            ));
+
+            return ! App::isProduction();
         });
 
         // Regra de agenda recusada na Action volta ao formulário como erro do campo "hora".
