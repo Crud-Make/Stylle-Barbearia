@@ -2,7 +2,9 @@ import { createInertiaApp } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
+import AppInstaladoLayout from '@/layouts/app-instalado-layout';
 import AppLayout from '@/layouts/app-layout';
+import { emAppInstalado } from '@/lib/app-instalado';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
@@ -15,6 +17,8 @@ void createInertiaApp({
             case name === 'welcome':
             case name.startsWith('agendar/'):
                 return null;
+            case name.startsWith('barbeiros/') && emAppInstalado():
+                return AppInstaladoLayout;
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):

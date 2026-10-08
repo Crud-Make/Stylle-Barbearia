@@ -10,10 +10,11 @@ use App\Models\Cliente;
 use App\Models\Profissional;
 use App\Models\User;
 use App\Policies\ProfissionalPolicy;
+use App\Queries\Cadastros\MesDoBarbeiroQuery;
 use Carbon\CarbonImmutable;
 use Inertia\Testing\AssertableInertia as Assert;
 
-covers(BarbeiroController::class, VerMesDosBarbeirosRequest::class, ProfissionalPolicy::class);
+covers(BarbeiroController::class, VerMesDosBarbeirosRequest::class, ProfissionalPolicy::class, MesDoBarbeiroQuery::class);
 
 beforeEach(function () {
     $this->travelTo(CarbonImmutable::parse('2026-09-19 10:00', 'America/Sao_Paulo'));

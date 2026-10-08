@@ -38,6 +38,18 @@ final class ProfissionalPolicy
     }
 
     /**
+     * Foto de perfil pela tela do barbeiro: o dono troca a de qualquer um; os outros, só a própria.
+     */
+    public function trocarFoto(User $user, Profissional $profissional): bool
+    {
+        return match ($user->papel()) {
+            Papel::Dono => true,
+            null => false,
+            default => $user->profissional?->id === $profissional->id,
+        };
+    }
+
+    /**
      * Valor faturado de um barbeiro: o dono vê o de todos; o barbeiro, só o próprio; atendente não vê
      * valores, como no Painel.
      */

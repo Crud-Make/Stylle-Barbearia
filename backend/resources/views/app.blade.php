@@ -32,6 +32,9 @@
 
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        {{-- App instalado no celular (PWA): abre direto nos Barbeiros. --}}
+        <link rel="manifest" href="/manifest.webmanifest">
+        <meta name="theme-color" content="#0a0a0a">
 
         @fonts
 

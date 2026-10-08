@@ -5,16 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Barbeiros;
 
 use App\Data\Cadastros\BarbeiroDoMesData;
-use App\Data\Cadastros\NumerosDaAgendaData;
-use App\Data\ProfissionalData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Barbeiros\VerMesDosBarbeirosRequest;
 use App\Models\Profissional;
 use App\Queries\Cadastros\BarbeirosDoMesQuery;
-use App\Queries\Cadastros\CortesDoBarbeiroQuery;
-use App\Queries\Cadastros\CortesFeitosQuery;
-use App\Queries\Cadastros\NumerosDaAgendaQuery;
-use App\Queries\Cadastros\ProximosHorariosQuery;
+use App\Queries\Cadastros\MesDoBarbeiroQuery;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -38,17 +33,15 @@ class BarbeiroController extends Controller
         ]);
     }
 
-    public function show(VerMesDosBarbeirosRequest $request, Profissional $profissional, CortesDoBarbeiroQuery $cortes, NumerosDaAgendaQuery $agenda, ProximosHorariosQuery $proximos, CortesFeitosQuery $cortesFeitos): Response
+    public function show(VerMesDosBarbeirosRequest $request, Profissional $profissional, MesDoBarbeiroQuery $mesDoBarbeiro): Response
     {
-        $mes = $request->mes();
-        $doMes = $cortes->handle($profissional, $mes);
+        $mes = $mesDoBarbeiro->handle($profissional, $request->mes());
+
+        $usuario = $request->user();
 
         return Inertia::render('barbeiros/show', [
-            'profissional' => ProfissionalData::fromModel($profissional),
-            'cortes' => $request->user()?->can('verFaturamento', [Profissional::class, $profissional->id]) === true ? $doMes : $doMes->semFaturamento(),
-            'agenda' => $agenda->handle($mes, $profissional->id)[$profissional->id] ?? NumerosDaAgendaData::vazia(),
-            'proximos' => $proximos->handle($profissional),
-            'cortesFeitos' => $cortesFeitos->handle($profissional, $mes),
+            ...($usuario?->can('verFaturamento', [Profissional::class, $profissional->id]) === true ? $mes : $mes->semFaturamento())->toArray(),
+            'podeTrocarFoto' => $usuario?->can('trocarFoto', $profissional) === true,
         ]);
     }
 }

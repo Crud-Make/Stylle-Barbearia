@@ -1,7 +1,7 @@
 import { Head } from '@inertiajs/react';
 import BarbeiroController from '@/actions/App/Http/Controllers/Barbeiros/BarbeiroController';
 import CartaoDoBarbeiroNoMes from '@/components/barbeiros/cartao-do-barbeiro-no-mes';
-import Heading from '@/components/heading';
+import InstalarApp from '@/components/app-instalado/instalar-app';
 import CartaoDeIndicador from '@/components/painel/cartao-de-indicador';
 import SeletorDeMes from '@/components/seletor-de-mes';
 import { formatarCentavos } from '@/lib/formato';
@@ -26,11 +26,10 @@ export default function Barbeiros({
             <Head title="📊 Barbeiros" />
 
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-3 [&>header]:mb-0">
-                    <Heading
-                        title="📊 Barbeiros"
-                        description="Cortes fechados no caixa por barbeiro. Toque num barbeiro para ver os clientes."
-                    />
+                <div className="flex flex-col items-center gap-4 pt-2">
+                    <h1 className="font-display text-4xl font-bold tracking-[0.12em] uppercase md:text-5xl">
+                        Barbeiros
+                    </h1>
                     <SeletorDeMes
                         mes={mes}
                         url={(outro) =>
@@ -59,6 +58,8 @@ export default function Barbeiros({
                         />
                     )}
                 </div>
+
+                <InstalarApp />
 
                 {barbeiros.length === 0 ? (
                     <div className="text-muted-foreground rounded-xl border border-dashed p-8 text-center text-sm">
