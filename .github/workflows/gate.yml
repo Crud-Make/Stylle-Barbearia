@@ -1,4 +1,4 @@
-# Gate de qualidade: `composer ci` (o `composer gate` da máquina + cobertura ≥ 90%). Não há segredo de produção aqui: o banco é o service postgres:17 abaixo,
+# Gate de qualidade: `composer ci` (o `composer gate:estatico` + a suíte uma vez só, com cobertura ≥ 90%). Não há segredo de produção aqui: o banco é o service postgres:17 abaixo,
 # na mesma porta 54329 do compose.yaml local, e o phpunit.xml força essa conexão nos testes.
 # O Redis (service redis:7-alpine) atende na 6379 padrão; o REDIS_PORT exportado abaixo vence o 63790 do phpunit.xml
 # e do .env.example (tests/Feature/Infra/RedisTest.php é o único teste que fala com ele).
@@ -66,7 +66,8 @@ jobs:
         with:
           php-version: '8.5'
           tools: composer:v2
-          coverage: xdebug
+          # PCOV mede cobertura de linha bem mais rápido que o Xdebug; a meta (90%) é a mesma.
+          coverage: pcov
           extensions: pdo_pgsql, pgsql, redis
 
       - name: Setup Node

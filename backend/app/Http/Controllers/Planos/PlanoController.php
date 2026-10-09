@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Planos;
 
 use App\Actions\Combos\VenderCombo;
+use App\Actions\Planos\ExcluirPlano;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Combos\VenderComboRequest;
+use App\Http\Requests\Planos\ExcluirPlanoRequest;
+use App\Models\Assinatura;
 use App\Models\Caixa;
 use App\Queries\Combos\CombosAVendaQuery;
 use App\Queries\Planos\ClientesDoPlanoQuery;
@@ -47,6 +50,16 @@ class PlanoController extends Controller
         $assinatura = $venderCombo->handle($request->toData());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => ($assinatura->cliente->nome ?? 'Cliente').' entrou no plano.']);
+
+        return to_route('planos.index');
+    }
+
+    public function destroy(ExcluirPlanoRequest $request, Assinatura $assinatura, ExcluirPlano $excluirPlano): RedirectResponse
+    {
+        $cliente = $assinatura->cliente->nome ?? 'cliente';
+        $excluirPlano->handle($assinatura);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Plano de {$cliente} excluído."]);
 
         return to_route('planos.index');
     }

@@ -250,6 +250,7 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
   - não passa do saldo do serviço; sem quem atendeu, a tela pede "Escolha quem atendeu.";
   - sem o caixa de hoje aberto a aba só mostra, e barbeiro recebe 403;
   - a venda do plano entra nas entradas e não no lucro; cada corte do plano entra no lucro pelo valor dele.
+- **🗑️ Excluir plano (pedido do dono).** No cartão da aba Planos, a lixeira apaga o plano lançado errado (ou de teste) com as vindas dele e os atendimentos dessas vindas; os caixas recalculam. Como a lixeira do caixa: só enquanto o caixa do dia da venda e o de cada vinda estão abertos; com algum já fechado, a tela recusa ("Esse plano tem venda ou vinda num caixa já fechado: não dá para excluir."). Dono e atendentes; barbeiro não.
 
 ## 7. Proposta de MVP
 

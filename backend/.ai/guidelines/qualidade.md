@@ -30,7 +30,7 @@ O gate do dia a dia é rápido de propósito; cobertura roda no CI e mutation é
 ## Gate
 
 - `composer gate` (dia a dia, ~1-2 min): Pint `--test`, PHPStan, Deptrac, tipos TS gerados em dia, Pest em paralelo no Postgres local (inclui `tests/Arch`), Wayfinder, `vp check`, `tsc`, Vitest.
-- `composer ci`: `gate` + `test:coverage` (Xdebug). É o que o GitHub Actions roda (`.github/workflows/gate.yml`, PHP 8.5, `postgres:17`).
+- `composer ci`: `gate:estatico` + `test:coverage` (a suíte roda uma vez só, com cobertura; PCOV no CI). É o que o GitHub Actions roda (`.github/workflows/gate.yml`, PHP 8.5, `postgres:17`).
 - Manuais, fora do gate: `composer test:mutate` (mutation ≥ 80%), `composer db:schema:check` e `composer docs:mapa:check` (snapshot e mapa depois de mudar migration).
 - Hooks PostToolUse do Claude Code (`.claude/settings.json`), rodam a cada arquivo editado e devolvem o erro na hora; corrija antes de continuar:
   - `.php`: Pint no arquivo; em `backend/app`, `.claude/hooks/deptrac.sh` (camadas e classe sem camada, ~1 s); em `backend/app/Http/Controllers`, `.claude/hooks/controllers.sh` (`tests/Arch/ControllersTest.php`: controller sem consulta).
