@@ -66,9 +66,11 @@ beforeEach(function () {
  *
  * Semana de 31/08 a 06/09: dois cortes em 31/08 (agosto) contam para a faixa, então o de 01/09 já é o
  * 3º (60%: 24) e o de 02/09 o 4º (60%: 18). Semana nova em 08/09: 50 × 50% = 25. Venda de 02/09 com
- * R$ 5 de comissão. Combo vendido em 08/09 (R$ 55); plano antigo da planilha não entra.
+ * R$ 5 de comissão. Combo vendido em 08/09 (R$ 55); plano antigo da planilha não entra. Corte de plano
+ * em 08/09 (R$ 25 da parte do plano).
  *
- * Setembro: serviços 120, caixinha 10, vendas 80, entradas 210, comissões 72, saídas 20, lucro 108.
+ * Setembro: serviços 120, caixinha 10, vendas 25, venda de planos 55, entradas 210, comissões 84,50,
+ * saídas 20. Lucro 65,50: o plano conta R$ 25 pelo corte, não os R$ 55 da venda (docs/negocio.md, 08/10).
  */
 function movimentoDeSetembro(User $dono): void
 {
@@ -109,11 +111,13 @@ it('mostra ao dono o mês do dia 1 até hoje, com as contas do caixa e o relató
             ->where('financeiro.atendimentosInfantis', 1)
             ->where('financeiro.servicosCentavos', 12000)
             ->where('financeiro.caixinhaCentavos', 1000)
-            ->where('financeiro.vendasCentavos', 8000)
+            ->where('financeiro.vendasCentavos', 2500)
+            ->where('financeiro.vendaDePlanosCentavos', 5500)
+            ->where('financeiro.planoCentavos', 2500)
             ->where('financeiro.entradasCentavos', 21000)
             ->where('financeiro.comissoesCentavos', 8450)
             ->where('financeiro.saidasCentavos', 2000)
-            ->where('financeiro.lucroCentavos', 9550)
+            ->where('financeiro.lucroCentavos', 6550)
             ->where('financeiro.entradasPorForma.0', ['forma' => 'pix', 'servicosCentavos' => 4000, 'caixinhaCentavos' => 0, 'vendasCentavos' => 2500, 'totalCentavos' => 6500, 'fiadosRecebidosCentavos' => 0])
             ->where('financeiro.entradasPorForma.1.totalCentavos', 9500)
             ->where('financeiro.entradasPorForma.2.totalCentavos', 5000)
@@ -122,6 +126,7 @@ it('mostra ao dono o mês do dia 1 até hoje, com as contas do caixa e o relató
             ->where('financeiro.dias.1', [
                 'data' => '2026-09-02', 'atendimentos' => 1, 'infantis' => 0, 'servicosCentavos' => 3000, 'caixinhaCentavos' => 1000, 'vendasCentavos' => 2500,
                 'entradasCentavos' => 6500, 'comissoesCentavos' => 2300, 'saidasCentavos' => 2000, 'lucroCentavos' => 1200, 'caixa' => 'fechado',
+                'planoCentavos' => 0, 'vendaDePlanosCentavos' => 0,
             ])
             ->where('financeiro.dias.2.caixa', null)
             ->where('financeiro.dias.15.data', '2026-09-16')
@@ -215,13 +220,13 @@ it('fecha o mês que terminou, grava os totais e não muda ao fechar de novo', f
         ->atendimentos->toBe(4)
         ->servicos->toBe('120.00')
         ->caixinha->toBe('10.00')
-        ->vendas->toBe('80.00')
+        ->vendas->toBe('25.00')
         ->entradas_pix->toBe('65.00')
         ->entradas_dinheiro->toBe('95.00')
         ->entradas_cartao->toBe('50.00')
         ->comissoes->toBe('84.50')
         ->saidas->toBe('20.00')
-        ->lucro->toBe('95.50')
+        ->lucro->toBe('65.50')
         ->observacao->toBe('Conferido com a planilha.')
         ->fechado_por->toBe($dono->id);
 
@@ -230,7 +235,7 @@ it('fecha o mês que terminou, grava os totais e não muda ao fechar de novo', f
             ->where('financeiro.podeFechar', false)
             ->where('financeiro.fechamento', [
                 'fechadoPor' => 'Luan', 'fechadoEm' => '01/10/2026 09:12', 'observacao' => 'Conferido com a planilha.',
-                'entradasCentavos' => 21000, 'lucroCentavos' => 9550,
+                'entradasCentavos' => 21000, 'lucroCentavos' => 6550,
             ]));
 });
 

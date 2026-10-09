@@ -1,3 +1,4 @@
+import { textoDeCentavos } from '@/lib/reais-digitados';
 import type { ComboDoClienteData, OpcaoDeServicoData } from '@/types';
 
 /** Serviço que o Clube de Vantagens dá de graça uma vez por combo. */
@@ -46,4 +47,12 @@ export function tabelaDoAtendimento(
                 : s.precoCentavos)
         );
     }, 0);
+}
+
+/**
+ * Valor sugerido no lançamento: a soma da tabela. Pelo plano, com tudo coberto, "0,00" (e não o
+ * campo vazio, que o servidor recusa com "O campo valor é obrigatório.").
+ */
+export function valorSugerido(tabela: number, peloPlano: boolean): string {
+    return peloPlano && tabela === 0 ? '0,00' : textoDeCentavos(tabela);
 }

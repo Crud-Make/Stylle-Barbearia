@@ -238,6 +238,18 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
   - o barbeiro troca a própria foto e recebe 403 na do colega; atendente e conta sem vínculo recebem 403;
   - o dono troca a foto de qualquer barbeiro;
   - foto que não é JPG, PNG ou WebP, ou com mais de 2 MB, é recusada com a mensagem em português.
+- **🎟️ Aba Planos (pedido do Luan).** Item novo no menu lateral, para dono e atendentes (barbeiro não vê). Cada cliente com plano dentro da validade (ou combo com saldo) aparece num cartão com o nome, o plano, o **⏳ reloginho** dos dias que faltam (amarelo a 7 dias, vermelho a 3, "Vence hoje") e uma fileira de **quadradinhos por serviço** (Cabelo, Barba; o combo tem uma só): cada vinda preenche o próximo com o dia e quem atendeu. Com o caixa de hoje aberto, a aba tem **Registrar cliente no plano** (a mesma venda do Vender combo, com o dinheiro no caixa de hoje) e os botões **+ Cabelo**, **+ Barba** e **+ Cabelo e Barba**, que perguntam quem atendeu e lançam o atendimento no caixa de hoje pago pelo plano, igual ao 🎟️ Plano do lançamento. Sem caixa aberto, a aba só mostra.
+- **💰 O plano entra no lucro corte a corte, não na venda.** O valor do corte do plano (preço ÷ usos, R$ 25 no Master) é o que conta no faturamento e no lucro, no dia em que o cliente vem. A venda do plano é dinheiro que entrou na gaveta: continua nas **entradas** do caixa e do Financeiro (para bater com a gaveta), mas **não** entra no faturamento nem no lucro. Muda o "a parte do plano fica fora do lucro" de 05/10.
+
+  Exemplo: segunda, o Thiago compra o Plano Master (R$ 200) no Pix: o caixa de segunda tem R$ 200 a mais nas entradas e nada a mais no lucro. Quarta, o Eduardo corta o Thiago e o caixa lança com 🎟️ Plano: o lucro de quarta sobe R$ 25 (menos a comissão do Eduardo), a gaveta não muda e, na aba Planos, o quadradinho 1 de Cabelo fica com "✓ quarta · Eduardo".
+
+  Critérios de aceite:
+  - a aba Planos mostra cada cliente com um quadradinho por uso, o dia e quem atendeu, e os dias que faltam;
+  - plano vencido, e combo sem validade já usado por inteiro, saem da aba;
+  - "+ Cabelo" lança um atendimento pago pelo plano no caixa de hoje, com a comissão de quem atendeu;
+  - não passa do saldo do serviço; sem quem atendeu, a tela pede "Escolha quem atendeu.";
+  - sem o caixa de hoje aberto a aba só mostra, e barbeiro recebe 403;
+  - a venda do plano entra nas entradas e não no lucro; cada corte do plano entra no lucro pelo valor dele.
 
 ## 7. Proposta de MVP
 

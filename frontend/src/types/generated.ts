@@ -172,6 +172,19 @@ export type ClienteDoBarbeiroData = {
     vezes: number;
     ultimaVisita: string;
 };
+export type ClienteDoPlanoData = {
+    id: string;
+    clienteId: string;
+    cliente: string;
+    plano: string;
+    mensal: boolean;
+    inicio: string;
+    validoAte: string | null;
+    diasRestantes: number | null;
+    vendedor: string | null;
+    linhas: LinhaDoPlanoData[];
+    servicos: ServicoDoPlanoData[];
+};
 export type ClienteNoRankingData = {
     posicao: number;
     id: string;
@@ -290,6 +303,8 @@ export type DiaDoFinanceiroData = {
     saidasCentavos: number;
     lucroCentavos: number;
     caixa: string | null;
+    planoCentavos: number;
+    vendaDePlanosCentavos: number;
 };
 export type DiaDoGraficoData = {
     data: string;
@@ -400,6 +415,8 @@ export type FinanceiroDoMesData = {
     mesAnterior: ComparacaoDoMesData | null;
     atendimentosInfantis: number;
     salariosCentavos: number;
+    planoCentavos: number;
+    vendaDePlanosCentavos: number;
 };
 export type FormaPagamento = 'pix' | 'dinheiro' | 'cartao' | 'fiado';
 export type GanhoDoDiaData = {
@@ -517,6 +534,11 @@ export type LengthAwarePaginatorInterface<TKey, TValue> = LengthAwarePaginator<
     TKey,
     TValue
 >;
+export type LinhaDoPlanoData = {
+    servico: string;
+    total: number;
+    usos: UsoDoPlanoData[];
+};
 export type MesDoBarbeiroData = {
     profissional: ProfissionalData;
     cortes: CortesDoBarbeiroData;
@@ -607,6 +629,7 @@ export type OpcoesDeAtendimentoData = {
 export type OpcoesDoPlanoData = {
     clientes: OpcaoDeClienteData[];
     vendedores: VendedorDaLojaData[];
+    barbeiros: OpcaoDeBarbeiroData[];
 };
 export type OrigemAgendamento = 'balcao' | 'link';
 export type PaginaDeAgendarData = {
@@ -745,6 +768,11 @@ export type ServicoData = {
     duracao_min: number;
     ativo: boolean;
 };
+export type ServicoDoPlanoData = {
+    id: string;
+    nome: string;
+    restam: number;
+};
 export type ServicoParaMarcarData = {
     id: string;
     nome: string;
@@ -794,6 +822,10 @@ export type UserData = {
     name: string;
     email: string;
     email_verified_at: string | null;
+};
+export type UsoDoPlanoData = {
+    data: string;
+    barbeiro: string | null;
 };
 export type VendaDoProdutoData = {
     id: string;

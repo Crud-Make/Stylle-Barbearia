@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { tabelaDoAtendimento } from '@/lib/combo';
+import { tabelaDoAtendimento, valorSugerido } from '@/lib/combo';
 import type { ComboDoClienteData, OpcaoDeServicoData } from '@/types';
 
 const servicos: OpcaoDeServicoData[] = [
@@ -62,5 +62,13 @@ describe('tabelaDoAtendimento', () => {
                 servicoIds: ['c'],
             }),
         ).toBe(3000);
+    });
+});
+
+describe('valorSugerido', () => {
+    it('pelo plano, com tudo coberto, vai 0,00 e não o campo vazio', () => {
+        expect(valorSugerido(0, true)).toBe('0,00');
+        expect(valorSugerido(0, false)).toBe('');
+        expect(valorSugerido(1500, true)).toBe('15,00');
     });
 });

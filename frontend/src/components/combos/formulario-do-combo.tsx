@@ -1,6 +1,7 @@
 import { Form } from '@inertiajs/react';
 import { useState } from 'react';
 import VendaDeComboController from '@/actions/App/Http/Controllers/Combos/VendaDeComboController';
+import PlanoController from '@/actions/App/Http/Controllers/Planos/PlanoController';
 import { formasDePagamento } from '@/components/caixa/campos-do-atendimento';
 import EscolhaDeCliente from '@/components/caixa/escolha-de-cliente';
 import EscolhaEmBotoes from '@/components/caixa/escolha-em-botoes';
@@ -15,7 +16,36 @@ import type {
     VendedorDaLojaData,
 } from '@/types';
 
-/** Venda do combo: qual combo, para qual cliente, quem vendeu e como pagou. */
+/** Botão de confirmar a venda, com o preço do combo escolhido. */
+function BotaoDeVender({
+    rotulo,
+    processando,
+    combo,
+}: {
+    rotulo: string;
+    processando: boolean;
+    combo: ComboData | null;
+}) {
+    return (
+        <DialogFooter>
+            <Button
+                type="submit"
+                size="lg"
+                disabled={processando || combo === null}
+                className="h-12 w-full text-base sm:w-auto"
+            >
+                {processando && <Spinner />}
+                {rotulo}
+                {combo !== null && ` ${formatarCentavos(combo.precoCentavos)}`}
+            </Button>
+        </DialogFooter>
+    );
+}
+
+/**
+ * Venda do combo: qual combo, para qual cliente, quem vendeu e como pagou. Na aba Planos, a mesma
+ * venda volta para a aba em vez do caixa.
+ */
 export default function FormularioDoCombo({
     caixaId,
     chave,
@@ -23,6 +53,7 @@ export default function FormularioDoCombo({
     clientes,
     vendedores,
     aoVender,
+    naAbaPlanos = false,
 }: {
     caixaId: string;
     chave: string;
@@ -30,12 +61,15 @@ export default function FormularioDoCombo({
     clientes: OpcaoDeClienteData[];
     vendedores: VendedorDaLojaData[];
     aoVender: () => void;
+    naAbaPlanos?: boolean;
 }) {
     const [combo, setCombo] = useState<ComboData | null>(null);
 
     return (
         <Form
-            {...VendaDeComboController.store.form(caixaId)}
+            {...(naAbaPlanos
+                ? PlanoController.store.form(caixaId)
+                : VendaDeComboController.store.form(caixaId))}
             options={{ preserveScroll: true }}
             onSuccess={aoVender}
             noValidate
@@ -77,19 +111,13 @@ export default function FormularioDoCombo({
                         opcoes={formasDePagamento}
                         erro={errors.forma_pagamento}
                     />
-                    <DialogFooter>
-                        <Button
-                            type="submit"
-                            size="lg"
-                            disabled={processing || combo === null}
-                            className="h-12 w-full text-base sm:w-auto"
-                        >
-                            {processing && <Spinner />}
-                            Vender combo
-                            {combo !== null &&
-                                ` ${formatarCentavos(combo.precoCentavos)}`}
-                        </Button>
-                    </DialogFooter>
+                    <BotaoDeVender
+                        rotulo={
+                            naAbaPlanos ? 'Registrar no plano' : 'Vender combo'
+                        }
+                        processando={processing}
+                        combo={combo}
+                    />
                 </>
             )}
         </Form>

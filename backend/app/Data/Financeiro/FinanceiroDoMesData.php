@@ -42,5 +42,7 @@ final class FinanceiroDoMesData extends Data
         public int $atendimentosInfantis = 0,
         /** Salários fixos do mês, já descontados do lucro (fora das saídas do caixa e das comissões). */
         public int $salariosCentavos = 0,
+        public int $planoCentavos = 0,
+        public int $vendaDePlanosCentavos = 0,
     ) {}
 }

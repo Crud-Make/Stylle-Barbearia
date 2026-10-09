@@ -69,6 +69,8 @@ final class FinanceiroDoMesQuery
             mesAnterior: $this->mesAnterior($inicio, $fim, $fim->equalTo($ultimoDia)),
             atendimentosInfantis: $soma(fn (DiaDoFinanceiroData $dia): int => $dia->infantis),
             salariosCentavos: $salarios,
+            planoCentavos: $soma(fn (DiaDoFinanceiroData $dia): int => $dia->planoCentavos),
+            vendaDePlanosCentavos: $soma(fn (DiaDoFinanceiroData $dia): int => $dia->vendaDePlanosCentavos),
         );
     }
 
