@@ -187,15 +187,16 @@ it('keeps the gate steps and the coverage and mutation thresholds', function () 
 
     preg_match('/--ignore=(\S+)/', $mutacao, $ignorados);
 
-    expect($scripts['ci'])->toBe(['Composer\Config::disableProcessTimeout', '@gate', '@test:coverage'])
-        ->and($scripts['gate'])->toBe([
+    // No CI a suíte roda uma vez só, a da cobertura (gate:estatico + test:coverage); na máquina, gate.
+    expect($scripts['ci'])->toBe(['Composer\Config::disableProcessTimeout', '@gate:estatico', '@test:coverage'])
+        ->and($scripts['gate'])->toBe(['Composer\Config::disableProcessTimeout', '@gate:estatico', '@test'])
+        ->and($scripts['gate:estatico'])->toBe([
             'Composer\Config::disableProcessTimeout',
             '@php artisan config:clear --ansi',
             '@lint:check',
             '@types:check',
             '@arch:layers',
             '@types:generate:check',
-            '@test',
             '@php artisan wayfinder:generate --with-form --path=../frontend/src --ansi',
             'npm --prefix ../frontend run check',
             'npm --prefix ../frontend run types:check',

@@ -10,7 +10,7 @@ use App\Models\User;
 
 /**
  * Planos dos clientes (docs/negocio.md, 05/10): dono e atendentes veem quem é do plano e corrigem um
- * plano lançado errado. Barbeiro não. A venda é no caixa (CaixaPolicy, lancar).
+ * plano lançado errado (Alterar) ou o excluem (aba Planos). Barbeiro não. A venda é no caixa (CaixaPolicy, lancar).
  */
 final class AssinaturaPolicy
 {
@@ -20,6 +20,11 @@ final class AssinaturaPolicy
     }
 
     public function update(User $user, Assinatura $assinatura): bool
+    {
+        return $this->viewAny($user);
+    }
+
+    public function delete(User $user, Assinatura $assinatura): bool
     {
         return $this->viewAny($user);
     }

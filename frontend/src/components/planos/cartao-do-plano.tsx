@@ -1,3 +1,4 @@
+import ExcluirPlano from '@/components/planos/excluir-plano';
 import FileiraDoPlano from '@/components/planos/fileira-do-plano';
 import MarcarVinda from '@/components/planos/marcar-vinda';
 import RelogioDoPlano from '@/components/planos/relogio-do-plano';
@@ -38,7 +39,10 @@ export default function CartaoDoPlano({
                         </span>
                     </span>
                 </div>
-                <RelogioDoPlano diasRestantes={plano.diasRestantes} />
+                <div className="flex shrink-0 items-center gap-1">
+                    <RelogioDoPlano diasRestantes={plano.diasRestantes} />
+                    {caixaId !== null && <ExcluirPlano plano={plano} />}
+                </div>
             </div>
 
             <div className="grid gap-3">

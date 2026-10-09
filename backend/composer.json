@@ -141,12 +141,16 @@
         ],
         "gate": [
             "Composer\\Config::disableProcessTimeout",
+            "@gate:estatico",
+            "@test"
+        ],
+        "gate:estatico": [
+            "Composer\\Config::disableProcessTimeout",
             "@php artisan config:clear --ansi",
             "@lint:check",
             "@types:check",
             "@arch:layers",
             "@types:generate:check",
-            "@test",
             "@php artisan wayfinder:generate --with-form --path=../frontend/src --ansi",
             "npm --prefix ../frontend run check",
             "npm --prefix ../frontend run types:check",
@@ -154,7 +158,7 @@
         ],
         "ci": [
             "Composer\\Config::disableProcessTimeout",
-            "@gate",
+            "@gate:estatico",
             "@test:coverage"
         ],
         "post-autoload-dump": [
@@ -208,7 +212,8 @@
         "setup": "Instala dependências (composer e npm do frontend), prepara o .env e migra o Postgres local de teste (nunca o banco do .env).",
         "test": "Pest em paralelo contra o Postgres local de teste (phpunit.xml força a conexão).",
         "gate": "Gate do dia a dia (~1-2 min): Pint, PHPStan, Deptrac, tipos TS gerados, Pest em Postgres, Wayfinder, vp check, tsc e Vitest.",
-        "ci": "O que o GitHub Actions roda: gate + cobertura ≥ 90% (Xdebug). Mutation (test:mutate) é manual.",
+        "gate:estatico": "O gate sem a suíte Pest: Pint, PHPStan, Deptrac, tipos TS gerados, Wayfinder, vp check, tsc e Vitest.",
+        "ci": "O que o GitHub Actions roda: gate:estatico + a suíte uma vez só, com cobertura ≥ 90% (PCOV no CI). Mutation (test:mutate) é manual.",
         "db:dev:up": "Sobe o Postgres local de dev (compose.yaml, porta 54330, dados persistentes) usado pelo backend/.env.",
         "redis:up": "Sobe o Redis local (compose.yaml, porta 63790, dados persistentes) de cache, locks e fila do backend/.env; não faz nada se a porta já responde.",
         "infra:up": "Sobe o Postgres de dev e o Redis (db:dev:up + redis:up): o que o backend/.env e tests/Feature/Infra/RedisTest.php precisam."
