@@ -13,7 +13,7 @@ import { dashboard } from '@/routes';
 
 /**
  * Casca do app do barbeiro: cabeçalho enxuto para o celular, sem o menu da barbearia, e as abas do
- * app (Ranking, Barbeiros, Meu painel). No sistema completo, um atalho volta para o Painel.
+ * app (Ranking, Barbeiros, Financeiro). No sistema completo, um atalho volta para o Painel.
  */
 export default function MeuLayout({ children }: { children: React.ReactNode }) {
     const { auth, areaDoBarbeiro } = usePage().props;
