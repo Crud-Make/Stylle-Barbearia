@@ -9,7 +9,8 @@ use Spatie\LaravelData\Data;
 /**
  * Um atendimento lançado hoje, como aparece na lista do caixa, com o que a canetinha precisa para
  * abrir o formulário preenchido, quem o alterou por último, se usou combo (aí não se altera) e se
- * foi corte infantil.
+ * foi corte infantil. planoCentavos é a parte do plano (R$ 25 no Master): aparece no valor do
+ * atendimento, mas não entra no caixa; valorCentavos é só o que foi cobrado à parte.
  * Valores em centavos.
  */
 final class AtendimentoDoCaixaData extends Data
@@ -33,5 +34,6 @@ final class AtendimentoDoCaixaData extends Data
         public ?string $alteradoEm = null,
         public bool $doCombo = false,
         public bool $infantil = false,
+        public int $planoCentavos = 0,
     ) {}
 }

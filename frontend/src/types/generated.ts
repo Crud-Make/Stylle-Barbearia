@@ -54,6 +54,7 @@ export type AtendimentoDoCaixaData = {
     alteradoEm: string | null;
     doCombo: boolean;
     infantil: boolean;
+    planoCentavos: number;
 };
 export type AtendimentoDoDiaData = {
     hora: string | null;

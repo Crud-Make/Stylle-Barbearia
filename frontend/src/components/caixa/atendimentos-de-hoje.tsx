@@ -4,6 +4,7 @@ import TabelaDeAtendimentos, {
     VAZIO,
 } from '@/components/caixa/tabela-de-atendimentos';
 import { corDeEntrada } from '@/lib/cores';
+import { valorComPlano } from '@/lib/combo';
 import { formatarCentavos } from '@/lib/formato';
 import type { AtendimentoDoCaixaData } from '@/types';
 
@@ -18,7 +19,8 @@ export default function AtendimentosDeHoje({
     atendimentos: AtendimentoDoCaixaData[];
     edicao: EdicaoDoCaixa | null;
 }) {
-    const total = atendimentos.reduce((soma, a) => soma + a.valorCentavos, 0);
+    // Com a parte do plano de cada corte, como o faturamento.
+    const total = atendimentos.reduce((soma, a) => soma + valorComPlano(a), 0);
     const caixinha = atendimentos.reduce(
         (soma, a) => soma + a.caixinhaCentavos,
         0,

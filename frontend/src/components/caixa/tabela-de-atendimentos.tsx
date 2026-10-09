@@ -13,6 +13,7 @@ import {
     Vazia,
 } from '@/components/cadastros/tabela';
 import { corDeEntrada } from '@/lib/cores';
+import { valorComPlano } from '@/lib/combo';
 import { formatarCentavos } from '@/lib/formato';
 import type { AtendimentoDoCaixaData } from '@/types';
 
@@ -85,7 +86,7 @@ export default function TabelaDeAtendimentos({
                             <span
                                 className={`font-medium tabular-nums ${corDeEntrada}`}
                             >
-                                {formatarCentavos(a.valorCentavos)}
+                                {formatarCentavos(valorComPlano(a))}
                             </span>
                             {edicao !== null &&
                                 a.formaPagamento !== null &&
