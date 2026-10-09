@@ -12,13 +12,54 @@ on:
 
 permissions:
   contents: read
+  # O gate do PR marca no último commit do PR a árvore que testou (status arvore-testada), para o push
+  # na main não testar de novo o mesmo código (autorizado pelo dono em 08/10/2026).
+  statuses: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # No push da main: se a árvore deste commit é exatamente a que o gate do PR testou e aprovou, não
+  # roda o gate de novo e vai direto ao deploy. Qualquer diferença (outro merge no meio, commit direto
+  # na main, PR sem o status) roda o gate completo, como antes.
+  ja-testado:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      testado: ${{ steps.conferir.outputs.testado }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Conferir se esta árvore já passou no gate do PR
+        id: conferir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          arvore="$(git rev-parse 'HEAD^{tree}')"
+          head="$(gh api "repos/${REPO}/commits/${SHA}/pulls" -q '.[0].head.sha // ""' 2>/dev/null || true)"
+          testada=""
+          if [ -n "${head}" ]; then
+            testada="$(gh api "repos/${REPO}/commits/${head}/statuses" -q '[.[] | select(.context == "arvore-testada" and .state == "success")][0].description // ""' 2>/dev/null || true)"
+          fi
+          if [ -n "${testada}" ] && [ "${testada}" = "${arvore}" ]; then
+            echo "Árvore ${arvore} já aprovada no gate do PR (${head}): sem gate de novo."
+            echo "testado=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Árvore ${arvore} não foi testada no PR: gate completo."
+            echo "testado=false" >> "$GITHUB_OUTPUT"
+          fi
+
   gate:
+    needs: ja-testado
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.ja-testado.outputs.testado != 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -110,14 +151,26 @@ jobs:
       - name: Gate
         run: composer ci
 
+      - name: Marcar a árvore testada no último commit do PR
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh api "repos/${REPO}/statuses/${HEAD_SHA}" -f state=success -f context=arvore-testada \
+            -f description="$(git rev-parse 'HEAD^{tree}')" > /dev/null
+
   # Produção na Vercel só depois do gate verde num push no main. O deploy automático do main fica
   # desligado no backend/vercel.json (git.deploymentEnabled); o secret VERCEL_DEPLOY_HOOK é a URL
   # do deploy hook do main (vercel deploy-hooks create --ref main). Branch e PR seguem com preview.
   # O app do barbeiro (projeto stallys-barbeiros, APP_AREA=barbeiro) sai do mesmo código pelo
   # secret VERCEL_DEPLOY_HOOK_BARBEIROS.
   deploy:
-    needs: gate
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [ja-testado, gate]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && (needs.gate.result == 'success' || (needs.ja-testado.outputs.testado == 'true' && needs.gate.result == 'skipped')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
