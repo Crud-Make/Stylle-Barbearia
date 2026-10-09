@@ -25,21 +25,17 @@ export function contagemDoPlano(diasRestantes: number | null): Contagem {
 export type OpcaoDeVinda = { rotulo: string; servicoIds: string[] };
 
 /**
- * Botões de vinda: um por serviço com saldo ("+ Cabelo") e, no plano mensal com dois ou mais
- * serviços com saldo, todos juntos ("+ Cabelo e Barba"). No combo o saldo é um só: um serviço
- * por vinda.
+ * Botões de vinda: um por serviço do plano ("+ Cabelo") e todos juntos ("+ Cabelo e Barba").
+ * Qualquer um gasta 1 atendimento do plano.
  */
-export function opcoesDeVinda(
-    servicos: ServicoDoPlanoData[],
-    mensal: boolean,
-): OpcaoDeVinda[] {
+export function opcoesDeVinda(servicos: ServicoDoPlanoData[]): OpcaoDeVinda[] {
     const comSaldo = servicos.filter((servico) => servico.restam > 0);
     const sozinhos = comSaldo.map((servico) => ({
         rotulo: servico.nome,
         servicoIds: [servico.id],
     }));
 
-    if (!mensal || comSaldo.length < 2) {
+    if (comSaldo.length < 2) {
         return sozinhos;
     }
 
@@ -72,4 +68,19 @@ export function emojiDoPlano(nome: string): string {
     }
 
     return plano.startsWith('plano vip') ? '⭐' : '🎟️';
+}
+
+/** Cor do selo de cada plano: Master dourado, Premium roxo, VIP azul; combo antigo cinza. */
+export function corDoPlano(nome: string): string {
+    const plano = nome.toLowerCase();
+
+    if (plano.startsWith('plano master')) {
+        return 'bg-amber-500';
+    }
+
+    if (plano.startsWith('plano premium')) {
+        return 'bg-purple-600';
+    }
+
+    return plano.startsWith('plano vip') ? 'bg-blue-600' : 'bg-slate-500';
 }

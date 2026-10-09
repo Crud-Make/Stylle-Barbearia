@@ -4,21 +4,20 @@ declare(strict_types=1);
 
 namespace App\Actions\Combos;
 
-use App\Data\Planos\SaldoDoServicoData;
 use App\Models\Assinatura;
 use App\Models\AssinaturaUso;
 use App\Models\Atendimento;
 use App\Models\Plano;
 use App\Models\Servico;
+use App\Support\Dinheiro;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Usa o combo (ou plano) do cliente num atendimento. Cada uso vale a parte dele no plano (preço ÷
- * usos, docs/negocio.md 05/10): esse é o preço do serviço no atendimento, pago pelo plano.
- *
- * Combo: o primeiro serviço escolhido que o combo cobre gasta um uso; a sobrancelha, se ainda não
- * usada neste combo, sai de graça (R$ 0). Plano mensal: cada serviço escolhido com saldo gasta 1 do
- * saldo daquele serviço; o que não tem saldo é cobrado. Sem as vantagens do Clube.
+ * Usa o plano (ou combo) do cliente num atendimento: cada atendimento gasta 1 do plano, faça ele só
+ * cabelo, só barba ou os dois (docs/negocio.md, 08/10). O atendimento vale o que o cliente pagou ÷
+ * os atendimentos do plano (Plano Master R$ 200 ÷ 4 = R$ 50), dividido entre os serviços do plano
+ * feitos nele; esse é o preço deles no atendimento, pago pelo plano. O que o plano não cobre é cobrado.
+ * Combo do Clube: a sobrancelha, se ainda não usada nele, sai de graça (R$ 0).
  *
  * Recusa plano de outro cliente, vencido, sem saldo ou atendimento sem serviço do plano. Roda dentro
  * da transação do lançamento, com a assinatura travada.
@@ -38,62 +37,51 @@ final class UsarCombo
         $plano = Plano::query()->with('servicos:id,nome')->findOrFail($assinatura->plano_id);
         $this->conferir($assinatura, $plano, $atendimento);
 
-        $usados = $plano->ehMensal()
-            ? $this->usarMensal($assinatura, $plano, $atendimento, $servicoIds)
-            : $this->usarCombo($assinatura, $plano, $atendimento, $servicoIds);
-        $precos = array_fill_keys($usados, $plano->valorPorUso());
+        $usados = $this->usar($assinatura, $plano, $atendimento, $servicoIds);
+        $precos = $this->dividir($assinatura->valorPorAtendimento($plano->quantidade_usos), $usados);
         $sobrancelha = $plano->ehMensal() ? null : $this->sobrancelha($assinatura, $atendimento, $servicoIds);
 
         return $sobrancelha === null ? $precos : [...$precos, $sobrancelha => '0.00'];
     }
 
     /**
+     * Os serviços do atendimento que o plano cobre; gasta 1 atendimento do plano.
+     *
      * @param  list<string>  $servicoIds
      * @return list<string>
      */
-    private function usarCombo(Assinatura $assinatura, Plano $plano, Atendimento $atendimento, array $servicoIds): array
+    private function usar(Assinatura $assinatura, Plano $plano, Atendimento $atendimento, array $servicoIds): array
     {
         $cobertos = $plano->servicos->map(fn (Servico $servico): string => $servico->id)->all();
-        $coberto = collect($servicoIds)->first(fn (string $id): bool => in_array($id, $cobertos, true))
-            ?? throw ValidationException::withMessages(['servicos' => "O {$plano->nome} cobre só {$plano->servicos->pluck('nome')->sort()->implode(' ou ')}."]);
-
-        AssinaturaUso::query()->create(['assinatura_id' => $assinatura->id, 'data' => $atendimento->data, 'atendimento_id' => $atendimento->id]);
-
-        return [$coberto];
-    }
-
-    /**
-     * @param  list<string>  $servicoIds
-     * @return list<string>
-     */
-    private function usarMensal(Assinatura $assinatura, Plano $plano, Atendimento $atendimento, array $servicoIds): array
-    {
-        $saldos = collect(Assinatura::saldosPorServico([$assinatura->id])[$assinatura->id] ?? [])
-            ->keyBy(fn (SaldoDoServicoData $saldo): string => (string) $saldo->servicoId);
-        $usados = array_values(array_filter($servicoIds, fn (string $id): bool => ($saldos->get($id)->restam ?? 0) > 0));
+        $usados = array_values(array_filter($servicoIds, fn (string $id): bool => in_array($id, $cobertos, true)));
 
         if ($usados === []) {
-            throw ValidationException::withMessages(['servicos' => $this->semSaldo($plano, $saldos->all(), $servicoIds)]);
+            throw ValidationException::withMessages(['servicos' => "O {$plano->nome} cobre só {$plano->servicos->pluck('nome')->sort()->implode(' e ')}."]);
         }
 
-        foreach ($usados as $id) {
-            AssinaturaUso::query()->create(['assinatura_id' => $assinatura->id, 'data' => $atendimento->data, 'atendimento_id' => $atendimento->id, 'servico_id' => $id]);
-        }
+        AssinaturaUso::query()->create(['assinatura_id' => $assinatura->id, 'data' => $atendimento->data, 'atendimento_id' => $atendimento->id]);
 
         return $usados;
     }
 
     /**
-     * @param  array<string, SaldoDoServicoData>  $saldos
-     * @param  list<string>  $servicoIds
+     * O valor do atendimento dividido entre os serviços do plano feitos nele; os centavos que sobram
+     * ficam no primeiro.
+     *
+     * @param  list<string>  $servicos
+     * @return array<string, string>
      */
-    private function semSaldo(Plano $plano, array $saldos, array $servicoIds): string
+    private function dividir(string $valor, array $servicos): array
     {
-        $esgotado = collect($servicoIds)->first(fn (string $id): bool => isset($saldos[$id]));
+        $total = Dinheiro::centavos($valor);
+        $parte = intdiv($total, count($servicos));
+        $precos = [];
 
-        return $esgotado === null
-            ? "O {$plano->nome} cobre só ".collect($saldos)->pluck('servico')->implode(' e ').'.'
-            : "O {$plano->nome} não tem mais saldo de {$saldos[$esgotado]->servico}.";
+        foreach ($servicos as $i => $id) {
+            $precos[$id] = Dinheiro::decimal($parte + ($i === 0 ? $total - $parte * count($servicos) : 0));
+        }
+
+        return $precos;
     }
 
     private function conferir(Assinatura $assinatura, Plano $plano, Atendimento $atendimento): void
@@ -102,7 +90,7 @@ final class UsarCombo
         $vencido = $assinatura->fim !== null && $assinatura->fim->toDateString() < $atendimento->data->toDateString();
 
         if ($assinatura->cliente_id !== $atendimento->cliente_id || $vencido || $usados >= $plano->quantidade_usos) {
-            throw ValidationException::withMessages(['assinatura_id' => 'Esse combo não está disponível para este cliente.']);
+            throw ValidationException::withMessages(['assinatura_id' => 'Esse plano não está disponível para este cliente (vencido ou sem atendimentos).']);
         }
     }
 

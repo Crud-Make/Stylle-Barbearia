@@ -1,14 +1,10 @@
 import { formatarCentavos } from '@/lib/formato';
 import type { ComboDoClienteData } from '@/types';
-import { emojiDoPlano } from '@/lib/planos';
+import SeloDoPlano from '@/components/planos/selo-do-plano';
 
-/** "Cabelo 3 de 4 · Barba 4 de 4" no plano mensal; "restam 3 de 4" no combo. */
+/** "restam 3 de 4 atendimentos". */
 export function saldoDoPlano(combo: ComboDoClienteData): string {
-    return combo.mensal
-        ? combo.saldos
-              .map((s) => `${s.servico} ${s.restam} de ${s.total}`)
-              .join(' · ')
-        : `restam ${combo.restam} de ${combo.total}`;
+    return `restam ${combo.restam} de ${combo.total} atendimento${combo.total === 1 ? '' : 's'}`;
 }
 
 /**
@@ -35,15 +31,12 @@ export default function UsoDoCombo({
                 />
             )}
             <span className="flex flex-wrap items-center gap-2 font-semibold text-amber-900 dark:text-amber-200">
-                <span className="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold tracking-wide text-white">
-                    ⭐ VIP
-                </span>
-                {emojiDoPlano(combo.plano)} {combo.plano} ·{' '}
+                <SeloDoPlano plano={combo.plano} />
                 {saldoDoPlano(combo)}
             </span>
             <span className="text-muted-foreground">
                 {usar
-                    ? `Vai usar o plano: cada serviço dele entra a ${valor} do plano, sem cobrar na hora`
+                    ? `Vai usar o plano: o atendimento entra a ${valor} do plano, sem cobrar na hora`
                     : 'Pagando à parte: o saldo do plano fica guardado'}
                 {usar && !combo.mensal && combo.sobrancelhaDisponivel
                     ? ', a sobrancelha sai de graça (uma vez)'

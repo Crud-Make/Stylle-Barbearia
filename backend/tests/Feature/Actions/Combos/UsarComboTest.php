@@ -36,7 +36,7 @@ it('recusa combo vencido e atendimento sem o serviço do combo', function () {
     $this->combo->update(['inicio' => '2026-08-01', 'fim' => '2026-09-01']);
 
     expect(fn () => app(UsarCombo::class)->handle($atendimento, $this->combo->id, [$this->barba->id]))
-        ->toThrow(ValidationException::class, 'Esse combo não está disponível para este cliente.');
+        ->toThrow(ValidationException::class, 'Esse plano não está disponível para este cliente (vencido ou sem atendimentos).');
 
     $this->combo->update(['fim' => null]);
     expect(fn () => app(UsarCombo::class)->handle($atendimento, $this->combo->id, [$this->sobrancelha->id]))

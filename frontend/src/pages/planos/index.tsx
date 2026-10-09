@@ -2,8 +2,14 @@ import { Head } from '@inertiajs/react';
 import PlanoController from '@/actions/App/Http/Controllers/Planos/PlanoController';
 import CartaoDeIndicador from '@/components/painel/cartao-de-indicador';
 import ListaDePlanos from '@/components/planos/lista-de-planos';
+import PlanosAVenda from '@/components/planos/planos-a-venda';
 import RegistrarNoPlano from '@/components/planos/registrar-no-plano';
-import type { ClienteDoPlanoData, ComboData, OpcoesDoPlanoData } from '@/types';
+import type {
+    ClienteDoPlanoData,
+    ComboData,
+    OpcoesDoPlanoData,
+    PlanoAVendaData,
+} from '@/types';
 
 /**
  * Planos: cada cliente com os quadradinhos das vindas (atendimento 1, 2, 3, 4) e o reloginho dos
@@ -14,12 +20,14 @@ export default function Planos({
     caixaId,
     combos,
     opcoes,
+    planosAVenda,
 }: {
     planos: ClienteDoPlanoData[];
     hoje: string;
     caixaId: string | null;
     combos: ComboData[];
     opcoes: OpcoesDoPlanoData | null;
+    planosAVenda: PlanoAVendaData[] | null;
 }) {
     const vencendo = planos.filter(
         (p) => p.diasRestantes !== null && p.diasRestantes <= 7,
@@ -66,6 +74,10 @@ export default function Planos({
                         Para registrar cliente no plano ou marcar uma vinda,
                         abra o caixa de hoje: é nele que tudo entra.
                     </p>
+                )}
+
+                {planosAVenda !== null && (
+                    <PlanosAVenda planos={planosAVenda} />
                 )}
 
                 <ListaDePlanos

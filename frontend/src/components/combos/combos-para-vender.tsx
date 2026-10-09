@@ -6,12 +6,16 @@ import { cn } from '@/lib/utils';
 import type { ComboData } from '@/types';
 import { emojiDoPlano } from '@/lib/planos';
 
-/** "4 cabelos · R$ 100" no combo; "4× Barba + 4× Cabelo · mensal · R$ 200" no plano mensal. */
+/** "4 atendimentos (Barba e Cabelo) · R$ 200 · R$ 50 cada"; no combo, "4 cabelos · R$ 100". */
 function detalhe(combo: ComboData): string {
     const preco = formatarCentavos(combo.precoCentavos);
 
     if (combo.mensal) {
-        return `${combo.servico} · mensal · ${preco}`;
+        const cada = formatarCentavos(
+            Math.round(combo.precoCentavos / Math.max(1, combo.usos)),
+        );
+
+        return `${combo.servico} · ${preco} · ${cada} cada`;
     }
 
     return `${combo.usos} ${combo.servico.toLowerCase()}${combo.usos > 1 ? 's' : ''} · ${preco}`;

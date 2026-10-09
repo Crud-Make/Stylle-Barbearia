@@ -655,6 +655,13 @@ export type PedidosDeAcessoData = {
     sem_conta: ProfissionalSemContaData[];
 };
 export type Periodo = 'semanal' | 'mensal';
+export type PlanoAVendaData = {
+    id: string;
+    nome: string;
+    precoCentavos: number;
+    atendimentos: number;
+    validadeDias: number;
+};
 export type PosicaoNoRankingData = {
     posicao: number;
     id: string;

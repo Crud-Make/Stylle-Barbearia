@@ -87,7 +87,7 @@ it('pede o cliente e o combo na venda', function () {
 });
 
 it('usa o combo: cabelo e sobrancelha de graça, extra cobrado à parte, e desconta do saldo', function () {
-    $combo = Assinatura::factory()->create(['plano_id' => $this->master->id, 'cliente_id' => $this->joao->id, 'fim' => null]);
+    $combo = Assinatura::factory()->create(['plano_id' => $this->master->id, 'cliente_id' => $this->joao->id, 'fim' => null, 'valor_pago' => '100.00']);
 
     $this->actingAs(usuarioDaEquipe(Papel::Atendente))->post(route('caixa.atendimentos.store', $this->caixa), atendimentoComCombo([
         'servicos' => [$this->cabelo->id, $this->sobrancelha->id, $this->pigmentacao->id],
@@ -110,7 +110,7 @@ it('usa o combo: cabelo e sobrancelha de graça, extra cobrado à parte, e desco
 });
 
 it('só com o combo, o corte não tem forma de pagamento; a sobrancelha grátis é uma vez só', function () {
-    $combo = Assinatura::factory()->create(['plano_id' => $this->master->id, 'cliente_id' => $this->joao->id, 'fim' => null]);
+    $combo = Assinatura::factory()->create(['plano_id' => $this->master->id, 'cliente_id' => $this->joao->id, 'fim' => null, 'valor_pago' => '100.00']);
     $combo->update(['sobrancelha_atendimento_id' => Atendimento::factory()->create()->id]);
 
     $this->actingAs(usuarioDaEquipe())->post(route('caixa.atendimentos.store', $this->caixa), atendimentoComCombo([
@@ -126,11 +126,11 @@ it('só com o combo, o corte não tem forma de pagamento; a sobrancelha grátis 
 });
 
 it('recusa combo sem saldo, de outro cliente, sem o serviço do combo e resto sem forma de pagamento', function () {
-    $combo = Assinatura::factory()->create(['plano_id' => $this->master->id, 'cliente_id' => $this->joao->id, 'fim' => null]);
+    $combo = Assinatura::factory()->create(['plano_id' => $this->master->id, 'cliente_id' => $this->joao->id, 'fim' => null, 'valor_pago' => '100.00']);
     $post = fn (array $campos) => $this->actingAs(usuarioDaEquipe())->post(route('caixa.atendimentos.store', $this->caixa), atendimentoComCombo($campos));
 
     $post(['servicos' => [$this->pigmentacao->id], 'valor' => '0'])->assertSessionHasErrors(['servicos' => 'O Combo Master · Cabelo cobre só Cabelo.']);
-    $post(['cliente_id' => Cliente::factory()->create()->id])->assertSessionHasErrors(['assinatura_id' => 'Esse combo não está disponível para este cliente.']);
+    $post(['cliente_id' => Cliente::factory()->create()->id])->assertSessionHasErrors(['assinatura_id' => 'Esse plano não está disponível para este cliente (vencido ou sem atendimentos).']);
     $post(['servicos' => [$this->cabelo->id, $this->pigmentacao->id], 'valor' => '15'])->assertSessionHasErrors(['forma_pagamento' => 'Escolha como o cliente pagou o restante.']);
 
     $combo->usos()->createMany(array_fill(0, 4, ['data' => '2026-09-01']));
@@ -142,7 +142,7 @@ it('recusa combo sem saldo, de outro cliente, sem o serviço do combo e resto se
 it('o saldo mostra só combo ativo: esgotado ou vencido não aparece', function () {
     $pedro = Cliente::factory()->create();
     Assinatura::factory()->create(['plano_id' => $this->master->id, 'cliente_id' => $pedro->id, 'inicio' => '2026-08-01', 'fim' => '2026-09-01']);
-    $ativo = Assinatura::factory()->create(['plano_id' => $this->master->id, 'cliente_id' => $this->joao->id, 'fim' => null]);
+    $ativo = Assinatura::factory()->create(['plano_id' => $this->master->id, 'cliente_id' => $this->joao->id, 'fim' => null, 'valor_pago' => '100.00']);
 
     $combos = app(CombosDosClientesQuery::class)->handle([$pedro->id, $this->joao->id]);
 

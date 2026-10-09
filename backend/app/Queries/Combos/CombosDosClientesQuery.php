@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Queries\Combos;
 
 use App\Data\Combos\ComboDoClienteData;
-use App\Data\Planos\SaldoDoServicoData;
 use App\Models\Assinatura;
-use App\Models\Plano;
 use App\Support\Coluna;
 use App\Support\Dinheiro;
 use App\Support\Hoje;
@@ -37,17 +35,16 @@ final class CombosDosClientesQuery
             ->join('planos as p', 'p.id', '=', 's.plano_id')
             ->whereIn('s.cliente_id', $clienteIds)
             ->where(fn ($q) => $q->whereNull('s.fim')->orWhere('s.fim', '>=', Hoje::data()->toDateString()))
-            ->selectRaw('s.id, s.cliente_id, s.inicio, s.sobrancelha_atendimento_id, p.nome as plano, p.quantidade_usos as total, p.preco, p.tipo')
+            ->selectRaw('s.id, s.cliente_id, s.inicio, s.sobrancelha_atendimento_id, p.nome as plano, p.quantidade_usos as total, s.valor_pago, p.tipo')
             ->selectRaw('(select count(*) from assinatura_usos u where u.assinatura_id = s.id) as usados')
             ->selectRaw("(select string_agg(ps.servico_id::text, ',') from plano_servicos ps where ps.plano_id = p.id) as servico_ids")
             ->orderBy('s.inicio')
             ->get();
 
-        $saldos = Assinatura::saldosPorServico(array_values($linhas->filter(fn (stdClass $l): bool => $l->tipo === 'mensal')->map(fn (stdClass $l): string => Coluna::texto($l->id))->all()));
         $combos = [];
 
         foreach ($linhas as $linha) {
-            $combo = self::combo($linha, $saldos[Coluna::texto($linha->id)] ?? null);
+            $combo = self::combo($linha);
 
             if ($combo->restam > 0 && ! isset($combos[Coluna::texto($linha->cliente_id)])) {
                 $combos[Coluna::texto($linha->cliente_id)] = $combo;
@@ -58,35 +55,24 @@ final class CombosDosClientesQuery
     }
 
     /**
-     * @param  list<SaldoDoServicoData>|null  $saldos  saldo por serviço, só do plano mensal
+     * O plano do cliente com o saldo de atendimentos e quanto vale cada um (o que ele pagou ÷ os
+     * atendimentos do plano).
      */
-    private static function combo(stdClass $linha, ?array $saldos): ComboDoClienteData
+    private static function combo(stdClass $linha): ComboDoClienteData
     {
         $ids = Coluna::textoOuNulo($linha->servico_ids);
-        $valorPorUso = (new Plano(['preco' => Coluna::texto($linha->preco), 'quantidade_usos' => Coluna::inteiro($linha->total)]))->valorPorUso();
-
-        if ($saldos !== null) {
-            return new ComboDoClienteData(
-                assinaturaId: Coluna::texto($linha->id),
-                plano: Coluna::texto($linha->plano),
-                restam: array_sum(array_map(fn (SaldoDoServicoData $s): int => $s->restam, $saldos)),
-                total: Coluna::inteiro($linha->total),
-                servicoIds: array_values(array_map(fn (SaldoDoServicoData $s): string => (string) $s->servicoId, array_filter($saldos, fn (SaldoDoServicoData $s): bool => $s->restam > 0))),
-                sobrancelhaDisponivel: false,
-                mensal: true,
-                saldos: $saldos,
-                valorPorUsoCentavos: Dinheiro::centavos($valorPorUso),
-            );
-        }
+        $total = Coluna::inteiro($linha->total);
+        $valor = (new Assinatura(['valor_pago' => Coluna::texto($linha->valor_pago)]))->valorPorAtendimento($total);
 
         return new ComboDoClienteData(
             assinaturaId: Coluna::texto($linha->id),
             plano: Coluna::texto($linha->plano),
-            restam: Coluna::inteiro($linha->total) - Coluna::inteiro($linha->usados),
-            total: Coluna::inteiro($linha->total),
+            restam: $total - Coluna::inteiro($linha->usados),
+            total: $total,
             servicoIds: $ids === null ? [] : explode(',', $ids),
-            sobrancelhaDisponivel: $linha->sobrancelha_atendimento_id === null,
-            valorPorUsoCentavos: Dinheiro::centavos($valorPorUso),
+            sobrancelhaDisponivel: $linha->tipo !== 'mensal' && $linha->sobrancelha_atendimento_id === null,
+            mensal: $linha->tipo === 'mensal',
+            valorPorUsoCentavos: Dinheiro::centavos($valor),
         );
     }
 }
