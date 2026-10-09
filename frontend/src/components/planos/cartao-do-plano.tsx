@@ -4,7 +4,7 @@ import FileiraDoPlano from '@/components/planos/fileira-do-plano';
 import MarcarVinda from '@/components/planos/marcar-vinda';
 import RelogioDoPlano from '@/components/planos/relogio-do-plano';
 import { formatarData } from '@/lib/formato';
-import { opcoesDeVinda } from '@/lib/planos';
+import { emojiDoPlano, opcoesDeVinda } from '@/lib/planos';
 import type { ClienteDoPlanoData, OpcaoDeBarbeiroData } from '@/types';
 
 /**
@@ -31,7 +31,7 @@ export default function CartaoDoPlano({
                     </span>
                     <span className="flex flex-wrap items-center gap-2 text-sm">
                         <span className="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-white">
-                            🎟️ {plano.plano}
+                            {emojiDoPlano(plano.plano)} {plano.plano}
                         </span>
                         <span className="text-muted-foreground">
                             desde {formatarData(plano.inicio)}
