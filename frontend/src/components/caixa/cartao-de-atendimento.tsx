@@ -4,10 +4,11 @@ import type { EdicaoDoCaixa } from '@/components/caixa/alterar-atendimento';
 import { Badge } from '@/components/ui/badge';
 import { corDeEntrada } from '@/lib/cores';
 import { emojiDaForma } from '@/lib/emojis';
+import { valorComPlano } from '@/lib/combo';
 import { formatarCentavos, nomesDeFormaPagamento } from '@/lib/formato';
 import type { AtendimentoDoCaixaData, FormaPagamento } from '@/types';
 
-/** Nome da forma de pagamento; atendimento sem forma é corte de combo. Com combo e resto pago, as duas. */
+/** Nome da forma de pagamento; atendimento sem forma é corte do plano. Com plano e resto pago, as duas. */
 export function FormaDoAtendimento({
     forma,
     doCombo = false,
@@ -16,12 +17,14 @@ export function FormaDoAtendimento({
     doCombo?: boolean;
 }) {
     if (forma === null) {
-        return <Badge variant="outline">🎟️ Combo</Badge>;
+        return <Badge className="bg-amber-500 text-white">💎 Plano</Badge>;
     }
 
     return (
         <span className="inline-flex gap-1">
-            {doCombo && <Badge variant="outline">🎟️ Combo</Badge>}
+            {doCombo && (
+                <Badge className="bg-amber-500 text-white">💎 Plano</Badge>
+            )}
             <Badge variant="secondary">
                 {emojiDaForma[forma as FormaPagamento]}{' '}
                 {nomesDeFormaPagamento[forma as FormaPagamento] ?? forma}
@@ -71,7 +74,7 @@ export default function CartaoDeAtendimento({
                     <span
                         className={`font-semibold tabular-nums ${corDeEntrada}`}
                     >
-                        {formatarCentavos(atendimento.valorCentavos)}
+                        {formatarCentavos(valorComPlano(atendimento))}
                     </span>
                     {edicao !== null &&
                         atendimento.formaPagamento !== null &&

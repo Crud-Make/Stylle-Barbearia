@@ -56,3 +56,11 @@ export function tabelaDoAtendimento(
 export function valorSugerido(tabela: number, peloPlano: boolean): string {
     return peloPlano && tabela === 0 ? '0,00' : textoDeCentavos(tabela);
 }
+
+/** Valor do atendimento na lista: o cobrado à parte mais a parte do plano (R$ 25 no Master). */
+export function valorComPlano(atendimento: {
+    valorCentavos: number;
+    planoCentavos: number;
+}): number {
+    return atendimento.valorCentavos + atendimento.planoCentavos;
+}

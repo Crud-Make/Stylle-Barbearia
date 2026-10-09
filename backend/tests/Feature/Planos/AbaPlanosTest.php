@@ -121,7 +121,7 @@ it('registra o cliente no plano pela aba, com o dinheiro no caixa de hoje', func
 
     $novo = Assinatura::query()->whereHas('cliente', fn ($q) => $q->where('nome', 'Pedro'))->sole();
     expect($novo->inicio->toDateString())->toBe('2026-10-08')
-        ->and($novo->fim?->toDateString())->toBe('2026-11-07')
+        ->and($novo->fim?->toDateString())->toBe('2026-12-07') // 60 dias
         ->and($novo->valor_pago)->toBe('200.00');
 });
 
