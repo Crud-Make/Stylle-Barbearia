@@ -10,7 +10,7 @@ covers(SoMeuPainelNaAreaDoBarbeiro::class);
 
 /**
  * O segundo projeto da Vercel (APP_AREA=barbeiro) é o app do barbeiro: abrem o Ranking, os
- * Barbeiros, o Meu painel, o login e as configurações da conta; o resto leva ao Ranking
+ * Barbeiros, o Meu painel e o login sem senha; conta, senha e o resto levam ao Ranking
  * (docs/negocio.md, 05/10 e 08/10/2026).
  */
 beforeEach(function () {
@@ -34,18 +34,20 @@ it('abre o Ranking, os Barbeiros e a tela de cada barbeiro', function () {
         ->assertInertia(fn (Assert $page) => $page->component('barbeiros/show')->where('podeTrocarFoto', true));
 });
 
-it('abre o Meu painel, o login, o cadastro e as configurações da conta', function () {
+it('abre o Meu painel e o login, mas não a conta, a senha nem o cadastro', function () {
     $barbeiro = usuarioDaEquipe(Papel::Barbeiro);
 
     $this->actingAs($barbeiro)->get(route('meu.painel'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('meu/index')->where('areaDoBarbeiro', true));
-    $this->actingAs($barbeiro)->get(route('profile.edit'))->assertOk();
+    $this->actingAs($barbeiro)->get(route('profile.edit'))->assertRedirect(route('barbeiros.ranking'));
+    $this->actingAs($barbeiro)->get(route('security.edit'))->assertRedirect(route('barbeiros.ranking'));
+    $this->actingAs($barbeiro)->patch(route('profile.update'))->assertNotFound();
     $this->actingAs($barbeiro)->get(route('acesso.aguardando'))->assertRedirect();
 
     auth()->logout();
     $this->get(route('login'))->assertOk();
-    $this->get(route('register'))->assertOk();
+    $this->get(route('register'))->assertRedirect(route('barbeiros.ranking'));
     $this->get('/up')->assertOk();
 });
 

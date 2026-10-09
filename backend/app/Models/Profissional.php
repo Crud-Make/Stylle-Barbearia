@@ -94,6 +94,19 @@ class Profissional extends Model
     }
 
     /**
+     * Quem entra sem senha no app do barbeiro: ativos, com login, menos o dono, por nome.
+     *
+     * Índice usado: profissionais (user_id) unique; a lista é da equipe, poucas linhas.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function entramSemSenha(Builder $query): void
+    {
+        $query->where('ativo', true)->whereNotNull('user_id')->where('papel', '!=', Papel::Dono)->orderBy('nome');
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo

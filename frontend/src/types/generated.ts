@@ -100,6 +100,11 @@ export type BarbeiroParaAgendarData = {
     nome: string;
     diasDaSemana: number[];
 };
+export type BarbeiroParaEntrarData = {
+    id: string;
+    nome: string;
+    fotoUrl: string | null;
+};
 export type BebidaDoExpositorData = {
     id: string;
     nome: string;
