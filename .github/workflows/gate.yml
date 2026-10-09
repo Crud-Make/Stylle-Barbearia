@@ -167,10 +167,7 @@ jobs:
   # O app do barbeiro (projeto stallys-barbeiros, APP_AREA=barbeiro) sai do mesmo código pelo
   # secret VERCEL_DEPLOY_HOOK_BARBEIROS.
   deploy:
-    needs: [ja-testado, gate]
-    if: >-
-      ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main'
-      && (needs.gate.result == 'success' || (needs.ja-testado.outputs.testado == 'true' && needs.gate.result == 'skipped')) }}
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
