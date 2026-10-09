@@ -6,7 +6,6 @@ import {
     HandCoins,
     Landmark,
     LayoutGrid,
-    Smartphone,
     Scissors,
     ShoppingBag,
     Trophy,
@@ -26,7 +25,6 @@ import ExpositorController from '@/actions/App/Http/Controllers/Expositor/Exposi
 import FiadoController from '@/actions/App/Http/Controllers/Fiado/FiadoController';
 import FinanceiroController from '@/actions/App/Http/Controllers/Financeiro/FinanceiroController';
 import LojaController from '@/actions/App/Http/Controllers/Loja/LojaController';
-import MeuPainelController from '@/actions/App/Http/Controllers/MeuPainel/MeuPainelController';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
@@ -36,11 +34,6 @@ export const mainNavItems: NavItem[] = [
         title: 'Painel',
         href: dashboard(),
         icon: LayoutGrid,
-    },
-    {
-        title: 'Meu painel',
-        href: MeuPainelController.index(),
-        icon: Smartphone,
     },
     {
         title: 'Agenda',
@@ -107,35 +100,27 @@ export const mainNavItems: NavItem[] = [
 
 /**
  * O menu de quem está logado: o Financeiro só para quem pode vê-lo (o dono), o Fiado para o dono e
- * as atendentes, o Meu painel para quem atende, e o contador de pedidos de acesso na Equipe. No app
- * do barbeiro (endereço separado), o menu é só o Meu painel.
+ * as atendentes, e o contador de pedidos de acesso na Equipe. No app do barbeiro (endereço separado)
+ * não há menu: a navegação são as abas (Ranking, Barbeiros, Financeiro).
  */
 export function itensDoMenu({
     pedidosDeAcesso,
     verFinanceiro,
     verFiado,
-    verMeuPainel,
     areaDoBarbeiro,
 }: {
     pedidosDeAcesso: number;
     verFinanceiro: boolean;
     verFiado: boolean;
-    verMeuPainel: boolean;
     areaDoBarbeiro: boolean;
 }): NavItem[] {
-    const meuPainel = MeuPainelController.index().url;
-
     if (areaDoBarbeiro) {
-        return mainNavItems.filter(
-            (item) =>
-                typeof item.href !== 'string' && item.href.url === meuPainel,
-        );
+        return [];
     }
 
     const escondidos = [
         ...(verFinanceiro ? [] : [FinanceiroController.index().url]),
         ...(verFiado ? [] : [FiadoController.index().url]),
-        ...(verMeuPainel ? [] : [meuPainel]),
     ];
     const equipe = ProfissionalController.index().url;
 

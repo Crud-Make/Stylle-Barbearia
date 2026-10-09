@@ -1,7 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
+import AcertoController from '@/actions/App/Http/Controllers/Barbeiros/AcertoController';
 import BarbeiroController from '@/actions/App/Http/Controllers/Barbeiros/BarbeiroController';
 import RankingController from '@/actions/App/Http/Controllers/Barbeiros/RankingController';
-import MeuPainelController from '@/actions/App/Http/Controllers/MeuPainel/MeuPainelController';
 import { cn } from '@/lib/utils';
 
 const abas = [
@@ -17,13 +17,13 @@ const abas = [
             tela === 'barbeiros/index' || tela === 'barbeiros/show',
     },
     {
-        rotulo: '📱 Meu painel',
-        href: MeuPainelController.index(),
-        ativa: (tela: string) => tela.startsWith('meu/'),
+        rotulo: '💰 Financeiro',
+        href: AcertoController.index(),
+        ativa: (tela: string) => tela === 'barbeiros/financeiro',
     },
 ];
 
-/** Abas do app do barbeiro: Ranking (a primeira tela), Barbeiros e Meu painel. */
+/** Abas dos Barbeiros, no sistema e no app do barbeiro: Ranking, Barbeiros e Financeiro. */
 export default function AbasDoApp() {
     const tela = usePage().component;
 
