@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * No app do barbeiro (APP_AREA=barbeiro, segundo projeto da Vercel) só abrem o Ranking, os
- * Barbeiros (com a troca de foto), o Meu painel, o login e o cadastro, e as configurações da conta.
+ * Barbeiros (com a troca de foto), o Meu painel e o "Quem é você?" que entra sem senha.
  * Qualquer outra tela leva ao Ranking, a primeira tela do app; escrita nas telas da barbearia dá
  * 404. No sistema completo, não faz nada.
  */
@@ -19,12 +19,12 @@ class SoMeuPainelNaAreaDoBarbeiro
 {
     /**
      * Rotas que o app do barbeiro abre, pelo começo do nome. Rota sem nome (health check, o
-     * redirecionamento de /settings) também passa.
+     * redirecionamento de /settings) também passa. O app entra sem senha (EntrarSemSenhaController),
+     * então conta, senha, e-mail, 2FA e cadastro ficam de fora: quem tem o link não troca o login de ninguém.
      */
     private const array LIBERADAS = [
-        'meu.', 'barbeiros.', 'acesso.aguardando', 'login', 'logout', 'register', 'password.', 'verification.',
-        'two-factor.', 'passkey.', 'well-known.', 'profile.', 'user-password.', 'security.',
-        'appearance.', 'storage.', 'boost.',
+        'meu.', 'barbeiros.', 'acesso.aguardando', 'acesso-livre.', 'login', 'logout', 'verification.',
+        'well-known.', 'appearance.', 'storage.', 'boost.',
     ];
 
     /**

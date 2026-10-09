@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Acesso\EntrarSemSenhaController;
 use App\Http\Controllers\Barbeiros\BarbeiroController;
 use App\Http\Controllers\Barbeiros\FotoDoBarbeiroController;
 use App\Http\Controllers\Barbeiros\RankingController;
@@ -22,3 +23,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('barbeiros/{profissional}', [BarbeiroController::class, 'show'])->name('barbeiros.show')->whereUuid('profissional');
     Route::post('barbeiros/{profissional}/foto', FotoDoBarbeiroController::class)->name('barbeiros.foto')->whereUuid('profissional');
 });
+
+// App do barbeiro sem senha: a tela de login vira "Quem é você?" e o toque no nome entra (EntrarSemSenhaRequest).
+Route::post('entrar-sem-senha/{profissional}', EntrarSemSenhaController::class)
+    ->middleware(['guest', 'throttle:20,1'])->name('acesso-livre.entrar')->whereUuid('profissional');
