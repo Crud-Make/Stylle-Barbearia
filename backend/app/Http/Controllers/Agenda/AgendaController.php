@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Agenda;
 
 use App\Actions\Agenda\AlterarSituacaoDoHorario;
 use App\Actions\Agenda\MarcarHorario;
+use App\Enums\Papel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Agenda\AlterarSituacaoRequest;
 use App\Http\Requests\Agenda\MarcarHorarioRequest;
@@ -30,6 +31,8 @@ class AgendaController extends Controller
             'agenda' => $agendaDoDia->handle($request->dia()),
             'semana' => $semana->handle($request->dia()),
             'podeMarcar' => $request->user()?->can('marcar', Agendamento::class) === true,
+            // Barbeiro marca só na própria coluna; null = dono ou atendente, que marcam em todas.
+            'soNaColuna' => $request->user()?->papel() === Papel::Barbeiro ? $request->user()->profissional?->id : null,
             'clientes' => Inertia::optional(fn (): array => $clientes->handle()),
         ]);
     }

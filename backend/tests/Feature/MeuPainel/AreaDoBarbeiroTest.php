@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 use App\Enums\Papel;
 use App\Http\Middleware\SoMeuPainelNaAreaDoBarbeiro;
+use App\Models\Profissional;
 use Inertia\Testing\AssertableInertia as Assert;
 
 covers(SoMeuPainelNaAreaDoBarbeiro::class);
 
 /**
  * O segundo projeto da Vercel (APP_AREA=barbeiro) é o app do barbeiro: abrem o Ranking, os
- * Barbeiros, o Meu painel e o login sem senha; conta, senha e o resto levam ao Ranking
+ * Barbeiros, a Agenda, o Meu painel e o login sem senha; conta, senha e o resto levam ao Ranking
  * (docs/negocio.md, 05/10 e 08/10/2026).
  */
 beforeEach(function () {
@@ -49,6 +50,18 @@ it('abre o Meu painel e o login, mas não a conta, a senha nem o cadastro', func
     $this->get(route('login'))->assertOk();
     $this->get(route('register'))->assertRedirect(route('barbeiros.ranking'));
     $this->get('/up')->assertOk();
+});
+
+it('abre a Agenda no app, com o barbeiro marcando só na própria coluna', function () {
+    $barbeiro = usuarioDaEquipe(Papel::Barbeiro);
+
+    $this->actingAs($barbeiro)->get(route('agenda.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('agenda/index')
+            ->where('areaDoBarbeiro', true)
+            ->where('soNaColuna', $barbeiro->profissional?->id));
+    $this->actingAs($barbeiro)->post(route('agenda.marcar'), ['profissional_id' => Profissional::factory()->create()->id])
+        ->assertForbidden();
 });
 
 it('recusa escrita nas telas da barbearia, inclusive indicação no Ranking', function () {

@@ -6,8 +6,11 @@ import type { BarbeiroNaAgendaData } from '@/types';
 /** Primeira linha da grade, fixa ao rolar: foto, nome, a cor dos horários e a jornada de cada barbeiro. */
 export default function CabecalhoDaGrade({
     barbeiros,
+    cores,
 }: {
     barbeiros: BarbeiroNaAgendaData[];
+    /** Posição de cada um na grade inteira, que dá a cor. */
+    cores: number[];
 }) {
     return (
         <>
@@ -33,7 +36,7 @@ export default function CabecalhoDaGrade({
                             aria-hidden
                             className={cn(
                                 'size-2.5 rounded-full',
-                                corDoBarbeiro(i).ponto,
+                                corDoBarbeiro(cores[i]).ponto,
                             )}
                         />
                     </span>

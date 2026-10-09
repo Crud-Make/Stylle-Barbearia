@@ -9,15 +9,18 @@ import type { AgendaDoDiaData, BarbeiroNaAgendaData } from '@/types';
 
 /**
  * Grade do dia: horários nas linhas, um barbeiro por coluna; cabeçalho e horas ficam fixos ao rolar.
- * Quem marca arrasta um cliente para outra vaga para remarcar.
+ * Quem marca arrasta um cliente para outra vaga para remarcar. Com soOBarbeiro, só a coluna dele
+ * (o celular mostra um barbeiro por vez), na mesma cor da grade inteira.
  */
 export default function GradeDaAgenda({
     agenda,
-    podeMarcar,
+    podeMarcarNa,
     aoMarcar,
+    soOBarbeiro = null,
 }: {
     agenda: AgendaDoDiaData;
-    podeMarcar: boolean;
+    podeMarcarNa: (barbeiroId: string) => boolean;
+    soOBarbeiro?: string | null;
     aoMarcar: (barbeiro: BarbeiroNaAgendaData, hora: string) => void;
 }) {
     const arraste = useArrasteDeHorario(agenda.data);
@@ -32,30 +35,35 @@ export default function GradeDaAgenda({
     }
 
     const linhas = faixas(faixa.inicio, faixa.fim);
+    const barbeiros = agenda.barbeiros.filter(
+        (b) => soOBarbeiro === null || b.id === soOBarbeiro,
+    );
+    const cores = barbeiros.map((b) => agenda.barbeiros.indexOf(b));
 
     return (
         <div className="bg-card max-h-[calc(100svh-19rem)] min-h-80 overflow-auto rounded-xl border">
             <div
                 className="grid min-w-max text-sm"
                 style={{
-                    gridTemplateColumns: `3.5rem repeat(${agenda.barbeiros.length}, minmax(9.5rem, 1fr))`,
+                    gridTemplateColumns: `3.5rem repeat(${barbeiros.length}, minmax(9.5rem, 1fr))`,
                     gridTemplateRows: `auto repeat(${linhas.length}, 2rem)`,
                 }}
             >
-                <CabecalhoDaGrade barbeiros={agenda.barbeiros} />
+                <CabecalhoDaGrade barbeiros={barbeiros} cores={cores} />
 
                 <HorasDaGrade linhas={linhas} />
 
-                {agenda.barbeiros.map((barbeiro, i) => (
+                {barbeiros.map((barbeiro, i) => (
                     <ColunaDaAgenda
                         key={barbeiro.id}
                         barbeiro={barbeiro}
                         coluna={i + 2}
+                        cor={cores[i]}
                         linhas={linhas}
                         horarios={agenda.horarios.filter(
                             (h) => h.profissionalId === barbeiro.id,
                         )}
-                        podeMarcar={podeMarcar}
+                        podeMarcar={podeMarcarNa(barbeiro.id)}
                         aoMarcar={aoMarcar}
                         arraste={arraste}
                     />
