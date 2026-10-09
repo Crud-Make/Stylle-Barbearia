@@ -44,15 +44,21 @@ final class CaixaDoDiaQuery
         $atendimentos = $this->somasPorForma(Atendimento::query()->toBase()->where('data', $data)->selectRaw('coalesce(sum(valor), 0) as valor, coalesce(sum(caixinha), 0) as caixinha')
             ->selectRaw('count(*) filter (where valor_plano > 0) as plano_quantidade, coalesce(sum(valor_plano), 0) as plano_valor'));
         // Vendas da loja e do expositor e os combos do Clube de Vantagens vendidos no dia.
-        $vendidos = Venda::query()->toBase()->where('data', $data)->select(['forma_pagamento', 'valor_total as valor'])
-            ->unionAll(Assinatura::query()->toBase()->where('inicio', $data)->whereNotNull('chave_idempotencia')->select(['forma_pagamento', 'valor_pago as valor']));
-        $vendas = $this->somasPorForma(DB::query()->fromSub($vendidos, 'vendidos')->selectRaw('coalesce(sum(valor), 0) as valor, 0 as caixinha, 0 as plano_quantidade, 0 as plano_valor'));
+        // O valor da venda de plano vai também em plano_valor, para sair do faturamento.
+        $vendidos = Venda::query()->toBase()->where('data', $data)->select(['forma_pagamento', 'valor_total as valor'])->selectRaw('0 as plano_valor')
+            ->unionAll(Assinatura::query()->toBase()->where('inicio', $data)->whereNotNull('chave_idempotencia')->select(['forma_pagamento', 'valor_pago as valor', 'valor_pago as plano_valor']));
+        $vendas = $this->somasPorForma(DB::query()->fromSub($vendidos, 'vendidos')->selectRaw('coalesce(sum(valor), 0) as valor, 0 as caixinha, 0 as plano_quantidade, coalesce(sum(plano_valor), 0) as plano_valor'));
         $saidas = $caixa === null ? [] : $this->saidas($caixa);
         $recebidos = $this->fiadosRecebidos($data);
         // Fiado lançado hoje: é serviço feito (faturamento), mas o dinheiro fica a receber.
         $fiado = Dinheiro::centavos($atendimentos->get(FormaPagamento::Fiado->value)['valor'] ?? '0');
         // Corte de plano: vale a parte dele no plano (faturamento), mas o dinheiro entrou na venda do plano.
         $plano = $this->doPlano($atendimentos);
+        // Venda de combo ou plano: dinheiro na gaveta, mas não é faturamento; o plano fatura a cada corte.
+        $vendaDePlanos = array_sum(array_map(
+            fn (FormaPagamento $forma): int => Dinheiro::centavos($vendas->get($forma->value)['planoValor'] ?? '0'),
+            FormaPagamento::queEntramNoCaixa(),
+        ));
 
         $entradas = array_map(fn (FormaPagamento $forma): EntradaPorFormaData => $this->entrada($forma, $atendimentos, $vendas, $recebidos), FormaPagamento::queEntramNoCaixa());
         $dinheiro = array_sum(array_map(
@@ -63,7 +69,7 @@ final class CaixaDoDiaQuery
         $totalSaidas = $this->somaDasSaidas($saidas);
         $saidasEmDinheiro = $this->somaDasSaidas(array_filter($saidas, fn (SaidaDoCaixaData $saida): bool => $saida->forma === FormaPagamento::Dinheiro));
         $esperado = ($caixa === null ? 0 : Dinheiro::centavos($caixa->valor_abertura)) + $dinheiro - $saidasEmDinheiro;
-        $faturamento = $fiado + $plano['centavos'] + array_sum(array_map(fn (EntradaPorFormaData $entrada): int => $entrada->servicosCentavos + $entrada->vendasCentavos, $entradas));
+        $faturamento = $fiado + $plano['centavos'] - $vendaDePlanos + array_sum(array_map(fn (EntradaPorFormaData $entrada): int => $entrada->servicosCentavos + $entrada->vendasCentavos, $entradas));
         $quantidade = $atendimentos->reduce(fn (int $soma, array $forma): int => $soma + $forma['quantidade'], 0);
         $comissoes = $this->comissoes($dia);
 
@@ -84,8 +90,8 @@ final class CaixaDoDiaQuery
             faturamentoCentavos: $faturamento,
             ticketMedioCentavos: $quantidade > 0 ? intdiv($faturamento, $quantidade) : null,
             comissoesCentavos: $comissoes,
-            // A parte do plano fica fora do lucro: o dinheiro do plano já contou na venda dele.
-            lucroCentavos: $faturamento - $plano['centavos'] - $comissoes - $totalSaidas,
+            // O plano entra no lucro pela parte de cada corte (docs/negocio.md, 08/10), não pela venda.
+            lucroCentavos: $faturamento - $comissoes - $totalSaidas,
             fiadoCentavos: $fiado,
             planoCentavos: $plano['centavos'],
         );

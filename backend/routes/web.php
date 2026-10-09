@@ -22,6 +22,7 @@ require __DIR__.'/agendar.php';
 require __DIR__.'/cardapio.php';
 require __DIR__.'/caixa.php';
 require __DIR__.'/fiado.php';
+require __DIR__.'/planos.php';
 require __DIR__.'/financeiro.php';
 require __DIR__.'/expositor.php';
 require __DIR__.'/loja.php';

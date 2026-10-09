@@ -6,7 +6,7 @@ import type { MeuAtendimentoData } from '@/types';
 /** Forma de pagamento com emoji; sem forma, é corte do plano. */
 function forma(atendimento: MeuAtendimentoData): string {
     return atendimento.formaPagamento === null
-        ? '🎟️ Plano'
+        ? '💎 Plano'
         : `${emojiDaForma[atendimento.formaPagamento]} ${nomesDeFormaPagamento[atendimento.formaPagamento]}`;
 }
 

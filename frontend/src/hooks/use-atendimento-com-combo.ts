@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { tabelaDoAtendimento } from '@/lib/combo';
-import { centavosDoTexto, textoDeCentavos } from '@/lib/reais-digitados';
+import { tabelaDoAtendimento, valorSugerido } from '@/lib/combo';
+import { centavosDoTexto } from '@/lib/reais-digitados';
 import type { OpcaoDeClienteData, OpcoesDeAtendimentoData } from '@/types';
 
 /**
@@ -17,7 +17,9 @@ export function useAtendimentoComCombo(opcoes: OpcoesDeAtendimentoData) {
     const combo = cliente?.combo ?? null;
     const emUso = pagamento === 'plano' ? combo : null;
     const tabela = tabelaDoAtendimento(servicos, opcoes.servicos, emUso);
-    const valor = valorDigitado ?? textoDeCentavos(tabela);
+    const valor =
+        valorDigitado ??
+        valorSugerido(tabela, emUso !== null && servicos.length > 0);
 
     function escolherCliente(novo: OpcaoDeClienteData | null) {
         setCliente(novo);

@@ -7,8 +7,9 @@ namespace App\Data\Financeiro;
 use Spatie\LaravelData\Data;
 
 /**
- * Um dia do relatório do Financeiro, com as contas do Caixa do dia em centavos: entradas são
- * serviços + caixinha + vendas; lucro é serviços + vendas − comissões − saídas. infantis são os
+ * Um dia do relatório do Financeiro, em centavos: entradas são o dinheiro que entrou no caixa
+ * (serviços + caixinha + vendas + venda de planos); lucro é serviços + plano + vendas − comissões −
+ * saídas, com o plano contando só a parte de cada corte feito no dia (plano), não a venda. infantis são os
  * atendimentos de criança. caixa diz se o dia teve caixa e se foi fechado ("aberto", "fechado" ou
  * null sem caixa).
  */
@@ -26,5 +27,7 @@ final class DiaDoFinanceiroData extends Data
         public int $saidasCentavos,
         public int $lucroCentavos,
         public ?string $caixa,
+        public int $planoCentavos = 0,
+        public int $vendaDePlanosCentavos = 0,
     ) {}
 }

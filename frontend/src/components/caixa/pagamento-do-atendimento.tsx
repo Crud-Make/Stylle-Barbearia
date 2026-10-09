@@ -2,6 +2,7 @@ import { formasDePagamento } from '@/components/caixa/campos-do-atendimento';
 import EscolhaEmBotoes, {
     classeDeBotaoGrande,
 } from '@/components/caixa/escolha-em-botoes';
+import { cn } from '@/lib/utils';
 import ValorDoAtendimento from '@/components/caixa/valor-do-atendimento';
 import InputError from '@/components/input-error';
 import { Label } from '@/components/ui/label';
@@ -13,7 +14,7 @@ type Estado = ReturnType<typeof useAtendimentoComCombo>;
 const opcoes = [
     ...formasDePagamento,
     { valor: 'fiado', rotulo: '💸 Inadimplente' },
-    { valor: 'plano', rotulo: '🎟️ Plano' },
+    { valor: 'plano', rotulo: '💎 Plano' },
 ];
 
 /**
@@ -50,6 +51,10 @@ function PeloPlano({ estado, erro }: { estado: Estado; erro?: string }) {
     return <input type="hidden" name="forma_pagamento" value="" />;
 }
 
+/** O botão do plano em dourado, para o VIP saltar aos olhos. */
+const classeDoPlano =
+    'border-amber-500 font-semibold text-amber-600 dark:text-amber-400 data-[state=on]:border-amber-500 data-[state=on]:bg-amber-500 data-[state=on]:text-white';
+
 /** Valor cobrado, caixinha e o pagamento: Pix, Dinheiro, Cartão ou o plano do cliente. */
 export default function PagamentoDoAtendimento({
     estado,
@@ -83,7 +88,10 @@ export default function PagamentoDoAtendimento({
                         <ToggleGroupItem
                             key={opcao.valor}
                             value={opcao.valor}
-                            className={classeDeBotaoGrande}
+                            className={cn(
+                                classeDeBotaoGrande,
+                                opcao.valor === 'plano' && classeDoPlano,
+                            )}
                         >
                             {opcao.rotulo}
                         </ToggleGroupItem>

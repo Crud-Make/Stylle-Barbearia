@@ -187,14 +187,14 @@ it('mostra faturamento, ticket médio e lucro ao dono, com a comissão pela faix
 
     // Faturamento: 30 + 50 + 40 + 25 (parte do plano) + 25 (venda) = 170. Atendimentos: 4. Ticket: 42,50.
     // Comissão: Eduardo (80 + 25 do plano) × 60% = 63 (5 atendimentos na semana ≥ 3) + venda 5 = 68.
-    // Lucro, sem a parte do plano (o dinheiro dele contou na venda do plano): 170 − 25 − 68 − 20 = 57.
+    // Lucro, com a parte do plano do corte (docs/negocio.md, 08/10): 170 − 68 − 20 = 82.
     $this->actingAs($dono)->get(route('caixa.index'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('caixa.faturamentoCentavos', 17000)
             ->where('caixa.planoCentavos', 2500)
             ->where('caixa.ticketMedioCentavos', 4250)
             ->where('caixa.comissoesCentavos', 6800)
-            ->where('caixa.lucroCentavos', 5700));
+            ->where('caixa.lucroCentavos', 8200));
 
     $this->actingAs(usuarioDaEquipe(Papel::Atendente))->get(route('caixa.index'))
         ->assertInertia(fn (Assert $page) => $page

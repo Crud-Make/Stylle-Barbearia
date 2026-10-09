@@ -6,6 +6,7 @@ import {
     HandCoins,
     Landmark,
     LayoutGrid,
+    Ticket,
     Scissors,
     ShoppingBag,
     Trophy,
@@ -25,6 +26,7 @@ import ExpositorController from '@/actions/App/Http/Controllers/Expositor/Exposi
 import FiadoController from '@/actions/App/Http/Controllers/Fiado/FiadoController';
 import FinanceiroController from '@/actions/App/Http/Controllers/Financeiro/FinanceiroController';
 import LojaController from '@/actions/App/Http/Controllers/Loja/LojaController';
+import PlanoController from '@/actions/App/Http/Controllers/Planos/PlanoController';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
@@ -54,6 +56,11 @@ export const mainNavItems: NavItem[] = [
         title: 'Inadimplentes',
         href: FiadoController.index(),
         icon: HandCoins,
+    },
+    {
+        title: 'Planos',
+        href: PlanoController.index(),
+        icon: Ticket,
     },
     {
         title: 'Financeiro',
