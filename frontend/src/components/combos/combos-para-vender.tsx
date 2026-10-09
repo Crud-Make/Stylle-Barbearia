@@ -4,6 +4,7 @@ import { Label } from '@/components/ui/label';
 import { formatarCentavos } from '@/lib/formato';
 import { cn } from '@/lib/utils';
 import type { ComboData } from '@/types';
+import { emojiDoPlano } from '@/lib/planos';
 
 /** "4 cabelos · R$ 100" no combo; "4× Barba + 4× Cabelo · mensal · R$ 200" no plano mensal. */
 function detalhe(combo: ComboData): string {
@@ -49,7 +50,8 @@ export default function CombosParaVender({
                         )}
                     >
                         <span className="font-medium">
-                            🎟️ {combo.nome.replace('Combo ', '')}
+                            {emojiDoPlano(combo.nome)}{' '}
+                            {combo.nome.replace('Combo ', '')}
                         </span>
                         <span className="text-muted-foreground tabular-nums">
                             {detalhe(combo)}

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { contagemDoPlano, diaEMes, opcoesDeVinda } from '@/lib/planos';
+import {
+    contagemDoPlano,
+    diaEMes,
+    emojiDoPlano,
+    opcoesDeVinda,
+} from '@/lib/planos';
 
 const cabelo = { id: 'c', nome: 'Cabelo', restam: 2 };
 const barba = { id: 'b', nome: 'Barba', restam: 1 };
@@ -46,4 +51,11 @@ describe('opcoesDeVinda', () => {
 
 it('diaEMes mostra só dia e mês', () => {
     expect(diaEMes('2026-10-12')).toBe('12/10');
+});
+
+it('emojiDoPlano dá um emoji para cada plano', () => {
+    expect(emojiDoPlano('Plano Master')).toBe('👑');
+    expect(emojiDoPlano('Plano Premium')).toBe('💎');
+    expect(emojiDoPlano('Plano VIP')).toBe('⭐');
+    expect(emojiDoPlano('Combo Master · Cabelo')).toBe('🎟️');
 });

@@ -58,3 +58,18 @@ export function diaEMes(iso: string): string {
 
     return `${dia}/${mes}`;
 }
+
+/** Emoji de cada plano: 👑 Master, 💎 Premium, ⭐ VIP; combo antigo 🎟️. */
+export function emojiDoPlano(nome: string): string {
+    const plano = nome.toLowerCase();
+
+    if (plano.startsWith('plano master')) {
+        return '👑';
+    }
+
+    if (plano.startsWith('plano premium')) {
+        return '💎';
+    }
+
+    return plano.startsWith('plano vip') ? '⭐' : '🎟️';
+}

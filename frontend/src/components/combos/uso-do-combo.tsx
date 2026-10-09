@@ -1,5 +1,6 @@
 import { formatarCentavos } from '@/lib/formato';
 import type { ComboDoClienteData } from '@/types';
+import { emojiDoPlano } from '@/lib/planos';
 
 /** "Cabelo 3 de 4 · Barba 4 de 4" no plano mensal; "restam 3 de 4" no combo. */
 export function saldoDoPlano(combo: ComboDoClienteData): string {
@@ -37,7 +38,8 @@ export default function UsoDoCombo({
                 <span className="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold tracking-wide text-white">
                     ⭐ VIP
                 </span>
-                {combo.plano} · {saldoDoPlano(combo)}
+                {emojiDoPlano(combo.plano)} {combo.plano} ·{' '}
+                {saldoDoPlano(combo)}
             </span>
             <span className="text-muted-foreground">
                 {usar
