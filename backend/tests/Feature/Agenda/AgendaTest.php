@@ -159,13 +159,32 @@ it('remarca arrastando pela tela, devolve a regra no campo hora e barra quem só
         ->assertForbidden();
 });
 
-it('deixa barbeiro só ver, barra quem não é da equipe e valida a entrada', function () {
-    $barbeiro = usuarioDaEquipe(Papel::Barbeiro);
+it('deixa o barbeiro marcar e mexer só na própria coluna, barra quem não é da equipe e valida a entrada', function () {
+    $outro = usuarioDaEquipe(Papel::Barbeiro);
+    $dele = User::factory()->create();
+    $this->barbeiro->update(['user_id' => $dele->id]);
+    $marcacao = fn (string $hora) => [
+        'chave_idempotencia' => (string) Str::uuid(),
+        'profissional_id' => $this->barbeiro->id,
+        'data' => '2026-09-16',
+        'hora' => $hora,
+        'servicos' => [$this->servico->id],
+        'cliente_novo' => ['nome' => 'Rafa', 'aniversario' => '18/09'],
+    ];
 
-    $this->actingAs($barbeiro)->get(route('agenda.index'))->assertInertia(fn (Assert $page) => $page->where('podeMarcar', false));
-    $this->actingAs($barbeiro)->post(route('agenda.marcar'), [])->assertForbidden();
-    $this->actingAs($barbeiro)->put(route('agenda.situacao', Agendamento::factory()->create()), ['status' => 'faltou'])->assertForbidden();
+    $this->actingAs($dele)->get(route('agenda.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('podeMarcar', true)->where('soNaColuna', $this->barbeiro->id));
+    $this->actingAs($dele)->post(route('agenda.marcar'), $marcacao('14:00'))->assertSessionHasNoErrors();
+    $horario = Agendamento::query()->sole();
+    $this->actingAs($dele)->put(route('agenda.remarcar', $horario), ['profissional_id' => $outro->profissional?->id, 'data' => '2026-09-16', 'hora' => '15:00'])
+        ->assertForbidden();
+    $this->actingAs($dele)->put(route('agenda.situacao', $horario), ['status' => 'faltou'])->assertRedirect();
+
+    $this->actingAs($outro)->post(route('agenda.marcar'), $marcacao('15:00'))->assertForbidden();
+    $this->actingAs($outro)->put(route('agenda.situacao', Agendamento::factory()->for($this->barbeiro)->create()), ['status' => 'faltou'])->assertForbidden();
     $this->actingAs(User::factory()->create())->get(route('agenda.index'))->assertForbidden();
+    $this->actingAs(usuarioDaEquipe(Papel::Atendente))->get(route('agenda.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('soNaColuna', null));
 
     $this->actingAs(usuarioDaEquipe(Papel::Atendente))->post(route('agenda.marcar'), ['hora' => '25:00', 'servicos' => []])
         ->assertSessionHasErrors(['chave_idempotencia', 'profissional_id', 'data', 'hora', 'servicos' => 'Escolha ao menos um serviço.']);

@@ -2,16 +2,15 @@ import { Head, usePoll } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 import AgendaController from '@/actions/App/Http/Controllers/Agenda/AgendaController';
 import { AcoesDaAgendaContext } from '@/components/agenda/acoes-da-agenda';
-import BotoesDeMarcar from '@/components/agenda/botoes-de-marcar';
+import CabecalhoDaAgenda from '@/components/agenda/cabecalho-da-agenda';
 import DialogoDeMarcacao from '@/components/agenda/dialogo-de-marcacao';
 import type { Vaga } from '@/components/agenda/dialogo-de-marcacao';
 import DialogoDeEditarCliente from '@/components/agenda/dialogo-de-editar-cliente';
 import DialogoDeTrocarCliente from '@/components/agenda/dialogo-de-trocar-cliente';
+import EscolhaDoBarbeiro from '@/components/agenda/escolha-do-barbeiro';
 import GradeDaAgenda from '@/components/agenda/grade-da-agenda';
 import SemanaDaAgenda from '@/components/agenda/semana-da-agenda';
-import Heading from '@/components/heading';
-import SeletorDeDia from '@/components/seletor-de-dia';
-import { formatarDataPorExtenso } from '@/lib/formato';
+import { useAgendaNaTela } from '@/hooks/use-agenda-na-tela';
 import type {
     AgendaDoDiaData,
     ClienteParaMarcarData,
@@ -19,28 +18,35 @@ import type {
     HorarioMarcadoData,
 } from '@/types';
 
-/** Agenda do dia por barbeiro: marcar numa vaga, pelo botão ou no encaixe; arrastar remarca; trocar e editar o cliente, falta e desmarcar no "⋯". */
+/**
+ * Agenda do dia por barbeiro: marcar numa vaga, pelo botão ou no encaixe; arrastar remarca; trocar e
+ * editar o cliente, falta e desmarcar no "⋯". O barbeiro faz isso só na própria coluna; no celular, um
+ * barbeiro por vez.
+ */
 export default function Agenda({
     agenda,
     semana,
     podeMarcar,
+    soNaColuna,
     clientes,
 }: {
     agenda: AgendaDoDiaData;
     semana: DiaDaSemanaData[];
     podeMarcar: boolean;
+    soNaColuna: string | null;
     clientes?: ClienteParaMarcarData[];
 }) {
+    const tela = useAgendaNaTela(agenda, podeMarcar, soNaColuna);
     const [vaga, setVaga] = useState<Vaga | null>(null);
     const [trocando, setTrocando] = useState<HorarioMarcadoData | null>(null);
     const [editando, setEditando] = useState<string | null>(null);
     const acoes = useMemo(
-        () => ({ trocarCliente: setTrocando, editarCliente: setEditando }),
-        [],
+        () => ({
+            trocarCliente: setTrocando,
+            editarCliente: soNaColuna === null ? setEditando : null,
+        }),
+        [soNaColuna],
     );
-    const marcados = agenda.horarios.filter(
-        (h) => h.status !== 'faltou',
-    ).length;
 
     usePoll(60_000, { only: ['agenda', 'semana'] });
 
@@ -49,31 +55,27 @@ export default function Agenda({
             <Head title="🗓️ Agenda" />
 
             <div className="flex flex-col gap-4 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 [&>header]:mb-0">
-                    <Heading
-                        title="🗓️ Agenda"
-                        description={`${formatarDataPorExtenso(agenda.data)} · ${marcados} ${marcados === 1 ? 'cliente' : 'clientes'}`}
-                    />
-                    <div className="flex items-center gap-2">
-                        <SeletorDeDia
-                            data={agenda.data}
-                            url={(iso) =>
-                                AgendaController.index.url({
-                                    query: { data: iso },
-                                })
-                            }
-                        />
-                        {podeMarcar && (
-                            <BotoesDeMarcar agenda={agenda} aoAbrir={setVaga} />
-                        )}
-                    </div>
-                </div>
+                <CabecalhoDaAgenda
+                    agenda={agenda}
+                    daQuemMarca={tela.daQuemMarca}
+                    podeMarcar={podeMarcar}
+                    aoAbrir={setVaga}
+                />
 
                 <SemanaDaAgenda semana={semana} data={agenda.data} />
 
+                {tela.celular && (
+                    <EscolhaDoBarbeiro
+                        barbeiros={agenda.barbeiros}
+                        escolhido={tela.escolhido}
+                        aoEscolher={tela.escolher}
+                    />
+                )}
+
                 <GradeDaAgenda
                     agenda={agenda}
-                    podeMarcar={podeMarcar}
+                    soOBarbeiro={tela.soOBarbeiro}
+                    podeMarcarNa={tela.podeMarcarNa}
                     aoMarcar={(barbeiro, hora) =>
                         setVaga({ barbeiroId: barbeiro.id, hora })
                     }
@@ -82,7 +84,7 @@ export default function Agenda({
 
             <DialogoDeMarcacao
                 vaga={vaga}
-                agenda={agenda}
+                agenda={tela.daQuemMarca}
                 clientes={clientes}
                 aoFechar={() => setVaga(null)}
             />

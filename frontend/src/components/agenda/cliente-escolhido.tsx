@@ -11,7 +11,7 @@ export default function ClienteEscolhido({
 }: {
     cliente: ClienteParaMarcarData;
     aoTrocar: () => void;
-    aoEditar: () => void;
+    aoEditar: (() => void) | null;
 }) {
     return (
         <div className="bg-muted/50 flex items-center justify-between rounded-md border px-3 py-2 text-sm">
@@ -25,17 +25,19 @@ export default function ClienteEscolhido({
                 )}
             </span>
             <span className="flex shrink-0">
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="size-7"
-                    aria-label="Editar cliente"
-                    title="Editar cliente"
-                    onClick={aoEditar}
-                >
-                    <Pencil />
-                </Button>
+                {aoEditar && (
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="size-7"
+                        aria-label="Editar cliente"
+                        title="Editar cliente"
+                        onClick={aoEditar}
+                    >
+                        <Pencil />
+                    </Button>
+                )}
                 <Button
                     type="button"
                     variant="ghost"

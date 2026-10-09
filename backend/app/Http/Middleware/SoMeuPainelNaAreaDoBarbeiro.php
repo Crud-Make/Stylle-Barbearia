@@ -11,7 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * No app do barbeiro (APP_AREA=barbeiro, segundo projeto da Vercel) só abrem o Ranking, os
- * Barbeiros (com a troca de foto), o Meu painel e o "Quem é você?" que entra sem senha.
+ * Barbeiros (com a troca de foto), a Agenda (cada barbeiro marca na própria coluna, AgendamentoPolicy),
+ * o Meu painel e o "Quem é você?" que entra sem senha.
  * Qualquer outra tela leva ao Ranking, a primeira tela do app; escrita nas telas da barbearia dá
  * 404. No sistema completo, não faz nada.
  */
@@ -23,7 +24,7 @@ class SoMeuPainelNaAreaDoBarbeiro
      * então conta, senha, e-mail, 2FA e cadastro ficam de fora: quem tem o link não troca o login de ninguém.
      */
     private const array LIBERADAS = [
-        'meu.', 'barbeiros.', 'acesso.aguardando', 'acesso-livre.', 'login', 'logout', 'verification.',
+        'meu.', 'barbeiros.', 'agenda.', 'acesso.aguardando', 'acesso-livre.', 'login', 'logout', 'verification.',
         'well-known.', 'appearance.', 'storage.', 'boost.',
     ];
 

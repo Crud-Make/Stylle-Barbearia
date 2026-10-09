@@ -17,6 +17,7 @@ import type { BarbeiroNaAgendaData, HorarioMarcadoData } from '@/types';
 export default function ColunaDaAgenda({
     barbeiro,
     coluna,
+    cor,
     linhas,
     horarios,
     podeMarcar,
@@ -25,6 +26,7 @@ export default function ColunaDaAgenda({
 }: {
     barbeiro: BarbeiroNaAgendaData;
     coluna: number;
+    cor: number;
     linhas: number[];
     horarios: HorarioMarcadoData[];
     podeMarcar: boolean;
@@ -81,6 +83,7 @@ export default function ColunaDaAgenda({
                     linha={v.linha + 2}
                     faixas={v.faixas}
                     coluna={coluna}
+                    cor={cor}
                     podeMarcar={podeMarcar}
                     arraste={arraste}
                 />

@@ -69,7 +69,7 @@ export default function MenuDoHorario({
                             : 'Escolher corte'}
                     </Link>
                 </DropdownMenuItem>
-                {clienteId && (
+                {clienteId && editarCliente && (
                     <DropdownMenuItem onSelect={() => editarCliente(clienteId)}>
                         <Pencil /> Editar cliente
                     </DropdownMenuItem>

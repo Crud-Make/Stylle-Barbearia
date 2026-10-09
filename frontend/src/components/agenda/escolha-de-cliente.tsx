@@ -95,7 +95,9 @@ export default function EscolhaDeCliente({
                 <ClienteEscolhido
                     cliente={escolhido}
                     aoTrocar={() => setEscolhidoId(null)}
-                    aoEditar={() => editarCliente(escolhido.id)}
+                    aoEditar={
+                        editarCliente ? () => editarCliente(escolhido.id) : null
+                    }
                 />
             )}
             {novo && (

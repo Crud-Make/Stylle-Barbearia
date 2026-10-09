@@ -2,6 +2,7 @@ import { createInertiaApp } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
+import AgendaLayout from '@/layouts/agenda-layout';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import BarbeirosLayout from '@/layouts/barbeiros-layout';
@@ -23,6 +24,8 @@ void createInertiaApp({
                 return MeuLayout;
             case name.startsWith('barbeiros/'):
                 return BarbeirosLayout;
+            case name.startsWith('agenda/'):
+                return AgendaLayout;
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
             default:

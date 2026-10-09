@@ -21,7 +21,9 @@ class RemarcarHorarioRequest extends FormRequest
     {
         $agendamento = $this->route('agendamento');
 
-        return $agendamento instanceof Agendamento && $this->user()?->can('alterar', $agendamento) === true;
+        return $agendamento instanceof Agendamento
+            && $this->user()?->can('alterar', $agendamento) === true
+            && $this->user()->can('marcarPara', [Agendamento::class, $this->string('profissional_id')->value()]);
     }
 
     /**

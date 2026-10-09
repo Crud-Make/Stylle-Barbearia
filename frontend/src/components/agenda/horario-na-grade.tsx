@@ -18,6 +18,7 @@ export default function HorarioNaGrade({
     linha,
     faixas,
     coluna,
+    cor,
     podeMarcar,
     arraste,
 }: {
@@ -25,6 +26,8 @@ export default function HorarioNaGrade({
     linha: number;
     faixas: number;
     coluna: number;
+    /** Posição do barbeiro na grade inteira, que dá a cor. */
+    cor: number;
     podeMarcar: boolean;
     arraste: ArrasteDeHorario;
 }) {
@@ -52,8 +55,7 @@ export default function HorarioNaGrade({
             <div
                 className={cn(
                     'flex h-full items-start gap-1 overflow-hidden rounded-md border border-l-4 py-1 pr-1 pl-2 text-xs',
-                    coresDaSituacao[horario.status] ??
-                        corDoBarbeiro(coluna - 2).bloco,
+                    coresDaSituacao[horario.status] ?? corDoBarbeiro(cor).bloco,
                     horario.status === 'atendido' && 'opacity-70',
                 )}
             >

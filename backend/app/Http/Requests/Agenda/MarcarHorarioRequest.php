@@ -24,7 +24,7 @@ class MarcarHorarioRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return $this->user()?->can('marcar', Agendamento::class) === true;
+        return $this->user()?->can('marcarPara', [Agendamento::class, $this->string('profissional_id')->value()]) === true;
     }
 
     /**
