@@ -37,7 +37,10 @@ export default function RegistrarNoPlano({
     return (
         <Dialog open={aberto} onOpenChange={mudar}>
             <DialogTrigger asChild>
-                <Button size="lg" className="h-12 w-full text-base sm:w-auto">
+                <Button
+                    size="lg"
+                    className="h-13 w-full rounded-full bg-[#D4AF5A] px-6 text-base font-extrabold text-[#17130A] shadow-[0_10px_30px_rgba(212,175,90,0.25)] hover:bg-[#E0C27A] sm:w-auto"
+                >
                     <UserPlus className="size-5" />
                     Registrar cliente no plano
                 </Button>

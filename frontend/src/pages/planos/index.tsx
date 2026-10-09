@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import PlanoController from '@/actions/App/Http/Controllers/Planos/PlanoController';
-import CartaoDeIndicador from '@/components/painel/cartao-de-indicador';
+import NumerosDosPlanos from '@/components/planos/numeros-dos-planos';
 import ListaDePlanos from '@/components/planos/lista-de-planos';
 import PlanosAVenda from '@/components/planos/planos-a-venda';
 import RegistrarNoPlano from '@/components/planos/registrar-no-plano';
@@ -29,62 +29,53 @@ export default function Planos({
     opcoes: OpcoesDoPlanoData | null;
     planosAVenda: PlanoAVendaData[] | null;
 }) {
-    const vencendo = planos.filter(
-        (p) => p.diasRestantes !== null && p.diasRestantes <= 7,
-    ).length;
-    const vindas = planos.reduce(
-        (soma, p) => soma + p.linhas.reduce((s, l) => s + l.usos.length, 0),
-        0,
-    );
-
     return (
         <>
             <Head title="Planos" />
 
-            <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h1 className="text-xl font-semibold">🎟️ Planos</h1>
-                    {caixaId !== null && opcoes !== null && (
-                        <RegistrarNoPlano
-                            caixaId={caixaId}
-                            combos={combos}
-                            opcoes={opcoes}
-                        />
+            <div className="min-h-full rounded-none bg-[#0C0B09] px-4 py-8 text-[#F3EEE2] md:rounded-2xl md:px-8 md:py-10">
+                <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
+                    <header className="flex flex-wrap items-end justify-between gap-6 border-b border-[#2A2519] pb-7">
+                        <div className="flex flex-col gap-2.5">
+                            <span className="text-xs font-bold tracking-[0.28em] text-[#D4AF5A] uppercase">
+                                Clube Stally's
+                            </span>
+                            <h1 className="font-display text-5xl leading-none font-semibold tracking-wide">
+                                Planos
+                            </h1>
+                            <p className="max-w-lg text-[15px] text-[#A8A08D]">
+                                Quem é do plano, quantos atendimentos restam e
+                                quanto tempo falta para vencer.
+                            </p>
+                        </div>
+                        {caixaId !== null && opcoes !== null && (
+                            <RegistrarNoPlano
+                                caixaId={caixaId}
+                                combos={combos}
+                                opcoes={opcoes}
+                            />
+                        )}
+                    </header>
+
+                    {caixaId === null && (
+                        <p className="rounded-2xl border border-[#4A3E22] bg-[#D4AF5A]/10 px-5 py-4 text-sm text-[#E9CB82]">
+                            Para registrar cliente no plano ou marcar uma vinda,
+                            abra o caixa de hoje: é nele que tudo entra.
+                        </p>
                     )}
-                </div>
-                <div className="grid gap-4 sm:grid-cols-3">
-                    <CartaoDeIndicador
-                        rotulo="🎟️ Clientes no plano"
-                        valor={planos.length}
-                    />
-                    <CartaoDeIndicador
-                        rotulo="⏳ Vencem em 7 dias"
-                        tom={vencendo > 0 ? 'saida' : undefined}
-                        valor={vencendo}
-                    />
-                    <CartaoDeIndicador
-                        rotulo="✂️ Vindas marcadas"
-                        tom="entrada"
-                        valor={vindas}
+
+                    {planosAVenda !== null && (
+                        <PlanosAVenda planos={planosAVenda} />
+                    )}
+
+                    <NumerosDosPlanos planos={planos} />
+
+                    <ListaDePlanos
+                        planos={planos}
+                        caixaId={caixaId}
+                        barbeiros={opcoes?.barbeiros ?? []}
                     />
                 </div>
-
-                {caixaId === null && (
-                    <p className="rounded-lg border border-amber-500/50 bg-amber-50 px-4 py-3 text-sm dark:bg-amber-950/40">
-                        Para registrar cliente no plano ou marcar uma vinda,
-                        abra o caixa de hoje: é nele que tudo entra.
-                    </p>
-                )}
-
-                {planosAVenda !== null && (
-                    <PlanosAVenda planos={planosAVenda} />
-                )}
-
-                <ListaDePlanos
-                    planos={planos}
-                    caixaId={caixaId}
-                    barbeiros={opcoes?.barbeiros ?? []}
-                />
             </div>
         </>
     );

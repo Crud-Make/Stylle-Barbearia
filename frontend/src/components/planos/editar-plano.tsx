@@ -41,9 +41,12 @@ export default function EditarPlano({ plano }: { plano: PlanoAVendaData }) {
     return (
         <Dialog open={aberto} onOpenChange={setAberto}>
             <DialogTrigger asChild>
-                <Button variant="outline" size="sm">
+                <Button
+                    variant="outline"
+                    className="h-11 w-full rounded-xl border-[#3A3426] bg-transparent font-bold text-[#F3EEE2] hover:bg-[#1D1A14] hover:text-[#F3EEE2]"
+                >
                     <Pencil />
-                    Editar
+                    Editar plano
                 </Button>
             </DialogTrigger>
             <DialogContent>
