@@ -94,7 +94,8 @@ class Profissional extends Model
     }
 
     /**
-     * Quem entra sem senha no app do barbeiro: ativos, com login, menos o dono, por nome.
+     * Quem entra sem senha no app do barbeiro: ativos, com login, por nome (o dono também; no app
+     * ele só vê as telas e troca fotos, SoMeuPainelNaAreaDoBarbeiro).
      *
      * Índice usado: profissionais (user_id) unique; a lista é da equipe, poucas linhas.
      *
@@ -103,7 +104,7 @@ class Profissional extends Model
     #[Scope]
     protected function entramSemSenha(Builder $query): void
     {
-        $query->where('ativo', true)->whereNotNull('user_id')->where('papel', '!=', Papel::Dono)->orderBy('nome');
+        $query->where('ativo', true)->whereNotNull('user_id')->orderBy('nome');
     }
 
     /**

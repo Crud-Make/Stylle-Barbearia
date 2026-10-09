@@ -13,7 +13,7 @@ covers(EntrarSemSenhaController::class, EntrarSemSenhaRequest::class, BarbeirosP
 
 /**
  * O app do barbeiro (APP_AREA=barbeiro) entra sem senha: a tela de login vira "Quem é você?" e o
- * toque no nome entra como aquele barbeiro. O dono, quem não tem login e quem saiu da equipe ficam de fora.
+ * toque no nome entra como aquele barbeiro (o dono também). Quem não tem login e quem saiu da equipe ficam de fora.
  */
 beforeEach(function () {
     config(['app.area' => 'barbeiro']);
@@ -21,16 +21,18 @@ beforeEach(function () {
 
 it('troca o login pelo "Quem é você?" só com quem pode entrar sem senha', function () {
     $barbeiro = usuarioDaEquipe(Papel::Barbeiro)->profissional;
-    usuarioDaEquipe(Papel::Dono);
+    $dono = usuarioDaEquipe(Papel::Dono)->profissional;
+    $barbeiro?->update(['nome' => 'Bruno']);
+    $dono?->update(['nome' => 'Luan']);
     Profissional::factory()->create(['nome' => 'Sem Login']);
     Profissional::factory()->inativo()->create();
 
     $this->get(route('login'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('auth/quem-e-voce')
-            ->has('barbeiros', 1)
-            ->where('barbeiros.0.id', $barbeiro?->id)
-            ->where('barbeiros.0.nome', $barbeiro?->nome));
+            ->has('barbeiros', 2)
+            ->where('barbeiros.0.nome', 'Bruno')
+            ->where('barbeiros.1.id', $dono?->id));
 });
 
 it('entra como o barbeiro escolhido e abre o Ranking', function () {
@@ -42,11 +44,12 @@ it('entra como o barbeiro escolhido e abre o Ranking', function () {
     $this->assertAuthenticatedAs($usuario);
 });
 
-it('não entra como o dono nem fora do app do barbeiro', function () {
-    $dono = usuarioDaEquipe(Papel::Dono);
+it('não entra quem saiu da equipe nem fora do app do barbeiro', function () {
     $barbeiro = usuarioDaEquipe(Papel::Barbeiro);
+    $saiu = usuarioDaEquipe(Papel::Barbeiro);
+    $saiu->profissional?->update(['ativo' => false]);
 
-    $this->post(route('acesso-livre.entrar', $dono->profissional))->assertForbidden();
+    $this->post(route('acesso-livre.entrar', $saiu->profissional))->assertForbidden();
 
     config(['app.area' => 'completa']);
     $this->post(route('acesso-livre.entrar', $barbeiro->profissional))->assertForbidden();

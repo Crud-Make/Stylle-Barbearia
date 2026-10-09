@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Config;
 
 /**
  * Toque num nome da tela "Quem é você?": só no app do barbeiro (APP_AREA=barbeiro) e só para quem
- * aparece na lista (ativo, com login, sem ser o dono).
+ * aparece na lista (ativo e com login).
  */
 class EntrarSemSenhaRequest extends FormRequest
 {
