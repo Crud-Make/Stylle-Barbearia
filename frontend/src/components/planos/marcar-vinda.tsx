@@ -10,6 +10,8 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import type { OpcaoDeVinda } from '@/lib/planos';
+import type { TemaDoPlano } from '@/lib/tema-do-plano';
+import { cn } from '@/lib/utils';
 import { novaChave } from '@/lib/reais-digitados';
 import type { ClienteDoPlanoData, OpcaoDeBarbeiroData } from '@/types';
 
@@ -22,11 +24,13 @@ export default function MarcarVinda({
     plano,
     opcoes,
     barbeiros,
+    tema,
 }: {
     caixaId: string;
     plano: ClienteDoPlanoData;
     opcoes: OpcaoDeVinda[];
     barbeiros: OpcaoDeBarbeiroData[];
+    tema: TemaDoPlano;
 }) {
     const [vinda, setVinda] = useState<OpcaoDeVinda | null>(null);
     const [chave, setChave] = useState('');
@@ -38,16 +42,24 @@ export default function MarcarVinda({
 
     return (
         <>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-2">
                 {opcoes.map((opcao) => (
                     <Button
                         key={opcao.rotulo}
                         variant="outline"
-                        className="h-11 flex-1"
+                        className={cn(
+                            'h-12 rounded-xl text-sm font-bold',
+                            opcao.servicoIds.length > 1
+                                ? cn(
+                                      'border-0 text-[#14110A] hover:opacity-90',
+                                      tema.solido,
+                                  )
+                                : 'border-[#3A3426] bg-[#1D1A14] text-[#F3EEE2] hover:bg-[#26221A] hover:text-[#F3EEE2]',
+                        )}
                         onClick={() => abrir(opcao)}
                     >
                         <Plus />
-                        {opcao.rotulo}
+                        {opcao.servicoIds.length > 1 ? 'Os dois' : opcao.rotulo}
                     </Button>
                 ))}
             </div>

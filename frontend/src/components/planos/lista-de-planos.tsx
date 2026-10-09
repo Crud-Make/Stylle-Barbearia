@@ -28,25 +28,30 @@ export default function ListaDePlanos({
 
     if (planos.length === 0) {
         return (
-            <p className="text-muted-foreground rounded-xl border border-dashed p-10 text-center text-sm">
+            <p className="rounded-[22px] border border-dashed border-[#3A3426] p-10 text-center text-sm text-[#A8A08D]">
                 Ninguém no plano ainda. Registre o primeiro cliente. 🎟️
             </p>
         );
     }
 
     return (
-        <div className="flex flex-col gap-4">
-            <div className="relative">
-                <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-                <Input
-                    value={busca}
-                    onChange={(evento) => setBusca(evento.target.value)}
-                    placeholder="Buscar cliente do plano"
-                    aria-label="Buscar cliente do plano"
-                    className="h-11 pl-9"
-                />
+        <section className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-display text-[22px] font-semibold tracking-wide">
+                    Clientes do plano
+                </h2>
+                <div className="relative w-full sm:w-96">
+                    <Search className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#A8A08D]" />
+                    <Input
+                        value={busca}
+                        onChange={(evento) => setBusca(evento.target.value)}
+                        placeholder="Buscar cliente do plano"
+                        aria-label="Buscar cliente do plano"
+                        className="h-12 rounded-full border-[#2A2519] bg-[#15130F] pl-11 text-[#F3EEE2] placeholder:text-[#7D7564]"
+                    />
+                </div>
             </div>
-            <ul className="grid gap-4 md:grid-cols-2">
+            <ul className="grid gap-4 lg:grid-cols-2">
                 {visiveis.map((plano) => (
                     <CartaoDoPlano
                         key={plano.id}
@@ -56,6 +61,6 @@ export default function ListaDePlanos({
                     />
                 ))}
             </ul>
-        </div>
+        </section>
     );
 }
