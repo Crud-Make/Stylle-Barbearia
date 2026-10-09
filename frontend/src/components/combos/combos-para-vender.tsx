@@ -16,20 +16,7 @@ function detalhe(combo: ComboData): string {
     return `${combo.usos} ${combo.servico.toLowerCase()}${combo.usos > 1 ? 's' : ''} · ${preco}`;
 }
 
-/** Plano VIP: só demonstração (docs/negocio.md, 05/10), não se vende. */
-function VipEmBreve() {
-    return (
-        <div
-            aria-disabled="true"
-            className="flex flex-col items-start rounded-lg border border-dashed border-amber-500/60 px-3 py-2.5 text-left text-sm opacity-70"
-        >
-            <span className="font-medium">⭐ Plano VIP</span>
-            <span className="text-muted-foreground">Em breve</span>
-        </div>
-    );
-}
-
-/** Os combos e planos em cartões para tocar; o escolhido vai no plano_id. O VIP é só demonstração. */
+/** Os planos à venda em cartões para tocar; o escolhido vai no plano_id. */
 export default function CombosParaVender({
     combos,
     aoEscolher,
@@ -69,7 +56,6 @@ export default function CombosParaVender({
                         </span>
                     </button>
                 ))}
-                <VipEmBreve />
             </div>
             <InputError message={erro} />
         </div>

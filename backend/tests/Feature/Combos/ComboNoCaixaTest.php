@@ -60,24 +60,25 @@ function atendimentoComCombo(array $campos = []): array
     ];
 }
 
-it('vende o combo no caixa, oferece os combos e o valor entra nas entradas do dia', function () {
+it('vende só os três planos no caixa, e o valor entra nas entradas do dia', function () {
     $dono = usuarioDaEquipe();
+    $planoMaster = Plano::query()->where('nome', 'Plano Master')->firstOrFail();
 
+    // Só Master, Premium e VIP à venda (08/10); os combos do Clube saíram.
     $this->actingAs($dono)->get(route('caixa.index'))
         ->assertInertia(fn (Assert $page) => $page
-            ->has('combos', 6)
-            ->where('combos.0.precoCentavos', 5500)
-            ->where('combos', fn ($combos) => collect($combos)->firstWhere('nome', 'Combo Master · Cabelo')['servico'] === 'Cabelo'));
+            ->where('combos', fn ($combos) => collect($combos)->pluck('nome')->all() === ['Plano VIP', 'Plano Premium', 'Plano Master'])
+            ->where('combos.0.precoCentavos', 10000));
 
-    $this->actingAs($dono)->post(route('caixa.combos.store', $this->caixa), [
-        'chave_idempotencia' => (string) Str::uuid(), 'plano_id' => $this->master->id, 'cliente_id' => $this->joao->id,
+    $venda = fn (Plano $plano) => [
+        'chave_idempotencia' => (string) Str::uuid(), 'plano_id' => $plano->id, 'cliente_id' => $this->joao->id,
         'vendedor_id' => $this->eduardo->id, 'forma_pagamento' => 'pix',
-    ])->assertRedirect(route('caixa.index'))->assertInertiaFlash('toast.message', 'Combo vendido para João.');
+    ];
+    $this->actingAs($dono)->post(route('caixa.combos.store', $this->caixa), $venda($this->master))->assertSessionHasErrors('plano_id');
+    $this->actingAs($dono)->post(route('caixa.combos.store', $this->caixa), $venda($planoMaster))
+        ->assertRedirect(route('caixa.index'))->assertInertiaFlash('toast.message', 'Combo vendido para João.');
 
-    $this->actingAs($dono)->get(route('caixa.index'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('caixa.totalCentavos', 10000)
-            ->where('opcoesDeAtendimento.clientes', fn ($clientes) => collect($clientes)->firstWhere('nome', 'João')['combo']['restam'] === 4));
+    $this->actingAs($dono)->get(route('caixa.index'))->assertInertia(fn (Assert $page) => $page->where('caixa.totalCentavos', 20000));
 });
 
 it('pede o cliente e o combo na venda', function () {

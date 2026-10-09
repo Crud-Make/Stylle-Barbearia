@@ -250,6 +250,7 @@ Números, hipóteses de extração e qualidade dos dados: [`eda.md`](eda.md).
   - não passa do saldo do serviço; sem quem atendeu, a tela pede "Escolha quem atendeu.";
   - sem o caixa de hoje aberto a aba só mostra, e barbeiro recebe 403;
   - a venda do plano entra nas entradas e não no lucro; cada corte do plano entra no lucro pelo valor dele.
+- **Só três planos à venda (pedido do dono).** No caixa (Vender combo) e na aba Planos, a mesma lista: **Plano VIP** R$ 100 (4 cabelos), **Plano Premium** R$ 110 (2 cabelos e 2 barbas) e **Plano Master** R$ 200 (4 cabelos e 4 barbas), todos com **prazo de 30 dias**. Os combos do Clube de Vantagens saem de venda; quem já comprou segue com o saldo. O preço do VIP (R$ 25 por corte, como o Master) é *a confirmar com o Luan*.
 - **🗑️ Excluir plano (pedido do dono).** No cartão da aba Planos, a lixeira apaga o plano lançado errado (ou de teste) com as vindas dele e os atendimentos dessas vindas; os caixas recalculam. Como a lixeira do caixa: só enquanto o caixa do dia da venda e o de cada vinda estão abertos; com algum já fechado, a tela recusa ("Esse plano tem venda ou vinda num caixa já fechado: não dá para excluir."). Dono e atendentes; barbeiro não.
 
 ## 7. Proposta de MVP
