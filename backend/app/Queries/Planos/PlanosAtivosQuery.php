@@ -30,19 +30,14 @@ final class PlanosAtivosQuery
             ->where(fn (Builder $q) => $q->whereNull('fim')->orWhere('fim', '>=', Hoje::data()->toDateString()))
             ->get();
 
-        $saldos = Assinatura::saldosPorServico(array_values($assinaturas->map(fn (Assinatura $a): string => $a->id)->all()));
-
         return array_values($assinaturas
-            ->map(fn (Assinatura $a): AssinaturaAtivaData => $this->ativa($a, $saldos[$a->id] ?? null))
+            ->map(fn (Assinatura $a): AssinaturaAtivaData => $this->ativa($a))
             ->filter(fn (AssinaturaAtivaData $a): bool => array_sum(array_map(fn (SaldoDoServicoData $s): int => $s->restam, $a->saldos)) > 0)
             ->sortBy(fn (AssinaturaAtivaData $a): string => mb_strtolower($a->cliente))
             ->all());
     }
 
-    /**
-     * @param  list<SaldoDoServicoData>|null  $saldosMensais
-     */
-    private function ativa(Assinatura $assinatura, ?array $saldosMensais): AssinaturaAtivaData
+    private function ativa(Assinatura $assinatura): AssinaturaAtivaData
     {
         $plano = $assinatura->plano;
         $mensal = $plano?->ehMensal() === true;
@@ -54,9 +49,9 @@ final class PlanosAtivosQuery
             cliente: $assinatura->cliente->nome ?? '—',
             plano: $plano->nome ?? '—',
             mensal: $mensal,
-            saldos: $mensal ? ($saldosMensais ?? []) : [new SaldoDoServicoData(
+            saldos: [new SaldoDoServicoData(
                 servicoId: null,
-                servico: $plano?->servicos->pluck('nome')->sort()->implode(' ou ') ?: '—',
+                servico: 'Atendimentos',
                 restam: max(0, $total - (int) $assinatura->usos_count),
                 total: $total,
             )],

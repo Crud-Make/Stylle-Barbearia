@@ -63,9 +63,9 @@ function atendimentoDoPlano(Assinatura $plano, array $campos = []): array
     ];
 }
 
-it('a aba Do plano lista os clientes com plano ativo e o saldo de cada serviço', function () {
+it('a aba Do plano lista os clientes com plano ativo e o saldo de atendimentos', function () {
     $plano = planoDoJoao();
-    $plano->usos()->create(['data' => '2026-10-05', 'servico_id' => $this->cabelo->id]);
+    $plano->usos()->create(['data' => '2026-10-05']);
     Assinatura::factory()->create(['plano_id' => $this->master->id, 'inicio' => '2026-08-01', 'fim' => '2026-09-01']);
 
     $this->actingAs(usuarioDaEquipe(Papel::Atendente))->get(route('clientes.index', ['aba' => 'plano']))
@@ -79,10 +79,7 @@ it('a aba Do plano lista os clientes com plano ativo e o saldo de cada serviço'
             ->where('planos.0.mensal', true)
             ->where('planos.0.validoAte', '2026-11-04')
             ->where('planos.0.vendedor', 'Luan')
-            ->where('planos.0.saldos', [
-                ['servicoId' => $this->barba->id, 'servico' => 'Barba', 'restam' => 4, 'total' => 4],
-                ['servicoId' => $this->cabelo->id, 'servico' => 'Cabelo', 'restam' => 3, 'total' => 4],
-            ])
+            ->where('planos.0.saldos', [['servicoId' => null, 'servico' => 'Atendimentos', 'restam' => 3, 'total' => 4]])
             ->has('opcoesDoPlano.clientes', 2)
             ->has('opcoesDoPlano.vendedores'));
 
@@ -100,7 +97,7 @@ it('o combo aparece na aba com o saldo único', function () {
     expect($planos)->toHaveCount(1)
         ->and($planos[0]->mensal)->toBeFalse()
         ->and($planos[0]->validoAte)->toBeNull()
-        ->and($planos[0]->saldos[0]->servico)->toBe('Cabelo')
+        ->and($planos[0]->saldos[0]->servico)->toBe('Atendimentos')
         ->and($planos[0]->saldos[0]->restam)->toBe(4);
 });
 
@@ -136,7 +133,7 @@ it('barbeiro não vê nem mexe nos planos dos clientes', function () {
 it('o plano mensal está à venda no caixa com o que cobre', function () {
     $this->actingAs(usuarioDaEquipe())->get(route('caixa.index'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('combos', fn ($combos) => collect($combos)->firstWhere('nome', 'Plano Master')['servico'] === '4× Barba + 4× Cabelo'
+            ->where('combos', fn ($combos) => collect($combos)->firstWhere('nome', 'Plano Master')['servico'] === '4 atendimentos (Barba e Cabelo)'
                 && collect($combos)->firstWhere('nome', 'Plano Master')['precoCentavos'] === 20000));
 });
 
@@ -146,10 +143,10 @@ it('o cliente com plano vem marcado nas opções do caixa, com o valor de cada u
     $this->actingAs(usuarioDaEquipe())->get(route('caixa.index'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('opcoesDeAtendimento.clientes', fn ($clientes) => ($combo = collect($clientes)->firstWhere('nome', 'João')['combo']) !== null
-                && $combo['mensal'] === true && $combo['valorPorUsoCentavos'] === 2500 && $combo['restam'] === 8));
+                && $combo['mensal'] === true && $combo['valorPorUsoCentavos'] === 5000 && $combo['restam'] === 4));
 });
 
-it('o corte do plano entra no atendimento com o preço do plano dividido pelos usos', function () {
+it('o atendimento do plano vale o que o cliente pagou dividido pelos atendimentos', function () {
     $plano = planoDoJoao();
 
     $this->actingAs(usuarioDaEquipe(Papel::Atendente))->post(route('caixa.atendimentos.store', $this->caixa), atendimentoDoPlano($plano, [
@@ -161,7 +158,7 @@ it('o corte do plano entra no atendimento com o preço do plano dividido pelos u
         ->toEqual(['Cabelo' => '25.00', 'Barba' => '25.00', 'Sobrancelha' => '10.00'])
         ->and($atendimento->valor)->toBe('10.00')
         ->and($atendimento->valor_plano)->toBe('50.00')
-        ->and($plano->usos()->pluck('servico_id')->sort()->values()->all())->toEqual(collect([$this->cabelo->id, $this->barba->id])->sort()->values()->all())
+        ->and($plano->usos()->count())->toBe(1)
         ->and($plano->refresh()->sobrancelha_atendimento_id)->toBeNull();
 });
 
@@ -173,29 +170,22 @@ it('o corte do plano conta no faturado e na comissão do barbeiro, mas não nas 
     $atendimento = Atendimento::query()->sole();
     expect($atendimento->forma_pagamento)->toBeNull()
         ->and($atendimento->valor)->toBe('0.00')
-        ->and($atendimento->valor_plano)->toBe('25.00');
+        ->and($atendimento->valor_plano)->toBe('50.00');
 
     $this->actingAs(usuarioDaEquipe())->get(route('caixa.index'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('caixa.totalCentavos', 0)
-            ->where('caixa.planoCentavos', 2500));
+            ->where('caixa.planoCentavos', 5000));
 });
 
-it('serviço sem saldo no plano mensal é cobrado e não tem sobrancelha grátis', function () {
+it('acabados os atendimentos, o plano recusa; e só cobre os serviços dele', function () {
     $plano = planoDoJoao();
-    $plano->usos()->createMany(array_fill(0, 4, ['data' => '2026-10-05', 'servico_id' => $this->barba->id]));
 
-    expect(app(CombosDosClientesQuery::class)->handle([$this->joao->id])[$this->joao->id]->servicoIds)->toBe([$this->cabelo->id]);
-
-    $this->actingAs(usuarioDaEquipe())->post(route('caixa.atendimentos.store', $this->caixa), atendimentoDoPlano($plano, [
-        'servicos' => [$this->cabelo->id, $this->barba->id], 'valor' => '25', 'forma_pagamento' => 'dinheiro',
-    ]))->assertSessionHasNoErrors();
-
-    expect(Atendimento::query()->sole()->servicos()->pluck('atendimento_servicos.preco', 'servicos.nome')->all())
-        ->toEqual(['Cabelo' => '25.00', 'Barba' => '25.00']);
-
-    $this->actingAs(usuarioDaEquipe())->post(route('caixa.atendimentos.store', $this->caixa), atendimentoDoPlano($plano, ['servicos' => [$this->barba->id]]))
-        ->assertSessionHasErrors(['servicos' => 'O Plano Master não tem mais saldo de Barba.']);
     $this->actingAs(usuarioDaEquipe())->post(route('caixa.atendimentos.store', $this->caixa), atendimentoDoPlano($plano, ['servicos' => [$this->sobrancelha->id]]))
         ->assertSessionHasErrors(['servicos' => 'O Plano Master cobre só Barba e Cabelo.']);
+
+    $plano->usos()->createMany(array_fill(0, 4, ['data' => '2026-10-05']));
+    expect(app(CombosDosClientesQuery::class)->handle([$this->joao->id]))->toBe([]);
+    $this->actingAs(usuarioDaEquipe())->post(route('caixa.atendimentos.store', $this->caixa), atendimentoDoPlano($plano))
+        ->assertSessionHasErrors(['assinatura_id' => 'Esse plano não está disponível para este cliente (vencido ou sem atendimentos).']);
 });

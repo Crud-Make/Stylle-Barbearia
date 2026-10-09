@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     contagemDoPlano,
+    corDoPlano,
     diaEMes,
     emojiDoPlano,
     opcoesDeVinda,
@@ -35,17 +36,18 @@ describe('contagemDoPlano', () => {
 });
 
 describe('opcoesDeVinda', () => {
-    it('no plano mensal dá cada serviço e os dois juntos', () => {
-        expect(
-            opcoesDeVinda([cabelo, barba], true).map((o) => o.rotulo),
-        ).toEqual(['Cabelo', 'Barba', 'Cabelo e Barba']);
+    it('dá cada serviço e os dois juntos', () => {
+        expect(opcoesDeVinda([cabelo, barba]).map((o) => o.rotulo)).toEqual([
+            'Cabelo',
+            'Barba',
+            'Cabelo e Barba',
+        ]);
     });
 
-    it('serviço sem saldo some e o combo não junta serviços', () => {
-        expect(opcoesDeVinda([cabelo, { ...barba, restam: 0 }], true)).toEqual([
+    it('serviço sem saldo some', () => {
+        expect(opcoesDeVinda([cabelo, { ...barba, restam: 0 }])).toEqual([
             { rotulo: 'Cabelo', servicoIds: ['c'] },
         ]);
-        expect(opcoesDeVinda([cabelo, barba], false)).toHaveLength(2);
     });
 });
 
@@ -58,4 +60,10 @@ it('emojiDoPlano dá um emoji para cada plano', () => {
     expect(emojiDoPlano('Plano Premium')).toBe('💎');
     expect(emojiDoPlano('Plano VIP')).toBe('⭐');
     expect(emojiDoPlano('Combo Master · Cabelo')).toBe('🎟️');
+});
+
+it('corDoPlano separa os planos por cor', () => {
+    expect(corDoPlano('Plano Master')).toBe('bg-amber-500');
+    expect(corDoPlano('Plano Premium')).toBe('bg-purple-600');
+    expect(corDoPlano('Plano VIP')).toBe('bg-blue-600');
 });

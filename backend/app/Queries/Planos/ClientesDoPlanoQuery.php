@@ -12,17 +12,15 @@ use App\Models\Assinatura;
 use App\Models\AssinaturaUso;
 use App\Models\Plano;
 use App\Models\Servico;
-use App\Support\Coluna;
 use App\Support\Hoje;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Collection;
 
 /**
  * Aba Planos: cada cliente com plano dentro da validade (ou combo sem validade ainda com saldo), por
- * nome, com os quadradinhos de cada serviço (o dia de cada vinda e quem atendeu) e os dias que faltam
- * para vencer. O plano mensal tem uma fileira por serviço (Cabelo, Barba); o combo, uma só.
+ * nome, com os quadradinhos dos atendimentos (o dia de cada vinda e quem atendeu) e os dias que
+ * faltam para vencer.
  *
  * Uma consulta por relação (assinaturas, planos, serviços, clientes, vendedores, usos, atendimentos e
  * barbeiros). Índices usados: assinaturas_cliente_idx, assinatura_usos_assinatura_idx,
@@ -55,7 +53,7 @@ final class ClientesDoPlanoQuery
     private function cliente(Assinatura $assinatura, CarbonImmutable $hoje): ClienteDoPlanoData
     {
         $plano = $assinatura->plano ?? new Plano;
-        $linhas = $plano->ehMensal() ? $this->linhasDoMensal($assinatura, $plano) : [$this->linhaDoCombo($assinatura, $plano)];
+        $linhas = [$this->linhaDoCombo($assinatura, $plano)];
 
         return new ClienteDoPlanoData(
             id: $assinatura->id,
@@ -73,26 +71,7 @@ final class ClientesDoPlanoQuery
     }
 
     /**
-     * Plano mensal: uma fileira por serviço com saldo próprio (plano_servicos.quantidade).
-     *
-     * @return list<array{linha: LinhaDoPlanoData, servicos: list<ServicoDoPlanoData>}>
-     */
-    private function linhasDoMensal(Assinatura $assinatura, Plano $plano): array
-    {
-        return array_values($plano->servicos
-            ->filter(fn (Servico $servico): bool => $this->quantidade($servico) > 0)
-            ->sortBy(fn (Servico $servico): string => mb_strtolower($servico->nome) === 'cabelo' ? '0' : '1'.$servico->nome)
-            ->map(fn (Servico $servico): array => $this->linha(
-                $servico->nome,
-                $this->quantidade($servico),
-                $assinatura->usos->filter(fn (AssinaturaUso $uso): bool => $uso->servico_id === $servico->id),
-                collect([$servico]),
-            ))
-            ->all());
-    }
-
-    /**
-     * Combo: uma fileira com o saldo único; qualquer serviço que ele cobre gasta dele.
+     * Uma fileira de atendimentos: cada vinda gasta 1, com só cabelo, só barba ou os dois.
      *
      * @return array{linha: LinhaDoPlanoData, servicos: list<ServicoDoPlanoData>}
      */
@@ -100,7 +79,7 @@ final class ClientesDoPlanoQuery
     {
         $servicos = $plano->servicos->sortBy('nome');
 
-        return $this->linha($servicos->pluck('nome')->implode(' ou ') ?: '—', $plano->quantidade_usos ?? 0, $assinatura->usos, $servicos);
+        return $this->linha('Atendimentos', $plano->quantidade_usos ?? 0, $assinatura->usos, $servicos);
     }
 
     /**
@@ -132,13 +111,6 @@ final class ClientesDoPlanoQuery
     {
         return (int) CarbonImmutable::parse($hoje->toDateString(), Hoje::FUSO)
             ->diffInDays(CarbonImmutable::parse($fim->toDateString(), Hoje::FUSO), false);
-    }
-
-    private function quantidade(Servico $servico): int
-    {
-        $pivot = $servico->getRelation('pivot');
-
-        return $pivot instanceof Pivot ? Coluna::inteiro($pivot->getAttribute('quantidade')) : 0;
     }
 
     private function acabou(ClienteDoPlanoData $cliente): bool

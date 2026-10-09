@@ -48,7 +48,7 @@ function vindaDoJoao(array $servicos, array $campos = []): array
     ];
 }
 
-it('mostra cada cliente do plano com os quadradinhos de cada serviço e os dias que faltam', function () {
+it('mostra cada cliente do plano com os quadradinhos dos atendimentos e os dias que faltam', function () {
     $this->actingAs(usuarioDaEquipe(Papel::Atendente))
         ->post(route('planos.usar', $this->caixa), vindaDoJoao([$this->cabelo->id, $this->barba->id]));
     // Vencido e combo já usado por inteiro saem da aba.
@@ -61,9 +61,9 @@ it('mostra cada cliente do plano com os quadradinhos de cada serviço e os dias 
             ->has('planos', 1)
             ->where('planos.0.cliente', 'João')
             ->where('planos.0.diasRestantes', 27)
+            // Cabelo e barba na mesma vinda gastam 1 atendimento.
             ->where('planos.0.linhas', [
-                ['servico' => 'Cabelo', 'total' => 4, 'usos' => [['data' => '2026-10-08', 'barbeiro' => 'Eduardo']]],
-                ['servico' => 'Barba', 'total' => 4, 'usos' => [['data' => '2026-10-08', 'barbeiro' => 'Eduardo']]],
+                ['servico' => 'Atendimentos', 'total' => 4, 'usos' => [['data' => '2026-10-08', 'barbeiro' => 'Eduardo']]],
             ])
             ->where('planos.0.servicos.0.restam', 3)
             ->has('combos')
@@ -94,21 +94,19 @@ it('a vinda marcada na aba é um atendimento do caixa de hoje pago pelo plano', 
         ->assertInertiaFlash('toast.message', 'Vinda de João marcada no plano.');
 
     $atendimento = Atendimento::query()->sole();
-    expect($atendimento->valor_plano)->toBe('25.00')
+    expect($atendimento->valor_plano)->toBe('50.00')
         ->and($atendimento->forma_pagamento)->toBeNull()
         ->and($atendimento->profissional_id)->toBe($this->eduardo->id)
-        ->and($this->plano->usos()->sole()->servico_id)->toBe($this->cabelo->id);
+        ->and($this->plano->usos()->count())->toBe(1);
 });
 
-it('não passa do saldo do serviço nem marca vinda sem quem atendeu', function () {
+it('não passa dos atendimentos do plano nem marca vinda sem quem atendeu', function () {
     foreach (range(1, 4) as $vez) {
         $this->actingAs(usuarioDaEquipe())->post(route('planos.usar', $this->caixa), vindaDoJoao([$this->cabelo->id]));
     }
 
     $this->actingAs(usuarioDaEquipe())->post(route('planos.usar', $this->caixa), vindaDoJoao([$this->cabelo->id]))
-        ->assertSessionHasErrors(['servicos' => 'O Plano Master não tem mais saldo de Cabelo.']);
-    $this->actingAs(usuarioDaEquipe())->post(route('planos.usar', $this->caixa), vindaDoJoao([$this->barba->id]))
-        ->assertSessionHasNoErrors();
+        ->assertSessionHasErrors(['assinatura_id' => 'Esse plano não está disponível para este cliente (vencido ou sem atendimentos).']);
     $this->actingAs(usuarioDaEquipe())->post(route('planos.usar', $this->caixa), vindaDoJoao([$this->barba->id], ['profissional_id' => '', 'assinatura_id' => '']))
         ->assertSessionHasErrors(['profissional_id' => 'Escolha quem atendeu.', 'assinatura_id']);
 });

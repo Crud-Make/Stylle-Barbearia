@@ -1,3 +1,4 @@
+import SeloDoPlano from '@/components/planos/selo-do-plano';
 import AlterarPlano from '@/components/clientes/alterar-plano';
 import type { AssinaturaAtivaData, OpcoesDoPlanoData } from '@/types';
 
@@ -24,13 +25,10 @@ function CartaoDoPlano({
             <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 flex-col gap-0.5">
                     <span className="flex items-center gap-2 font-semibold">
-                        <span className="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-white">
-                            ⭐ VIP
-                        </span>
                         <span className="truncate">{plano.cliente}</span>
                     </span>
-                    <span className="text-muted-foreground text-sm">
-                        {plano.plano}
+                    <span className="text-muted-foreground flex flex-wrap items-center gap-1 text-sm">
+                        <SeloDoPlano plano={plano.plano} />
                         {plano.vendedor !== null &&
                             ` · vendido por ${plano.vendedor}`}
                     </span>

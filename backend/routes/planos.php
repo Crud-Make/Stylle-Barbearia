@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Planos\PlanoAVendaController;
 use App\Http\Controllers\Planos\PlanoController;
 use App\Http\Controllers\Planos\PrazoDoPlanoController;
 use App\Http\Controllers\Planos\VindaDoPlanoController;
@@ -17,6 +18,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('planos', [PlanoController::class, 'index'])->name('planos.index')->can('viewAny', Assinatura::class);
     Route::post('planos/caixa/{caixa}', [PlanoController::class, 'store'])->name('planos.store')->whereUuid('caixa');
+    // Editar Master, Premium e VIP: só o dono (PlanoPolicy no Form Request).
+    Route::put('planos/valores/{plano}', [PlanoAVendaController::class, 'update'])->name('planos.valores')->whereUuid('plano');
     Route::put('planos/{assinatura}/prazo', [PrazoDoPlanoController::class, 'update'])->name('planos.prazo')->whereUuid('assinatura');
     // Lixeira do plano: AssinaturaPolicy (delete) no Form Request; a trava dos caixas na ExcluirPlano.
     Route::delete('planos/{assinatura}', [PlanoController::class, 'destroy'])->name('planos.destroy')->whereUuid('assinatura');

@@ -11,9 +11,11 @@ use App\Http\Requests\Combos\VenderComboRequest;
 use App\Http\Requests\Planos\ExcluirPlanoRequest;
 use App\Models\Assinatura;
 use App\Models\Caixa;
+use App\Models\Plano;
 use App\Queries\Combos\CombosAVendaQuery;
 use App\Queries\Planos\ClientesDoPlanoQuery;
 use App\Queries\Planos\OpcoesDoPlanoQuery;
+use App\Queries\Planos\PlanosAVendaQuery;
 use App\Support\Hoje;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,7 +31,7 @@ use Inertia\Response;
  */
 class PlanoController extends Controller
 {
-    public function index(Request $request, ClientesDoPlanoQuery $clientesDoPlano, OpcoesDoPlanoQuery $opcoes, CombosAVendaQuery $combos): Response
+    public function index(Request $request, ClientesDoPlanoQuery $clientesDoPlano, OpcoesDoPlanoQuery $opcoes, CombosAVendaQuery $combos, PlanosAVendaQuery $planosAVenda): Response
     {
         $user = $request->user() ?? abort(401);
         $caixaDeHoje = Caixa::doDia(Hoje::data())->first();
@@ -42,6 +44,8 @@ class PlanoController extends Controller
             'caixaId' => $podeLancar ? $caixaDeHoje->id : null,
             'combos' => $podeLancar ? $combos->handle() : [],
             'opcoes' => $podeLancar ? $opcoes->handle() : null,
+            // Preço, cabelos, barbas e prazo de cada plano: só o dono edita.
+            'planosAVenda' => $user->can('update', new Plano) ? $planosAVenda->handle() : null,
         ]);
     }
 
