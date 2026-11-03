@@ -1,0 +1,81 @@
+# Uma stack por barbearia, cada uma na própria pasta da VPS (/home/barbearias/<marca>) com o
+# próprio .env: banco, Redis e arquivos dela, numa rede Docker só dela. Os dados de uma barbearia
+# nunca passam pela stack de outra.
+#
+# Só o app aparece fora da stack, e só em 127.0.0.1:${PORTA}: o Caddy da VPS faz o HTTPS na
+# frente. Postgres e Redis não têm porta nenhuma publicada.
+#
+# Os limites de memória protegem os outros sistemas da mesma VPS: uma barbearia que se perca não
+# leva a máquina junto.
+
+x-app: &app
+    image: barbearia:${TAG:-atual}
+    env_file: .env
+    restart: unless-stopped
+    volumes:
+        - arquivos:/app/storage/app
+    depends_on:
+        postgres:
+            condition: service_healthy
+        redis:
+            condition: service_healthy
+
+services:
+    app:
+        <<: *app
+        ports:
+            - '127.0.0.1:${PORTA}:8080'
+        environment:
+            # Dois threads PHP bastam para uma barbearia e seguram a RAM.
+            FRANKENPHP_CONFIG: 'num_threads 2'
+        mem_limit: 256m
+
+    worker:
+        <<: *app
+        command: ['php', 'artisan', 'queue:work', 'redis', '--sleep=3', '--tries=3', '--max-time=3600', '--memory=96']
+        # O teste de saúde da imagem é do servidor web; worker e agendador não têm um.
+        healthcheck:
+            disable: true
+        mem_limit: 128m
+
+    agendador:
+        <<: *app
+        command: ['php', 'artisan', 'schedule:work']
+        healthcheck:
+            disable: true
+        mem_limit: 96m
+
+    postgres:
+        image: postgres:17-alpine
+        restart: unless-stopped
+        environment:
+            POSTGRES_DB: barbearia
+            POSTGRES_USER: barbearia
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+        command: ['postgres', '-c', 'shared_buffers=32MB', '-c', 'max_connections=30']
+        volumes:
+            - banco:/var/lib/postgresql/data
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U barbearia -d barbearia']
+            interval: 5s
+            timeout: 3s
+            retries: 10
+        mem_limit: 160m
+
+    redis:
+        image: redis:7-alpine
+        restart: unless-stopped
+        command: ['redis-server', '--maxmemory', '32mb', '--maxmemory-policy', 'noeviction', '--appendonly', 'yes']
+        volumes:
+            - redis:/data
+        healthcheck:
+            test: ['CMD', 'redis-cli', 'ping']
+            interval: 5s
+            timeout: 3s
+            retries: 10
+        mem_limit: 48m
+
+volumes:
+    banco:
+    redis:
+    arquivos:

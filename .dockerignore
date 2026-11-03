@@ -1,0 +1,22 @@
+# A imagem só leva backend/ (com o build do front já gerado) e deploy/.
+*
+!backend/
+!deploy/
+backend/vendor/
+backend/node_modules
+backend/package.json
+backend/package-lock.json
+backend/.env
+backend/.env.*
+backend/tests/
+backend/storage/logs/*
+backend/storage/framework/cache/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/storage/app/public/*
+backend/bootstrap/cache/*.php
+backend/public/storage
+backend/public/hot
+backend/.phpunit.cache
+backend/.claude
+backend/.ai
