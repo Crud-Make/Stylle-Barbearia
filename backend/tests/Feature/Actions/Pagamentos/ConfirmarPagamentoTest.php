@@ -125,3 +125,12 @@ it('não confirma de novo quando outro job confirmou no meio da consulta', funct
     expect(app(ConfirmarPagamento::class)->handle((string) $pagamento->cobranca_id))->toBe(StatusPagamento::Pago)
         ->and($pagamento->refresh()->pago_em?->equalTo(now()->subMinute()))->toBeTrue();
 });
+
+it('não ressuscita horário cancelado que não foi por reserva vencida', function () {
+    $pagamento = horarioGuardadoPeloLink($this->barbeiro);
+    $pagamento->agendamento->update(['status' => StatusAgendamento::Cancelado, 'reservado_ate' => null]);
+    GatewayFalso::simularPagamento((string) $pagamento->cobranca_id);
+
+    expect(app(ConfirmarPagamento::class)->handle((string) $pagamento->cobranca_id))->toBe(StatusPagamento::PagoSemHorario)
+        ->and($pagamento->agendamento->refresh()->status)->toBe(StatusAgendamento::Cancelado);
+});

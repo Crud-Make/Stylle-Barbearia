@@ -53,7 +53,7 @@ final class ConfirmarPagamento
                 return $pagamento->status;
             }
 
-            $status = $this->devolverHorario($agendamento) ? StatusPagamento::Pago : StatusPagamento::PagoSemHorario;
+            $status = $this->devolverHorario($agendamento, $pagamento) ? StatusPagamento::Pago : StatusPagamento::PagoSemHorario;
             $pagamento->update(['status' => $status, 'pago_em' => now()]);
 
             return $status;
@@ -66,13 +66,14 @@ final class ConfirmarPagamento
     }
 
     /**
-     * Deixa o horário marcado para quem pagou. Devolve false quando ele não pode mais ser dele.
+     * Deixa o horário marcado para quem pagou. Devolve false quando ele não pode mais ser dele. Só a
+     * reserva que venceu (Pix expirado) volta; horário cancelado por outro motivo fica cancelado.
      */
-    private function devolverHorario(Agendamento $agendamento): bool
+    private function devolverHorario(Agendamento $agendamento, PagamentoDoLink $pagamento): bool
     {
         return match ($agendamento->status) {
             StatusAgendamento::AguardandoPagamento => $this->marcar($agendamento),
-            StatusAgendamento::Cancelado => $this->remarcarSeLivre($agendamento),
+            StatusAgendamento::Cancelado => $pagamento->status === StatusPagamento::Expirado && $this->remarcarSeLivre($agendamento),
             StatusAgendamento::Agendado, StatusAgendamento::Atendido => true,
             StatusAgendamento::Faltou => false,
         };

@@ -67,8 +67,9 @@ class PagamentoDoLink extends Model
     }
 
     /**
-     * Pix já gerado e ainda sem confirmação, da última hora: pendentes e os que expiraram há pouco
-     * (o cliente pode pagar depois da reserva vencer). Índice pagamentos_do_link_status_expira_idx.
+     * Pix já gerado e ainda sem confirmação, dos últimos 7 dias: pendentes e expirados (o cliente
+     * pode pagar depois da reserva vencer, e o webhook pode se perder). Os mais novos primeiro, em
+     * lotes de 100. Índice pagamentos_do_link_status_expira_idx.
      *
      * @param  Builder<self>  $query
      */
@@ -76,7 +77,9 @@ class PagamentoDoLink extends Model
     protected function aConferir(Builder $query): void
     {
         $query->whereIn('status', [StatusPagamento::Pendente, StatusPagamento::Expirado])
-            ->where('expira_em', '>', now()->subHour())
-            ->whereNotNull('cobranca_id');
+            ->where('expira_em', '>', now()->subDays(7))
+            ->whereNotNull('cobranca_id')
+            ->orderByDesc('expira_em')
+            ->limit(100);
     }
 }

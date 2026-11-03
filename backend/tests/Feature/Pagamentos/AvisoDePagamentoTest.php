@@ -6,6 +6,7 @@ use App\Http\Controllers\Pagamentos\AvisoDePagamentoController;
 use App\Http\Requests\Pagamentos\AvisoDePagamentoRequest;
 use App\Jobs\ConfirmarPagamentoDoLink;
 use App\Models\EventoDePagamento;
+use App\Models\PagamentoDoLink;
 use Illuminate\Support\Facades\Queue;
 
 covers(AvisoDePagamentoController::class, AvisoDePagamentoRequest::class);
@@ -13,6 +14,7 @@ covers(AvisoDePagamentoController::class, AvisoDePagamentoRequest::class);
 beforeEach(function () {
     config(['pagamentos.no_link' => true]);
     Queue::fake();
+    PagamentoDoLink::factory()->gerado()->create(['cobranca_id' => 'falso_abc']);
 });
 
 it('recebe o aviso sem login nem CSRF, guarda e manda conferir na fila', function () {

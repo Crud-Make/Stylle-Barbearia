@@ -25,6 +25,7 @@ final class ExpirarReservasVencidas
                 ->where('status', StatusAgendamento::AguardandoPagamento)
                 ->where('reservado_ate', '<=', now())
                 ->when($profissionalId !== null, fn ($consulta) => $consulta->where('profissional_id', $profissionalId))
+                ->orderBy('id')
                 ->lockForUpdate()
                 ->pluck('id')
                 ->all();
