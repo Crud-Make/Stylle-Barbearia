@@ -15,7 +15,9 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    // O nome segue a marca da instalação (MARCA, config/marca.php): e-mails, autenticador do 2FA e
+    // notificações mostram a barbearia certa sem depender de um APP_NAME a mais no .env.
+    'name' => (require __DIR__.'/marca.php')['nome_completo'],
 
     /*
     |--------------------------------------------------------------------------

@@ -55,7 +55,7 @@ class HandleInertiaRequests extends Middleware
         $verFinanceiro = $user instanceof User && $user->can('ver', FechamentoMensal::class);
 
         $shared = new SharedPropsData(
-            name: Config::string('app.name'),
+            name: Config::string('marca.nome_completo'),
             marca: MarcaData::daConfig(),
             auth: new AuthData(user: $user instanceof User ? UserData::from($user) : null),
             sidebarOpen: ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',

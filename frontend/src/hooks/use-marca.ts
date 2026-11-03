@@ -3,7 +3,7 @@ import { usePage } from '@inertiajs/react';
 /**
  * A marca da barbearia desta instalação (MARCA no .env do backend): nome, logo e ícone.
  *
- * `inverterNoEscuro` vale para arte escura sobre transparente (Stally's): o tema escuro e as
+ * `inverterNoEscuro` vale para arte escura sobre transparente: o tema escuro e as
  * faixas pretas a deixam branca. Arte clara (o dourado da Instinto) fica como está.
  */
 export function useMarca() {

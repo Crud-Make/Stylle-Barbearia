@@ -31,11 +31,11 @@ it('shares a null email_verified_at for an unverified user', function () {
     expect($response->inertiaProps('auth.user.email_verified_at'))->toBeNull();
 });
 
-it('shares a null user and the app name with a guest', function () {
+it('shares a null user and the barbershop name with a guest', function () {
     $response = $this->get(route('home'));
 
     expect($response->inertiaProps('auth'))->toBe(['user' => null])
-        ->and($response->inertiaProps('name'))->toBe(config('app.name'));
+        ->and($response->inertiaProps('name'))->toBe(config('marca.nome_completo'));
 });
 
 it('opens the sidebar unless the cookie says otherwise', function (?string $cookie, bool $sidebarOpen) {
