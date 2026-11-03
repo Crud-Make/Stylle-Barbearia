@@ -15,9 +15,12 @@ import type { AgendarForm } from '@/schemas/agendar/agendar';
 export default function FormularioDoCliente({
     pedido,
     resumo,
+    botao,
 }: {
     pedido: PedidoDeHorario;
     resumo: string;
+    /** "Confirmar agendamento", ou "Pagar R$ 45,00 no Pix" quando o link cobra. */
+    botao: string;
 }) {
     const [chave] = useState(() => crypto.randomUUID());
     const validacao = useSchemaValidation(agendarSchema);
@@ -48,7 +51,7 @@ export default function FormularioDoCliente({
                         disabled={processing}
                     >
                         {processing && <Spinner />}
-                        Confirmar agendamento
+                        {botao}
                     </Button>
                     <p className="text-muted-foreground text-center text-sm">
                         {resumo}

@@ -2,14 +2,17 @@ import { Link } from '@inertiajs/react';
 import { CalendarCheck } from 'lucide-react';
 import AgendarController from '@/actions/App/Http/Controllers/Agendar/AgendarController';
 import { Button } from '@/components/ui/button';
-import { formatarDataPorExtenso } from '@/lib/formato';
+import { formatarDataPorExtenso, formatarDinheiro } from '@/lib/formato';
 import type { AgendamentoConfirmadoData } from '@/types';
 
-/** O que o cliente vê depois de marcar: quando, com quem e o quê. */
+/** O que o cliente vê depois de marcar: quando, com quem e o quê. Pago no link, mostra o valor. */
 export default function AgendamentoConfirmado({
     agendamento,
+    pago,
 }: {
     agendamento: AgendamentoConfirmadoData;
+    /** Valor pago no Pix ("45.00"), quando o link cobra. */
+    pago?: string;
 }) {
     const primeiroNome = agendamento.cliente.split(' ')[0];
 
@@ -23,9 +26,16 @@ export default function AgendamentoConfirmado({
                     Tudo certo, {primeiroNome}!
                 </h2>
                 <p className="text-muted-foreground">
-                    Seu horário está marcado.
+                    {pago
+                        ? 'Horário pago e confirmado.'
+                        : 'Seu horário está marcado.'}
                 </p>
             </div>
+            {pago && (
+                <span className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
+                    Pago {formatarDinheiro(pago)} no Pix
+                </span>
+            )}
 
             <dl className="bg-card w-full divide-y rounded-xl border text-left">
                 {[
@@ -49,8 +59,9 @@ export default function AgendamentoConfirmado({
             </dl>
 
             <p className="text-muted-foreground text-sm">
-                Chegue uns minutinhos antes. Se precisar desmarcar, chame a
-                barbearia no WhatsApp.
+                {pago
+                    ? 'Precisa remarcar? Chame a barbearia no WhatsApp até 2 horas antes e o pagamento vale para o novo horário. Se faltar, o valor não volta.'
+                    : 'Chegue uns minutinhos antes. Se precisar desmarcar, chame a barbearia no WhatsApp.'}
             </p>
             <Button variant="outline" asChild>
                 <Link href={AgendarController.index.url()}>

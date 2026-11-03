@@ -9,6 +9,7 @@ use App\Data\Agenda\BarbeiroNaAgendaData;
 use App\Data\Agenda\HorarioMarcadoData;
 use App\Data\Agenda\ServicoParaMarcarData;
 use App\Enums\StatusAgendamento;
+use App\Enums\StatusPagamento;
 use App\Models\Agendamento;
 use App\Models\HorarioTrabalho;
 use App\Models\Profissional;
@@ -79,7 +80,7 @@ final class AgendaDoDiaQuery
             ->where('inicio', '>=', $comeco->utc())
             ->where('inicio', '<', $comeco->addDay()->utc())
             ->where('status', '!=', StatusAgendamento::Cancelado)
-            ->with(['cliente:id,nome,telefone,aniversario', 'servicos:id,nome', 'estiloDeCorte:id,nome,foto_path'])
+            ->with(['cliente:id,nome,telefone,aniversario', 'servicos:id,nome', 'estiloDeCorte:id,nome,foto_path', 'pagamento:id,agendamento_id,status'])
             ->orderBy('inicio')
             ->get()
             ->map(fn (Agendamento $horario): HorarioMarcadoData => new HorarioMarcadoData(
@@ -97,6 +98,8 @@ final class AgendaDoDiaQuery
                 observacao: $horario->observacao,
                 corte: $horario->estiloDeCorte?->nome,
                 corteFotoUrl: Fotos::url($horario->estiloDeCorte?->foto_path),
+                pagoNoLink: $horario->pagamento?->status === StatusPagamento::Pago,
+                reservadoAte: $horario->reservado_ate?->toIso8601String(),
             ))
             ->all();
     }

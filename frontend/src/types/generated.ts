@@ -489,6 +489,8 @@ export type HorarioMarcadoData = {
     observacao: string | null;
     corte: string | null;
     corteFotoUrl: string | null;
+    pagoNoLink: boolean;
+    reservadoAte: string | null;
 };
 export type IndicacaoDoMesData = {
     id: string;
@@ -637,6 +639,7 @@ export type PaginaDeAgendarData = {
     barbeiros: BarbeiroParaAgendarData[];
     servicos: ServicoParaMarcarData[];
     dias: string[];
+    pagarNoLink: boolean;
 };
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<
     TKey,

@@ -6,10 +6,15 @@ import { corDoBarbeiro } from '@/lib/cores';
 import { cn } from '@/lib/utils';
 import type { HorarioMarcadoData, StatusAgendamento } from '@/types';
 
-/** Falta e desmarcado ficam apagados; agendado e atendido levam a cor do barbeiro (o ✅ diz quem já foi). */
+/**
+ * Falta e desmarcado ficam apagados; agendado e atendido levam a cor do barbeiro (o ✅ diz quem já foi).
+ * O guardado esperando o Pix do link fica tracejado, em âmbar, até pagar ou a reserva vencer.
+ */
 const coresDaSituacao: Partial<Record<StatusAgendamento, string>> = {
     faltou: 'border-l-destructive bg-destructive/5 text-muted-foreground',
     cancelado: 'border-l-muted-foreground bg-muted',
+    aguardando_pagamento:
+        'border-dashed border-amber-500 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200',
 };
 
 /** Cliente marcado na grade, na cor do barbeiro: arrasta para remarcar; o menu "⋯" dá falta ou desmarca. */

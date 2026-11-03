@@ -43,6 +43,8 @@ function horario(
         corte: null,
         corteFotoUrl: null,
         origem: 'balcao',
+        pagoNoLink: false,
+        reservadoAte: null,
     };
 }
 
@@ -61,6 +63,15 @@ describe('agenda', () => {
         expect(situacaoDaFaixa(neto, 600)).toBe('livre');
         expect(situacaoDaFaixa(neto, 720)).toBe('fora');
         expect(situacaoDaFaixa(folga, 600)).toBe('fora');
+    });
+
+    it('does not offer the slot held waiting for the link Pix', () => {
+        const marcados = [horario('09:00', '11:45', 'aguardando_pagamento')];
+
+        expect(vagasLivres(neto, marcados).map(paraHora)).not.toContain(
+            '09:00',
+        );
+        expect(vagasLivres(neto, marcados).map(paraHora)).toContain('11:45');
     });
 
     it('lists free slots skipping booked ones but not cancelled or missed', () => {

@@ -65,8 +65,13 @@ export function situacaoDaFaixa(
     return 'livre';
 }
 
+/** Guardado esperando o Pix também ocupa: o servidor recusa marcar em cima (reserva do link). */
 function ocupa(horario: HorarioMarcadoData): boolean {
-    return horario.status === 'agendado' || horario.status === 'atendido';
+    return (
+        horario.status === 'agendado' ||
+        horario.status === 'atendido' ||
+        horario.status === 'aguardando_pagamento'
+    );
 }
 
 function sobrepoe(a: HorarioMarcadoData, de: number, ate: number): boolean {

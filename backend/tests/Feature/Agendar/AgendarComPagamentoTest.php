@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Agendar\AgendarController;
 use App\Http\Controllers\Agendar\PixDoLinkController;
 use App\Jobs\GerarPixDoLink;
+use App\Models\Agendamento;
 use App\Models\Cliente;
 use App\Models\HorarioTrabalho;
 use App\Models\PagamentoDoLink;
@@ -14,6 +15,7 @@ use App\Queries\Agendar\PixDoLinkQuery;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 
 covers(AgendarController::class, PixDoLinkController::class, PixDoLinkQuery::class);
 
@@ -65,4 +67,29 @@ it('mostra a situação do Pix para a tela consultar, e o prazo vencido como exp
 
     $this->getJson(route('agendar.pix', $pagamento->id))->assertJsonPath('status', 'expirado');
     $this->getJson(route('agendar.pix', (string) Str::uuid()))->assertNotFound();
+});
+
+it('avisa a tela do link que o cliente paga no Pix', function () {
+    $this->get(route('agendar.index'))->assertInertia(fn (Assert $page) => $page->where('pagina.pagarNoLink', true));
+
+    config(['pagamentos.no_link' => false]);
+
+    $this->get(route('agendar.index'))->assertInertia(fn (Assert $page) => $page->where('pagina.pagarNoLink', false));
+});
+
+it('mostra na agenda o horário esperando Pix com o prazo e o pago no link', function () {
+    $guardado = horarioGuardadoPeloLink($this->barbeiro, '2026-09-17 10:00');
+    $pago = PagamentoDoLink::factory()->pago()->create(['agendamento_id' => Agendamento::factory()->for($this->barbeiro)->create([
+        'inicio' => CarbonImmutable::parse('2026-09-17 11:00', 'America/Sao_Paulo')->utc(),
+        'fim' => CarbonImmutable::parse('2026-09-17 11:30', 'America/Sao_Paulo')->utc(),
+    ])->id]);
+
+    $this->actingAs(usuarioDaEquipe())->get(route('agenda.index', ['data' => '2026-09-17']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('agenda.horarios.0.id', $guardado->agendamento_id)
+            ->where('agenda.horarios.0.status', 'aguardando_pagamento')
+            ->where('agenda.horarios.0.reservadoAte', $guardado->agendamento->reservado_ate?->toIso8601String())
+            ->where('agenda.horarios.0.pagoNoLink', false)
+            ->where('agenda.horarios.1.id', $pago->agendamento_id)
+            ->where('agenda.horarios.1.pagoNoLink', true));
 });
