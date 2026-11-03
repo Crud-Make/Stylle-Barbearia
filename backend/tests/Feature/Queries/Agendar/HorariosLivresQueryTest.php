@@ -60,3 +60,14 @@ it('não oferece nada sem barbeiro, sem serviço, na folga ou fora da janela', f
     'folga (sexta)' => ['2026-09-18', true, true],
     'depois dos 14 dias' => ['2026-10-01', true, true],
 ]);
+
+it('esconde o horário guardado esperando Pix enquanto a reserva vale', function () {
+    horarioGuardadoPeloLink($this->barbeiro, '2026-09-17 09:00', minutos: 10);
+    $livres = fn (): array => app(HorariosLivresQuery::class)->handle($this->barbeiro->id, $this->quinta, [$this->corte->id]);
+
+    expect($livres())->not->toContain('09:00')->not->toContain('08:45');
+
+    $this->travel(11)->minutes();
+
+    expect($livres())->toContain('09:00');
+});

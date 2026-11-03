@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
+use App\Enums\OrigemAgendamento;
 use App\Enums\StatusAgendamento;
 use App\Models\Agendamento;
 use App\Models\Cliente;
@@ -46,5 +47,17 @@ class AgendamentoFactory extends Factory
     public function cancelado(): static
     {
         return $this->state(fn (): array => ['status' => StatusAgendamento::Cancelado]);
+    }
+
+    /**
+     * Marcado pelo link e guardado esperando o Pix (por 15 minutos a partir de agora).
+     */
+    public function aguardandoPagamento(): static
+    {
+        return $this->state(fn (): array => [
+            'status' => StatusAgendamento::AguardandoPagamento,
+            'origem' => OrigemAgendamento::Link,
+            'reservado_ate' => now()->addMinutes(15),
+        ]);
     }
 }

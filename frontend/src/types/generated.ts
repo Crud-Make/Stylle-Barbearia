@@ -655,6 +655,15 @@ export type PedidosDeAcessoData = {
     sem_conta: ProfissionalSemContaData[];
 };
 export type Periodo = 'semanal' | 'mensal';
+export type PixDoLinkData = {
+    id: string;
+    status: StatusPagamento;
+    valor: string;
+    copiaECola: string | null;
+    qrCode: string | null;
+    expiraEm: string;
+    horario: AgendamentoConfirmadoData;
+};
 export type PlanoAVendaData = {
     id: string;
     nome: string;
@@ -820,7 +829,14 @@ export type StatusAgendamento =
     | 'agendado'
     | 'atendido'
     | 'faltou'
-    | 'cancelado';
+    | 'cancelado'
+    | 'aguardando_pagamento';
+export type StatusPagamento =
+    | 'pendente'
+    | 'pago'
+    | 'expirado'
+    | 'pago_sem_horario'
+    | 'falhou';
 export type TipoMovimentoExpositor = 'entrada' | 'saida' | 'ajuste';
 export type TipoMovimentoLoja = 'entrada' | 'saida' | 'venda';
 export type TipoPlano = 'combo' | 'mensal';

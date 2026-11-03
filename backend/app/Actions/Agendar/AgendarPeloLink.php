@@ -18,10 +18,16 @@ use Illuminate\Support\Facades\DB;
  * O cliente marca sozinho pelo link. O horário entra direto na agenda, como se a atendente
  * marcasse, mas só dentro da janela do link. O cliente é achado pelo telefone; se é novo, é
  * cadastrado com o nome digitado (o nome de quem já existe não muda).
+ *
+ * Com o pagamento no link ligado (config pagamentos.no_link), o horário fica guardado esperando o
+ * Pix por pagamentos.reserva_min minutos e ganha o pagamento pendente (CobrarHorarioPeloLink).
  */
 final class AgendarPeloLink
 {
-    public function __construct(private readonly MarcarHorario $marcarHorario) {}
+    public function __construct(
+        private readonly MarcarHorario $marcarHorario,
+        private readonly CobrarHorarioPeloLink $cobrar,
+    ) {}
 
     public function handle(AgendarPeloLinkData $dados): Agendamento
     {
@@ -36,8 +42,9 @@ final class AgendarPeloLink
         // Se o horário não cabe, o cliente recém-cadastrado também é desfeito.
         return DB::transaction(function () use ($dados): Agendamento {
             $cliente = Cliente::query()->createOrFirst(['telefone' => $dados->telefone], ['nome' => $dados->nome]);
+            $cobrarNoLink = config()->boolean('pagamentos.no_link');
 
-            return $this->marcarHorario->handle(new MarcarHorarioData(
+            $agendamento = $this->marcarHorario->handle(new MarcarHorarioData(
                 chaveIdempotencia: $dados->chaveIdempotencia,
                 profissionalId: $dados->profissionalId,
                 clienteId: $cliente->id,
@@ -45,7 +52,11 @@ final class AgendarPeloLink
                 servicoIds: $dados->servicoIds,
                 observacao: null,
                 origem: OrigemAgendamento::Link,
+                reservadoAte: $cobrarNoLink ? now()->toImmutable()->addMinutes(config()->integer('pagamentos.reserva_min')) : null,
             ));
+
+            // Já carregado: quem chama sabe se há Pix a gerar sem outra consulta.
+            return $agendamento->setRelation('pagamento', $cobrarNoLink ? $this->cobrar->handle($agendamento) : null);
         });
     }
 }
