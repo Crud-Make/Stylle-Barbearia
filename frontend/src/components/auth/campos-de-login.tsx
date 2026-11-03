@@ -1,4 +1,5 @@
 import InputError from '@/components/input-error';
+import PasskeyVerify from '@/components/passkey-verify';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
@@ -10,12 +11,15 @@ import { register } from '@/routes';
 import { request } from '@/routes/password';
 
 type Props = {
-    errors: Partial<Record<'email' | 'password', string>>;
+    errors: Partial<Record<'login' | 'password', string>>;
     processing: boolean;
     canResetPassword: boolean;
 };
 
-/** Campos do formulário de login (e-mail, senha e "lembrar de mim"), com o link de criar conta. */
+/**
+ * Campos do formulário de login (usuário ou e-mail, senha e "lembrar de mim"), a entrada pela
+ * digital (chave de acesso) e o link de criar conta.
+ */
 export default function CamposDeLogin({
     errors,
     processing,
@@ -25,18 +29,20 @@ export default function CamposDeLogin({
         <>
             <div className="grid gap-6">
                 <div className="grid gap-2">
-                    <Label htmlFor="email">E-mail</Label>
+                    <Label htmlFor="login">Usuário</Label>
                     <Input
-                        id="email"
-                        type="email"
-                        name="email"
+                        id="login"
+                        type="text"
+                        name="login"
                         required
                         autoFocus
                         tabIndex={1}
-                        autoComplete="email"
-                        placeholder="email@exemplo.com"
+                        autoComplete="username webauthn"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        placeholder="seu usuário ou e-mail"
                     />
-                    <InputError message={errors.email} />
+                    <InputError message={errors.login} />
                 </div>
 
                 <div className="grid gap-2">
@@ -79,6 +85,12 @@ export default function CamposDeLogin({
                     {processing && <Spinner />}
                     Entrar
                 </Button>
+
+                <PasskeyVerify
+                    separadorAntes
+                    separator="ou"
+                    label="Entrar com a digital"
+                />
             </div>
 
             <div className="text-muted-foreground text-center text-sm">

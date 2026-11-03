@@ -16,7 +16,7 @@ test('users can authenticate using the login screen', function () {
     $user = User::factory()->create();
 
     $response = $this->post(route('login.store'), [
-        'email' => $user->email,
+        'login' => $user->email,
         'password' => 'password',
     ]);
 
@@ -35,7 +35,7 @@ test('users with two factor enabled are redirected to two factor challenge', fun
     $user = User::factory()->withTwoFactor()->create();
 
     $response = $this->post(route('login'), [
-        'email' => $user->email,
+        'login' => $user->email,
         'password' => 'password',
     ]);
 
@@ -48,9 +48,9 @@ test('users can not authenticate with invalid password', function () {
     $user = User::factory()->create();
 
     $this->post(route('login.store'), [
-        'email' => $user->email,
+        'login' => $user->email,
         'password' => 'wrong-password',
-    ])->assertSessionHasErrors(['email' => 'E-mail ou senha incorretos.']);
+    ])->assertSessionHasErrors(['login' => 'Usuário ou senha incorretos.']);
 
     $this->assertGuest();
 });
@@ -71,9 +71,27 @@ test('users are rate limited', function () {
     RateLimiter::increment(md5('login'.implode('|', [$user->email, '127.0.0.1'])), amount: 5);
 
     $response = $this->post(route('login.store'), [
-        'email' => $user->email,
+        'login' => $user->email,
         'password' => 'wrong-password',
     ]);
 
     $response->assertTooManyRequests();
+});
+
+test('users can authenticate with their username, in any case', function (string $digitado) {
+    $user = User::factory()->create(['usuario' => 'luan.barber']);
+
+    $this->post(route('login.store'), ['login' => $digitado, 'password' => 'password'])
+        ->assertRedirect(route('dashboard', absolute: false));
+
+    $this->assertAuthenticatedAs($user);
+})->with(['minúsculo' => ['luan.barber'], 'maiúsculo e espaços' => ['  Luan.Barber ']]);
+
+test('a username with the wrong password does not authenticate', function () {
+    User::factory()->create(['usuario' => 'luan']);
+
+    $this->post(route('login.store'), ['login' => 'luan', 'password' => 'errada'])
+        ->assertSessionHasErrors(['login' => 'Usuário ou senha incorretos.']);
+
+    $this->assertGuest();
 });

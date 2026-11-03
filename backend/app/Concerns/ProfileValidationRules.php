@@ -20,6 +20,7 @@ trait ProfileValidationRules
     {
         return [
             'name' => $this->nameRules(),
+            'usuario' => $this->usuarioRules($userId),
             'email' => $this->emailRules($userId),
         ];
     }
@@ -32,6 +33,26 @@ trait ProfileValidationRules
     protected function nameRules(): array
     {
         return ['required', 'string', 'max:255'];
+    }
+
+    /**
+     * Nome de usuário para entrar: opcional (quem já tem conta segue com o e-mail), curto e sem
+     * espaço nem acento, para digitar rápido no celular.
+     *
+     * @return array<int, ValidationRule|Unique|array<mixed>|string>
+     */
+    protected function usuarioRules(?int $userId = null): array
+    {
+        return [
+            'nullable',
+            'string',
+            'min:3',
+            'max:30',
+            'regex:/^[a-z0-9._]+$/',
+            $userId === null
+                ? Rule::unique(User::class, 'usuario')
+                : Rule::unique(User::class, 'usuario')->ignore($userId),
+        ];
     }
 
     /**

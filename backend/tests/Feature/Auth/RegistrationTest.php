@@ -25,3 +25,15 @@ test('new users can register', function () {
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
 });
+
+test('new users can pick a username, saved lowercase', function () {
+    $this->post(route('register.store'), [
+        'name' => 'Luan',
+        'usuario' => ' Luan ',
+        'email' => 'luan@exemplo.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    expect(auth()->user()?->usuario)->toBe('luan');
+});

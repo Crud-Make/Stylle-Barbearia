@@ -44,4 +44,21 @@ describe('profileUpdateSchema', () => {
             email: 'O campo e-mail deve ser um endereço de e-mail válido.',
         });
     });
+
+    it('accepts a blank username and mirrors the server rules for a filled one', () => {
+        const base = { name: 'Luan', email: 'luan@b.com' };
+
+        expect(errorsFor({ ...base, usuario: '' })).toEqual({});
+        expect(errorsFor({ ...base, usuario: ' Luan.Barber ' })).toEqual({});
+        expect(errorsFor({ ...base, usuario: 'lu' })).toEqual({
+            usuario: 'O campo usuário deve ter pelo menos 3 caracteres.',
+        });
+        expect(errorsFor({ ...base, usuario: 'a'.repeat(31) })).toEqual({
+            usuario: 'O campo usuário não pode ter mais de 30 caracteres.',
+        });
+        expect(errorsFor({ ...base, usuario: 'joão silva' })).toEqual({
+            usuario:
+                'Use só letras minúsculas, números, ponto ou sublinhado, sem espaço.',
+        });
+    });
 });

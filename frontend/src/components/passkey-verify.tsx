@@ -16,6 +16,8 @@ type Props = {
     label?: string;
     loadingLabel?: string;
     separator?: string;
+    /** Separador acima do botão (o botão vem depois do formulário), em vez de abaixo. */
+    separadorAntes?: boolean;
 };
 
 export default function PasskeyVerify({
@@ -23,6 +25,7 @@ export default function PasskeyVerify({
     label,
     loadingLabel,
     separator,
+    separadorAntes = false,
 }: Props = {}) {
     const { verify, isLoading, errorInstance, isSupported } = usePasskeyVerify({
         ...(routes && {
@@ -41,8 +44,22 @@ export default function PasskeyVerify({
         return null;
     }
 
+    const divisoria = (
+        <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center">
+                <Separator className="w-full" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background text-muted-foreground px-2">
+                    {separator ?? 'Ou continue com e-mail'}
+                </span>
+            </div>
+        </div>
+    );
+
     return (
         <>
+            {separadorAntes && divisoria}
             <div className="grid gap-2">
                 <Button
                     type="button"
@@ -60,17 +77,7 @@ export default function PasskeyVerify({
                     <InputError message={error} className="text-center" />
                 )}
             </div>
-
-            <div className="relative my-6">
-                <div className="absolute inset-0 flex items-center">
-                    <Separator className="w-full" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-background text-muted-foreground px-2">
-                        {separator ?? 'Ou continue com e-mail'}
-                    </span>
-                </div>
-            </div>
+            {!separadorAntes && divisoria}
         </>
     );
 }

@@ -836,6 +836,7 @@ export type TipoProduto = 'revenda' | 'expositor';
 export type UserData = {
     id: number;
     name: string;
+    usuario: string | null;
     email: string;
     email_verified_at: string | null;
 };

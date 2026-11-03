@@ -47,7 +47,8 @@ return [
     |
     */
 
-    'username' => 'email',
+    // Campo único da tela de entrar: aceita o nome de usuário ou o e-mail (FortifyServiceProvider).
+    'username' => 'login',
 
     'email' => 'email',
 

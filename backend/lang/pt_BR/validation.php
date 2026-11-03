@@ -53,6 +53,8 @@ return [
 
     'attributes' => [
         'name' => 'nome',
+        'usuario' => 'usuário',
+        'login' => 'usuário',
         'email' => 'e-mail',
         'password' => 'senha',
         'current_password' => 'senha atual',
@@ -97,5 +99,10 @@ return [
         'motivo' => 'motivo',
         'janela' => 'período',
         'data' => 'data',
+    ],
+    'custom' => [
+        'usuario' => [
+            'regex' => 'Use só letras minúsculas, números, ponto ou sublinhado, sem espaço.',
+        ],
     ],
 ];

@@ -17,10 +17,13 @@ class CreateNewUser implements CreatesNewUsers
     /**
      * Validate and create a newly registered user.
      *
-     * @param  array<string, string>  $input
+     * @param  array<string, string|null>  $input
      */
     public function create(array $input): User
     {
+        $usuario = mb_strtolower(trim($input['usuario'] ?? ''));
+        $input['usuario'] = $usuario !== '' ? $usuario : null;
+
         Validator::make($input, [
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
@@ -28,6 +31,7 @@ class CreateNewUser implements CreatesNewUsers
 
         return User::create([
             'name' => $input['name'],
+            'usuario' => $input['usuario'],
             'email' => $input['email'],
             'password' => $input['password'],
         ]);

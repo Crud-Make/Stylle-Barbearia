@@ -37,5 +37,5 @@ export default function Login({ status, canResetPassword }: Props) {
 
 Login.layout = {
     title: '',
-    description: 'Entre com seu e-mail e senha',
+    description: 'Entre com seu usuário e senha',
 };

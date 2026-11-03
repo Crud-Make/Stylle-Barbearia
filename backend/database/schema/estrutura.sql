@@ -110,7 +110,8 @@ CREATE TABLE public.assinatura_usos (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     assinatura_id uuid NOT NULL,
     data date DEFAULT CURRENT_DATE NOT NULL,
-    atendimento_id uuid
+    atendimento_id uuid,
+    servico_id uuid
 );
 
 
@@ -119,6 +120,13 @@ CREATE TABLE public.assinatura_usos (
 --
 
 COMMENT ON TABLE public.assinatura_usos IS 'Cada corte usado de uma assinatura.';
+
+
+--
+-- Name: COLUMN assinatura_usos.servico_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.assinatura_usos.servico_id IS 'Serviço que o uso gastou (plano mensal).';
 
 
 --
@@ -219,10 +227,12 @@ CREATE TABLE public.atendimentos (
     alterado_por bigint,
     alterado_em timestamp(0) without time zone,
     infantil boolean DEFAULT false NOT NULL,
+    valor_plano numeric(10,2) DEFAULT '0'::numeric NOT NULL,
     CONSTRAINT atendimentos_caixinha_check CHECK ((caixinha >= (0)::numeric)),
     CONSTRAINT atendimentos_fiado_sem_caixinha_check CHECK ((((forma_pagamento)::text IS DISTINCT FROM 'fiado'::text) OR (caixinha = (0)::numeric))),
     CONSTRAINT atendimentos_forma_pagamento_check CHECK (((forma_pagamento)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying, 'fiado'::character varying])::text[]))),
-    CONSTRAINT atendimentos_valor_check CHECK ((valor >= (0)::numeric))
+    CONSTRAINT atendimentos_valor_check CHECK ((valor >= (0)::numeric)),
+    CONSTRAINT atendimentos_valor_plano_check CHECK ((valor_plano >= (0)::numeric))
 );
 
 
@@ -280,6 +290,13 @@ COMMENT ON COLUMN public.atendimentos.alterado_em IS 'Quando foi a última alter
 --
 
 COMMENT ON COLUMN public.atendimentos.infantil IS 'Corte de criança, marcado no caixa (botão Infantil), para contar no dia e no mês.';
+
+
+--
+-- Name: COLUMN atendimentos.valor_plano; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.atendimentos.valor_plano IS 'Parte do plano nos serviços do plano usados (preço do plano ÷ usos). Não entra no caixa.';
 
 
 --
@@ -669,6 +686,7 @@ CREATE TABLE public.fiados (
     criado_em timestamp(6) with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     atendimento_id uuid,
     quitado_por bigint,
+    chave_idempotencia uuid,
     CONSTRAINT fiados_forma_pagamento_quitacao_check CHECK (((forma_pagamento_quitacao)::text = ANY ((ARRAY['pix'::character varying, 'dinheiro'::character varying, 'cartao'::character varying, 'fiado'::character varying])::text[]))),
     CONSTRAINT fiados_valor_check CHECK ((valor > (0)::numeric))
 );
@@ -696,6 +714,13 @@ COMMENT ON COLUMN public.fiados.quitado_por IS 'Quem registrou o "Recebi".';
 
 
 --
+-- Name: COLUMN fiados.chave_idempotencia; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.fiados.chave_idempotencia IS 'Gerada pelo formulário de lançar: o duplo envio não duplica o débito.';
+
+
+--
 -- Name: horarios_trabalho; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -705,10 +730,6 @@ CREATE TABLE public.horarios_trabalho (
     dia_semana smallint NOT NULL,
     inicio time(6) without time zone NOT NULL,
     fim time(6) without time zone NOT NULL,
-    almoco_inicio time(6) without time zone,
-    almoco_fim time(6) without time zone,
-    CONSTRAINT horarios_trabalho_almoco_completo CHECK (((almoco_inicio IS NULL) = (almoco_fim IS NULL))),
-    CONSTRAINT horarios_trabalho_almoco_fim_depois_do_inicio CHECK ((almoco_fim > almoco_inicio)),
     CONSTRAINT horarios_trabalho_dia_semana_check CHECK (((dia_semana >= 0) AND (dia_semana <= 6))),
     CONSTRAINT horarios_trabalho_fim_depois_do_inicio CHECK ((fim > inicio))
 );
@@ -718,7 +739,7 @@ CREATE TABLE public.horarios_trabalho (
 -- Name: TABLE horarios_trabalho; Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON TABLE public.horarios_trabalho IS 'Jornada semanal de cada profissional, com almoço opcional.';
+COMMENT ON TABLE public.horarios_trabalho IS 'Jornada semanal de cada profissional.';
 
 
 --
@@ -1016,7 +1037,9 @@ CREATE TABLE public.password_reset_tokens (
 
 CREATE TABLE public.plano_servicos (
     plano_id uuid NOT NULL,
-    servico_id uuid NOT NULL
+    servico_id uuid NOT NULL,
+    quantidade integer,
+    CONSTRAINT plano_servicos_quantidade_check CHECK ((quantidade > 0))
 );
 
 
@@ -1025,6 +1048,13 @@ CREATE TABLE public.plano_servicos (
 --
 
 COMMENT ON TABLE public.plano_servicos IS 'Serviços que cada plano cobre.';
+
+
+--
+-- Name: COLUMN plano_servicos.quantidade; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.plano_servicos.quantidade IS 'Usos deste serviço no plano mensal; null = conta no saldo único do combo.';
 
 
 --
@@ -1038,8 +1068,10 @@ CREATE TABLE public.planos (
     quantidade_usos integer NOT NULL,
     validade_dias integer,
     ativo boolean DEFAULT true NOT NULL,
+    tipo character varying(255) DEFAULT 'combo'::character varying NOT NULL,
     CONSTRAINT planos_preco_check CHECK ((preco >= (0)::numeric)),
     CONSTRAINT planos_quantidade_usos_check CHECK ((quantidade_usos > 0)),
+    CONSTRAINT planos_tipo_check CHECK (((tipo)::text = ANY ((ARRAY['combo'::character varying, 'mensal'::character varying])::text[]))),
     CONSTRAINT planos_validade_dias_check CHECK ((validade_dias > 0))
 );
 
@@ -1056,6 +1088,13 @@ COMMENT ON TABLE public.planos IS 'Planos de assinatura: quantidade de usos dent
 --
 
 COMMENT ON COLUMN public.planos.validade_dias IS 'Dias de validade depois da compra; null = vale até usar tudo.';
+
+
+--
+-- Name: COLUMN planos.tipo; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.planos.tipo IS 'combo: um saldo só, com as vantagens do Clube; mensal: saldo por serviço.';
 
 
 --
@@ -1295,8 +1334,16 @@ CREATE TABLE public.users (
     updated_at timestamp(0) without time zone,
     two_factor_secret text,
     two_factor_recovery_codes text,
-    two_factor_confirmed_at timestamp(0) without time zone
+    two_factor_confirmed_at timestamp(0) without time zone,
+    usuario character varying(30)
 );
+
+
+--
+-- Name: COLUMN users.usuario; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.users.usuario IS 'Minúsculo, letras/números/ponto/sublinhado; entra no lugar do e-mail.';
 
 
 --
@@ -1552,14 +1599,6 @@ COMMENT ON CONSTRAINT agendamentos_sem_conflito ON public.agendamentos IS 'Imped
 
 
 --
--- Name: assinatura_usos assinatura_usos_atendimento_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.assinatura_usos
-    ADD CONSTRAINT assinatura_usos_atendimento_id_unique UNIQUE (atendimento_id);
-
-
---
 -- Name: assinatura_usos assinatura_usos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1757,6 +1796,14 @@ ALTER TABLE ONLY public.fechamentos_mensais
 
 ALTER TABLE ONLY public.fiados
     ADD CONSTRAINT fiados_atendimento_unique UNIQUE (atendimento_id);
+
+
+--
+-- Name: fiados fiados_chave_idempotencia_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.fiados
+    ADD CONSTRAINT fiados_chave_idempotencia_unique UNIQUE (chave_idempotencia);
 
 
 --
@@ -2016,6 +2063,14 @@ ALTER TABLE ONLY public.users
 
 
 --
+-- Name: users users_usuario_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_usuario_unique UNIQUE (usuario);
+
+
+--
 -- Name: vendas vendas_carrinho_produto_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2071,6 +2126,27 @@ CREATE INDEX agendamentos_profissional_inicio_idx ON public.agendamentos USING b
 --
 
 CREATE INDEX assinatura_usos_assinatura_idx ON public.assinatura_usos USING btree (assinatura_id);
+
+
+--
+-- Name: assinatura_usos_atendimento_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX assinatura_usos_atendimento_idx ON public.assinatura_usos USING btree (atendimento_id);
+
+
+--
+-- Name: assinatura_usos_atendimento_servico_unique; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX assinatura_usos_atendimento_servico_unique ON public.assinatura_usos USING btree (atendimento_id, servico_id) NULLS NOT DISTINCT WHERE (atendimento_id IS NOT NULL);
+
+
+--
+-- Name: assinatura_usos_servico_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX assinatura_usos_servico_idx ON public.assinatura_usos USING btree (servico_id);
 
 
 --
@@ -2520,6 +2596,14 @@ ALTER TABLE ONLY public.assinatura_usos
 
 ALTER TABLE ONLY public.assinatura_usos
     ADD CONSTRAINT assinatura_usos_atendimento_id_foreign FOREIGN KEY (atendimento_id) REFERENCES public.atendimentos(id) ON DELETE SET NULL;
+
+
+--
+-- Name: assinatura_usos assinatura_usos_servico_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.assinatura_usos
+    ADD CONSTRAINT assinatura_usos_servico_id_foreign FOREIGN KEY (servico_id) REFERENCES public.servicos(id) ON DELETE SET NULL;
 
 
 --

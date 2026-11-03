@@ -25,6 +25,7 @@ use Laravel\Passkeys\Passkey;
 /**
  * @property int $id
  * @property string $name
+ * @property string|null $usuario
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
@@ -36,12 +37,25 @@ use Laravel\Passkeys\Passkey;
  * @property Carbon|null $updated_at
  * @property-read Profissional|null $profissional
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'usuario', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+
+    /**
+     * A conta de quem digitou este login na tela de entrar: o nome de usuário ou o e-mail.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function porLogin(Builder $query, string $login): void
+    {
+        $login = mb_strtolower(trim($login));
+
+        $query->where('usuario', $login)->orWhere('email', $login);
+    }
 
     /**
      * Get the attributes that should be cast.

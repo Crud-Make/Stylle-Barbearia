@@ -81,7 +81,42 @@ test('profile information is rejected with the messages mirrored by the front-en
         ['name' => 'Stally', 'email' => 'stallys.com.br'],
         ['email' => 'O campo e-mail deve ser um endereço de e-mail válido.'],
     ],
+    'username too short' => [
+        ['name' => 'Luan', 'email' => 'luan@exemplo.com', 'usuario' => 'lu'],
+        ['usuario' => 'O campo usuário deve ter pelo menos 3 caracteres.'],
+    ],
+    'username too long' => [
+        ['name' => 'Luan', 'email' => 'luan@exemplo.com', 'usuario' => str_repeat('a', 31)],
+        ['usuario' => 'O campo usuário não pode ter mais de 30 caracteres.'],
+    ],
+    'username with a space or accent' => [
+        ['name' => 'Luan', 'email' => 'luan@exemplo.com', 'usuario' => 'joão silva'],
+        ['usuario' => 'Use só letras minúsculas, números, ponto ou sublinhado, sem espaço.'],
+    ],
 ]);
+
+test('the username is saved lowercase and a blank one is cleared', function (string $digitado, ?string $salvo) {
+    $user = User::factory()->create(['usuario' => 'antigo']);
+
+    $this->actingAs($user)
+        ->patch(route('profile.update'), ['name' => $user->name, 'email' => $user->email, 'usuario' => $digitado])
+        ->assertSessionHasNoErrors();
+
+    expect($user->refresh()->usuario)->toBe($salvo);
+})->with([
+    'mixed case' => [' Luan.Barber ', 'luan.barber'],
+    'blank' => ['  ', null],
+]);
+
+test('a username already used by another account is rejected by the server only', function () {
+    User::factory()->create(['usuario' => 'luan']);
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->from(route('profile.edit'))
+        ->patch(route('profile.update'), ['name' => 'Outro', 'email' => $user->email, 'usuario' => 'luan'])
+        ->assertSessionHasErrors(['usuario' => 'Este usuário já está em uso.']);
+});
 
 test('profile email already used by another account is rejected by the server only', function () {
     $other = User::factory()->create();

@@ -20,6 +20,8 @@ final class UserData extends Data
     public function __construct(
         public int $id,
         public string $name,
+        /** Nome de usuário para entrar (null: entra só com o e-mail). */
+        public ?string $usuario,
         public string $email,
         public ?CarbonImmutable $emailVerifiedAt,
     ) {}

@@ -18,6 +18,7 @@ it('shares only the public fields of the authenticated user', function () {
     expect($response->inertiaProps('auth.user'))->toBe([
         'id' => $user->id,
         'name' => $user->name,
+        'usuario' => $user->usuario,
         'email' => $user->email,
         'email_verified_at' => $user->email_verified_at?->format(DATE_ATOM),
     ]);

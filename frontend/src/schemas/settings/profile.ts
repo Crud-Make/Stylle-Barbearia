@@ -3,7 +3,8 @@ import { atMostCharacters } from '@/schemas/regras';
 
 /**
  * Espelho de App\Http\Requests\Settings\ProfileUpdateRequest
- * (App\Concerns\ProfileValidationRules): name e email obrigatórios, até 255 caracteres.
+ * (App\Concerns\ProfileValidationRules): name e email obrigatórios, até 255 caracteres; usuario
+ * opcional, de 3 a 30 caracteres minúsculos (o servidor tira espaço e maiúscula antes de validar).
  *
  * O servidor segue como fonte da verdade. Fica só lá o que o cliente não sabe decidir (e-mail
  * já usado por outra conta). O formato do e-mail aqui é propositalmente frouxo, para nunca
@@ -19,6 +20,23 @@ export const profileUpdateSchema = z.object({
             message: 'O campo nome não pode ter mais de 255 caracteres.',
             abort: true,
         }),
+    usuario: z
+        .string()
+        .trim()
+        .toLowerCase()
+        .refine((v) => v === '' || v.length >= 3, {
+            message: 'O campo usuário deve ter pelo menos 3 caracteres.',
+            abort: true,
+        })
+        .refine(atMostCharacters(30), {
+            message: 'O campo usuário não pode ter mais de 30 caracteres.',
+            abort: true,
+        })
+        .refine((v) => /^[a-z0-9._]*$/.test(v), {
+            message:
+                'Use só letras minúsculas, números, ponto ou sublinhado, sem espaço.',
+        })
+        .optional(),
     email: z
         .string()
         .trim()

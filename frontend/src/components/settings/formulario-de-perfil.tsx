@@ -1,5 +1,6 @@
 import { Form } from '@inertiajs/react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
+import CampoDeUsuario from '@/components/auth/campo-de-usuario';
 import InputError from '@/components/input-error';
 import AvisoDeEmailNaoVerificado from '@/components/settings/aviso-de-email-nao-verificado';
 import { Button } from '@/components/ui/button';
@@ -16,7 +17,7 @@ type Props = {
     status?: string;
 };
 
-/** Formulário de nome e e-mail da conta, validado pelo schema que espelha o Form Request. */
+/** Formulário de nome, usuário e e-mail da conta, validado pelo schema que espelha o Form Request. */
 export default function FormularioDePerfil({
     user,
     mustVerifyEmail,
@@ -52,6 +53,11 @@ export default function FormularioDePerfil({
                         <InputError className="mt-2" message={errors.name} />
                     </div>
 
+                    <CampoDeUsuario
+                        defaultValue={user.usuario}
+                        error={errors.usuario}
+                    />
+
                     <div className="grid gap-2">
                         <Label htmlFor="email">E-mail</Label>
 
@@ -62,7 +68,7 @@ export default function FormularioDePerfil({
                             defaultValue={user.email}
                             name="email"
                             required
-                            autoComplete="username"
+                            autoComplete="email"
                             placeholder="E-mail"
                         />
 

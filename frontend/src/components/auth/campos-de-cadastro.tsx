@@ -1,3 +1,4 @@
+import CampoDeUsuario from '@/components/auth/campo-de-usuario';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -9,7 +10,10 @@ import { login } from '@/routes';
 
 type Props = {
     errors: Partial<
-        Record<'name' | 'email' | 'password' | 'password_confirmation', string>
+        Record<
+            'name' | 'usuario' | 'email' | 'password' | 'password_confirmation',
+            string
+        >
     >;
     processing: boolean;
     passwordRules: string;
@@ -38,6 +42,8 @@ export default function CamposDeCadastro({
                     />
                     <InputError message={errors.name} className="mt-2" />
                 </div>
+
+                <CampoDeUsuario error={errors.usuario} tabIndex={2} />
 
                 <div className="grid gap-2">
                     <Label htmlFor="email">E-mail</Label>
