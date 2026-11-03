@@ -84,6 +84,18 @@ deptrac:
           collectors:
               - type: classNameRegex
                 value: '#^App\\Support\\#'
+        # Trabalho que roda na fila (Redis): chamada a serviço externo, como gerar e confirmar o Pix.
+        # Só embrulha uma Action, com tentativas e o registro na failed_jobs (DLQ).
+        - name: Job
+          collectors:
+              - type: classNameRegex
+                value: '#^App\\Jobs\\#'
+        # Gateways de pagamento: o contrato GatewayDePagamento e quem o implementa (falso, Appmax).
+        # Falam com o serviço externo e devolvem Data; não conhecem Model nem HTTP de entrada.
+        - name: Pagamento
+          collectors:
+              - type: classNameRegex
+                value: '#^App\\Pagamentos\\#'
         - name: Console
           collectors:
               - type: classNameRegex
@@ -106,12 +118,12 @@ deptrac:
     ruleset:
         # Controller fino: valida (Request), autoriza, delega (Action) e responde.
         # Model entra só para route model binding e leitura.
-        Controller: [Request, Query, Action, Data, Model, Enum, Support, Http]
+        Controller: [Request, Query, Action, Job, Data, Model, Enum, Support, Http]
         Request: [Concern, Rule, Data, Model, Enum, Support, Http]
         Middleware: [Data, Model, Enum, Support, Http]
 
         # Domínio não conhece HTTP nem a camada de entrada.
-        Action: [Data, Model, Enum, Exception, Support]
+        Action: [Pagamento, Data, Model, Enum, Exception, Support]
         Query: [Data, Model, Enum, Support]
         FortifyAction: [Concern, Model, Support]
         Data: [Model, Enum, Support]
@@ -123,7 +135,9 @@ deptrac:
 
         Concern: [Rule, Model, Enum, Support]
         Support: []
-        Console: [Action, Data, Model, Enum, Support]
+        Job: [Action, Data, Model, Enum, Support]
+        Pagamento: [Data, Enum, Exception, Support]
+        Console: [Action, Job, Data, Model, Enum, Support]
         # Providers ligam tudo: registram Actions do Fortify, views Inertia, rate limiters.
         Provider:
             [
@@ -142,5 +156,7 @@ deptrac:
                 Concern,
                 Support,
                 Console,
+                Job,
+                Pagamento,
                 Http,
             ]

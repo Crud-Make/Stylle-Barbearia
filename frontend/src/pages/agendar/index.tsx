@@ -1,7 +1,12 @@
 import { Head, usePage } from '@inertiajs/react';
 import AgendamentoConfirmado from '@/components/agendar/agendamento-confirmado';
 import PassosDoAgendamento from '@/components/agendar/passos-do-agendamento';
-import type { AgendamentoConfirmadoData, PaginaDeAgendarData } from '@/types';
+import PixDoLink from '@/components/agendar/pix-do-link';
+import type {
+    AgendamentoConfirmadoData,
+    PaginaDeAgendarData,
+    PixDoLinkData,
+} from '@/types';
 
 /** Link público: o cliente escolhe barbeiro, serviços, dia e horário e marca sem login. */
 export default function Agendar({
@@ -11,9 +16,9 @@ export default function Agendar({
     pagina: PaginaDeAgendarData;
     horarios?: string[];
 }) {
-    const agendado = usePage().flash.agendado as
-        | AgendamentoConfirmadoData
-        | undefined;
+    const { flash } = usePage();
+    const agendado = flash.agendado as AgendamentoConfirmadoData | undefined;
+    const pix = flash.pix as PixDoLinkData | undefined;
 
     return (
         <>
@@ -27,14 +32,16 @@ export default function Agendar({
                             alt="Stally's Barbearia"
                             className="h-auto w-36 dark:invert"
                         />
-                        {!agendado && (
+                        {!agendado && !pix && (
                             <p className="text-muted-foreground text-sm">
                                 Agende seu horário em poucos toques.
                             </p>
                         )}
                     </header>
 
-                    {agendado ? (
+                    {pix ? (
+                        <PixDoLink inicial={pix} />
+                    ) : agendado ? (
                         <AgendamentoConfirmado agendamento={agendado} />
                     ) : (
                         <PassosDoAgendamento

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Queries\Agendar;
 
-use App\Enums\StatusAgendamento;
 use App\Models\Agendamento;
 use App\Models\BloqueioAgenda;
 use App\Models\HorarioTrabalho;
@@ -15,7 +14,8 @@ use Carbon\CarbonImmutable;
 
 /**
  * Horários (HH:MM) em que os serviços escolhidos cabem inteiros na agenda do barbeiro num dia:
- * dentro da jornada, sem bloqueio, sem outro cliente e respeitando a janela do link.
+ * dentro da jornada, sem bloqueio, sem outro cliente (nem horário guardado esperando Pix) e
+ * respeitando a janela do link.
  * É só a vitrine: quem garante a vaga na hora de marcar é GarantirVagaNaAgenda.
  *
  * Índices usados: horarios_trabalho (profissional_id, dia_semana) unique, agendamentos_profissional_inicio_idx.
@@ -71,7 +71,7 @@ final class HorariosLivresQuery
 
         $marcados = Agendamento::query()
             ->where('profissional_id', $jornada->profissional_id)
-            ->whereIn('status', [StatusAgendamento::Agendado, StatusAgendamento::Atendido])
+            ->ocupandoAgenda()
             ->where('inicio', '<', $fimDoDia->utc())
             ->where('fim', '>', $comeco->utc())
             ->get(['inicio', 'fim']);

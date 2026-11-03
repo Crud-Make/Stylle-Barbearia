@@ -44,7 +44,8 @@ CAMADAS = [
     ("catalogo", "Catálogo", {
         "servicos", "produtos", "planos", "plano_servicos", "estilos_de_corte"}),
     ("agenda", "Agenda", {
-        "clientes", "agendamentos", "agendamento_servicos", "bloqueios_agenda", "indicacoes"}),
+        "clientes", "agendamentos", "agendamento_servicos", "bloqueios_agenda", "indicacoes",
+        "pagamentos_do_link", "eventos_de_pagamento"}),
     ("caixa", "Caixa", {
         "atendimentos", "atendimento_servicos", "vendas", "assinaturas",
         "assinatura_usos", "fiados", "despesas", "avaliacoes", "caixas",

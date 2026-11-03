@@ -8,7 +8,7 @@ Postgres limpo. Mudou migration: rode `composer db:schema` em `app/` e depois
 <!-- inicio:mapa-gerado -->
 Gerado por `scripts/mapa_dependencias.py` a partir de `backend/database/schema/estrutura.sql`. Não editar à mão.
 
-**39 tabelas** · **3 views** · **50 dependências** (média de 1.3 por tabela).
+**41 tabelas** · **3 views** · **52 dependências** (média de 1.3 por tabela).
 
 ## 1. Acoplamento entre camadas
 
@@ -27,7 +27,7 @@ flowchart LR
   agenda -->|2| catalogo
   agenda -->|1| infra
   caixa -->|5| equipe
-  caixa -->|6| catalogo
+  caixa -->|7| catalogo
   caixa -->|6| agenda
   caixa -->|7| infra
 ```
@@ -38,17 +38,17 @@ flowchart LR
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Equipe e regras | **5** | · | · | · | · | 1 | 1 |
 | Catálogo | · | **3** | · | · | · | · | 0 |
-| Agenda | 2 | 2 | **3** | · | · | 1 | 5 |
-| Caixa | 5 | 6 | 6 | **8** | · | 7 | 24 |
+| Agenda | 2 | 2 | **4** | · | · | 1 | 5 |
+| Caixa | 5 | 7 | 6 | **8** | · | 7 | 25 |
 | Configuração | · | · | · | · | **0** | · | 0 |
 | Infraestrutura do Laravel | · | · | · | · | · | **1** | 0 |
 
 | Camada | Tabelas | Interno | Ce | Ca | I |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Equipe e regras | 6 | 5 | 1 | 7 | 0.12 |
-| Catálogo | 5 | 3 | 0 | 8 | 0.00 |
-| Agenda | 5 | 3 | 5 | 6 | 0.45 |
-| Caixa | 12 | 8 | 24 | 0 | 1.00 |
+| Catálogo | 5 | 3 | 0 | 9 | 0.00 |
+| Agenda | 7 | 4 | 5 | 6 | 0.45 |
+| Caixa | 12 | 8 | 25 | 0 | 1.00 |
 | Configuração | 1 | 0 | 0 | 0 | — |
 | Infraestrutura do Laravel | 10 | 1 | 0 | 9 | 0.00 |
 
@@ -76,7 +76,9 @@ flowchart TD
     agendamentos
     bloqueios_agenda
     clientes
+    eventos_de_pagamento
     indicacoes
+    pagamentos_do_link
   end
   subgraph caixa["Caixa"]
     assinatura_usos
@@ -114,6 +116,7 @@ flowchart TD
   agendamentos --> profissionais
   assinatura_usos --> assinaturas
   assinatura_usos --> atendimentos
+  assinatura_usos --> servicos
   assinaturas --> atendimentos
   assinaturas --> clientes
   assinaturas --> planos
@@ -147,6 +150,7 @@ flowchart TD
   movimentos_loja --> produtos
   movimentos_loja --> users
   movimentos_loja --> vendas
+  pagamentos_do_link --> agendamentos
   passkeys --> users
   plano_servicos --> planos
   plano_servicos --> servicos
@@ -182,8 +186,10 @@ Cada chave estrangeira do schema: por qual coluna a ligação passa, se ela é o
 | `bloqueios_agenda` | `profissional_id` | `profissionais` | sim | parte de — some junto |
 | `indicacoes` | `cliente_id` | `clientes` | sim | parte de — some junto |
 | `indicacoes` | `registrado_por` | `users` | não | solta — o registro sobrevive sem ela |
+| `pagamentos_do_link` | `agendamento_id` | `agendamentos` | sim | protegida — impede apagar o destino |
 | `assinatura_usos` | `assinatura_id` | `assinaturas` | sim | parte de — some junto |
 | `assinatura_usos` | `atendimento_id` | `atendimentos` | não | solta — o registro sobrevive sem ela |
+| `assinatura_usos` | `servico_id` | `servicos` | não | solta — o registro sobrevive sem ela |
 | `assinaturas` | `cliente_id` | `clientes` | sim | protegida — impede apagar o destino |
 | `assinaturas` | `plano_id` | `planos` | sim | protegida — impede apagar o destino |
 | `assinaturas` | `sobrancelha_atendimento_id` | `atendimentos` | não | solta — o registro sobrevive sem ela |
@@ -223,15 +229,15 @@ Cada chave estrangeira do schema: por qual coluna a ligação passa, se ela é o
 
 | Tabela | Camada | Ce | Ca | I | Nível | ↓ | ↑ |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `profissionais` | Equipe e regras | 1 | 11 | 0.08 | 1 | 1 | 18 |
-| `users` | Infraestrutura do Laravel | 0 | 10 | 0.00 | 0 | 0 | 23 |
-| `clientes` | Agenda | 0 | 7 | 0.00 | 0 | 0 | 12 |
-| `servicos` | Catálogo | 0 | 4 | 0.00 | 0 | 0 | 9 |
+| `profissionais` | Equipe e regras | 1 | 11 | 0.08 | 1 | 1 | 19 |
+| `users` | Infraestrutura do Laravel | 0 | 10 | 0.00 | 0 | 0 | 24 |
+| `clientes` | Agenda | 0 | 7 | 0.00 | 0 | 0 | 13 |
+| `servicos` | Catálogo | 0 | 5 | 0.00 | 0 | 0 | 10 |
 | `atendimentos` | Caixa | 5 | 4 | 0.56 | 3 | 6 | 4 |
 | `produtos` | Catálogo | 0 | 3 | 0.00 | 0 | 0 | 3 |
+| `agendamentos` | Agenda | 3 | 3 | 0.50 | 2 | 5 | 7 |
 | `planos` | Catálogo | 0 | 2 | 0.00 | 0 | 0 | 3 |
-| `estilos_de_corte` | Catálogo | 1 | 2 | 0.33 | 1 | 1 | 7 |
-| `agendamentos` | Agenda | 3 | 2 | 0.60 | 2 | 5 | 6 |
+| `estilos_de_corte` | Catálogo | 1 | 2 | 0.33 | 1 | 1 | 8 |
 | `vendas` | Caixa | 3 | 2 | 0.60 | 2 | 4 | 2 |
 | `caixas` | Caixa | 1 | 1 | 0.50 | 1 | 1 | 1 |
 | `regras_comissao` | Equipe e regras | 1 | 1 | 0.50 | 2 | 2 | 1 |
@@ -239,6 +245,7 @@ Cada chave estrangeira do schema: por qual coluna a ligação passa, se ela é o
 | `cache` | Infraestrutura do Laravel | 0 | 0 | 0.00 | 0 | 0 | 0 |
 | `cache_locks` | Infraestrutura do Laravel | 0 | 0 | 0.00 | 0 | 0 | 0 |
 | `configuracoes` | Configuração | 0 | 0 | 0.00 | 0 | 0 | 0 |
+| `eventos_de_pagamento` | Agenda | 0 | 0 | 0.00 | 0 | 0 | 0 |
 | `failed_jobs` | Infraestrutura do Laravel | 0 | 0 | 0.00 | 0 | 0 | 0 |
 | `job_batches` | Infraestrutura do Laravel | 0 | 0 | 0.00 | 0 | 0 | 0 |
 | `jobs` | Infraestrutura do Laravel | 0 | 0 | 0.00 | 0 | 0 | 0 |
@@ -246,7 +253,7 @@ Cada chave estrangeira do schema: por qual coluna a ligação passa, se ela é o
 | `password_reset_tokens` | Infraestrutura do Laravel | 0 | 0 | 0.00 | 0 | 0 | 0 |
 | `sessions` | Infraestrutura do Laravel | 0 | 0 | 0.00 | 0 | 0 | 0 |
 | `agendamento_servicos` | Agenda | 2 | 0 | 1.00 | 3 | 6 | 0 |
-| `assinatura_usos` | Caixa | 2 | 0 | 1.00 | 5 | 9 | 0 |
+| `assinatura_usos` | Caixa | 3 | 0 | 1.00 | 5 | 9 | 0 |
 | `atendimento_servicos` | Caixa | 2 | 0 | 1.00 | 4 | 7 | 0 |
 | `avaliacoes` | Caixa | 2 | 0 | 1.00 | 2 | 3 | 0 |
 | `bloqueios_agenda` | Agenda | 1 | 0 | 1.00 | 2 | 2 | 0 |
@@ -258,6 +265,7 @@ Cada chave estrangeira do schema: por qual coluna a ligação passa, se ela é o
 | `metas` | Equipe e regras | 1 | 0 | 1.00 | 2 | 2 | 0 |
 | `movimentos_expositor` | Caixa | 3 | 0 | 1.00 | 3 | 5 | 0 |
 | `movimentos_loja` | Caixa | 3 | 0 | 1.00 | 3 | 5 | 0 |
+| `pagamentos_do_link` | Agenda | 1 | 0 | 1.00 | 3 | 6 | 0 |
 | `passkeys` | Infraestrutura do Laravel | 1 | 0 | 1.00 | 1 | 1 | 0 |
 | `plano_servicos` | Catálogo | 2 | 0 | 1.00 | 1 | 2 | 0 |
 | `regras_bonus` | Equipe e regras | 1 | 0 | 1.00 | 2 | 2 | 0 |

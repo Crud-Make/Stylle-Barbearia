@@ -26,6 +26,7 @@ final class PaginaDeAgendarQuery
             barbeiros: $this->barbeiros(),
             servicos: $this->servicos(),
             dias: array_map(fn (CarbonImmutable $dia): string => $dia->toDateString(), JanelaDoLink::dias()),
+            pagarNoLink: config()->boolean('pagamentos.no_link'),
         );
     }
 

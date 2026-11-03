@@ -31,7 +31,9 @@
             <directory>app/Enums</directory>
             <directory>app/Exceptions</directory>
             <directory>app/Http</directory>
+            <directory>app/Jobs</directory>
             <directory>app/Models</directory>
+            <directory>app/Pagamentos</directory>
             <directory>app/Policies</directory>
             <directory>app/Queries</directory>
             <directory>app/Rules</directory>

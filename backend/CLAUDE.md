@@ -34,11 +34,14 @@ Monólito Laravel + Inertia/React para uma barbearia (agenda, caixa, comissões,
 
 `composer arch:layers` exige 0 violações, sem baseline e sem `skip_violations`. Toda classe de `app/` precisa cair numa camada (`deptrac debug:unassigned`).
 
-- `Controller` → Request, Action, Data, Model, Enum, Support, Http.
+- `Controller` → Request, Query, Action, Job, Data, Model, Enum, Support, Http.
 - `Request` → Concern, Rule, Data, Model, Enum, Support, Http.
-- `Action` → Data, Model, Enum, Exception, Support. **Nunca Http**: é isso que mantém o domínio testável sem requisição.
+- `Action` → Pagamento, Data, Model, Enum, Exception, Support. **Nunca Http**: é isso que mantém o domínio testável sem requisição.
 - `Model` → Data, Enum, Support. `Policy` → Model, Enum, Support. `Data` → Model, Enum, Support.
 - `Enum` e `Support` → nada da aplicação.
+- `Job` (`App\Jobs`) → Action, Data, Model, Enum, Support: só embrulha uma Action que chama serviço externo (gerar e confirmar o Pix), com tentativas e a `failed_jobs` como DLQ. Quem despacha é o Controller ou o Console.
+- `Pagamento` (`App\Pagamentos`) → Data, Enum, Exception, Support: o contrato `GatewayDePagamento` e quem o implementa (`GatewayFalso`; Appmax depois). Action fala com o gateway pelo contrato, ligado no `AppServiceProvider`.
+- `Console` → Action, Job, Data, Model, Enum, Support.
 - `Provider` liga tudo; `FortifyAction` (`App\Actions\Fortify`) é contrato do starter kit, não caso de uso.
 
 Namespace novo (ex.: `App\Jobs`, `App\Events`) exige decidir a camada e as dependências em `deptrac.yaml` **antes** de criar a classe. Nunca afrouxe o ruleset para uma violação passar: mova o código para a camada certa.
@@ -143,7 +146,7 @@ O gate do dia a dia é rápido de propósito; cobertura roda no CI e mutation é
 | Mutation score no domínio      | ≥ 80% (manual)                                                      | `composer test:mutate` (`pest --mutate --everything --covered-only --min=80`) |
 | Tamanho no front               | arquivo ≤ 150 linhas, função ≤ 80 (`frontend/src`)                  | oxlint em `frontend/vite.config.ts` (`max-lines`, `max-lines-per-function`)    |
 
-- **Domínio** é o `<source>` do `phpunit.xml`: `app/Actions`, `app/Concerns`, `app/Data`, `app/Enums`, `app/Exceptions`, `app/Http`, `app/Models`, `app/Policies`, `app/Rules`, `app/Support`. Fora só os arquivos do starter kit listados lá (`app/Actions/Fortify`, `User`, os controllers/requests/middleware de Settings e os dois `*ValidationRules`). Form Request, controller e regra de validação de feature nova entram na meta sozinhos.
+- **Domínio** é o `<source>` do `phpunit.xml`: `app/Actions`, `app/Concerns`, `app/Data`, `app/Enums`, `app/Exceptions`, `app/Http`, `app/Jobs`, `app/Models`, `app/Pagamentos`, `app/Policies`, `app/Rules`, `app/Support`. Fora só os arquivos do starter kit listados lá (`app/Actions/Fortify`, `User`, os controllers/requests/middleware de Settings e os dois `*ValidationRules`). Form Request, controller e regra de validação de feature nova entram na meta sozinhos.
 - `--covered-only`: a mutação só muta linhas executadas pelos testes. Sem a flag, atributos (`#[Fillable]`, `#[Table]`) e constantes viram mutantes "uncovered" que nenhum teste consegue matar (a nota cai para ~38% com a suíte atual). O que não é executado fica barrado pela cobertura (≥ 90% no total e por arquivo nas pastas de regra). Consequência prática: lógica em constante de classe não é mutada; prefira o literal dentro do método.
 - Proibido: baseline (PHPStan ou Deptrac), `ignoreErrors`, `skip_violations`, `@phpstan-ignore`, `@codeCoverageIgnore`, `@pest-mutate-ignore`, `@ts-ignore`/`@ts-expect-error`, `eslint-disable`/`oxlint-disable`, `->skip()`/`->todo()` em teste, baixar `--min`, tirar diretório do `<source>` ou excluir arquivo novo dele, parâmetro novo no `phpstan.neon` ou no `deptrac.yaml`, `->ignoring()` novo em teste de arquitetura, `--no-verify`. `tests/Arch/ValvulasDeEscapeTest.php` barra tudo isso, menos o `--no-verify` (o CI cobre). Mudar a lista daquele teste é mudar a regra: só com decisão do usuário.
 - PHPStan analisa `app/`, `bootstrap/app.php`, `config/`, `database/` e `routes/`. `tests/` fica fora: a API dinâmica do Pest (`arch()->expect()`, `$this` nas closures) daria ~140 erros no nível 9 sem uma extensão do Pest para PHPStan, que não está entre as dependências aprovadas.

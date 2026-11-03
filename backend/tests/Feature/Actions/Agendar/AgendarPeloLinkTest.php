@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Actions\Agendar\AgendarPeloLink;
 use App\Data\Agendar\AgendarPeloLinkData;
 use App\Enums\OrigemAgendamento;
+use App\Enums\StatusAgendamento;
+use App\Enums\StatusPagamento;
 use App\Exceptions\HorarioIndisponivel;
 use App\Models\Agendamento;
 use App\Models\Cliente;
@@ -75,4 +77,37 @@ it('não deixa o cliente novo cadastrado quando o horário está ocupado', funct
     expect(fn () => app(AgendarPeloLink::class)->handle(pedidoPeloLink($this->barbeiro, $this->corte, '2026-09-17 10:00', '+5561988887777')))
         ->toThrow(HorarioIndisponivel::class, 'Já tem cliente marcado neste horário.');
     expect(Cliente::query()->count())->toBe($clientesAntes);
+});
+
+it('com o pagamento no link, guarda o horário por 15 minutos e abre o Pix do total', function () {
+    config(['pagamentos.no_link' => true]);
+    $this->corte->update(['preco' => '30.00']);
+
+    $agendamento = app(AgendarPeloLink::class)->handle(pedidoPeloLink($this->barbeiro, $this->corte, '2026-09-17 10:00'));
+
+    expect($agendamento->status)->toBe(StatusAgendamento::AguardandoPagamento)
+        ->and($agendamento->reservado_ate?->equalTo(now()->addMinutes(15)))->toBeTrue()
+        ->and($agendamento->pagamento?->status)->toBe(StatusPagamento::Pendente)
+        ->and($agendamento->pagamento?->valor)->toBe('30.00');
+});
+
+it('não deixa outro cliente pegar o horário guardado, só depois que a reserva vence', function () {
+    config(['pagamentos.no_link' => true]);
+    app(AgendarPeloLink::class)->handle(pedidoPeloLink($this->barbeiro, $this->corte, '2026-09-17 10:00'));
+
+    expect(fn () => app(AgendarPeloLink::class)->handle(pedidoPeloLink($this->barbeiro, $this->corte, '2026-09-17 10:00', '+5561988887777')))
+        ->toThrow(HorarioIndisponivel::class, 'Já tem cliente marcado neste horário.');
+
+    $this->travel(16)->minutes();
+    $segundo = app(AgendarPeloLink::class)->handle(pedidoPeloLink($this->barbeiro, $this->corte, '2026-09-17 10:00', '+5561988887777'));
+
+    expect($segundo->status)->toBe(StatusAgendamento::AguardandoPagamento)
+        ->and(Agendamento::query()->where('status', StatusAgendamento::Cancelado)->count())->toBe(1);
+});
+
+it('sem o pagamento no link, marca direto como antes', function () {
+    $agendamento = app(AgendarPeloLink::class)->handle(pedidoPeloLink($this->barbeiro, $this->corte, '2026-09-17 10:00'));
+
+    expect($agendamento->status)->toBe(StatusAgendamento::Agendado)
+        ->and($agendamento->pagamento)->toBeNull();
 });

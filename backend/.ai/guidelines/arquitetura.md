@@ -31,11 +31,14 @@ Monólito Laravel + Inertia/React para uma barbearia (agenda, caixa, comissões,
 
 `composer arch:layers` exige 0 violações, sem baseline e sem `skip_violations`. Toda classe de `app/` precisa cair numa camada (`deptrac debug:unassigned`).
 
-- `Controller` → Request, Action, Data, Model, Enum, Support, Http.
+- `Controller` → Request, Query, Action, Job, Data, Model, Enum, Support, Http.
 - `Request` → Concern, Rule, Data, Model, Enum, Support, Http.
-- `Action` → Data, Model, Enum, Exception, Support. **Nunca Http**: é isso que mantém o domínio testável sem requisição.
+- `Action` → Pagamento, Data, Model, Enum, Exception, Support. **Nunca Http**: é isso que mantém o domínio testável sem requisição.
 - `Model` → Data, Enum, Support. `Policy` → Model, Enum, Support. `Data` → Model, Enum, Support.
 - `Enum` e `Support` → nada da aplicação.
+- `Job` (`App\Jobs`) → Action, Data, Model, Enum, Support: só embrulha uma Action que chama serviço externo (gerar e confirmar o Pix), com tentativas e a `failed_jobs` como DLQ. Quem despacha é o Controller ou o Console.
+- `Pagamento` (`App\Pagamentos`) → Data, Enum, Exception, Support: o contrato `GatewayDePagamento` e quem o implementa (`GatewayFalso`; Appmax depois). Action fala com o gateway pelo contrato, ligado no `AppServiceProvider`.
+- `Console` → Action, Job, Data, Model, Enum, Support.
 - `Provider` liga tudo; `FortifyAction` (`App\Actions\Fortify`) é contrato do starter kit, não caso de uso.
 
 Namespace novo (ex.: `App\Jobs`, `App\Events`) exige decidir a camada e as dependências em `deptrac.yaml` **antes** de criar a classe. Nunca afrouxe o ruleset para uma violação passar: mova o código para a camada certa.
