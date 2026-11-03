@@ -1,0 +1,16 @@
+{
+    "name": "Instinto Barbeiro",
+    "short_name": "Barbeiro",
+    "description": "App do barbeiro: ranking do mês, os barbeiros e o meu painel com cortes, ganho, comissão e agenda.",
+    "lang": "pt-BR",
+    "start_url": "/barbeiros/ranking",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#0C0B09",
+    "theme_color": "#0C0B09",
+    "icons": [
+        { "src": "/marcas/instinto/icone-barbeiro-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "/marcas/instinto/icone-barbeiro-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    ]
+}

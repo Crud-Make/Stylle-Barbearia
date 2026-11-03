@@ -49,3 +49,23 @@ it('opens the sidebar unless the cookie says otherwise', function (?string $cook
     'open' => ['true', true],
     'closed' => ['false', false],
 ]);
+
+it('shares the brand chosen for this installation', function () {
+    config()->set('marca', [
+        'slug' => 'instinto',
+        'nome' => 'Instinto',
+        'nome_completo' => 'Instinto Barbearia',
+        'logo_escura' => false,
+        'destaque' => '#C9A65A',
+    ]);
+
+    $response = $this->get(route('home'));
+
+    expect($response->inertiaProps('marca'))->toBe([
+        'slug' => 'instinto',
+        'nome' => 'Instinto',
+        'nomeCompleto' => 'Instinto Barbearia',
+        'logoEscura' => false,
+        'destaque' => '#C9A65A',
+    ]);
+});
