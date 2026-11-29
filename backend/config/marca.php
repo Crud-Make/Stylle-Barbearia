@@ -15,6 +15,8 @@ declare(strict_types=1);
 | - nome: o nome curto, que compõe "<nome> Shop", "Clube <nome>" e "<nome> Barbeiro".
 | - logo_escura: a arte é escura sobre transparente e precisa ser invertida no tema escuro.
 | - destaque: a cor de destaque da marca, usada no tema e no app do barbeiro.
+| - whatsapp: o WhatsApp da barbearia (MARCA_WHATSAPP, com DDI e DDD). Com ele, o link de
+|   agendamento mostra o botão que abre a conversa com a confirmação pronta.
 |
 */
 
@@ -38,4 +40,5 @@ $escolhida = (string) env('MARCA', 'stallys');
 return [
     'slug' => array_key_exists($escolhida, $marcas) ? $escolhida : 'stallys',
     ...($marcas[$escolhida] ?? $marcas['stallys']),
+    'whatsapp' => env('MARCA_WHATSAPP'),
 ];

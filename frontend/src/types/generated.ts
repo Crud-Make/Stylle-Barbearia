@@ -550,6 +550,7 @@ export type MarcaData = {
     nomeCompleto: string;
     logoEscura: boolean;
     destaque: string;
+    whatsapp: string | null;
 };
 export type MesDoBarbeiroData = {
     profissional: ProfissionalData;

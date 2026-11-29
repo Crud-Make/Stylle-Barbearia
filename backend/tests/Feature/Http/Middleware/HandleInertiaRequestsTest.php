@@ -57,6 +57,7 @@ it('shares the brand chosen for this installation', function () {
         'nome_completo' => 'Instinto Barbearia',
         'logo_escura' => false,
         'destaque' => '#C9A65A',
+        'whatsapp' => '+55 (61) 99999-8888',
     ]);
 
     $response = $this->get(route('home'));
@@ -67,5 +68,12 @@ it('shares the brand chosen for this installation', function () {
         'nomeCompleto' => 'Instinto Barbearia',
         'logoEscura' => false,
         'destaque' => '#C9A65A',
+        'whatsapp' => '5561999998888',
     ]);
+});
+
+it('shares no WhatsApp when the installation has none', function () {
+    config()->set('marca.whatsapp', null);
+
+    expect($this->get(route('home'))->inertiaProps('marca.whatsapp'))->toBeNull();
 });

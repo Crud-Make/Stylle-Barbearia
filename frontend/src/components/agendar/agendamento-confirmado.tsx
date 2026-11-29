@@ -1,11 +1,12 @@
 import { Link } from '@inertiajs/react';
 import { CalendarCheck } from 'lucide-react';
 import AgendarController from '@/actions/App/Http/Controllers/Agendar/AgendarController';
+import BotaoDoWhatsapp from '@/components/agendar/botao-do-whatsapp';
 import { Button } from '@/components/ui/button';
 import { formatarDataPorExtenso, formatarDinheiro } from '@/lib/formato';
 import type { AgendamentoConfirmadoData } from '@/types';
 
-/** O que o cliente vê depois de marcar: quando, com quem e o quê. Pago no link, mostra o valor. */
+/** O que o cliente vê depois de marcar: quando, com quem e o quê, e o botão do WhatsApp. Pago no link, mostra o valor. */
 export default function AgendamentoConfirmado({
     agendamento,
     pago,
@@ -57,6 +58,8 @@ export default function AgendamentoConfirmado({
                     </div>
                 ))}
             </dl>
+
+            <BotaoDoWhatsapp agendamento={agendamento} />
 
             <p className="text-muted-foreground text-sm">
                 {pago

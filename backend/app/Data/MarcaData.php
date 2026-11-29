@@ -24,6 +24,8 @@ final class MarcaData extends Data
         public bool $logoEscura,
         /** Cor de destaque da marca (hex). */
         public string $destaque,
+        /** WhatsApp da barbearia só com dígitos ("5561999998888"), para o wa.me; null sem número. */
+        public ?string $whatsapp = null,
     ) {}
 
     public static function daConfig(): self
@@ -34,6 +36,14 @@ final class MarcaData extends Data
             nomeCompleto: Config::string('marca.nome_completo'),
             logoEscura: Config::boolean('marca.logo_escura'),
             destaque: Config::string('marca.destaque'),
+            whatsapp: self::soDigitos(config('marca.whatsapp')),
         );
+    }
+
+    private static function soDigitos(mixed $numero): ?string
+    {
+        $digitos = is_string($numero) ? preg_replace('/\D/', '', $numero) : null;
+
+        return $digitos === null || $digitos === '' ? null : $digitos;
     }
 }
