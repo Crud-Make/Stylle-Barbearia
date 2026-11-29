@@ -2,10 +2,7 @@ import { telefoneContem } from '@/lib/telefone';
 
 /** Texto sem acento e em minúsculas, para busca. */
 export function normalizar(texto: string): string {
-    return texto
-        .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '')
-        .toLowerCase();
+    return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
 /**
