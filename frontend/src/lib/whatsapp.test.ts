@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 import {
     confirmacaoParaOCliente,
+    linkDoAppDoWhatsapp,
     linkDoWhatsapp,
     mensagemDeConfirmacao,
     numeroParaOWhatsapp,
@@ -54,6 +55,14 @@ describe('confirmação para o cliente', () => {
     it('deixa o telefone só com dígitos', () => {
         expect(numeroParaOWhatsapp('+55 (61) 99999-8888')).toBe(
             '5561999998888',
+        );
+    });
+});
+
+describe('linkDoAppDoWhatsapp', () => {
+    it('abre o aplicativo instalado com o número e a mensagem', () => {
+        expect(linkDoAppDoWhatsapp('5561999998888', 'Oi\nok')).toBe(
+            'whatsapp://send?phone=5561999998888&text=Oi%0Aok',
         );
     });
 });

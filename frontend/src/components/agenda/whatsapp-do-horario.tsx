@@ -1,11 +1,11 @@
 import LogoDoWhatsapp from '@/components/logo-do-whatsapp';
 import {
     confirmacaoParaOCliente,
-    linkDoWhatsapp,
+    linkDoAppDoWhatsapp,
     numeroParaOWhatsapp,
 } from '@/lib/whatsapp';
 
-/** Ícone do WhatsApp no horário: abre a conversa com o cliente e a confirmação já escrita. */
+/** Ícone do WhatsApp no horário: abre o WhatsApp instalado no PC na conversa com o cliente e a confirmação já escrita; é só enviar. */
 export default function WhatsappDoHorario({
     telefone,
     ...horario
@@ -19,12 +19,10 @@ export default function WhatsappDoHorario({
 }) {
     return (
         <a
-            href={linkDoWhatsapp(
+            href={linkDoAppDoWhatsapp(
                 numeroParaOWhatsapp(telefone),
                 confirmacaoParaOCliente(horario),
             )}
-            target="_blank"
-            rel="noreferrer"
             draggable={false}
             onMouseDown={(e) => e.stopPropagation()}
             className="hover:bg-background/80 -my-0.5 rounded p-0.5 text-[#25D366]"

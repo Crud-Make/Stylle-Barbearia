@@ -37,6 +37,11 @@ export function confirmacaoParaOCliente(horario: {
     ].join('\n');
 }
 
+/** Abre direto o WhatsApp instalado no PC (Windows/Mac), na conversa e com a mensagem escrita. */
+export function linkDoAppDoWhatsapp(numero: string, mensagem: string): string {
+    return `whatsapp://send?phone=${numero}&text=${encodeURIComponent(mensagem)}`;
+}
+
 /** Telefone em E.164 ("+5561999998888") só com dígitos, como o wa.me pede. */
 export function numeroParaOWhatsapp(telefone: string): string {
     return telefone.replace(/\D/g, '');
