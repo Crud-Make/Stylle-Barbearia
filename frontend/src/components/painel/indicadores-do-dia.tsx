@@ -1,4 +1,5 @@
 import CartaoDeVendidos from '@/components/painel/cartao-de-vendidos';
+import CartaoDeBebidas from '@/components/painel/cartao-de-bebidas';
 import CartaoDeIndicador from '@/components/painel/cartao-de-indicador';
 import MiniBarras from '@/components/painel/graficos/mini-barras';
 import { corDeEntrada } from '@/lib/cores';
@@ -41,48 +42,33 @@ export default function IndicadoresDoDia({
                     />
                 }
             />
-            {mostrarValores ? (
-                <>
-                    <CartaoDeIndicador
-                        rotulo="💰 Faturamento de serviços"
-                        valor={
-                            <span className={corDeEntrada}>
-                                {formatarCentavos(
-                                    barbearia.faturamentoCentavos ?? 0,
-                                )}
-                            </span>
-                        }
-                        grafico={
-                            <MiniBarras
-                                pontos={faturamento}
-                                rodape="últimos 14 dias"
-                            />
-                        }
-                    />
-                    <CartaoDeIndicador
-                        rotulo="🙏 Caixinha"
-                        valor={
-                            <span className={corDeEntrada}>
-                                {formatarCentavos(
-                                    barbearia.caixinhaCentavos ?? 0,
-                                )}
-                            </span>
-                        }
-                        detalhe="vai para os barbeiros"
-                    />
-                </>
-            ) : null}
+            {mostrarValores && (
+                <CartaoDeIndicador
+                    rotulo="💰 Faturamento de serviços"
+                    valor={
+                        <span className={corDeEntrada}>
+                            {formatarCentavos(
+                                barbearia.faturamentoCentavos ?? 0,
+                            )}
+                        </span>
+                    }
+                    grafico={
+                        <MiniBarras
+                            pontos={faturamento}
+                            rodape="últimos 14 dias"
+                        />
+                    }
+                />
+            )}
+            <CartaoDeBebidas
+                quantidade={barbearia.bebidasQuantidade}
+                centavos={barbearia.bebidasCentavos}
+            />
             <CartaoDeVendidos
                 rotulo="🧴 Produtos vendidos"
                 quantidade={barbearia.vendasQuantidade}
                 centavos={barbearia.vendasCentavos}
                 onde="em vendas"
-            />
-            <CartaoDeVendidos
-                rotulo="🥤 Bebidas"
-                quantidade={barbearia.bebidasQuantidade}
-                centavos={barbearia.bebidasCentavos}
-                onde="no expositor"
             />
         </div>
     );

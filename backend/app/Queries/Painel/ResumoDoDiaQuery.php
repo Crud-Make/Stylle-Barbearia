@@ -33,7 +33,7 @@ use stdClass;
  * Índices usados: atendimentos_data_idx (faixa do período), vendas_data_idx (dia),
  * profissionais por papel/ativo e metas por profissional.
  *
- * @phpstan-type Linha array{profissional_id: string, data: string, hora: ?string, valor: string, caixinha: string, forma_pagamento: ?string, cliente_nome: ?string, profissional_nome: string}
+ * @phpstan-type Linha array{profissional_id: string, data: string, hora: ?string, valor: string, forma_pagamento: ?string, cliente_nome: ?string, profissional_nome: string}
  * @phpstan-type Barbeiro array{id: string, nome: string, foto_path: ?string, dias: non-empty-list<int>}
  */
 final class ResumoDoDiaQuery
@@ -114,7 +114,7 @@ final class ResumoDoDiaQuery
     {
         return Atendimento::query()
             ->toBase()
-            ->select(['atendimentos.profissional_id', 'atendimentos.data', 'atendimentos.hora', 'atendimentos.caixinha', 'atendimentos.forma_pagamento'])
+            ->select(['atendimentos.profissional_id', 'atendimentos.data', 'atendimentos.hora', 'atendimentos.forma_pagamento'])
             // O corte do plano vale a parte dele no plano (valor_plano), além do que foi pago.
             ->selectRaw('atendimentos.valor + atendimentos.valor_plano as valor, clientes.nome as cliente_nome, profissionais.nome as profissional_nome')
             ->leftJoin('clientes', 'clientes.id', '=', 'atendimentos.cliente_id')
@@ -128,7 +128,6 @@ final class ResumoDoDiaQuery
                 'data' => substr(Coluna::texto($linha->data), 0, 10),
                 'hora' => Coluna::textoOuNulo($linha->hora),
                 'valor' => Coluna::texto($linha->valor),
-                'caixinha' => Coluna::texto($linha->caixinha),
                 'forma_pagamento' => Coluna::textoOuNulo($linha->forma_pagamento),
                 'cliente_nome' => Coluna::textoOuNulo($linha->cliente_nome),
                 'profissional_nome' => Coluna::texto($linha->profissional_nome),
@@ -154,7 +153,6 @@ final class ResumoDoDiaQuery
             vendasCentavos: $this->somaEmCentavos($produtos->map(fn (Venda $venda): string => $venda->valor_total)),
             bebidasQuantidade: $this->quantidadeVendida($bebidas),
             bebidasCentavos: $this->somaEmCentavos($bebidas->map(fn (Venda $venda): string => $venda->valor_total)),
-            caixinhaCentavos: $this->somaEmCentavos($doDia->map(fn (array $linha): string => $linha['caixinha'])),
             progresso: $this->progresso($meta, $dia, $doPeriodo, PeriodoDaMeta::DIAS_UTEIS_PADRAO),
         );
     }

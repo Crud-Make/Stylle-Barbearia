@@ -77,7 +77,6 @@ it('devolve o resumo do dia com contagens, dinheiro em centavos, cartões e list
         ->vendasCentavos->toBe(3980)
         ->bebidasQuantidade->toBe(1)
         ->bebidasCentavos->toBe(1990)
-        ->caixinhaCentavos->toBe(255)
         ->progresso->toBeNull();
 
     expect($resumo->barbeiros)->toBeArray()->toHaveCount(1)
@@ -114,7 +113,6 @@ it('converte valores quebrados para centavos sem perder um centavo', function ()
 
     expect($resumo->barbearia)
         ->faturamentoCentavos->toBe(1990)
-        ->caixinhaCentavos->toBe(115)
         ->vendasCentavos->toBe(435)
         ->and($resumo->barbeiros[0]->faturamentoHojeCentavos)->toBe(1990)
         ->and($resumo->atendimentos[0]->valorCentavos)->toBe(1990);
@@ -141,7 +139,6 @@ it('conta só os atendimentos e vendas do dia pedido', function () {
     expect($resumo->barbearia)
         ->atendimentos->toBe(1)
         ->faturamentoCentavos->toBe(4000)
-        ->caixinhaCentavos->toBe(500)
         ->vendasQuantidade->toBe(1)
         ->vendasCentavos->toBe(4500)
         ->and($resumo->atendimentos)->toHaveCount(1)

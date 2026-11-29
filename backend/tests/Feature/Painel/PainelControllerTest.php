@@ -117,7 +117,7 @@ it('entrega ao dono a barbearia completa, todos os barbeiros e a lista com valor
                 ->where('vendasCentavos', 4500)
                 ->where('bebidasQuantidade', 0)
                 ->where('bebidasCentavos', 0)
-                ->where('caixinhaCentavos', 500)
+                ->missing('caixinhaCentavos')
                 ->has('progresso', fn (Assert $progresso) => $progresso
                     ->where('periodo', 'mensal')
                     ->where('meta', 300)

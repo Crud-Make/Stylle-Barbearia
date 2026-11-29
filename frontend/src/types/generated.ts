@@ -510,7 +510,6 @@ export type IndicadoresDaBarbeariaData = {
     faturamentoCentavos: number;
     vendasQuantidade: number;
     vendasCentavos: number;
-    caixinhaCentavos: number;
     progresso: ProgressoDaMetaData | null;
     bebidasQuantidade: number;
     bebidasCentavos: number;

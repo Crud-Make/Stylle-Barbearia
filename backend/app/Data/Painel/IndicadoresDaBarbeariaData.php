@@ -17,7 +17,6 @@ final class IndicadoresDaBarbeariaData extends Data
         public int $faturamentoCentavos,
         public int $vendasQuantidade,
         public int $vendasCentavos,
-        public int $caixinhaCentavos,
         public ?ProgressoDaMetaData $progresso,
         /** Bebidas do expositor do dia, fora de vendas (que é só a loja). */
         public int $bebidasQuantidade = 0,

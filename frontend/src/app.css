@@ -8,6 +8,32 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+    --animate-onda: onda 2.4s linear infinite;
+    --animate-bolha: bolha 2.6s ease-in infinite;
+
+    @keyframes onda {
+        from {
+            transform: translateX(0);
+        }
+        to {
+            transform: translateX(-50%);
+        }
+    }
+
+    @keyframes bolha {
+        0% {
+            transform: translateY(0);
+            opacity: 0;
+        }
+        20% {
+            opacity: 1;
+        }
+        100% {
+            transform: translateY(-40px);
+            opacity: 0;
+        }
+    }
+
     --font-sans:
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
