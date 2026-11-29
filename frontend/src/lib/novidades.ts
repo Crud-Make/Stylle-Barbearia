@@ -4,6 +4,10 @@
  */
 export const novidades: { id: string; texto: string }[] = [
     {
+        id: '2026-11-29-whatsapp-app-do-pc',
+        texto: 'Agenda: o ícone do WhatsApp abre direto o aplicativo do PC, com a mensagem pronta para enviar',
+    },
+    {
         id: '2026-11-29-whatsapp-agenda',
         texto: 'Agenda: ícone do WhatsApp no horário abre a confirmação pronta para o cliente',
     },
