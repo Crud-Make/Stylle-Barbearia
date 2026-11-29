@@ -18,3 +18,26 @@ export function mensagemDeConfirmacao(
 export function linkDoWhatsapp(numero: string, mensagem: string): string {
     return `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`;
 }
+
+/** A confirmação que a barbearia manda ao cliente pela agenda, com o primeiro nome dele. */
+export function confirmacaoParaOCliente(horario: {
+    cliente: string;
+    dia: string;
+    hora: string;
+    barbeiro: string;
+    servicos: string;
+}): string {
+    const primeiroNome = horario.cliente.split(' ')[0];
+
+    return [
+        `Olá, ${primeiroNome}! Seu agendamento está confirmado ✅`,
+        `${formatarDataPorExtenso(horario.dia)}, às ${horario.hora}`,
+        `Barbeiro: ${horario.barbeiro}`,
+        `Serviços: ${horario.servicos}`,
+    ].join('\n');
+}
+
+/** Telefone em E.164 ("+5561999998888") só com dígitos, como o wa.me pede. */
+export function numeroParaOWhatsapp(telefone: string): string {
+    return telefone.replace(/\D/g, '');
+}

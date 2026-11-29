@@ -57,6 +57,7 @@ export default function GradeDaAgenda({
                     <ColunaDaAgenda
                         key={barbeiro.id}
                         barbeiro={barbeiro}
+                        dia={agenda.data}
                         coluna={i + 2}
                         cor={cores[i]}
                         linhas={linhas}

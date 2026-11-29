@@ -1,5 +1,6 @@
 import MenuDoHorario from '@/components/agenda/menu-do-horario';
 import TextoDoHorario from '@/components/agenda/texto-do-horario';
+import WhatsappDoHorario from '@/components/agenda/whatsapp-do-horario';
 import type { ArrasteDeHorario } from '@/hooks/use-arraste-de-horario';
 import { TIPO_DO_ARRASTE } from '@/lib/agenda';
 import { corDoBarbeiro } from '@/lib/cores';
@@ -17,9 +18,11 @@ const coresDaSituacao: Partial<Record<StatusAgendamento, string>> = {
         'border-dashed border-amber-500 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200',
 };
 
-/** Cliente marcado na grade, na cor do barbeiro: arrasta para remarcar; o menu "⋯" dá falta ou desmarca. */
+/** Cliente marcado na grade, na cor do barbeiro: arrasta para remarcar; o menu "⋯" dá falta ou desmarca; com telefone, o WhatsApp abre a confirmação. */
 export default function HorarioNaGrade({
     horario,
+    dia,
+    barbeiro,
     linha,
     faixas,
     coluna,
@@ -28,6 +31,8 @@ export default function HorarioNaGrade({
     arraste,
 }: {
     horario: HorarioMarcadoData;
+    dia: string;
+    barbeiro: string;
     linha: number;
     faixas: number;
     coluna: number;
@@ -69,6 +74,16 @@ export default function HorarioNaGrade({
                     faixas={faixas}
                     cliente={cliente}
                 />
+                {horario.status === 'agendado' && horario.telefone && (
+                    <WhatsappDoHorario
+                        telefone={horario.telefone}
+                        cliente={cliente}
+                        dia={dia}
+                        hora={horario.inicio}
+                        barbeiro={barbeiro}
+                        servicos={horario.servicos}
+                    />
+                )}
                 {podeMarcar && horario.status !== 'faltou' && (
                     <MenuDoHorario horario={horario} cliente={cliente} />
                 )}

@@ -16,6 +16,7 @@ import type { BarbeiroNaAgendaData, HorarioMarcadoData } from '@/types';
  */
 export default function ColunaDaAgenda({
     barbeiro,
+    dia,
     coluna,
     cor,
     linhas,
@@ -25,6 +26,8 @@ export default function ColunaDaAgenda({
     arraste,
 }: {
     barbeiro: BarbeiroNaAgendaData;
+    /** Dia da grade ("2026-12-05"), para a mensagem do WhatsApp. */
+    dia: string;
     coluna: number;
     cor: number;
     linhas: number[];
@@ -80,6 +83,8 @@ export default function ColunaDaAgenda({
                 <HorarioNaGrade
                     key={v.horario.id}
                     horario={v.horario}
+                    dia={dia}
+                    barbeiro={barbeiro.nome}
                     linha={v.linha + 2}
                     faixas={v.faixas}
                     coluna={coluna}
