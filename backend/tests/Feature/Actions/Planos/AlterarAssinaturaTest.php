@@ -10,7 +10,7 @@ use App\Models\Cliente;
 covers(AlterarAssinatura::class);
 
 it('troca o cliente, o vendedor e a observação sem mexer no valor nem na validade', function () {
-    $assinatura = Assinatura::factory()->create(['valor_pago' => '110.00', 'fim' => '2026-11-04', 'observacao' => 'antiga']);
+    $assinatura = Assinatura::factory()->create(['valor_pago' => '110.00', 'inicio' => '2026-10-05', 'fim' => '2026-11-04', 'observacao' => 'antiga']);
     $pedro = Cliente::factory()->create();
 
     $alterada = app(AlterarAssinatura::class)->handle($assinatura, new AlterarAssinaturaData(clienteId: $pedro->id, vendedorId: null, observacao: null));
