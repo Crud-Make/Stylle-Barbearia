@@ -133,6 +133,7 @@ export type CaixaDoDiaData = {
     lucroCentavos: number | null;
     fiadoCentavos: number;
     planoCentavos: number;
+    bebidasVendidas: number;
 };
 export type CardapioData = {
     estilos: EstiloDeCorteData[];
@@ -319,6 +320,7 @@ export type EntradaPorFormaData = {
     vendasCentavos: number;
     totalCentavos: number;
     fiadosRecebidosCentavos: number;
+    bebidasCentavos: number;
 };
 export type EstiloDeCorteData = {
     id: string;

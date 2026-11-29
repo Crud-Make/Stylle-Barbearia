@@ -202,3 +202,20 @@ it('mostra faturamento, ticket médio e lucro ao dono, com a comissão pela faix
             ->where('caixa.comissoesCentavos', null)
             ->where('caixa.lucroCentavos', null));
 });
+
+it('separa as bebidas do expositor das vendas da loja e conta as bebidas vendidas no dia', function () {
+    Caixa::factory()->create(['data' => '2026-09-16']);
+    Venda::factory()->doExpositor()->create(['data' => '2026-09-16', 'quantidade' => 2, 'valor_total' => '10.00', 'forma_pagamento' => FormaPagamento::Pix]);
+    Venda::factory()->doExpositor()->create(['data' => '2026-09-16', 'quantidade' => 1, 'valor_total' => '5.00', 'forma_pagamento' => FormaPagamento::Dinheiro]);
+    Venda::factory()->doExpositor()->create(['data' => '2026-09-15', 'quantidade' => 4, 'valor_total' => '20.00', 'forma_pagamento' => FormaPagamento::Pix]);
+    Venda::factory()->create(['data' => '2026-09-16', 'quantidade' => 1, 'valor_total' => '25.00', 'forma_pagamento' => FormaPagamento::Pix]);
+
+    $caixa = app(CaixaDoDiaQuery::class)->handle(CarbonImmutable::parse('2026-09-16'));
+    $pix = collect($caixa->entradas)->firstWhere('forma', FormaPagamento::Pix->value);
+    $dinheiro = collect($caixa->entradas)->firstWhere('forma', FormaPagamento::Dinheiro->value);
+
+    expect($caixa->bebidasVendidas)->toBe(3)
+        ->and([$pix->vendasCentavos, $pix->bebidasCentavos])->toBe([3500, 1000])
+        ->and([$dinheiro->vendasCentavos, $dinheiro->bebidasCentavos])->toBe([500, 500])
+        ->and($caixa->faturamentoCentavos)->toBe(4000);
+});

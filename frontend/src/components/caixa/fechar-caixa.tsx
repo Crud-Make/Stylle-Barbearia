@@ -3,15 +3,31 @@ import CaixaController from '@/actions/App/Http/Controllers/Caixa/CaixaControlle
 import Campo from '@/components/cadastros/campo';
 import CampoDeDinheiro from '@/components/caixa/campo-de-dinheiro';
 import { Button } from '@/components/ui/button';
+import { contagem } from '@/lib/ranking';
 
-/** Fechamento: conta o dinheiro da gaveta e registra. O sistema mostra se sobrou ou faltou. */
-export default function FecharCaixa({ caixaId }: { caixaId: string }) {
+/** Fechamento: conta o dinheiro da gaveta e registra, com as bebidas vendidas no dia. O sistema mostra se sobrou ou faltou. */
+export default function FecharCaixa({
+    caixaId,
+    bebidasVendidas,
+}: {
+    caixaId: string;
+    bebidasVendidas: number;
+}) {
     return (
         <div className="bg-card flex flex-col gap-4 rounded-xl border p-6 shadow-sm">
             <div className="flex flex-col gap-1">
                 <h3 className="font-semibold">🔒 Fechar o caixa</h3>
                 <p className="text-muted-foreground text-sm">
                     Conte o dinheiro da gaveta, sem Pix e sem cartão.
+                </p>
+                <p className="text-sm">
+                    🥤{' '}
+                    {contagem(
+                        bebidasVendidas,
+                        'bebida vendida',
+                        'bebidas vendidas',
+                    )}{' '}
+                    hoje
                 </p>
             </div>
             <Form

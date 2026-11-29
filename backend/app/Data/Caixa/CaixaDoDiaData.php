@@ -39,6 +39,8 @@ final class CaixaDoDiaData extends Data
         public int $fiadoCentavos = 0,
         /** Parte do plano nos cortes de plano de hoje: faturamento sim, gaveta não (pago na venda do plano). */
         public int $planoCentavos = 0,
+        /** Unidades de bebida do expositor vendidas no dia. */
+        public int $bebidasVendidas = 0,
     ) {}
 
     /**
