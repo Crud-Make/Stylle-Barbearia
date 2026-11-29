@@ -3,7 +3,10 @@
  * com um id novo (data + sufixo); quem entrar vê a notificação uma vez só.
  */
 export const novidades: { id: string; texto: string }[] = [
-    { id: '2026-11-29-marca', texto: 'Nome e marca da barbearia configuráveis' },
+    {
+        id: '2026-11-29-marca',
+        texto: 'Nome e marca da barbearia configuráveis',
+    },
 ];
 
 const CHAVE = 'novidades-vistas';

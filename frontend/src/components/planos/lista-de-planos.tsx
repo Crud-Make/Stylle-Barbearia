@@ -5,7 +5,10 @@ import { Input } from '@/components/ui/input';
 import type { ClienteDoPlanoData, OpcaoDeBarbeiroData } from '@/types';
 
 function semAcento(texto: string): string {
-    return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    return texto
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .toLowerCase();
 }
 
 /** Busca pelo nome e a grade de cartões dos clientes do plano. */
