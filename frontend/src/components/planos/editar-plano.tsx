@@ -20,7 +20,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { textoDeCentavos } from '@/lib/reais-digitados';
 import type { PlanoAVendaData } from '@/types';
 
-function Campo({
+export function Campo({
     id,
     rotulo,
     erro,

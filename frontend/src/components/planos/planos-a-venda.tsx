@@ -1,3 +1,4 @@
+import CriarPlano from '@/components/planos/criar-plano';
 import EditarPlano from '@/components/planos/editar-plano';
 import { formatarCentavos } from '@/lib/formato';
 import { temaDoPlano } from '@/lib/tema-do-plano';
@@ -54,7 +55,7 @@ function CartaoDoPlanoAVenda({ plano }: { plano: PlanoAVendaData }) {
     );
 }
 
-/** Os planos à venda em cartões premium: preço, prazo, atendimentos e quanto vale cada um; o dono edita. */
+/** Os planos à venda em cartões premium: preço, prazo, atendimentos e quanto vale cada um; o dono cria e edita. */
 export default function PlanosAVenda({
     planos,
 }: {
@@ -66,9 +67,13 @@ export default function PlanosAVenda({
                 <h2 className="font-display text-[22px] font-semibold tracking-wide">
                     Planos à venda
                 </h2>
-                <span className="text-sm text-[#A8A08D]">
-                    Cada vinda gasta 1 atendimento — cabelo, barba ou os dois
-                </span>
+                <div className="flex flex-wrap items-center gap-3">
+                    <span className="text-sm text-[#A8A08D]">
+                        Cada vinda gasta 1 atendimento — cabelo, barba ou os
+                        dois
+                    </span>
+                    <CriarPlano />
+                </div>
             </div>
             <ul className="grid gap-4 md:grid-cols-3">
                 {planos.map((plano) => (

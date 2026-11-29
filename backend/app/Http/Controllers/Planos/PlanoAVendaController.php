@@ -6,18 +6,29 @@ namespace App\Http\Controllers\Planos;
 
 use App\Actions\Planos\AlterarPlano;
 use App\Actions\Planos\ApagarPlano;
+use App\Actions\Planos\CriarPlano;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Planos\AlterarPlanoRequest;
 use App\Http\Requests\Planos\ApagarPlanoRequest;
+use App\Http\Requests\Planos\CriarPlanoRequest;
 use App\Models\Plano;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 
 /**
- * Editar ou apagar um plano à venda, na aba Planos. Só o dono (PlanoPolicy, no Form Request).
+ * Criar, editar ou apagar um plano à venda, na aba Planos. Só o dono (PlanoPolicy, no Form Request).
  */
 class PlanoAVendaController extends Controller
 {
+    public function store(CriarPlanoRequest $request, CriarPlano $criarPlano): RedirectResponse
+    {
+        $plano = $criarPlano->handle($request->paraCriar());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "{$plano->nome} criado."]);
+
+        return to_route('planos.index');
+    }
+
     public function update(AlterarPlanoRequest $request, Plano $plano, AlterarPlano $alterarPlano): RedirectResponse
     {
         $alterarPlano->handle($plano, $request->toData());

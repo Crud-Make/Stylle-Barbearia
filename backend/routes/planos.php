@@ -19,6 +19,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('planos', [PlanoController::class, 'index'])->name('planos.index')->can('viewAny', Assinatura::class);
     Route::post('planos/caixa/{caixa}', [PlanoController::class, 'store'])->name('planos.store')->whereUuid('caixa');
     // Editar Master, Premium e VIP: só o dono (PlanoPolicy no Form Request).
+    Route::post('planos/valores', [PlanoAVendaController::class, 'store'])->name('planos.criar');
     Route::put('planos/valores/{plano}', [PlanoAVendaController::class, 'update'])->name('planos.valores')->whereUuid('plano');
     Route::delete('planos/valores/{plano}', [PlanoAVendaController::class, 'destroy'])->name('planos.apagar')->whereUuid('plano');
     Route::put('planos/{assinatura}/prazo', [PrazoDoPlanoController::class, 'update'])->name('planos.prazo')->whereUuid('assinatura');
