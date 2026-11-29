@@ -12,7 +12,7 @@ import type {
     RankingDosBarbeirosData,
 } from '@/types';
 
-/** Ranking do mês (gamificação): quem mais atendeu, vendeu serviço e faturou, e os clientes que mais indicaram. */
+/** Ranking do mês (gamificação): quem mais atendeu, vendeu serviço e produto, faturou, e os clientes que mais indicaram. */
 export default function Ranking({
     ranking,
     indicacoes,
@@ -47,7 +47,7 @@ export default function Ranking({
                         Nenhum barbeiro atendendo. Cadastre em Equipe.
                     </div>
                 ) : (
-                    <div className="grid gap-4 lg:grid-cols-3">
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         <PodioDoMes
                             titulo="🙌 Quem mais atendeu"
                             descricao="Atendimentos fechados no caixa"
@@ -61,6 +61,12 @@ export default function Ranking({
                             descricao="Corte + barba contam 2"
                             posicoes={ranking.servicos}
                             formatar={(n) => contagem(n, 'serviço', 'serviços')}
+                        />
+                        <PodioDoMes
+                            titulo="🧴 Quem mais vendeu produto"
+                            descricao="Unidades de revenda, sem o expositor"
+                            posicoes={ranking.produtos}
+                            formatar={(n) => contagem(n, 'produto', 'produtos')}
                         />
                         <PodioDoMes
                             titulo="💰 Quem mais faturou"

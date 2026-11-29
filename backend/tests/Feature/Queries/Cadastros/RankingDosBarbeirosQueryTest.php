@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use App\Data\Cadastros\PosicaoNoRankingData;
 use App\Models\Atendimento;
+use App\Models\Produto;
 use App\Models\Profissional;
 use App\Models\Servico;
+use App\Models\Venda;
 use App\Queries\Cadastros\RankingDosBarbeirosQuery;
 use Carbon\CarbonImmutable;
 
@@ -64,4 +66,18 @@ it('esconde o valor em R$ de quem não pode ser visto, sem mudar a posição', f
 
     expect(podio($ranking->faturamento))->toBe([[1, 'Luan', null], [2, 'Eduardo', 2000]])
         ->and(podio($ranking->atendimentos))->toBe([[1, 'Eduardo', 1], [1, 'Luan', 1]]);
+});
+
+it('ordena por unidades de produto vendidas no mês, sem contar o expositor', function () {
+    $luan = Profissional::factory()->create(['nome' => 'Luan']);
+    $eduardo = Profissional::factory()->create(['nome' => 'Eduardo']);
+    $pomada = Produto::factory()->create();
+    Venda::factory()->for($pomada)->create(['vendedor_id' => $luan->id, 'data' => '2026-09-10', 'quantidade' => 2]);
+    Venda::factory()->for($pomada)->create(['vendedor_id' => $eduardo->id, 'data' => '2026-09-11', 'quantidade' => 3]);
+    Venda::factory()->for($pomada)->create(['vendedor_id' => $luan->id, 'data' => '2026-08-31', 'quantidade' => 9]);
+    Venda::factory()->for(Produto::factory()->expositor())->create(['vendedor_id' => $luan->id, 'data' => '2026-09-12', 'quantidade' => 5]);
+
+    $ranking = app(RankingDosBarbeirosQuery::class)->handle(CarbonImmutable::parse('2026-09-01'));
+
+    expect(podio($ranking->produtos))->toBe([[1, 'Eduardo', 3], [2, 'Luan', 2]]);
 });

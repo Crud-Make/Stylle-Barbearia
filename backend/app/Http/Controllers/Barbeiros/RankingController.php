@@ -15,7 +15,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Ranking do mês (menu "Ranking"): quem mais atendeu, vendeu serviço e faturou, e os clientes que
+ * Ranking do mês (menu "Ranking"): quem mais atendeu, vendeu serviço e produto, faturou, e os clientes que
  * mais indicaram. A equipe toda vê as posições; o valor em R$ passa pela ProfissionalPolicy. Os
  * clientes (para registrar uma indicação) só carregam quando o formulário abre.
  */

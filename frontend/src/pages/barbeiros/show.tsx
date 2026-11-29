@@ -1,10 +1,10 @@
 import { Head } from '@inertiajs/react';
 import BarbeiroController from '@/actions/App/Http/Controllers/Barbeiros/BarbeiroController';
-import AgendaDoMes from '@/components/barbeiros/agenda-do-mes';
 import ClientesDoBarbeiro from '@/components/barbeiros/clientes-do-barbeiro';
 import CortesDoMes from '@/components/barbeiros/cortes-do-mes';
 import CortesEmLista from '@/components/barbeiros/cortes-em-lista';
 import FotoQueTroca from '@/components/barbeiros/foto-que-troca';
+import ProdutosVendidos from '@/components/barbeiros/produtos-vendidos';
 import ProximosHorarios from '@/components/barbeiros/proximos-horarios';
 import CartaoDeIndicador from '@/components/painel/cartao-de-indicador';
 import SeletorDeMes from '@/components/seletor-de-mes';
@@ -13,13 +13,13 @@ import { formatarCentavos, nomesDePapel } from '@/lib/formato';
 import type { MesDoBarbeiroData } from '@/types';
 
 /**
- * Tela de um barbeiro: faturado em cima (para quem pode ver), cortes do mês, agenda do mês,
+ * Tela de um barbeiro: faturado em cima (para quem pode ver), cortes do mês, produtos vendidos,
  * próximos horários, cada cabelo cortado e os clientes atendidos.
  */
 export default function Profissional({
     profissional,
     cortes,
-    agenda,
+    produtosVendidos,
     proximos,
     cortesFeitos,
     podeTrocarFoto,
@@ -72,7 +72,7 @@ export default function Profissional({
                     />
                 </div>
 
-                <AgendaDoMes agenda={agenda} />
+                <ProdutosVendidos produtos={produtosVendidos} />
                 <ProximosHorarios horarios={proximos} />
                 <div className="md:hidden">
                     <CortesEmLista cortes={cortesFeitos} />
