@@ -1,7 +1,10 @@
-import { formatarCentavos } from '@/lib/formato';
+import { formatarCentavos, formatarData } from '@/lib/formato';
 import type { ProdutoVendidoData } from '@/types';
 
-/** Os produtos que o barbeiro vendeu no mês; o valor só aparece para quem pode ver o faturamento. */
+/**
+ * Os produtos que o barbeiro vendeu no mês; clicar num produto abre cada venda com o cliente. O valor
+ * só aparece para quem pode ver o faturamento.
+ */
 export default function ProdutosVendidos({
     produtos,
 }: {
@@ -17,16 +20,36 @@ export default function ProdutosVendidos({
             ) : (
                 <ul className="bg-card divide-y rounded-xl border shadow-sm">
                     {produtos.map((produto) => (
-                        <li
-                            key={produto.produto}
-                            className="flex items-center justify-between gap-4 p-4"
-                        >
-                            <span>{produto.produto}</span>
-                            <span className="text-muted-foreground text-sm tabular-nums">
-                                {produto.quantidade} un.
-                                {produto.totalCentavos !== null &&
-                                    ` · ${formatarCentavos(produto.totalCentavos)}`}
-                            </span>
+                        <li key={produto.produto}>
+                            <details>
+                                <summary className="flex cursor-pointer items-center justify-between gap-4 p-4">
+                                    <span>{produto.produto}</span>
+                                    <span className="text-muted-foreground text-sm tabular-nums">
+                                        {produto.quantidade} un.
+                                        {produto.totalCentavos !== null &&
+                                            ` · ${formatarCentavos(produto.totalCentavos)}`}
+                                    </span>
+                                </summary>
+                                <ul className="divide-y border-t text-sm">
+                                    {produto.vendas.map((venda, indice) => (
+                                        <li
+                                            key={indice}
+                                            className="flex items-center justify-between gap-4 px-4 py-2"
+                                        >
+                                            <span>
+                                                {formatarData(venda.data)} ·{' '}
+                                                {venda.cliente ??
+                                                    'Sem cadastro'}
+                                            </span>
+                                            <span className="text-muted-foreground tabular-nums">
+                                                {venda.quantidade} un.
+                                                {venda.totalCentavos !== null &&
+                                                    ` · ${formatarCentavos(venda.totalCentavos)}`}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </details>
                         </li>
                     ))}
                 </ul>
