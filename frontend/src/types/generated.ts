@@ -552,7 +552,7 @@ export type MarcaData = {
 export type MesDoBarbeiroData = {
     profissional: ProfissionalData;
     cortes: CortesDoBarbeiroData;
-    agenda: NumerosDaAgendaData;
+    produtosVendidos: ProdutoVendidoData[];
     proximos: HorarioDoBarbeiroData[];
     cortesFeitos: CorteFeitoData[];
 };
@@ -708,6 +708,11 @@ export type ProdutoDaLojaData = {
     estoque: number | null;
     estoqueMinimo: number;
 };
+export type ProdutoVendidoData = {
+    produto: string;
+    quantidade: number;
+    totalCentavos: number | null;
+};
 export type ProfissionalData = {
     id: string;
     nome: string;
@@ -744,6 +749,7 @@ export type RankingDosBarbeirosData = {
     mes: string;
     atendimentos: PosicaoNoRankingData[];
     servicos: PosicaoNoRankingData[];
+    produtos: PosicaoNoRankingData[];
     faturamento: PosicaoNoRankingData[];
 };
 export type ReceberFiadoData = {
