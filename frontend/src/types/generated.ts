@@ -712,6 +712,7 @@ export type ProdutoVendidoData = {
     produto: string;
     quantidade: number;
     totalCentavos: number | null;
+    vendas: VendaDoBarbeiroData[];
 };
 export type ProfissionalData = {
     id: string;
@@ -867,6 +868,12 @@ export type UserData = {
 export type UsoDoPlanoData = {
     data: string;
     barbeiro: string | null;
+};
+export type VendaDoBarbeiroData = {
+    data: string;
+    cliente: string | null;
+    quantidade: number;
+    totalCentavos: number | null;
 };
 export type VendaDoProdutoData = {
     id: string;

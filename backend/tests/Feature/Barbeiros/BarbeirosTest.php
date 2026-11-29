@@ -75,8 +75,8 @@ it('mostra o mês pedido e recusa mês inválido ou quem não é da equipe', fun
 
 it('mostra os produtos que o barbeiro vendeu no mês, somados por produto, e esconde o valor de quem não pode ver', function () {
     $pomada = Produto::factory()->create(['nome' => 'Pomada']);
-    Venda::factory()->for($pomada)->create(['vendedor_id' => $this->eduardo->id, 'data' => '2026-09-10', 'quantidade' => 2, 'valor_total' => '60.00']);
-    Venda::factory()->for($pomada)->create(['vendedor_id' => $this->eduardo->id, 'data' => '2026-09-12', 'quantidade' => 1, 'valor_total' => '30.00']);
+    Venda::factory()->for($pomada)->for(Cliente::factory()->state(['nome' => 'Caio']))->create(['vendedor_id' => $this->eduardo->id, 'data' => '2026-09-10', 'quantidade' => 2, 'valor_total' => '60.00']);
+    Venda::factory()->for($pomada)->create(['vendedor_id' => $this->eduardo->id, 'cliente_id' => null, 'data' => '2026-09-12', 'quantidade' => 1, 'valor_total' => '30.00']);
     Venda::factory()->for($pomada)->create(['vendedor_id' => $this->eduardo->id, 'data' => '2026-08-12', 'quantidade' => 5, 'valor_total' => '150.00']);
     Venda::factory()->for($pomada)->create(['vendedor_id' => Profissional::factory(), 'data' => '2026-09-12', 'quantidade' => 4, 'valor_total' => '120.00']);
     Venda::factory()->for(Produto::factory()->expositor())->create(['vendedor_id' => $this->eduardo->id, 'data' => '2026-09-12', 'quantidade' => 1, 'valor_total' => '5.00']);
@@ -86,10 +86,18 @@ it('mostra os produtos que o barbeiro vendeu no mês, somados por produto, e esc
             ->has('produtosVendidos', 1)
             ->where('produtosVendidos.0.produto', 'Pomada')
             ->where('produtosVendidos.0.quantidade', 3)
-            ->where('produtosVendidos.0.totalCentavos', 9000));
+            ->where('produtosVendidos.0.totalCentavos', 9000)
+            ->has('produtosVendidos.0.vendas', 2)
+            ->where('produtosVendidos.0.vendas.0.data', '2026-09-12')
+            ->where('produtosVendidos.0.vendas.0.cliente', null)
+            ->where('produtosVendidos.0.vendas.1.cliente', 'Caio')
+            ->where('produtosVendidos.0.vendas.1.quantidade', 2)
+            ->where('produtosVendidos.0.vendas.1.totalCentavos', 6000));
 
     $this->actingAs(usuarioDaEquipe(Papel::Barbeiro))->get(route('barbeiros.show', $this->eduardo))
         ->assertInertia(fn (Assert $page) => $page
             ->where('produtosVendidos.0.quantidade', 3)
-            ->where('produtosVendidos.0.totalCentavos', null));
+            ->where('produtosVendidos.0.totalCentavos', null)
+            ->where('produtosVendidos.0.vendas.1.cliente', 'Caio')
+            ->where('produtosVendidos.0.vendas.1.totalCentavos', null));
 });
