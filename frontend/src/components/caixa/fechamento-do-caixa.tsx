@@ -16,7 +16,10 @@ export default function FechamentoDoCaixa({
         <div className="grid gap-4 lg:grid-cols-2">
             <ConferenciaDoDinheiro caixa={caixa} situacao={situacao} />
             {!situacao.fechado && podeOperar && (
-                <FecharCaixa caixaId={situacao.id} />
+                <FecharCaixa
+                    caixaId={situacao.id}
+                    bebidasVendidas={caixa.bebidasVendidas}
+                />
             )}
             {situacao.fechado && situacao.observacaoFechamento !== null && (
                 <div className="bg-card rounded-xl border p-6 text-sm shadow-sm">

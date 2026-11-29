@@ -15,8 +15,10 @@ function cor(centavos: number): string {
     return centavos > 0 ? corDeEntrada : 'text-muted-foreground';
 }
 
-/** Uma forma de pagamento: serviços, caixinha, vendas e total. */
+/** Uma forma de pagamento: serviços, caixinha, produtos, bebidas do expositor e total. */
 function LinhaDaForma({ entrada }: { entrada: EntradaPorFormaData }) {
+    const produtos = entrada.vendasCentavos - entrada.bebidasCentavos;
+
     return (
         <Linha>
             <Celula>
@@ -34,8 +36,13 @@ function LinhaDaForma({ entrada }: { entrada: EntradaPorFormaData }) {
             >
                 {formatarCentavos(entrada.caixinhaCentavos)}
             </Celula>
-            <Celula className={cn('tabular-nums', cor(entrada.vendasCentavos))}>
-                {formatarCentavos(entrada.vendasCentavos)}
+            <Celula className={cn('tabular-nums', cor(produtos))}>
+                {formatarCentavos(produtos)}
+            </Celula>
+            <Celula
+                className={cn('tabular-nums', cor(entrada.bebidasCentavos))}
+            >
+                {formatarCentavos(entrada.bebidasCentavos)}
             </Celula>
             <Celula
                 className={cn(
@@ -79,13 +86,14 @@ function LinhaAParte({
             </Celula>
             <Celula>{null}</Celula>
             <Celula>{null}</Celula>
+            <Celula>{null}</Celula>
             <Celula className="text-muted-foreground text-xs">{nota}</Celula>
         </Linha>
     );
 }
 
 /**
- * Quanto entrou em cada forma de pagamento (serviços, caixinha e vendas), no dia do caixa ou no
+ * Quanto entrou em cada forma de pagamento (serviços, caixinha, produtos e bebidas), no dia do caixa ou no
  * mês do Financeiro.
  */
 export default function EntradasDoDia({
@@ -117,7 +125,8 @@ export default function EntradasDoDia({
                         'Forma',
                         'Serviços',
                         'Caixinha',
-                        'Vendas',
+                        'Produtos',
+                        'Bebidas',
                         'Total',
                     ]}
                 />
@@ -129,6 +138,7 @@ export default function EntradasDoDia({
                         <Celula className="font-semibold">
                             {rotuloDoTotal}
                         </Celula>
+                        <Celula>{null}</Celula>
                         <Celula>{null}</Celula>
                         <Celula>{null}</Celula>
                         <Celula>{null}</Celula>
