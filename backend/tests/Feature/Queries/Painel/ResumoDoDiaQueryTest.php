@@ -73,8 +73,10 @@ it('devolve o resumo do dia com contagens, dinheiro em centavos, cartões e list
     expect($resumo->barbearia)
         ->atendimentos->toBe(2)
         ->faturamentoCentavos->toBe(7000)
-        ->vendasQuantidade->toBe(3)
-        ->vendasCentavos->toBe(5970)
+        ->vendasQuantidade->toBe(2)
+        ->vendasCentavos->toBe(3980)
+        ->bebidasQuantidade->toBe(1)
+        ->bebidasCentavos->toBe(1990)
         ->caixinhaCentavos->toBe(255)
         ->progresso->toBeNull();
 

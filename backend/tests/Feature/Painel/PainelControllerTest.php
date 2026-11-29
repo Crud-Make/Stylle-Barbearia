@@ -115,6 +115,8 @@ it('entrega ao dono a barbearia completa, todos os barbeiros e a lista com valor
                 ->where('faturamentoCentavos', 8000)
                 ->where('vendasQuantidade', 1)
                 ->where('vendasCentavos', 4500)
+                ->where('bebidasQuantidade', 0)
+                ->where('bebidasCentavos', 0)
                 ->where('caixinhaCentavos', 500)
                 ->has('progresso', fn (Assert $progresso) => $progresso
                     ->where('periodo', 'mensal')
@@ -153,9 +155,11 @@ it('omite da atendente os campos em centavos, sem zerá-los', function () {
             ->has('resumo.barbearia', fn (Assert $barbearia) => $barbearia
                 ->where('atendimentos', 2)
                 ->where('vendasQuantidade', 1)
+                ->where('bebidasQuantidade', 0)
                 ->has('progresso')
                 ->missing('faturamentoCentavos')
                 ->missing('vendasCentavos')
+                ->missing('bebidasCentavos')
                 ->missing('caixinhaCentavos'))
             ->has('resumo.barbeiros', 2)
             ->has('resumo.barbeiros.0', fn (Assert $cartao) => $cartao
@@ -191,6 +195,7 @@ it('entrega ao barbeiro só o próprio cartão e a própria lista, e a barbearia
                 ->has('progresso')
                 ->missing('faturamentoCentavos')
                 ->missing('vendasCentavos')
+                ->missing('bebidasCentavos')
                 ->missing('caixinhaCentavos')
                 ->etc())
             ->has('resumo.barbeiros', 1)

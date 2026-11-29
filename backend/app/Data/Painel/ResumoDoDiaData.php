@@ -37,7 +37,7 @@ final class ResumoDoDiaData extends Data
         }
 
         $barbearia = $this->barbearia->toArray();
-        unset($barbearia['faturamentoCentavos'], $barbearia['vendasCentavos'], $barbearia['caixinhaCentavos']);
+        unset($barbearia['faturamentoCentavos'], $barbearia['vendasCentavos'], $barbearia['bebidasCentavos'], $barbearia['caixinhaCentavos']);
 
         $semValores = $papel === Papel::Atendente;
 

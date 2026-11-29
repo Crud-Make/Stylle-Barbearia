@@ -1,3 +1,4 @@
+import CartaoDeVendidos from '@/components/painel/cartao-de-vendidos';
 import CartaoDeIndicador from '@/components/painel/cartao-de-indicador';
 import MiniBarras from '@/components/painel/graficos/mini-barras';
 import { corDeEntrada } from '@/lib/cores';
@@ -59,11 +60,6 @@ export default function IndicadoresDoDia({
                         }
                     />
                     <CartaoDeIndicador
-                        rotulo="🧴 Produtos vendidos"
-                        valor={barbearia.vendasQuantidade}
-                        detalhe={`${formatarCentavos(barbearia.vendasCentavos ?? 0)} em vendas`}
-                    />
-                    <CartaoDeIndicador
                         rotulo="🙏 Caixinha"
                         valor={
                             <span className={corDeEntrada}>
@@ -75,13 +71,19 @@ export default function IndicadoresDoDia({
                         detalhe="vai para os barbeiros"
                     />
                 </>
-            ) : (
-                <CartaoDeIndicador
-                    rotulo="🧴 Produtos vendidos"
-                    valor={barbearia.vendasQuantidade}
-                    detalhe="no dia"
-                />
-            )}
+            ) : null}
+            <CartaoDeVendidos
+                rotulo="🧴 Produtos vendidos"
+                quantidade={barbearia.vendasQuantidade}
+                centavos={barbearia.vendasCentavos}
+                onde="em vendas"
+            />
+            <CartaoDeVendidos
+                rotulo="🥤 Bebidas"
+                quantidade={barbearia.bebidasQuantidade}
+                centavos={barbearia.bebidasCentavos}
+                onde="no expositor"
+            />
         </div>
     );
 }

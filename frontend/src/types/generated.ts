@@ -512,6 +512,8 @@ export type IndicadoresDaBarbeariaData = {
     vendasCentavos: number;
     caixinhaCentavos: number;
     progresso: ProgressoDaMetaData | null;
+    bebidasQuantidade: number;
+    bebidasCentavos: number;
 };
 export type JanelaDoPainel = 'dia' | 'semana' | 'mes';
 export type LengthAwarePaginator<TKey, TValue> = {
