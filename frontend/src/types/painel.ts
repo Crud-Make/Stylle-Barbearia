@@ -13,7 +13,10 @@ type SemValores<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 
 export type BarbeariaNaTela = SemValores<
     IndicadoresDaBarbeariaData,
-    'faturamentoCentavos' | 'vendasCentavos' | 'caixinhaCentavos'
+    | 'faturamentoCentavos'
+    | 'vendasCentavos'
+    | 'bebidasCentavos'
+    | 'caixinhaCentavos'
 >;
 export type CartaoNaTela = SemValores<
     CartaoDoBarbeiroData,

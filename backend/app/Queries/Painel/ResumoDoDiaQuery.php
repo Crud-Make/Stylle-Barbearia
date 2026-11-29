@@ -11,6 +11,7 @@ use App\Data\Painel\IndicadoresDaBarbeariaData;
 use App\Data\Painel\ProgressoDaMetaData;
 use App\Data\Painel\ResumoDoDiaData;
 use App\Enums\Papel;
+use App\Enums\TipoProduto;
 use App\Models\Atendimento;
 use App\Models\Meta;
 use App\Models\Profissional;
@@ -54,7 +55,8 @@ final class ResumoDoDiaQuery
         $metas = Meta::query()->get()->groupBy(fn (Meta $meta): string => $meta->profissional_id ?? 'barbearia');
         $barbeiros = $this->barbeiros($profissionalId);
         $doPeriodo = $this->atendimentosDesde(min($dia->startOfMonth(), $dia->startOfWeek(CarbonImmutable::MONDAY)), $dia);
-        $vendas = Venda::query()->where('data', $dia->toDateString())->get(['vendedor_id', 'quantidade', 'valor_total']);
+        $vendas = Venda::query()->join('produtos', 'produtos.id', '=', 'vendas.produto_id')->where('vendas.data', $dia->toDateString())
+            ->get(['vendas.vendedor_id', 'vendas.quantidade', 'vendas.valor_total', 'produtos.tipo as produto_tipo']);
         $doDia = $doPeriodo->where('data', $dia->toDateString());
 
         return new ResumoDoDiaData(
@@ -140,11 +142,18 @@ final class ResumoDoDiaQuery
      */
     private function barbearia(CarbonImmutable $dia, Collection $doDia, Collection $doPeriodo, Collection $vendas, ?Meta $meta): IndicadoresDaBarbeariaData
     {
+        // A bebida do expositor sai à parte; o resto é produto da loja.
+        $ehBebida = fn (Venda $venda): bool => $venda->getAttribute('produto_tipo') === TipoProduto::Expositor->value;
+        $bebidas = $vendas->filter($ehBebida)->values();
+        $produtos = $vendas->reject($ehBebida)->values();
+
         return new IndicadoresDaBarbeariaData(
             atendimentos: $doDia->count(),
             faturamentoCentavos: $this->somaEmCentavos($doDia->map(fn (array $linha): string => $linha['valor'])),
-            vendasQuantidade: $this->quantidadeVendida($vendas),
-            vendasCentavos: $this->somaEmCentavos($vendas->map(fn (Venda $venda): string => $venda->valor_total)),
+            vendasQuantidade: $this->quantidadeVendida($produtos),
+            vendasCentavos: $this->somaEmCentavos($produtos->map(fn (Venda $venda): string => $venda->valor_total)),
+            bebidasQuantidade: $this->quantidadeVendida($bebidas),
+            bebidasCentavos: $this->somaEmCentavos($bebidas->map(fn (Venda $venda): string => $venda->valor_total)),
             caixinhaCentavos: $this->somaEmCentavos($doDia->map(fn (array $linha): string => $linha['caixinha'])),
             progresso: $this->progresso($meta, $dia, $doPeriodo, PeriodoDaMeta::DIAS_UTEIS_PADRAO),
         );
