@@ -4,6 +4,30 @@
  */
 export const novidades: { id: string; texto: string }[] = [
     {
+        id: '2026-11-29-whatsapp-agenda',
+        texto: 'Agenda: ícone do WhatsApp no horário abre a confirmação pronta para o cliente',
+    },
+    {
+        id: '2026-11-29-bebidas-painel',
+        texto: 'Painel: Bebidas no lugar da Caixinha, com o copo enchendo no dia',
+    },
+    {
+        id: '2026-11-29-criar-apagar-plano',
+        texto: 'Planos: criar plano novo e lixeira no Editar plano',
+    },
+    {
+        id: '2026-11-29-bebidas-caixa',
+        texto: 'Caixa: bebidas à parte dos produtos e contagem no fechamento',
+    },
+    {
+        id: '2026-11-29-vendas-barbeiro',
+        texto: 'Barbeiros: produtos vendidos no mês com cada venda e o cliente',
+    },
+    {
+        id: '2026-11-29-ranking-produtos',
+        texto: 'Ranking: novo pódio de quem mais vendeu produto',
+    },
+    {
         id: '2026-11-29-marca',
         texto: 'Nome e marca da barbearia configuráveis',
     },
