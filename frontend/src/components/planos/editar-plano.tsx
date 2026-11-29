@@ -3,6 +3,7 @@ import { Pencil } from 'lucide-react';
 import { useState } from 'react';
 import PlanoAVendaController from '@/actions/App/Http/Controllers/Planos/PlanoAVendaController';
 import InputError from '@/components/input-error';
+import ApagarPlano from '@/components/planos/apagar-plano';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -34,7 +35,7 @@ function Campo({
     );
 }
 
-/** Editar um plano à venda: preço, atendimentos e prazo. Cada atendimento vale preço ÷ atendimentos. */
+/** Editar um plano à venda: preço, atendimentos e prazo, com a lixeira. Cada atendimento vale preço ÷ atendimentos. */
 export default function EditarPlano({ plano }: { plano: PlanoAVendaData }) {
     const [aberto, setAberto] = useState(false);
 
@@ -90,7 +91,11 @@ export default function EditarPlano({ plano }: { plano: PlanoAVendaData }) {
                                 defaultValue={plano.validadeDias}
                                 erro={errors.validade_dias}
                             />
-                            <DialogFooter>
+                            <DialogFooter className="flex-row items-center justify-between sm:justify-between">
+                                <ApagarPlano
+                                    plano={plano}
+                                    aoApagar={() => setAberto(false)}
+                                />
                                 <Button
                                     type="submit"
                                     size="lg"
