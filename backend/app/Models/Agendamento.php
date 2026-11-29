@@ -9,7 +9,9 @@ use App\Enums\StatusAgendamento;
 use Carbon\CarbonImmutable;
 use Database\Factories\AgendamentoFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -31,9 +33,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $chave_idempotencia
  * @property string|null $estilo_de_corte_id
  * @property CarbonImmutable|null $criado_em
+ * @property CarbonImmutable|null $reservado_ate
+ * @property-read PagamentoDoLink|null $pagamento
  */
 #[Table('agendamentos')]
-#[Fillable(['profissional_id', 'cliente_id', 'inicio', 'fim', 'status', 'observacao', 'chave_idempotencia', 'origem', 'estilo_de_corte_id'])]
+#[Fillable(['profissional_id', 'cliente_id', 'inicio', 'fim', 'status', 'observacao', 'chave_idempotencia', 'origem', 'estilo_de_corte_id', 'reservado_ate'])]
 class Agendamento extends Model
 {
     /** @use HasFactory<AgendamentoFactory> */
@@ -54,6 +58,7 @@ class Agendamento extends Model
             'fim' => 'datetime',
             'status' => StatusAgendamento::class,
             'origem' => OrigemAgendamento::class,
+            'reservado_ate' => 'datetime',
         ];
     }
 
@@ -105,5 +110,32 @@ class Agendamento extends Model
     public function atendimento(): HasOne
     {
         return $this->hasOne(Atendimento::class);
+    }
+
+    /**
+     * Pix cobrado quando o horário foi marcado pelo link com pagamento.
+     *
+     * @return HasOne<PagamentoDoLink, $this>
+     */
+    public function pagamento(): HasOne
+    {
+        return $this->hasOne(PagamentoDoLink::class);
+    }
+
+    /**
+     * Horários que ocupam a agenda: marcados, atendidos e os guardados esperando o Pix enquanto a
+     * reserva não vence. É a mesma regra da exclusão agendamentos_sem_conflito, menos a reserva
+     * vencida, que ExpirarReservasVencidas ainda não limpou.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ocupandoAgenda(Builder $query): void
+    {
+        $query->where(fn (Builder $situacao) => $situacao
+            ->whereIn('status', [StatusAgendamento::Agendado, StatusAgendamento::Atendido])
+            ->orWhere(fn (Builder $reserva) => $reserva
+                ->where('status', StatusAgendamento::AguardandoPagamento)
+                ->where('reservado_ate', '>', now())));
     }
 }

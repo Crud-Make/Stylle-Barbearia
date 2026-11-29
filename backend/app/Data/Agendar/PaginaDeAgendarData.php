@@ -9,6 +9,7 @@ use Spatie\LaravelData\Data;
 
 /**
  * Página pública de agendamento: quem atende, os serviços ativos e os dias abertos (AAAA-MM-DD).
+ * Com pagarNoLink, o cliente paga o total no Pix para confirmar (config pagamentos.no_link).
  */
 final class PaginaDeAgendarData extends Data
 {
@@ -21,5 +22,6 @@ final class PaginaDeAgendarData extends Data
         public array $barbeiros,
         public array $servicos,
         public array $dias,
+        public bool $pagarNoLink = false,
     ) {}
 }

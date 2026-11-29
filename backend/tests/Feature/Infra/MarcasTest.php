@@ -14,12 +14,20 @@ declare(strict_types=1);
  */
 function marcaCom(?string $escolhida): array
 {
+    // env() lê $_SERVER antes do putenv(), e o .env (cópia do .env.example) já define MARCA ali.
+    [$server, $ambiente] = [$_SERVER, $_ENV];
     $antes = getenv('MARCA');
-    $escolhida === null ? putenv('MARCA') : putenv("MARCA={$escolhida}");
+    unset($_SERVER['MARCA'], $_ENV['MARCA']);
+    putenv('MARCA');
+
+    if ($escolhida !== null) {
+        $_SERVER['MARCA'] = $escolhida;
+    }
 
     try {
         return require config_path('marca.php');
     } finally {
+        [$_SERVER, $_ENV] = [$server, $ambiente];
         $antes === false ? putenv('MARCA') : putenv("MARCA={$antes}");
     }
 }

@@ -11,7 +11,8 @@ use Carbon\CarbonImmutable;
 /**
  * Entrada de MarcarHorario, já validada. O fim não vem da tela: sai da soma das durações. A origem
  * só muda quando é o cliente quem marca pelo link. Sem cliente escolhido, o cliente novo (se veio) é
- * cadastrado junto com o horário.
+ * cadastrado junto com o horário. Com reservadoAte, o horário fica guardado esperando o Pix até
+ * essa hora (link com pagamento).
  */
 final readonly class MarcarHorarioData
 {
@@ -28,5 +29,6 @@ final readonly class MarcarHorarioData
         public ?string $estiloDeCorteId = null,
         public OrigemAgendamento $origem = OrigemAgendamento::Balcao,
         public ?SalvarClienteData $clienteNovo = null,
+        public ?CarbonImmutable $reservadoAte = null,
     ) {}
 }

@@ -3,8 +3,11 @@
 declare(strict_types=1);
 
 use App\Enums\Papel;
+use App\Models\Agendamento;
+use App\Models\PagamentoDoLink;
 use App\Models\Profissional;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -76,4 +79,28 @@ function fotoDeTeste(string $tipo = 'png', ?int $kilobytes = null): UploadedFile
 function discoDeFotosFalso(): Filesystem
 {
     return Storage::fake(Config::string('filesystems.fotos'));
+}
+
+/*
+|--------------------------------------------------------------------------
+| Link com pagamento
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * Horário de 30 minutos marcado pelo link e guardado esperando o Pix, já gerado no gateway falso.
+ * A reserva vence $minutos depois de agora (negativo: já venceu).
+ *
+ * @param  array<string, mixed>  $pagamento
+ */
+function horarioGuardadoPeloLink(Profissional $barbeiro, string $inicio = '2026-09-17 10:00', int $minutos = 15, array $pagamento = []): PagamentoDoLink
+{
+    $comeco = CarbonImmutable::parse($inicio, 'America/Sao_Paulo')->utc();
+    $agendamento = Agendamento::factory()->for($barbeiro)->aguardandoPagamento()->create([
+        'inicio' => $comeco,
+        'fim' => $comeco->addMinutes(30),
+        'reservado_ate' => now()->addMinutes($minutos),
+    ]);
+
+    return PagamentoDoLink::factory()->gerado()->for($agendamento)->create(['expira_em' => now()->addMinutes($minutos), ...$pagamento]);
 }

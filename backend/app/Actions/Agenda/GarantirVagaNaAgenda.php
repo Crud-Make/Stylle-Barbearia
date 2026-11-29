@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Actions\Agenda;
 
-use App\Enums\StatusAgendamento;
 use App\Exceptions\HorarioIndisponivel;
 use App\Models\Agendamento;
 use App\Models\BloqueioAgenda;
@@ -35,7 +34,7 @@ final class GarantirVagaNaAgenda
 
         $ocupado = Agendamento::query()
             ->where('profissional_id', $profissionalId)
-            ->whereIn('status', [StatusAgendamento::Agendado, StatusAgendamento::Atendido])
+            ->ocupandoAgenda()
             ->where('inicio', '<', $fim)
             ->where('fim', '>', $inicio)
             ->when($ignorar !== null, fn ($consulta) => $consulta->whereKeyNot($ignorar))

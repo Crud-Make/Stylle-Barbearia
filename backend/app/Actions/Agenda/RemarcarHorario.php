@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Agenda;
 
+use App\Actions\Agendar\ExpirarReservasVencidas;
 use App\Data\Agenda\RemarcarHorarioData;
 use App\Exceptions\HorarioIndisponivel;
 use App\Models\Agendamento;
@@ -18,7 +19,10 @@ final class RemarcarHorario
     /** Violação da exclusão agendamentos_sem_conflito (dois envios ao mesmo tempo). */
     private const string SOBREPOSICAO = '23P01';
 
-    public function __construct(private readonly GarantirVagaNaAgenda $garantirVaga) {}
+    public function __construct(
+        private readonly GarantirVagaNaAgenda $garantirVaga,
+        private readonly ExpirarReservasVencidas $expirarReservas,
+    ) {}
 
     public function handle(Agendamento $agendamento, RemarcarHorarioData $dados): Agendamento
     {
@@ -34,6 +38,7 @@ final class RemarcarHorario
             return $agendamento;
         }
 
+        $this->expirarReservas->handle($dados->profissionalId);
         $this->garantirVaga->handle($dados->profissionalId, $inicio, $fim, ignorar: $agendamento->id);
 
         try {

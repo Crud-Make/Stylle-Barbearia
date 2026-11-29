@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Models\MovimentoExpositor;
+use App\Pagamentos\GatewayDePagamento;
+use App\Pagamentos\GatewayFalso;
 use App\Policies\ExpositorPolicy;
 use App\Policies\PainelPolicy;
 use App\Support\DestinoDoBanco;
@@ -38,7 +40,22 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(GatewayDePagamento::class, fn (): GatewayDePagamento => self::gatewayDePagamento());
+    }
+
+    /**
+     * Gateway de Pix escolhido em config('pagamentos.gateway'). O falso não vale dinheiro: em
+     * produção ele é recusado, para nenhum horário ser confirmado sem Pix de verdade.
+     */
+    private static function gatewayDePagamento(): GatewayDePagamento
+    {
+        $gateway = config('pagamentos.gateway');
+
+        if ($gateway === 'falso' && ! app()->isProduction()) {
+            return new GatewayFalso;
+        }
+
+        throw new RuntimeException(sprintf('Gateway de pagamento indisponível neste ambiente: %s.', is_string($gateway) ? $gateway : '?'));
     }
 
     /**

@@ -19,6 +19,7 @@ require __DIR__.'/agenda.php';
 require __DIR__.'/barbeiros.php';
 require __DIR__.'/meu.php';
 require __DIR__.'/agendar.php';
+require __DIR__.'/pagamentos.php';
 require __DIR__.'/cardapio.php';
 require __DIR__.'/caixa.php';
 require __DIR__.'/fiado.php';

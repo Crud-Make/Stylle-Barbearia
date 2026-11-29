@@ -80,6 +80,11 @@ export default function PassosDoAgendamento({
                     <FormularioDoCliente
                         pedido={pedido}
                         resumo={`${barbeiro.nome} · ${formatarDiaCurto(pedido.dia)} às ${pedido.hora} · ${totalTexto}`}
+                        botao={
+                            pagina.pagarNoLink
+                                ? `Pagar ${formatarCentavos(total.precoCentavos)} no Pix`
+                                : 'Confirmar agendamento'
+                        }
                     />
                 </Passo>
             )}
