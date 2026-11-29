@@ -54,11 +54,18 @@ return new class extends Migration
 
             DB::table('planos')->where('id', $plano)->update(['quantidade_usos' => $cabelos + $barbas]);
             DB::table('plano_servicos')->where('plano_id', $plano)->delete();
+            $this->restaurarSaldo($plano, [[$cabelo, $cabelos], [$barba, $barbas]]);
+        }
+    }
 
-            foreach ([[$cabelo, $cabelos], [$barba, $barbas]] as [$servico, $quantidade]) {
-                if ($servico !== null && $quantidade > 0) {
-                    DB::table('plano_servicos')->insert(['plano_id' => $plano, 'servico_id' => $servico, 'quantidade' => $quantidade]);
-                }
+    /**
+     * @param  list<array{mixed, int}>  $saldos
+     */
+    private function restaurarSaldo(mixed $plano, array $saldos): void
+    {
+        foreach ($saldos as [$servico, $quantidade]) {
+            if ($servico !== null && $quantidade > 0) {
+                DB::table('plano_servicos')->insert(['plano_id' => $plano, 'servico_id' => $servico, 'quantidade' => $quantidade]);
             }
         }
     }
