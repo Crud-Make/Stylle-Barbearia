@@ -17,7 +17,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Stally's Shop: produtos da loja e o que cada um vendeu no mês. A permissão vem da ProdutoPolicy.
+ * A loja da barbearia: produtos e o que cada um vendeu no mês. A permissão vem da ProdutoPolicy.
  * As vendas de um produto (modal do dono) só vêm quando a tela pede (recarga parcial).
  */
 class LojaController extends Controller

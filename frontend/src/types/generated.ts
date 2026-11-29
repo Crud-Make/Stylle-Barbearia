@@ -542,6 +542,13 @@ export type LinhaDoPlanoData = {
     total: number;
     usos: UsoDoPlanoData[];
 };
+export type MarcaData = {
+    slug: string;
+    nome: string;
+    nomeCompleto: string;
+    logoEscura: boolean;
+    destaque: string;
+};
 export type MesDoBarbeiroData = {
     profissional: ProfissionalData;
     cortes: CortesDoBarbeiroData;
@@ -802,6 +809,7 @@ export type ServicoParaMarcarData = {
 };
 export type SharedPropsData = {
     name: string;
+    marca: MarcaData;
     auth: AuthData;
     sidebarOpen: boolean;
     pedidosDeAcesso: number;

@@ -16,6 +16,8 @@ final class SharedPropsData extends Data
 {
     public function __construct(
         public string $name,
+        /** Nome, logo e cor da barbearia desta instalação. */
+        public MarcaData $marca,
         public AuthData $auth,
         public bool $sidebarOpen,
         /** Contas esperando liberação, para o contador da Equipe no menu (0 para quem não é dono). */

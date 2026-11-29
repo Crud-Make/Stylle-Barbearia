@@ -8,7 +8,7 @@ import type { ProdutoForm } from '@/schemas/loja/produto';
 import { produtoSchema } from '@/schemas/loja/produto';
 import type { ProdutoDaLojaData } from '@/types';
 
-/** Criar ou editar um produto da Stally's Shop. */
+/** Criar ou editar um produto da loja. */
 export default function FormularioDeProduto({
     produto,
 }: {

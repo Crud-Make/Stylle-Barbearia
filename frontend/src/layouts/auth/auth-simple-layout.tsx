@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { useMarca } from '@/hooks/use-marca';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
@@ -8,6 +9,8 @@ export default function AuthSimpleLayout({
     title,
     description,
 }: AuthLayoutProps) {
+    const marca = useMarca();
+
     return (
         <div className="bg-background relative flex min-h-svh flex-col items-center justify-center gap-6 overflow-hidden p-6 md:p-10">
             <div className="relative w-full max-w-sm">
@@ -19,9 +22,9 @@ export default function AuthSimpleLayout({
                                 className="pointer-events-none absolute top-1/2 left-1/2 hidden size-[640px] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgb(250_250_250/0.07),transparent)] dark:block"
                             />
                             <img
-                                src="/logo-stallys.png"
-                                alt="Stally's Barbearia"
-                                className="relative h-auto w-[190px] object-contain md:w-60 dark:invert"
+                                src={marca.logo}
+                                alt={marca.nomeCompleto}
+                                className={`relative h-auto w-[190px] object-contain md:w-60 ${marca.inverterNoEscuro}`}
                             />
                         </Link>
 

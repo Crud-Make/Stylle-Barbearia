@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { UserInfo } from '@/components/user-info';
 import { UserMenuContent } from '@/components/user-menu-content';
+import { useMarca } from '@/hooks/use-marca';
 import { dashboard } from '@/routes';
 
 /**
@@ -17,6 +18,7 @@ import { dashboard } from '@/routes';
  */
 export default function MeuLayout({ children }: { children: React.ReactNode }) {
     const { auth, areaDoBarbeiro } = usePage().props;
+    const marca = useMarca();
 
     return (
         <div className="bg-background min-h-svh">
@@ -33,7 +35,9 @@ export default function MeuLayout({ children }: { children: React.ReactNode }) {
                             </Link>
                         )}
                         <AppLogoIcon className="size-7" />
-                        <span className="font-semibold">Stally's Barbeiro</span>
+                        <span className="font-semibold">
+                            {marca.nome} Barbeiro
+                        </span>
                     </div>
                     {auth.user !== null && (
                         <DropdownMenu>

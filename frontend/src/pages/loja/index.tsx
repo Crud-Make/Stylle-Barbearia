@@ -5,6 +5,7 @@ import DialogoDeVendasDoProduto from '@/components/loja/dialogo-de-vendas-do-pro
 import MovimentosDaLoja from '@/components/loja/movimentos-da-loja';
 import NumerosDaLoja from '@/components/loja/numeros-da-loja';
 import VitrineDaLoja from '@/components/loja/vitrine-da-loja';
+import { useMarca } from '@/hooks/use-marca';
 import { useVendasDoProduto } from '@/hooks/use-vendas-do-produto';
 import type {
     MovimentoDaLojaData,
@@ -13,7 +14,7 @@ import type {
 } from '@/types';
 
 /**
- * Stally's Shop: a vitrine dos produtos, com o que cada um vendeu no mês. Vender é no caixa. O dono
+ * A loja da barbearia: a vitrine dos produtos, com o que cada um vendeu no mês. Vender é no caixa. O dono
  * abre as vendas de cada produto num modal (prop opcional `vendasDoProduto`).
  */
 export default function Loja({
@@ -29,13 +30,14 @@ export default function Loja({
 }) {
     const maisVendido = Math.max(0, ...produtos.map((p) => p.vendidosNoMes));
     const modal = useVendasDoProduto();
+    const marca = useMarca();
     const aberto = produtos.find((p) => p.id === modal.produtoId) ?? null;
     const vendas =
         vendasDoProduto?.produtoId === modal.produtoId ? vendasDoProduto : null;
 
     return (
         <>
-            <Head title="Stally's Shop" />
+            <Head title={`${marca.nome} Shop`} />
 
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-6">
                 <VitrineDaLoja podeGerenciar={podeGerenciar} />

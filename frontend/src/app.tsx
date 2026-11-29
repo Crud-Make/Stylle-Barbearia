@@ -9,7 +9,10 @@ import BarbeirosLayout from '@/layouts/barbeiros-layout';
 import MeuLayout from '@/layouts/meu-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+/** Nome da barbearia desta instalação, posto no <head> pelo app.blade.php (config/marca.php). */
+const appName =
+    document.querySelector<HTMLMetaElement>('meta[name="application-name"]')
+        ?.content ?? 'Barbearia';
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),

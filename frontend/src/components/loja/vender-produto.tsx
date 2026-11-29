@@ -10,10 +10,11 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { useMarca } from '@/hooks/use-marca';
 import { novaChave } from '@/lib/reais-digitados';
 import type { OpcaoDeClienteData, OpcoesDaLojaData } from '@/types';
 
-/** Botão do caixa aberto: abre o carrinho da Stally's Shop com uma chave nova a cada venda. */
+/** Botão do caixa aberto: abre o carrinho da loja com uma chave nova a cada venda. */
 export default function VenderProduto({
     caixaId,
     loja,
@@ -25,6 +26,7 @@ export default function VenderProduto({
 }) {
     const [aberto, setAberto] = useState(false);
     const [chave, setChave] = useState('');
+    const marca = useMarca();
 
     function mudar(abrir: boolean) {
         if (abrir) {
@@ -48,7 +50,9 @@ export default function VenderProduto({
             </DialogTrigger>
             <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-2xl">
                 <DialogHeader>
-                    <DialogTitle>Stally's Shop · vender produto</DialogTitle>
+                    <DialogTitle>
+                        {marca.nome} Shop · vender produto
+                    </DialogTitle>
                     <DialogDescription>
                         Toque nos produtos, confira o carrinho e diga quem
                         vendeu.

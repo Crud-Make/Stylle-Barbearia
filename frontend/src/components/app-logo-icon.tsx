@@ -1,21 +1,21 @@
 import type { ImgHTMLAttributes } from 'react';
 
+import { useMarca } from '@/hooks/use-marca';
 import { cn } from '@/lib/utils';
 
-/**
- * Monograma do brasão: L + leão coroado + S.
- * A arte é preta com fundo transparente, então o tema escuro a inverte para branco.
- */
+/** O ícone da marca desta instalação; arte escura é invertida para branco no tema escuro. */
 export default function AppLogoIcon({
     className,
     ...props
 }: ImgHTMLAttributes<HTMLImageElement>) {
+    const marca = useMarca();
+
     return (
         <img
             {...props}
-            src="/logo-stallys-icon.png"
-            alt="Stally's Barbearia"
-            className={cn('object-contain dark:invert', className)}
+            src={marca.icone}
+            alt={marca.nomeCompleto}
+            className={cn('object-contain', marca.inverterNoEscuro, className)}
         />
     );
 }

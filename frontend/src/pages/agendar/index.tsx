@@ -2,6 +2,7 @@ import { Head, usePage } from '@inertiajs/react';
 import AgendamentoConfirmado from '@/components/agendar/agendamento-confirmado';
 import PassosDoAgendamento from '@/components/agendar/passos-do-agendamento';
 import PixDoLink from '@/components/agendar/pix-do-link';
+import { useMarca } from '@/hooks/use-marca';
 import type {
     AgendamentoConfirmadoData,
     PaginaDeAgendarData,
@@ -19,6 +20,7 @@ export default function Agendar({
     const { flash } = usePage();
     const agendado = flash.agendado as AgendamentoConfirmadoData | undefined;
     const pix = flash.pix as PixDoLinkData | undefined;
+    const marca = useMarca();
 
     return (
         <>
@@ -28,9 +30,9 @@ export default function Agendar({
                 <div className="mx-auto flex w-full max-w-xl flex-col gap-8 px-4 pt-8 pb-16">
                     <header className="flex flex-col items-center gap-3 text-center">
                         <img
-                            src="/logo-stallys.png"
-                            alt="Stally's Barbearia"
-                            className="h-auto w-36 dark:invert"
+                            src={marca.logo}
+                            alt={marca.nomeCompleto}
+                            className={`h-auto w-36 ${marca.inverterNoEscuro}`}
                         />
                         {!agendado && !pix && (
                             <p className="text-muted-foreground text-sm">

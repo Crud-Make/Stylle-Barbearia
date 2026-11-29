@@ -4,6 +4,7 @@ import NumerosDosPlanos from '@/components/planos/numeros-dos-planos';
 import ListaDePlanos from '@/components/planos/lista-de-planos';
 import PlanosAVenda from '@/components/planos/planos-a-venda';
 import RegistrarNoPlano from '@/components/planos/registrar-no-plano';
+import { useMarca } from '@/hooks/use-marca';
 import type {
     ClienteDoPlanoData,
     ComboData,
@@ -29,6 +30,8 @@ export default function Planos({
     opcoes: OpcoesDoPlanoData | null;
     planosAVenda: PlanoAVendaData[] | null;
 }) {
+    const marca = useMarca();
+
     return (
         <>
             <Head title="Planos" />
@@ -38,7 +41,7 @@ export default function Planos({
                     <header className="flex flex-wrap items-end justify-between gap-6 border-b border-[#2A2519] pb-7">
                         <div className="flex flex-col gap-2.5">
                             <span className="text-xs font-bold tracking-[0.28em] text-[#D4AF5A] uppercase">
-                                Clube Stally's
+                                Clube {marca.nome}
                             </span>
                             <h1 className="font-display text-5xl leading-none font-semibold tracking-wide">
                                 Planos

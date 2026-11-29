@@ -3,6 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="application-name" content="{{ config('marca.nome_completo') }}">
 
         {{-- Inline script to detect system dark mode preference and apply it immediately --}}
         <script>
@@ -30,16 +31,17 @@
             }
         </style>
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        {{-- Favicon, ícone e manifesto da marca desta instalação (config/marca.php). --}}
+        <link rel="icon" href="/marcas/{{ config('marca.slug') }}/favicon.ico" sizes="any">
+        <link rel="apple-touch-icon" href="/marcas/{{ config('marca.slug') }}/apple-touch-icon.png">
 
         {{-- App do barbeiro (PWA): no endereço próprio dele e no Meu painel do sistema completo. --}}
         @if (config('app.area') === 'barbeiro' || request()->routeIs('meu.*'))
-            <link rel="manifest" href="/barbeiro.webmanifest">
+            <link rel="manifest" href="/marcas/{{ config('marca.slug') }}/barbeiro.webmanifest">
             <meta name="theme-color" content="#0a0a0a">
             <meta name="mobile-web-app-capable" content="yes">
             <meta name="apple-mobile-web-app-capable" content="yes">
-            <meta name="apple-mobile-web-app-title" content="Barbeiro">
+            <meta name="apple-mobile-web-app-title" content="{{ config('marca.nome') }} Barbeiro">
             <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
         @endif
 
@@ -48,7 +50,7 @@
         @viteReactRefresh
         @vite(['src/app.css', 'src/app.tsx', "src/pages/{$page['component']}.tsx"])
         <x-inertia::head>
-            <title>{{ config('app.name', 'Laravel') }}</title>
+            <title>{{ config('marca.nome_completo') }}</title>
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">
